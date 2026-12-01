@@ -59,3 +59,6 @@
   &:hover { color: var(--sm-on-pop); transform: translateY(-2px); }
   &:active { transform: scale(0.95); }
 }
+@media (min-width: $sm-bp-wide) {
+  .sm-fab { bottom: calc(24px + var(--sm-safe-bottom)); right: 24px; } // no tab bar below it any more
+}

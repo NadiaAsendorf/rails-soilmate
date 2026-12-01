@@ -184,6 +184,28 @@
 .sm-ring--left  { top: 96px;  left: 22px; }
 .sm-ring--right { top: 150px; right: 26px; }
 
+@media (min-width: $sm-bp-tablet) {
+  // On a wide photo the rings would drift to the far edges: keep them as a
+  // pair around the centre, with the same overlap as on the phone.
+  .sm-ring--left  { left: calc(50% - 170px); }
+  .sm-ring--right { right: auto; left: calc(50% + 20px); }
+
+  // The sheet spans the window; its content keeps a readable width
+  // (one form-width column on tablets, two columns up to 70rem on laptops).
+  .sm-sheet {
+    padding-inline: 32px;
+    align-items: center;
+    > * { width: 100%; max-width: var(--sm-form-max); }
+  }
+}
+@media (min-width: $sm-bp-wide) {
+  .sm-sheet {
+    padding: 32px 40px 0;
+    > * { max-width: var(--sm-content-max); }
+  }
+  .sm-sheet--narrow > * { max-width: var(--sm-form-max); }
+}
+
 // Avatar button + account menu in the top bar.
 .sm-topbar__avatar {
   border: 0;

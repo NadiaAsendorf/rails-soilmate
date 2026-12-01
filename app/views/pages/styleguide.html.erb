@@ -123,6 +123,23 @@
              percent: 88, eta: "6 days", where: "Railing Planter", badge: "95% Thriving", path: "#" %>
 </div>
 
+<%= render "components/sheet" do %>
+  <%= render "components/section_header", title: "Split layout",
+             subtitle: "Stacks on phones, two columns from 1024px" %>
+  <div class="sm-split">
+    <div class="sm-split__side">
+      <%= render "components/card", title: "Side column", icon: :checklist do %>
+        <p class="sm-text-sm sm-muted sm-flush">Summary cards. Stays in view while the main column scrolls on laptops.</p>
+      <% end %>
+    </div>
+    <div class="sm-split__main">
+      <%= render "components/card", title: "Main column", icon: :sprout do %>
+        <p class="sm-text-sm sm-muted sm-flush">Lists, charts, crop grids.</p>
+      <% end %>
+    </div>
+  </div>
+<% end %>
+
 <div class="sm-page">
   <%= render "components/section_header", title: "Tab bar" %>
   <%= render "components/tabbar", static: true %>

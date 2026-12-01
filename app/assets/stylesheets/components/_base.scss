@@ -44,7 +44,11 @@ h1, h2, h3, .sm-h1, .sm-h2, .sm-h3 {
 }
 
 // Plain screen padding for pages without a hero (forms, settings, auth).
+// Capped at --sm-form-max so forms stay a comfortable width on laptops.
 .sm-page {
+  width: 100%;
+  max-width: var(--sm-form-max);
+  margin-inline: auto;
   padding: 24px var(--sm-gutter);
   display: flex;
   flex-direction: column;
@@ -71,3 +75,34 @@ h1, h2, h3, .sm-h1, .sm-h2, .sm-h3 {
 // Page without a hero that still shows the fixed top bar.
 .sm-page--under-topbar { padding-top: calc(76px + env(safe-area-inset-top, 0px)); }
 .sm-page--under-topbar .sm-topbar { background: var(--sm-nav-solid); }
+
+// Two-part screen layout: a summary column and the main content.
+// Phone/tablet: everything stacks in order (side first), same rhythm as the sheet.
+// Laptop: side column on the left that stays in view while the main column scrolls.
+//   <div class="sm-split">
+//     <div class="sm-split__side"> summary cards </div>
+//     <div class="sm-split__main"> lists, charts </div>
+//   </div>
+.sm-split,
+.sm-split__side,
+.sm-split__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sm-gap);
+  min-width: 0;
+}
+
+@media (min-width: $sm-bp-wide) {
+  .sm-app--with-tabbar { padding-bottom: 48px; }
+
+  .sm-split {
+    display: grid;
+    grid-template-columns: var(--sm-side-w) minmax(0, 1fr);
+    align-items: start;
+    gap: 28px;
+  }
+  .sm-split__side {
+    position: sticky;
+    top: calc(var(--sm-topbar-h) + var(--sm-safe-top) + 20px);
+  }
+}

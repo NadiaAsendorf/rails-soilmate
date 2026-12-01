@@ -19,6 +19,8 @@
   right: 24px;
   bottom: calc(18px + var(--sm-safe-bottom));
   pointer-events: auto;
+  max-width: var(--sm-tabbar-max);
+  margin: 0 auto; // centres it when the column is wider than the bar
   height: var(--sm-tabbar-h);
   padding: 6px;
   box-sizing: border-box;
@@ -52,11 +54,32 @@
   }
 }
 
+// Laptop: the dock covers the whole column height so the tab bar can sit in
+// the middle of the fixed top bar (normal website navigation), while the AI
+// button stays bottom-right.
+@media (min-width: $sm-bp-wide) {
+  .sm-dock {
+    top: 0;
+    z-index: 26; // above the top bar
+  }
+  .sm-tabbar {
+    top: calc(10px + var(--sm-safe-top));
+    bottom: auto;
+    width: 22rem;
+    height: 48px;
+    padding: 4px;
+  }
+}
+
 // In-flow version, used by the styleguide.
 .sm-tabbar--static {
   position: relative;
   left: auto;
   right: auto;
+  top: auto;
   bottom: auto;
+  width: auto;
+  height: var(--sm-tabbar-h);
+  padding: 6px;
   background: var(--sm-nav-solid);
 }

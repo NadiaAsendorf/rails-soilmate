@@ -13,6 +13,8 @@
                badge: (@today[:on_track] ? "On Track" : "Catch up"),
                badge_variant: (@today[:on_track] ? :pop : :warn) %>
 
+    <div class="sm-split">
+    <div class="sm-split__side">
     <%= render "components/card", title: "Daily Tasks", icon: :checklist,
                aside: "#{@today[:done_count]} of #{@today[:total_count]} done" do %>
       <%= sm_progress @today[:done_percent], label: "Daily tasks done" %>
@@ -20,7 +22,9 @@
         Projected harvest: <strong class="sm-strong"><%= grams_as_kg(@plan.estimated_harvest_g) %></strong> <%= @space.kind %> greens
       </span>
     <% end %>
+    </div>
 
+    <div class="sm-split__main">
     <%= render "components/section_header", title: "Today's Plant Care",
                subtitle: (@today[:remaining_count].zero? ? "All done today" : pluralize(@today[:remaining_count], "task") + " remaining") %>
 
@@ -43,6 +47,8 @@
         <p class="sm-text-sm sm-muted sm-flush">No care tasks today. Enjoy your plants!</p>
       <% end %>
     <% end %>
+    </div>
+    </div>
 
   <% elsif @space %>
     <%= render "components/screen_header", title: greeting(current_user.first_name) %>

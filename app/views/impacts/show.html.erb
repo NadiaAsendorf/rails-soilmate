@@ -20,6 +20,8 @@
   </div>
 
   <% if @plan %>
+    <div class="sm-split">
+    <div class="sm-split__side">
     <div class="sm-stat-grid">
       <%= render "components/stat", value: grams_as_kg(@actual[:co2_saved_g]), label: "CO₂ saved",
                  sub: "of #{grams_as_kg(@expected[:co2_saved_g])} expected" %>
@@ -37,6 +39,9 @@
         <%= sm_icon :camera, size: 22 %>
       <% end %>
     </div>
+    </div>
+
+    <div class="sm-split__main">
 
     <%= render "components/card" do %>
       <div class="sm-row sm-row--between" style="align-items: flex-start">
@@ -64,6 +69,8 @@
         <p class="sm-text-sm sm-muted sm-flush">No harvests yet. Log your first one when you pick something.</p>
       <% end %>
     <% end %>
+    </div>
+    </div>
 
   <% else %>
     <%= render "components/card", title: "No plan yet", icon: :sprout do %>

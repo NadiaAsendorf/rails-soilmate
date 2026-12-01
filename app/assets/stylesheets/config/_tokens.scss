@@ -1,5 +1,12 @@
 // Soilmate · Forest Glass design tokens
 // -------------------------------------------------------------------
+// Breakpoints (Sass variables, because CSS variables can't be used in
+// media queries). Phone styles are the default; these layer on top.
+//   @media (min-width: $sm-bp-tablet) { ... }  wider single column
+//   @media (min-width: $sm-bp-wide)   { ... }  laptop: two columns, nav in the top bar
+$sm-bp-tablet: 640px;
+$sm-bp-wide:   1024px;
+
 // The single source of truth for the look. Every component reads these.
 // Never hard-code a hex, radius or shadow in a component or page file:
 // add or reuse a token here instead.
@@ -78,7 +85,20 @@
   --sm-duration:     180ms;
 
   // Layout
-  --sm-app-max:      30rem;     // mobile-first column; centred on desktop
+  --sm-app-max:      30rem;     // app column on phones; full width from tablet up
+  --sm-content-max:  70rem;     // readable width of the sheet content on laptops
+  --sm-form-max:     40rem;     // forms and simple pages never get wider than this
+  --sm-side-w:       24rem;     // left summary column on laptops
   --sm-tabbar-h:     64px;
+  --sm-tabbar-max:   26rem;     // the floating tab bar never stretches wider
+  --sm-toast-max:    28rem;
+  --sm-topbar-h:     69px;      // fixed top bar, for sticky offsets
+  --sm-safe-top:     env(safe-area-inset-top, 0px);
   --sm-safe-bottom:  env(safe-area-inset-bottom, 0px);
+}
+
+// Tablet and up: the photo and bars span the window; the sheet content is
+// what stays at a readable width (see .sm-sheet in _hero.scss).
+@media (min-width: $sm-bp-tablet) {
+  :root { --sm-app-max: none; }
 }

@@ -69,3 +69,22 @@
 .sm-list-row__title { font-size: 0.9375rem; font-weight: 700; letter-spacing: 0; }
 .sm-list-row__meta { display: flex; align-items: center; gap: var(--sm-gap-xs); flex-wrap: wrap; font-size: 0.78125rem; color: var(--sm-muted); }
 .sm-list-row__value { font-size: 1rem; font-weight: var(--sm-heading-weight); color: var(--sm-accent-ink); }
+
+// Inside the sheet the scroller still runs edge to edge on a phone.
+.sm-sheet .sm-scroller {
+  margin-inline: calc(-1 * var(--sm-gutter));
+  padding-top: 0;
+}
+
+// Laptop: plenty of room, so show every crop as a grid instead of a carousel.
+@media (min-width: $sm-bp-wide) {
+  .sm-scroller,
+  .sm-sheet .sm-scroller {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: var(--sm-gap);
+    margin-inline: 0;
+    padding: 0 0 8px;
+    overflow: visible;
+  }
+}

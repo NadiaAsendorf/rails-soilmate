@@ -72,6 +72,32 @@ The layout adds the floating tab bar and the "Ask Soilmate AI" button for signed
 
 The top bar is fixed and 90% see-through, so it sits on the photo and blurs the sheet as it scrolls under.
 
+## Responsive layout
+
+Phone styles are the default. Two breakpoints layer on top (Sass variables in
+`config/_tokens.scss`, because CSS variables can't go in media queries):
+
+| Width | Name | What changes |
+|---|---|---|
+| under 640px | phone | The approved design, pixel for pixel. Don't change it when adding desktop styles. |
+| `$sm-bp-tablet` 640px+ | tablet | The photo hero and bars span the window; sheet content is one centred column (`--sm-form-max`, 40rem). Two-ring heroes keep their rings as a pair in the middle. |
+| `$sm-bp-wide` 1024px+ | laptop | Tab bar moves into the centre of the top bar, AI button goes bottom-right, sheet content widens to `--sm-content-max` (70rem), `.sm-split` turns into two columns, the crop carousel becomes a grid. |
+
+Rules:
+
+- Write phone CSS first, then `@media (min-width: $sm-bp-tablet)` / `$sm-bp-wide` overrides. Never `max-width` queries.
+- Screens with a summary plus a list use `.sm-split` inside the sheet. On phones it stacks (side first);
+  on laptops the side column stays in view while the main column scrolls:
+
+  ```erb
+  <div class="sm-split">
+    <div class="sm-split__side"> summary cards </div>
+    <div class="sm-split__main"> lists, charts </div>
+  </div>
+  ```
+- Forms and simple pages use `.sm-page`, which never gets wider than 40rem.
+- A sheet with only a short text block (e.g. the visitor home) uses `render "components/sheet", narrow: true`.
+
 ## Components
 
 All locals are plain values (strings, numbers, booleans), not models, so the same partial works anywhere. Do the formatting (grams to kg, cents to €) in a helper or model method, not in the partial.
