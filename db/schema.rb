@@ -10,24 +10,14 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_144331) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_090400) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
-
-  create_table "chats", force: :cascade do |t|
-    t.bigint "user_id", null: false
-    t.bigint "planting_id"
-    t.string "title"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["planting_id"], name: "index_chats_on_planting_id"
-    t.index ["user_id"], name: "index_chats_on_user_id"
-  end
 
   create_table "crops", force: :cascade do |t|
     t.string "name"
     t.string "category"
-    t.integer "sun_hours_min"
+    t.decimal "sun_hours_min", precision: 3, scale: 1
     t.integer "sow_from_month"
     t.integer "sow_to_month"
     t.integer "days_to_harvest"
@@ -38,15 +28,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_144331) do
     t.integer "co2_g_per_kg"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "plastic_g_per_kg"
   end
 
   create_table "guide_steps", force: :cascade do |t|
     t.bigint "task_id", null: false
     t.integer "position"
     t.string "title"
-    t.string "body"
+    t.text "body"
     t.string "callout_kind"
-    t.string "callout_text"
+    t.text "callout_text"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["task_id"], name: "index_guide_steps_on_task_id"
@@ -62,24 +53,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_144331) do
     t.index ["planting_id"], name: "index_harvests_on_planting_id"
   end
 
-  create_table "messages", force: :cascade do |t|
-    t.bigint "chat_id", null: false
-    t.string "role"
-    t.string "content"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["chat_id"], name: "index_messages_on_chat_id"
-  end
-
   create_table "plans", force: :cascade do |t|
-    t.bigint "user_id", null: false
     t.string "title"
-    t.string "summary"
+    t.text "summary"
     t.date "starts_on"
-    t.string "status"
+    t.string "status", default: "active"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["user_id"], name: "index_plans_on_user_id"
+    t.bigint "space_id", null: false
+    t.integer "estimated_harvest_g"
+    t.integer "estimated_co2_saved_g"
+    t.integer "estimated_money_saved_cents"
+    t.integer "estimated_plastic_saved_g"
+    t.integer "estimated_veg_share_percent"
+    t.index ["space_id"], name: "index_plans_on_space_id"
   end
 
   create_table "plantings", force: :cascade do |t|
@@ -87,7 +74,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_144331) do
     t.bigint "crop_id", null: false
     t.string "variety"
     t.string "container"
-    t.integer "area_m2"
+    t.decimal "area_m2", precision: 6, scale: 2
     t.date "planted_on"
     t.date "expected_harvest_on"
     t.string "stage"
@@ -97,18 +84,33 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_144331) do
     t.index ["plan_id"], name: "index_plantings_on_plan_id"
   end
 
+  create_table "spaces", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "name"
+    t.string "kind"
+    t.decimal "area_m2", precision: 6, scale: 2
+    t.decimal "sun_hours_per_day", precision: 3, scale: 1
+    t.string "orientation"
+    t.string "city"
+    t.float "latitude"
+    t.float "longitude"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_spaces_on_user_id"
+  end
+
   create_table "tasks", force: :cascade do |t|
     t.bigint "plan_id", null: false
-    t.bigint "planting_id", null: false
+    t.bigint "planting_id"
     t.string "title"
-    t.string "description"
+    t.text "description"
     t.string "tools_required"
-    t.string "kind"
+    t.string "kind", default: "care"
     t.date "due_on"
     t.string "time_of_day"
-    t.string "priority"
+    t.string "priority", default: "normal"
     t.integer "duration_min"
-    t.string "status"
+    t.string "status", default: "pending"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["plan_id"], name: "index_tasks_on_plan_id"
@@ -124,28 +126,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_144331) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "first_name"
-    t.string "city"
-    t.float "latitude"
-    t.float "longitude"
-    t.string "space_kind"
-    t.integer "space_area_m2"
-    t.integer "sun_hours_per_day"
-    t.string "orientation"
-    t.string "food_preferences"
+    t.text "food_preferences"
     t.integer "weekly_minutes"
     t.string "care_style"
+    t.integer "household_adults"
+    t.integer "household_kids"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
-  add_foreign_key "chats", "plantings"
-  add_foreign_key "chats", "users"
   add_foreign_key "guide_steps", "tasks"
   add_foreign_key "harvests", "plantings"
-  add_foreign_key "messages", "chats"
-  add_foreign_key "plans", "users"
+  add_foreign_key "plans", "spaces"
   add_foreign_key "plantings", "crops"
   add_foreign_key "plantings", "plans"
+  add_foreign_key "spaces", "users"
   add_foreign_key "tasks", "plans"
   add_foreign_key "tasks", "plantings"
 end
