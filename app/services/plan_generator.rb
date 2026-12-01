@@ -4,9 +4,9 @@
 #   plan = PlanGenerator.new(space).call
 #   plan.persisted? # => true, or false with plan.errors explaining why
 #
-# This version uses simple rules. The AI version (ruby_llm) will replace how
-# crops and tasks are chosen, but must keep the same interface: take a space,
-# return a Plan.
+# Simple rules decide which crops *can* grow (enough sun, sowing season).
+# The AI (AiCropPicker) then chooses which of those suit the gardener best and
+# writes a summary. Without an AI answer, the simple rules choose instead.
 class PlanGenerator
   MAX_CROPS = 3
   WATERING_DAYS = [2, 4, 6].freeze # days after sowing
@@ -18,17 +18,30 @@ class PlanGenerator
 
   def call
     plan = Plan.new(space: @space, title: plan_title, starts_on: @today)
-    crops = suitable_crops
+    candidates = suitable_crops
 
-    if crops.empty?
+    if candidates.empty?
       plan.errors.add(:base, "No crops fit this space right now. Try again next month!")
     else
-      save_plan_with_crops(plan, crops)
+      choice = choose_crops(candidates)
+      plan.summary = choice[:summary]
+      save_plan_with_crops(plan, choice[:crops])
     end
     plan
   end
 
   private
+
+  # => { crops: [...], summary: "..." }
+  def choose_crops(candidates)
+    AiCropPicker.new(@space, candidates, today: @today).call || rule_based_choice(candidates)
+  end
+
+  def rule_based_choice(candidates)
+    crops = candidates.first(MAX_CROPS)
+    names = crops.map(&:name).sort.to_sentence
+    { crops: crops, summary: "A starter plan with #{names}, picked for your sun and the season." }
+  end
 
   # All or nothing: if any planting or task fails, no half-made plan is saved
   def save_plan_with_crops(plan, crops)
@@ -44,10 +57,10 @@ class PlanGenerator
     "#{@space.name} – #{@today.strftime('%B %Y')}"
   end
 
-  # Crops with enough sun and in their sowing season, favourites first
+  # All crops with enough sun and in their sowing season, favourites first
   def suitable_crops
     crops = Crop.all.select { |crop| enough_sun?(crop) && sowing_season?(crop) }
-    crops.sort_by { |crop| [liked?(crop) ? 0 : 1, crop.name] }.first(MAX_CROPS)
+    crops.sort_by { |crop| [liked?(crop) ? 0 : 1, crop.name] }
   end
 
   def enough_sun?(crop)

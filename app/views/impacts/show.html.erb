@@ -2,8 +2,8 @@
 
 <%= render "components/hero", subtitle: "Impact", location: (space_location(@space) if @space), short: true do %>
   <% if @plan %>
-    <%= render "components/ring", value: grams_as_kg(@plan.estimated_harvest_g), label: "harvest a year" %>
-    <%= render "components/hero_caption", text: "#{grams_as_kg(@report[:harvested_g])} picked so far" %>
+    <%= render "components/ring", value: grams_as_kg(@expected[:harvest_g]), label: "harvest a year" %>
+    <%= render "components/hero_caption", text: "#{grams_as_kg(@actual[:harvest_g])} picked so far" %>
   <% end %>
 <% end %>
 
@@ -15,15 +15,18 @@
         Real harvest, food miles averted, and budget saved from your
         <strong><%= space_summary(@space) %></strong>.
       </p>
-      <span><%= sm_pill "Yearly estimate for #{@plan.title}", variant: :warn %></span>
+      <span><%= sm_pill "#{progress_percent(@actual[:harvest_g], @expected[:harvest_g])}% of #{grams_as_kg(@expected[:harvest_g])} expected", variant: :warn %></span>
     <% end %>
   </div>
 
   <% if @plan %>
     <div class="sm-stat-grid">
-      <%= render "components/stat", value: grams_as_kg(@plan.estimated_co2_saved_g), label: "CO₂ saved", sub: "Zero freight & logistics" %>
-      <%= render "components/stat", value: cents_as_euros(@plan.estimated_money_saved_cents), label: "saved on groceries", sub: "Bio-grade fresh herbs" %>
-      <%= render "components/stat", value: "#{@plan.estimated_veg_share_percent.to_i}%", label: "of your veg needs", sub: "Household self-reliance" %>
+      <%= render "components/stat", value: grams_as_kg(@actual[:co2_saved_g]), label: "CO₂ saved",
+                 sub: "of #{grams_as_kg(@expected[:co2_saved_g])} expected" %>
+      <%= render "components/stat", value: cents_as_euros(@actual[:money_saved_cents]), label: "saved on groceries",
+                 sub: "of #{cents_as_euros(@expected[:money_saved_cents])} expected" %>
+      <%= render "components/stat", value: grams_as_kg(@actual[:plastic_saved_g]), label: "plastic avoided",
+                 sub: "of #{grams_as_kg(@expected[:plastic_saved_g])} expected" %>
     </div>
 
     <div class="sm-row">
@@ -45,19 +48,18 @@
           <%= sm_pill "#{'+' if @report[:week_change_percent].positive?}#{@report[:week_change_percent]}% vs last wk", variant: :pop %>
         <% end %>
       </div>
-      <%= render "components/bar_chart",
-                 bars: @report[:weekly_bars].map { |bar| chart_bar(bar) } %>
+      <%= render "components/bar_chart", bars: @report[:weekly_bars].map { |bar| chart_bar(bar) } %>
     <% end %>
 
     <%= render "components/section_header", title: "Recent Basket Pickings" %>
-    <% @report[:recent_harvests].each do |harvest| %>
+    <% @recent_harvests.each do |harvest| %>
       <%= render "components/list_row",
                  title: planting_name(harvest.planting),
-                 tag: harvest.planting.crop.category&.humanize,
-                 meta: relative_day(harvest.harvested_on),
+                 tag: "+#{cents_as_euros(harvest.money_saved_cents)}",
+                 meta: [relative_day(harvest.harvested_on), harvest.note].compact_blank.join(" · "),
                  value: grams_short(harvest.weight_g) %>
     <% end %>
-    <% if @report[:recent_harvests].empty? %>
+    <% if @recent_harvests.empty? %>
       <%= render "components/card" do %>
         <p class="sm-text-sm sm-muted sm-flush">No harvests yet. Log your first one when you pick something.</p>
       <% end %>

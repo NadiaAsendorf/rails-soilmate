@@ -1,20 +1,19 @@
-# Log a harvest on one of the user's plantings.
 class HarvestsController < ApplicationController
   before_action :set_plantings
 
   def new
-    @harvest = Harvest.new(harvested_on: Date.today, planting_id: params[:planting_id])
+    # planting_id is set when coming from a crop card ("Log a harvest")
+    @harvest = Harvest.new(planting_id: params[:planting_id], harvested_on: Date.today)
     authorize @harvest
   end
 
   def create
     @harvest = Harvest.new(harvest_params)
-    # Only allow the user's own plantings
-    @harvest.planting = @plantings.find_by(id: harvest_params[:planting_id])
     authorize @harvest
 
     if @harvest.save
-      redirect_to impact_path, notice: "Harvest logged. Nice work!"
+      crop_name = @harvest.planting.crop.name.downcase
+      redirect_to impact_path, notice: "Logged #{@harvest.weight_g} g of #{crop_name}."
     else
       render :new, status: :unprocessable_entity
     end
@@ -22,12 +21,12 @@ class HarvestsController < ApplicationController
 
   private
 
+  # The crops the user can choose from: plantings in their active plans
   def set_plantings
-    @plantings = Planting.joins(plan: :space).where(spaces: { user_id: current_user.id })
-                         .includes(:crop).order(:planted_on)
+    @plantings = Planting.where(plan: policy_scope(Plan).active).includes(:crop, :plan)
   end
 
   def harvest_params
-    params.require(:harvest).permit(:planting_id, :harvested_on, :weight_g, :note)
+    params.require(:harvest).permit(:planting_id, :weight_g, :harvested_on, :note)
   end
 end

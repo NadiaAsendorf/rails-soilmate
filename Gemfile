@@ -78,3 +78,5 @@ group :test do
   # One-line matchers for validations and associations in model specs
   gem "shoulda-matchers"
 end
+
+gem "ruby_llm", ">= 2.2"

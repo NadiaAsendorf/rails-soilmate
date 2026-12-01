@@ -1,10 +1,17 @@
-# Impact screen: expected yearly impact (stored on the plan) and actual harvests.
 class ImpactsController < ApplicationController
   def show
+    authorize :impact
+
+    plans = policy_scope(Plan).active
+    impact = ImpactCalculator.new(plans).call
+    @actual = impact[:actual]
+    @expected = impact[:expected]
+    @recent_harvests = Harvest.for_plans(plans).includes(planting: :crop)
+                              .order(harvested_on: :desc, created_at: :desc).limit(5)
+
+    # For the Forest Glass hero, sheet copy and weekly chart (current space's active plan)
     @space = current_space
     @plan = current_plan
-    # Without a plan there is nothing to show yet except a link to make one
-    @plan ? authorize(@plan) : skip_authorization
     @report = ImpactReport.new(@plan).call if @plan
   end
 end
