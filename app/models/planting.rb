@@ -3,5 +3,9 @@ class Planting < ApplicationRecord
   belongs_to :crop
   has_many :tasks, dependent: :destroy
   has_many :harvests, dependent: :destroy
-  has_many :chats, dependent: :destroy
+
+  enum :stage, { seedling: "seedling", growing: "growing", fruiting: "fruiting", done: "done" },
+       default: "seedling", validate: true
+
+  validates :area_m2, numericality: { greater_than: 0 }, allow_nil: true
 end
