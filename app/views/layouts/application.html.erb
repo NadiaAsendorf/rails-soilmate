@@ -27,5 +27,8 @@
 <%= render "shared/flashes" %>
 
     <%= yield %>
+
+    <%# Floating AI chat button; hidden on chat pages, where you are already chatting %>
+    <%= render "shared/ask_soilmate" if user_signed_in? && controller_name != "chats" %>
   </body>
 </html>

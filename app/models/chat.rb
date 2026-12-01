@@ -18,6 +18,16 @@ class Chat < ApplicationRecord
     planting ? "About your #{planting.crop.name.downcase}" : "Ask Soilmate"
   end
 
+  # The chat to open when the gardener asks a question (not saved yet if new):
+  # - about a planting: its existing chat, so there is one chat per planting
+  # - general: an unused general chat if there is one, so empty chats don't pile up
+  def self.find_or_start(user:, planting:)
+    chats = user.chats.question.where(planting: planting)
+    chats = chats.where.missing(:messages) if planting.nil?
+
+    chats.first || chats.build(title: title_for(planting))
+  end
+
   def latest_proposal_message
     messages.where.not(proposal: nil).last
   end

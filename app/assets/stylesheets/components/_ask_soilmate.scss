@@ -1,0 +1,11 @@
+// Floating "Ask Soilmate" button, always in the bottom right corner
+.ask-soilmate {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1030; // above page content, like Bootstrap's fixed navbar
+}
+
+.ask-soilmate-button {
+  padding: 12px 20px;
+}

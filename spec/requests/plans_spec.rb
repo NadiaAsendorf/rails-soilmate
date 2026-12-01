@@ -33,6 +33,46 @@ RSpec.describe "Plans", type: :request do
       end
     end
 
+    describe "GET /plans (actions on each plan)" do
+      it "offers to create a new plan, and to edit or delete each plan" do
+        plan
+
+        get plans_path
+
+        expect(response.body).to include("New plan", new_plan_path)
+        expect(response.body).to include(edit_plan_path(plan), "Delete")
+      end
+    end
+
+    describe "GET /plans/new (choose a space)" do
+      it "goes straight to planning when I have one space" do
+        space
+
+        get new_plan_path
+
+        expect(response).to redirect_to(new_space_plan_path(space))
+      end
+
+      it "lets me choose when I have several spaces" do
+        space
+        garden = create(:space, user: user, name: "Allotment", kind: "garden")
+        create(:space, name: "Not my terrace")
+
+        get new_plan_path
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include(new_space_plan_path(space), new_space_plan_path(garden))
+        expect(response.body).not_to include("Not my terrace")
+      end
+
+      it "explains that a space is needed first" do
+        get new_plan_path
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("add a growing space first")
+      end
+    end
+
     describe "GET /spaces/:space_id/plans/new" do
       it "shows the page to generate a plan for my space" do
         get new_space_plan_path(space)

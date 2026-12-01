@@ -30,6 +30,38 @@ RSpec.describe Chat, type: :model do
     expect(chat.errors[:space]).to include("can't be blank")
   end
 
+  describe ".find_or_start" do
+    let(:user) { create(:user) }
+    let(:planting) { create(:planting, crop: create(:crop, name: "Basil")) }
+
+    it "starts a general chat" do
+      chat = Chat.find_or_start(user: user, planting: nil)
+
+      expect(chat).to have_attributes(user: user, title: "Ask Soilmate", planting: nil, kind: "question")
+      expect(chat).to be_new_record
+    end
+
+    it "reopens a general chat that has no messages yet, instead of piling up empty ones" do
+      empty = create(:chat, user: user, title: "Ask Soilmate")
+
+      expect(Chat.find_or_start(user: user, planting: nil)).to eq(empty)
+    end
+
+    it "does not reopen a general chat that already has messages" do
+      used = create(:chat, user: user, title: "Ask Soilmate")
+      create(:message, chat: used)
+
+      expect(Chat.find_or_start(user: user, planting: nil)).to be_new_record
+    end
+
+    it "reopens the chat about the same planting" do
+      existing = create(:chat, user: user, planting: planting, title: "About your basil")
+      create(:message, chat: existing)
+
+      expect(Chat.find_or_start(user: user, planting: planting)).to eq(existing)
+    end
+  end
+
   describe "#latest_proposal_message" do
     it "returns the most recent message with a plan proposal" do
       chat = create(:chat)

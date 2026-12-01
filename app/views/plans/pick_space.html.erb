@@ -1,0 +1,17 @@
+<div class="container py-4" style="max-width: 640px;">
+  <h1 class="h3 mb-3">New plan</h1>
+
+  <% if @spaces.any? %>
+    <p class="text-muted">Which space do you want to plan?</p>
+    <div class="list-group">
+      <% @spaces.each do |space| %>
+        <%= link_to new_space_plan_path(space), class: "list-group-item list-group-item-action" do %>
+          <strong><%= space.name %></strong>
+          <span class="text-muted">· <%= space.kind.humanize %> in <%= space.city %></span>
+        <% end %>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="text-muted">To make a plan, add a growing space first (your balcony, terrace or garden).</p>
+  <% end %>
+</div>

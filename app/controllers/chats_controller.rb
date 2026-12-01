@@ -9,12 +9,10 @@ class ChatsController < ApplicationController
     @messages = @chat.messages
   end
 
-  # A general chat (✨ button), or a chat about one planting ("Ask Soilmate" on a crop).
-  # There is one chat per planting, so asking again reopens it.
+  # A general chat (floating ✨ button), or a chat about one planting ("Ask Soilmate about…")
   def create
     planting = Planting.find_by(id: params[:planting_id])
-    @chat = planting ? current_user.chats.find_or_initialize_by(planting: planting) : current_user.chats.build
-    @chat.title ||= Chat.title_for(planting)
+    @chat = Chat.find_or_start(user: current_user, planting: planting)
     authorize @chat
 
     @chat.save!

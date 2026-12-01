@@ -17,6 +17,12 @@ RSpec.describe PlanPolicy, type: :policy do
     end
   end
 
+  permissions :pick_space? do
+    it "lets any logged-in user choose which of their spaces to plan" do
+      expect(subject).to permit(owner, Plan)
+    end
+  end
+
   describe "Scope" do
     it "only returns plans from the user's own spaces" do
       own_plan = plan

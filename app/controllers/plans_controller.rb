@@ -11,6 +11,14 @@ class PlansController < ApplicationController
     @upcoming_tasks = @plan.tasks.pending.where(due_on: Date.today..).order(:due_on).limit(10)
   end
 
+  # "New plan" button: with one space go straight to it, otherwise choose a space
+  def pick_space
+    authorize Plan, :pick_space?
+    @spaces = current_user.spaces.order(:name)
+
+    redirect_to new_space_plan_path(@spaces.first) if @spaces.one?
+  end
+
   def new
     @plan = Plan.new(space: @space)
     authorize @plan
