@@ -106,6 +106,40 @@ RSpec.describe PlanGenerator do
     end
   end
 
+  describe "with the AI" do
+    let(:ai_picker) { instance_double(AiCropPicker) }
+
+    before { allow(AiCropPicker).to receive(:new).and_return(ai_picker) }
+
+    it "plants the crops the AI chose and keeps its summary" do
+      allow(ai_picker).to receive(:call).and_return(crops: [lettuce], summary: "Lettuce is quick and easy.")
+
+      plan = generate
+
+      expect(plan.plantings.map(&:crop)).to eq([lettuce])
+      expect(plan.plantings.first.area_m2).to eq(6)
+      expect(plan.summary).to eq("Lettuce is quick and easy.")
+    end
+
+    it "only lets the AI choose from crops that fit the space and the season" do
+      create(:crop, name: "Pepper", sun_hours_min: 8, sow_from_month: 3, sow_to_month: 5)
+      allow(ai_picker).to receive(:call).and_return(nil)
+
+      generate
+
+      expect(AiCropPicker).to have_received(:new).with(space, contain_exactly(tomato, lettuce), today: april)
+    end
+
+    it "falls back to the simple rules when the AI has no answer" do
+      allow(ai_picker).to receive(:call).and_return(nil)
+
+      plan = generate
+
+      expect(plan.plantings.map(&:crop)).to contain_exactly(tomato, lettuce)
+      expect(plan.summary).to eq("A starter plan with Lettuce and Tomato, picked for your sun and the season.")
+    end
+  end
+
   describe "when no crop fits" do
     let(:space) { create(:space, user: user, sun_hours_per_day: 1) }
 
