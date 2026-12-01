@@ -1,0 +1,60 @@
+require "rails_helper"
+
+RSpec.describe ChatInstructions do
+  let(:today) { Date.new(2027, 4, 10) }
+  let(:user) { create(:user, first_name: "Elena") }
+  let(:space) { create(:space, user: user, name: "Berlin Balcony") }
+  let(:plan) { create(:plan, space: space, title: "Spring Cycle") }
+  let(:basil) { create(:planting, plan: plan, crop: create(:crop, name: "Basil"), planted_on: Date.new(2027, 3, 1)) }
+
+  def instructions_for(chat)
+    described_class.new(chat, today: today).to_s
+  end
+
+  it "explains who Soilmate is and how to answer" do
+    text = instructions_for(create(:chat, user: user))
+
+    expect(text).to include("You are Soilmate")
+    expect(text).to include("beginner")
+  end
+
+  it "asks for plain text, because the chat page does not render Markdown" do
+    expect(instructions_for(create(:chat, user: user))).to include("without Markdown")
+  end
+
+  it "describes the gardener and their space" do
+    space
+    text = instructions_for(create(:chat, user: user))
+
+    expect(text).to include("Elena", "Berlin Balcony")
+  end
+
+  it "lists what is growing in the active plan" do
+    basil
+    text = instructions_for(create(:chat, user: user))
+
+    expect(text).to include('Active plan "Spring Cycle"', "Basil (seedling, planted on 1 March 2027)")
+  end
+
+  it "lists today's tasks" do
+    create(:task, plan: plan, planting: basil, title: "Water the basil", due_on: today)
+    create(:task, plan: plan, title: "Next week's job", due_on: today + 7)
+
+    text = instructions_for(create(:chat, user: user))
+
+    expect(text).to include("Water the basil (pending)")
+    expect(text).not_to include("Next week's job")
+  end
+
+  it "focuses on the planting when the chat is about one" do
+    text = instructions_for(create(:chat, user: user, planting: basil))
+
+    expect(text).to include("This conversation is about their Basil")
+  end
+
+  it "still works for a gardener without a space" do
+    text = instructions_for(create(:chat, user: user))
+
+    expect(text).to include("has not described their growing space yet")
+  end
+end

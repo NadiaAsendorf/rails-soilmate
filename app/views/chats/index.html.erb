@@ -1,0 +1,31 @@
+<% content_for :title, "My chats · Soilmate" %>
+
+<main class="sm-page sm-page--under-topbar">
+  <%= render "components/topbar", subtitle: "Ask Soilmate", location: nil %>
+
+  <%= render "components/screen_header", title: "My chats", subtitle: "Questions and plans with Soilmate" do %>
+    <%= button_to chats_path, class: "sm-btn sm-btn--pop" do %>
+      <%= sm_icon :sparkles %>New question
+    <% end %>
+  <% end %>
+
+  <% if @chats.any? %>
+    <%= render "components/card" do %>
+      <% @chats.each do |chat| %>
+        <%= link_to chat_path(chat), class: "sm-chat-link" do %>
+          <span class="sm-chat-link__title"><%= chat.title %></span>
+          <span class="sm-row">
+            <% if chat.planning? %>
+              <%= sm_pill (chat.plan ? "Plan approved" : "Planning"), variant: (chat.plan ? :solid : :pop), size: :sm %>
+            <% end %>
+            <span class="sm-text-sm sm-muted"><%= time_ago_in_words(chat.updated_at) %> ago</span>
+          </span>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <%= render "components/card" do %>
+      <p class="sm-text-sm sm-muted sm-flush">No conversations yet. Ask Soilmate your first question!</p>
+    <% end %>
+  <% end %>
+</main>

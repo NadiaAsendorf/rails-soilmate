@@ -1,0 +1,26 @@
+<% content_for :title, "#{@chat.title} · Soilmate" %>
+
+<% subtitle = if @chat.planting
+                "#{planting_name(@chat.planting)} in #{@chat.planting.plan.title} · #{@chat.planting.stage.humanize}"
+              elsif @chat.planning?
+                "Shape your plan with Soilmate, then approve the one you like"
+              end %>
+
+<main class="sm-page sm-page--under-topbar">
+  <%= render "components/topbar", subtitle: (@chat.planning? ? "Plan with Soilmate" : "Ask Soilmate"), location: nil %>
+
+  <%= link_to "← My chats", chats_path, class: "sm-section-head__link" %>
+  <%= render "components/screen_header", title: @chat.title, subtitle: subtitle %>
+
+  <div id="messages" class="sm-chat">
+    <% if @messages.empty? %>
+      <div class="sm-bubble sm-bubble--ai">
+        <span class="sm-bubble__who"><%= sm_icon :sparkles, size: 14 %>Soilmate</span>
+        Hi, I'm Soilmate! Ask me anything about your plants. I know your space and what you're growing.
+      </div>
+    <% end %>
+    <%= render @messages %>
+  </div>
+
+  <%= render "messages/form", chat: @chat %>
+</main>

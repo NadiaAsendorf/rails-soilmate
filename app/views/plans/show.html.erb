@@ -1,60 +1,65 @@
-<div class="container py-4">
-  <div class="d-flex justify-content-between align-items-start mb-3">
-    <div>
-      <h1 class="h3 mb-1"><%= @plan.title %></h1>
-      <p class="text-muted mb-0"><%= @plan.space.name %> · <%= @plan.status.humanize %></p>
+<% content_for :title, "#{@plan.title} · Soilmate" %>
+
+<%= render "components/hero", subtitle: "My plan", location: space_location(@plan.space), short: true do %>
+  <%= render "components/ring", position: :left, size: :md, overline: "Expected harvest",
+             value: grams_as_kg(@plan.estimated_harvest_g), label: "a year" %>
+  <%= render "components/ring", position: :right, size: :sm, overline: "Crops",
+             value: @plantings.size, label: "planted" %>
+<% end %>
+
+<%= render "components/sheet" do %>
+  <%= render "components/screen_header", title: @plan.title, subtitle: @plan.space.name,
+             badge: @plan.status.humanize, badge_variant: (@plan.active? ? :pop : nil) %>
+
+  <div class="sm-split">
+  <div class="sm-split__side">
+    <% if @plan.summary.present? %><p class="sm-lead"><%= @plan.summary %></p><% end %>
+
+    <div class="sm-stat-grid">
+      <%= render "components/stat", value: grams_as_kg(@plan.estimated_co2_saved_g), label: "CO₂ saved", sub: "a year" %>
+      <%= render "components/stat", value: cents_as_euros(@plan.estimated_money_saved_cents), label: "saved", sub: "on groceries" %>
+      <%= render "components/stat", value: "#{@plan.estimated_veg_share_percent.to_i}%", label: "of your veg", sub: "needs" %>
     </div>
-    <div class="d-flex gap-2">
-      <%= link_to "Edit", edit_plan_path(@plan), class: "btn btn-outline-secondary btn-sm" %>
-      <%= button_to "Delete", plan_path(@plan), method: :delete, class: "btn btn-outline-danger btn-sm",
+
+    <div class="sm-row">
+      <%= link_to "Edit", edit_plan_path(@plan), class: "sm-btn sm-btn--soft" %>
+      <%= button_to "Delete", plan_path(@plan), method: :delete, class: "sm-btn sm-btn--soft",
                     form: { data: { turbo_confirm: "Delete this plan and all its tasks?" } } %>
     </div>
   </div>
 
-  <% if @plan.summary.present? %>
-    <p><%= @plan.summary %></p>
-  <% end %>
-
-  <h2 class="h5 mt-4">Expected impact per year</h2>
-  <div class="row g-3">
-    <div class="col-6 col-md-3">
-      <div class="card card-body"><strong><%= grams_as_kg(@plan.estimated_harvest_g) %></strong>harvest</div>
-    </div>
-    <div class="col-6 col-md-3">
-      <div class="card card-body"><strong><%= grams_as_kg(@plan.estimated_co2_saved_g) %></strong>CO₂ saved</div>
-    </div>
-    <div class="col-6 col-md-3">
-      <div class="card card-body"><strong><%= cents_as_euros(@plan.estimated_money_saved_cents) %></strong>saved on groceries</div>
-    </div>
-    <div class="col-6 col-md-3">
-      <div class="card card-body"><strong><%= @plan.estimated_veg_share_percent.to_i %>%</strong>of your veg needs</div>
-    </div>
-  </div>
-
-  <h2 class="h5 mt-4">Crops</h2>
-  <ul class="list-group">
+  <div class="sm-split__main">
+    <%= render "components/section_header", title: "Crops", subtitle: pluralize(@plantings.size, "planting") %>
     <% @plantings.each do |planting| %>
-      <li class="list-group-item d-flex justify-content-between">
-        <span><%= planting.crop.name %> <span class="text-muted">· <%= planting.stage.humanize %></span></span>
-        <span>
-          <span class="text-muted">first harvest around <%= l(planting.expected_harvest_on, format: :short) if planting.expected_harvest_on %></span>
-          <%= link_to "Log harvest", new_harvest_path(planting_id: planting.id), class: "btn btn-sm btn-outline-success ms-2" %>
+      <%= render "components/card", title: planting_name(planting), icon: :sprout, aside: planting.stage.humanize do %>
+        <span class="sm-text-sm sm-muted">
+          <%= square_metres(planting.area_m2) if planting.area_m2 %>
+          <% if planting.expected_harvest_on %>· first harvest around <%= l(planting.expected_harvest_on, format: "%-d %b") %><% end %>
         </span>
-      </li>
-    <% end %>
-  </ul>
-
-  <h2 class="h5 mt-4">Upcoming tasks</h2>
-  <% if @upcoming_tasks.any? %>
-    <ul class="list-group">
-      <% @upcoming_tasks.each do |task| %>
-        <li class="list-group-item d-flex justify-content-between">
-          <span><%= task.title %></span>
-          <span class="text-muted"><%= l(task.due_on, format: :short) %></span>
-        </li>
+        <div class="sm-row">
+          <%= link_to "Log harvest", new_harvest_path(planting_id: planting.id), class: "sm-btn sm-btn--soft" %>
+          <%= button_to chats_path, params: { planting_id: planting.id }, class: "sm-btn sm-btn--pop",
+                                    aria: { label: "Ask Soilmate about #{planting.crop.name}" } do %>
+            <%= sm_icon :sparkles %>Ask
+          <% end %>
+        </div>
       <% end %>
-    </ul>
-  <% else %>
-    <p class="text-muted">No upcoming tasks.</p>
-  <% end %>
-</div>
+    <% end %>
+
+    <%= render "components/section_header", title: "Upcoming tasks",
+               link_text: "Today's plan", link_path: today_path %>
+    <%= render "components/card" do %>
+      <% if @upcoming_tasks.any? %>
+        <% @upcoming_tasks.each do |task| %>
+          <%= link_to task_path(task), class: "sm-chat-link" do %>
+            <span class="sm-chat-link__title"><%= task.title %></span>
+            <span class="sm-text-sm sm-muted"><%= relative_day(task.due_on) %></span>
+          <% end %>
+        <% end %>
+      <% else %>
+        <p class="sm-text-sm sm-muted sm-flush">No upcoming tasks.</p>
+      <% end %>
+    <% end %>
+  </div>
+  </div>
+<% end %>

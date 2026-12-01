@@ -3,6 +3,7 @@ class Planting < ApplicationRecord
   belongs_to :crop
   has_many :tasks, dependent: :destroy
   has_many :harvests, dependent: :destroy
+  has_many :chats, dependent: :nullify # keep the conversation if the crop is removed
 
   enum :stage, { seedling: "seedling", growing: "growing", fruiting: "fruiting",
                  harvesting: "harvesting", done: "done" },

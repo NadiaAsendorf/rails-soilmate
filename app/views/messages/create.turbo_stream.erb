@@ -1,0 +1,6 @@
+<%# Add the question and Soilmate's answer to the conversation, then clear the form %>
+<%= turbo_stream.append "messages" do %>
+  <%= render @question %>
+  <%= render @answer %>
+<% end %>
+<%= turbo_stream.replace "message_form", partial: "messages/form", locals: { chat: @chat } %>

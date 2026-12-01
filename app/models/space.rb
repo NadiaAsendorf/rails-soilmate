@@ -1,6 +1,7 @@
 class Space < ApplicationRecord
   belongs_to :user
   has_many :plans, dependent: :destroy
+  has_many :chats, dependent: :destroy # planning chats for this space
 
   enum :kind, { balcony: "balcony", terrace: "terrace", garden: "garden" }, validate: true
   enum :orientation, { north: "north", east: "east", south: "south", west: "west" },

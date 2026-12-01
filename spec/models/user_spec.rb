@@ -8,6 +8,7 @@ RSpec.describe User, type: :model do
   describe "associations" do
     it { should have_many(:spaces).dependent(:destroy) }
     it { should have_many(:plans).through(:spaces) }
+    it { should have_many(:chats).dependent(:destroy) }
   end
 
   describe "enums" do

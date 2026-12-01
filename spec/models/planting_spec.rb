@@ -10,6 +10,7 @@ RSpec.describe Planting, type: :model do
     it { should belong_to(:crop) }
     it { should have_many(:tasks).dependent(:destroy) }
     it { should have_many(:harvests).dependent(:destroy) }
+    it { should have_many(:chats).dependent(:nullify) }
   end
 
   describe "enums" do

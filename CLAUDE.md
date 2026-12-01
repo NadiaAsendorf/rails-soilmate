@@ -45,7 +45,10 @@ CI also runs `RAILS_ENV=test bin/rails db:seed:replant`, so `db/seeds.rb` must b
 - **Auth is on by default**: `ApplicationController` has `before_action :authenticate_user!`. Public pages must `skip_before_action :authenticate_user!` (see `PagesController`).
 - **Authorization with Pundit**: every controller action must call `authorize record` (index actions use `policy_scope(Model)` instead); `verify_authorized` / `verify_policy_scoped` raise if you forget. Devise and `pages` controllers are skipped. One policy per model in `app/policies/`, ownership checked through the space (`record.space.user == user`). Unauthorized requests redirect to root with an alert. Each policy gets a spec in `spec/policies/` using `permissions :show? do ... end`.
 - **Routes for all MVP features are already defined** in `config/routes.rb` (some controllers don't exist yet). Plans are created under a space (`/spaces/:space_id/plans/new`); everything else about a plan is shallow (`/plans/:id`).
-- **Plan generation goes through `PlanGenerator.new(space).call`**, which returns a `Plan` (saved, or unsaved with `errors`). Rules pick the crops that *can* grow (sun, sowing season); `AiCropPicker` lets the AI choose among those and write the summary, and returns `nil` on any problem so the rules choose instead. Plan creation must always work without AI.
+- **Two ways to create a plan, sharing the same building blocks**: `CropFinder` (which crops *can* grow: sun, sowing season) and `PlanBuilder` (saves plan + plantings + first-week tasks + `PlanEstimates`).
+  - *Plan with Soilmate* (main path): `POST /spaces/:id/planning_chats` creates a `planning` chat; `PlanProposer.new(chat).call(text)` proposes or refines a plan and stores it as JSON in `messages.proposal` (`{ "title", "summary", "crops" => [{ "crop_id", "name", "area_m2" }] }`). Only candidate crops are kept; areas that don't fit the space are split evenly; without AI it proposes a rule-based plan. `POST /messages/:id/approval` → `ProposalApproval` builds the plan from that exact proposal and sets `chat.plan`.
+  - *Quick plan*: `PlanGenerator.new(space).call` (one click; `AiCropPicker` or rules).
+  - Plan creation must always work without AI.
 - **AI (ruby_llm, OpenAI)**: configured in `config/initializers/ruby_llm.rb` from `OPENAI_API_KEY` (and optional `AI_MODEL`) in `.env`. Describe the user with `SoilmateContext.new(space).to_prompt` in every prompt. Ask for structured answers with `with_schema(...)` and read `response.parsed`; only accept values that match our own records (e.g. seeded crop names). Rescue `RubyLLM::Error`, `RubyLLM::ConfigurationError`, `RubyLLM::ModelNotFoundError` and `JSON::ParserError` and fall back gracefully. Specs never call the real AI: `spec/support/ai.rb` makes `RubyLLM.chat` raise; AI specs stub it with a fake chat (see `spec/services/ai_crop_picker_spec.rb`). Impact estimates are always calculated by `PlanEstimates.new(plan).call`, whoever picked the crops. Format grams/cents in views with `grams_as_kg` / `cents_as_euros` (`ImpactHelper`).
 - **Never edit migrations already merged to main** — teammates have run them. Add a new migration instead.
 - **Fixed-value columns are string-backed enums with validation**, e.g. `enum :status, { pending: "pending", done: "done" }, default: "pending", validate: true`. The DB column stays a readable string. Use `validate: { allow_nil: true }` for optional ones. `Crop.category` uses an inclusion check against `Crop::CATEGORIES` instead, since crops are seeded.
@@ -58,7 +61,12 @@ User ──< Space ──< Plan ──< Planting >── Crop (seeded catalog)
                      │         │
                      └──< Task ┘ (planting optional)     Planting ──< Harvest
                            └──< GuideStep (ordered by position)
+User ──< Chat ──< Message (role: user / assistant; proposal JSON in planning chats)
+           ├── kind: question (planting optional) or planning (space required)
+           └── plan (set when a planning proposal is approved)
 ```
+
+- **Chat** is our own simple model (not ruby_llm's `acts_as_chat`, whose generator adds ~9 tables we don't need). `ChatReply.new(chat).call(text)` saves the question, replays the history with `add_message`, asks the AI with `ChatInstructions` as system prompt, and saves the answer; on any AI problem it returns an unsaved apology. Answers are plain text (no Markdown) and appended with Turbo Streams (`messages/create.turbo_stream.erb`). One chat per planting: asking about the same crop reopens it. In planning chats `MessagesController` answers with `PlanProposer` instead of `ChatReply`.
 
 - **User** holds personal AI context (food preferences, weekly minutes, care style, household size). **Space** holds the physical context (kind, area, sun, orientation, city + lat/lng for weather). A user can have several spaces; `user.plans` goes `through: :spaces`, and a plan's user is `plan.space.user` (plans have no `user_id`).
 - **Crop** is shared reference data seeded once (sowing months, temp thresholds, yield/m², price, CO₂ and plastic factors). **Planting** is one user's instance of a crop within a plan. Don't merge them.
@@ -67,9 +75,8 @@ User ──< Space ──< Plan ──< Planting >── Crop (seeded catalog)
 
 ## In progress / planned (not yet in the code)
 
-- **Chats and messages were intentionally removed** so they can be recreated by the `ruby_llm` generator (a teammate owns that setup). Don't hand-roll `Chat`/`Message` models.
-- AI chat: run `rails g ruby_llm:install` for chats/messages, add `user_id` and optional `planting_id` to chats, `ChatPolicy` (owner only), and use `SoilmateContext` as the system prompt. AI-written tasks and guide steps are also still to do (tasks are rule-based for now).
+- AI-written tasks and guide steps (tasks are rule-based for now). The chat answers synchronously in the request; a background job with streaming could come later.
 - Weather alerts: a recurring Solid Queue job calling Open-Meteo per space lat/lng and creating `weather_alert` tasks via plain-Ruby threshold rules against `crops.min_temp_c` / `max_temp_c`.
-- Controllers not built yet: chats/messages, profiles#edit, and spaces index/edit/update/destroy. Built for the three tab-bar screens: `today#show` (signed-in root), `spaces#show/new/create`, `tasks#show/update`, `harvests#new/create`, `impacts#show`, `profiles#update`. Screen numbers come from `TodayOverview`, `SpaceOverview` and `ImpactReport` in `app/services/`.
-- The dev-only `/styleguide` page is the live reference for the Forest Glass components.
+- Controllers not built yet: profiles#edit, and spaces index/edit/update/destroy. Built for the three tab-bar screens: `today#show` (signed-in root), `spaces#show/new/create`, `tasks#show/update`, `harvests#new/create`, `impacts#show`, `profiles#update`. Screen numbers come from `TodayOverview`, `SpaceOverview` and `ImpactReport` in `app/services/`.
+- The dev-only `/styleguide` page is the live reference for the Forest Glass components (see `docs/design-system.md`); all new screens use them.
 - Later user stories: a task calendar (reads existing `tasks.due_on`), a photo of a space for more precise AI advice (Active Storage on `Space`), and notifications for alerts (start from `weather_alert` tasks before adding a separate model).

@@ -15,8 +15,15 @@ Rails.application.routes.draw do
 
   # A plan is always created for one space, so new/create are nested
   resources :spaces do
-    resources :plans, only: [:new, :create]
+    resources :plans, only: [:new, :create]           # quick plan (one click)
+    resources :planning_chats, only: [:create]        # plan it together with Soilmate
   end
+  # Approve the plan Soilmate proposed in a planning chat message
+  resources :messages, only: [] do
+    resource :approval, only: [:create]
+  end
+  # "New plan" button: pick which space to plan (must come before resources :plans)
+  get "plans/new", to: "plans#pick_space", as: :new_plan
   resources :plans, only: [:index, :show, :edit, :update, :destroy]
 
   # Today screen ticks tasks done/skipped; show is the step-by-step guide

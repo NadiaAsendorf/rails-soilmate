@@ -10,6 +10,7 @@ RSpec.describe Plan, type: :model do
     it { should have_one(:user).through(:space) }
     it { should have_many(:plantings).dependent(:destroy) }
     it { should have_many(:tasks).dependent(:destroy) }
+    it { should have_many(:chats).dependent(:nullify) }
     it { should have_many(:harvests).through(:plantings) }
   end
 

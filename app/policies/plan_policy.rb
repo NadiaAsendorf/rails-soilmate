@@ -5,6 +5,11 @@ class PlanPolicy < ApplicationPolicy
     true
   end
 
+  # Choosing which of your own spaces to plan (the page only lists your spaces)
+  def pick_space?
+    user.present?
+  end
+
   def show?
     owner?
   end

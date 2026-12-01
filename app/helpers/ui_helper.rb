@@ -76,9 +76,8 @@ module UiHelper
     ]
   end
 
-  # The AI chat is being built with ruby_llm. Until ChatsController exists the
-  # button points nowhere, so it can't crash the page.
+  # Where the floating AI button sends its POST: start or reopen a general chat.
   def sm_ai_path
-    defined?(ChatsController) ? chats_path : "#"
+    chats_path
   end
 end

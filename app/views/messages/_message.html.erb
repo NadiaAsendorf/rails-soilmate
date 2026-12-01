@@ -1,0 +1,9 @@
+<%# One chat bubble: the gardener's on the right, Soilmate's on the left.
+    In planning chats Soilmate's bubble also shows its plan proposal. %>
+<div class="sm-bubble <%= message.user? ? 'sm-bubble--me' : 'sm-bubble--ai' %>">
+  <span class="sm-bubble__who">
+    <% if message.user? %>You<% else %><%= sm_icon :sparkles, size: 14 %>Soilmate<% end %>
+  </span>
+  <%= simple_format(message.content, {}, wrapper_tag: "div") %>
+  <%= render "messages/proposal", message: message if message.proposal? %>
+</div>

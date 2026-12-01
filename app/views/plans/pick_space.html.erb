@@ -1,0 +1,23 @@
+<% content_for :title, "New plan · Soilmate" %>
+
+<main class="sm-page sm-page--under-topbar">
+  <%= render "components/topbar", subtitle: "New plan", location: nil %>
+
+  <%= render "components/screen_header", title: "New plan", subtitle: "Which space do you want to plan?" %>
+
+  <% if @spaces.any? %>
+    <%= render "components/card" do %>
+      <% @spaces.each do |space| %>
+        <%= link_to new_space_plan_path(space), class: "sm-chat-link" do %>
+          <span class="sm-chat-link__title"><%= space.name %></span>
+          <span class="sm-text-sm sm-muted"><%= space_location(space) %></span>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <%= render "components/card", title: "No space yet", icon: :home do %>
+      <p class="sm-text-sm sm-muted sm-flush">To make a plan, add a growing space first (your balcony, terrace or garden).</p>
+      <%= link_to "Add a space", new_space_path, class: "sm-btn sm-btn--block" %>
+    <% end %>
+  <% end %>
+</main>
