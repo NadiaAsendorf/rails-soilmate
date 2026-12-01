@@ -1,0 +1,85 @@
+// Floating dark glass tab bar, fixed to the bottom of the app column.
+
+// Fixed bottom layer, centred on the app column. Holds the tab bar and the
+// AI button so both line up with the column on any screen width.
+.sm-dock {
+  position: fixed;
+  z-index: 20;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-width: var(--sm-app-max);
+  margin: 0 auto;
+  pointer-events: none; // only the controls inside take clicks
+}
+
+.sm-tabbar {
+  position: absolute; // inside .sm-dock
+  left: 24px;
+  right: 24px;
+  bottom: calc(18px + var(--sm-safe-bottom));
+  pointer-events: auto;
+  max-width: var(--sm-tabbar-max);
+  margin: 0 auto; // centres it when the column is wider than the bar
+  height: var(--sm-tabbar-h);
+  padding: 6px;
+  box-sizing: border-box;
+  border-radius: var(--sm-radius-pill);
+  background: var(--sm-nav-bg);
+  border: var(--sm-nav-border);
+  box-shadow: var(--sm-shadow-nav);
+  backdrop-filter: blur(12px) saturate(1.4);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.sm-tabbar__item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: var(--sm-radius-pill);
+  color: var(--sm-nav-text);
+  text-decoration: none;
+  font-size: var(--sm-fs-sm);
+  font-weight: 600;
+  transition: background-color var(--sm-duration) var(--sm-ease-out), color var(--sm-duration) var(--sm-ease-out);
+  &:hover { color: var(--sm-surface); }
+  &[aria-current="page"] {
+    background: var(--sm-pop);
+    color: var(--sm-on-pop);
+    font-weight: 700;
+  }
+}
+
+// Laptop: the dock covers the whole column height so the tab bar can sit in
+// the middle of the fixed top bar (normal website navigation), while the AI
+// button stays bottom-right.
+@media (min-width: $sm-bp-wide) {
+  .sm-dock {
+    top: 0;
+    z-index: 26; // above the top bar
+  }
+  .sm-tabbar {
+    top: calc(10px + var(--sm-safe-top));
+    bottom: auto;
+    width: 22rem;
+    height: 48px;
+    padding: 4px;
+  }
+}
+
+// In-flow version, used by the styleguide.
+.sm-tabbar--static {
+  position: relative;
+  left: auto;
+  right: auto;
+  top: auto;
+  bottom: auto;
+  width: auto;
+  height: var(--sm-tabbar-h);
+  padding: 6px;
+  background: var(--sm-nav-solid);
+}

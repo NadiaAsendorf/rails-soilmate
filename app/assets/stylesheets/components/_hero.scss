@@ -1,0 +1,226 @@
+// Photo hero with tint, glass top bar and glass stat rings.
+// Only place glass is allowed: it reads because the photo is behind it.
+
+.sm-hero {
+  position: relative;
+  height: 340px;
+  overflow: hidden;
+  background: var(--sm-photo-fallback);
+  color: var(--sm-glass-text);
+}
+.sm-hero--short { height: 330px; }
+.sm-hero__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sm-hero::after { // tint keeps glass text legible on any photo
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--sm-photo-tint);
+  pointer-events: none;
+}
+.sm-hero > *:not(.sm-hero__photo) { z-index: 1; }
+
+// Top bar (logo, location, bell, avatar). Fixed to the top of the app column,
+// 90% see-through, so it sits on the photo and later on the scrolling sheet.
+.sm-topbar,
+.sm-hero > .sm-topbar {
+  position: fixed;
+  z-index: 25;
+  top: 0;
+  left: 0;
+  right: 0;
+  max-width: var(--sm-app-max);
+  margin: 0 auto;
+  padding-top: calc(12px + env(safe-area-inset-top, 0px));
+  display: flex;
+  align-items: center;
+  gap: var(--sm-gap-xs);
+  padding-inline: 14px;
+  padding-bottom: 12px;
+  background: rgba(12, 30, 18, 0.10);
+  backdrop-filter: blur(1.5px);
+  -webkit-backdrop-filter: blur(1.5px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+  color: var(--sm-glass-text);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+}
+.sm-topbar__brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+.sm-topbar__name { display: flex; flex-direction: column; line-height: 1.1; }
+.sm-topbar__name strong { font-size: 15px; font-weight: var(--sm-heading-weight); }
+.sm-topbar__name span { font-size: var(--sm-fs-2xs); opacity: 0.85; }
+.sm-topbar__actions { margin-left: auto; display: flex; align-items: center; gap: var(--sm-gap-xs); }
+.sm-topbar__bell {
+  position: relative;
+  width: 40px;
+  height: 44px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.sm-topbar__bell[data-unread]::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  right: 9px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sm-pop);
+}
+
+// Round logo mark on lime.
+.sm-logo-mark {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--sm-pop);
+  color: var(--sm-on-pop);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// Generic glass surface (pills, rings, overlays on photos).
+.sm-glass {
+  background: var(--sm-glass-bg);
+  border: var(--sm-glass-border);
+  backdrop-filter: blur(var(--sm-glass-blur));
+  -webkit-backdrop-filter: blur(var(--sm-glass-blur));
+  color: var(--sm-glass-text);
+}
+.sm-glass-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--sm-radius-pill);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  font-size: var(--sm-fs-2xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+// Glass stat ring ("3/5 Daily Tasks done", "6 m² total footprint").
+.sm-ring {
+  position: absolute;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-sizing: border-box;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.sm-ring--center { top: 88px; left: 50%; transform: translateX(-50%); }
+.sm-ring--md { width: 150px; height: 150px; }
+.sm-ring--sm { width: 128px; height: 128px; }
+.sm-ring__value {
+  font-size: var(--sm-fs-display);
+  font-weight: var(--sm-heading-weight);
+  letter-spacing: var(--sm-heading-tracking);
+  line-height: 1;
+}
+.sm-ring--md .sm-ring__value { font-size: var(--sm-fs-stat); }
+.sm-ring--sm .sm-ring__value { font-size: 2rem; }
+.sm-ring__label { font-size: var(--sm-fs-sm); font-weight: 600; opacity: 0.9; margin-top: 4px; }
+.sm-ring__overline {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+
+// Caption pill under the ring ("Spring Cycle").
+.sm-hero__caption {
+  position: absolute;
+  top: 262px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border-radius: var(--sm-radius-pill);
+  font-size: 0.78125rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+// White sheet that overlaps the bottom of the hero.
+.sm-sheet {
+  position: relative;
+  z-index: 2;
+  margin-top: -30px;
+  border-radius: var(--sm-radius-sheet) var(--sm-radius-sheet) 0 0;
+  background: var(--sm-bg);
+  padding: 24px var(--sm-gutter) 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sm-gap);
+}
+
+// Ring positions for the two-ring layout (My Space).
+.sm-ring--left  { top: 96px;  left: 22px; }
+.sm-ring--right { top: 150px; right: 26px; }
+
+@media (min-width: $sm-bp-tablet) {
+  // On a wide photo the rings would drift to the far edges: keep them as a
+  // pair around the centre, with the same overlap as on the phone.
+  .sm-ring--left  { left: calc(50% - 170px); }
+  .sm-ring--right { right: auto; left: calc(50% + 20px); }
+
+  // The sheet spans the window; its content keeps a readable width
+  // (one form-width column on tablets, two columns up to 70rem on laptops).
+  .sm-sheet {
+    padding-inline: 32px;
+    align-items: center;
+    > * { width: 100%; max-width: var(--sm-form-max); }
+  }
+}
+@media (min-width: $sm-bp-wide) {
+  .sm-sheet {
+    padding: 32px 40px 0;
+    > * { max-width: var(--sm-content-max); }
+  }
+  .sm-sheet--narrow > * { max-width: var(--sm-form-max); }
+}
+
+// Avatar button + account menu in the top bar.
+.sm-topbar__avatar {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.sm-menu {
+  text-shadow: none;
+  border: var(--sm-border);
+  border-radius: var(--sm-radius-sm);
+  box-shadow: var(--sm-shadow-float);
+  font-size: var(--sm-fs-body);
+  font-weight: 600;
+  .dropdown-item { color: var(--sm-text); padding: 10px 16px; }
+  .dropdown-item:active { background: var(--sm-accent-soft); color: var(--sm-accent-ink); }
+}

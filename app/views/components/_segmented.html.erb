@@ -1,0 +1,15 @@
+<%# Segmented toggle. Works inside a form: the choice goes into a hidden field.
+    locals: name (form field name, e.g. "user[care_style]"),
+            options (array of [label, value]), selected (current value),
+            label (accessible group name),
+            submit (optional, true = save the surrounding form as soon as an option is picked)
+%>
+<div class="sm-segmented" role="group" aria-label="<%= label %>" data-controller="segmented"
+     data-segmented-submit-value="<%= local_assigns.fetch(:submit, false) %>">
+  <%= hidden_field_tag name, selected, data: { segmented_target: "input" }, id: nil %>
+  <% options.each do |option_label, value| %>
+    <button type="button" class="sm-segmented__option" data-value="<%= value %>"
+            aria-pressed="<%= value.to_s == selected.to_s %>"
+            data-segmented-target="option" data-action="segmented#select"><%= option_label %></button>
+  <% end %>
+</div>

@@ -1,0 +1,33 @@
+<%# Glass top bar on the hero. Rendered by components/hero; rarely used alone. %>
+<header class="sm-topbar">
+  <%= link_to root_path, class: "sm-topbar__brand" do %>
+    <span class="sm-logo-mark"><%= sm_icon :sprout, stroke: 2.2 %></span>
+    <span class="sm-topbar__name">
+      <strong>Soilmate</strong>
+      <% if subtitle.present? %><span><%= subtitle %></span><% end %>
+    </span>
+  <% end %>
+  <div class="sm-topbar__actions">
+    <% if location.present? %>
+      <span class="sm-glass-pill"><%= sm_icon :building, size: 13 %><%= location %></span>
+    <% end %>
+    <% if user_signed_in? %>
+      <%= link_to today_path, class: "sm-topbar__bell", data: { unread: (true if pending_alerts?) },
+                  aria: { label: pending_alerts? ? "Notifications: weather alert" : "Notifications" } do %>
+        <%= sm_icon :bell, size: 20 %>
+      <% end %>
+    <% end %>
+    <% if user_signed_in? %>
+      <div class="dropdown">
+        <button type="button" class="sm-topbar__avatar" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
+          <%= sm_avatar current_user.first_name %>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end sm-menu">
+          <li><%= link_to "My plans", plans_path, class: "dropdown-item" %></li>
+          <li><%= link_to "Account", edit_user_registration_path, class: "dropdown-item" %></li>
+          <li><%= button_to "Log out", destroy_user_session_path, method: :delete, class: "dropdown-item" %></li>
+        </ul>
+      </div>
+    <% end %>
+  </div>
+</header>

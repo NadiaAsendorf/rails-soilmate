@@ -1,0 +1,30 @@
+// Pills: badges, tags and chips. Small, rounded, never a container.
+
+.sm-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: var(--sm-radius-pill);
+  font-size: var(--sm-fs-2xs);
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  background: var(--sm-accent-soft);
+  color: var(--sm-accent-ink);
+}
+.sm-pill--pop   { background: var(--sm-pop);       color: var(--sm-on-pop); }
+.sm-pill--warn  { background: var(--sm-warn-soft); color: var(--sm-warn-ink); }
+.sm-pill--solid { background: var(--sm-accent);    color: var(--sm-on-accent); }
+.sm-pill--outline {
+  background: var(--sm-bg);
+  color: var(--sm-text);
+  border: var(--sm-border);
+  font-weight: 600;
+  font-size: var(--sm-fs-sm);
+  padding: 7px 12px;
+}
+.sm-pill--md { font-size: 0.78125rem; padding: 6px 12px; }
+.sm-pill--sm { font-size: 0.6875rem; padding: 2px 8px; }
+.sm-pill-group { display: flex; flex-wrap: wrap; gap: 8px; }

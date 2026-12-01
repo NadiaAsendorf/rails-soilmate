@@ -1,10 +1,29 @@
-// Define variables for your color scheme
+// Soilmate · Forest Glass palette
+// -------------------------------------------------------------------
+// Raw SCSS values. Use these only for Bootstrap overrides and Sass math.
+// In component/page CSS, use the CSS custom properties from _tokens.scss
+// (e.g. `var(--sm-accent)`) so everything stays themeable in one place.
 
-// For example:
-$red: #FD1015;
-$blue: #0D6EFD;
-$yellow: #FFC65A;
-$orange: #E67E22;
-$green: #1EDD88;
-$gray: #0E0000;
-$light-gray: #F4F4F4;
+$forest-900: #13241A; // ink: body text, dark floating nav
+$forest-700: #1F4D33; // accent: primary buttons, progress, checks
+$forest-600: #566459; // muted text
+$forest-200: #DDEBD6; // accent-soft: tags, soft badges, icon tiles
+$forest-150: #CFE8C2; // chart bars (past weeks)
+$forest-100: #E1E9DD; // progress track, segmented control ground
+$forest-75:  #E4ECE0; // hairline card border
+$forest-50:  #F3F6F1; // app background
+$nav-text:   #CFE3C9; // inactive items on the dark nav
+
+$lime:       #B9F26B; // pop: AI button, active nav, highlights
+$amber-100:  #FFF1C9; // warn-soft
+$amber-800:  #7A5600; // warn-ink
+$white:      #FFFFFF;
+
+// Bootstrap-facing aliases (consumed by _bootstrap_variables.scss)
+$red:        #B3261E;
+$blue:       $forest-700;
+$yellow:     $amber-100;
+$orange:     $amber-800;
+$green:      $forest-700;
+$gray:       $forest-900;
+$light-gray: $forest-50;

@@ -1,0 +1,5 @@
+<%# Floating "Ask Soilmate AI" button above the tab bar. Links to the AI chat
+    (UiHelper#sm_ai_path) once ChatsController exists. %>
+<%= link_to sm_ai_path, class: "sm-fab", aria: { label: "Ask Soilmate AI" } do %>
+  <%= sm_icon :sparkles, size: 24 %>
+<% end %>

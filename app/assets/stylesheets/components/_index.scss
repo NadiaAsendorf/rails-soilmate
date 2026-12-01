@@ -1,5 +1,16 @@
-// Import your components CSS files here.
-@import "alert";
+// Soilmate design system components (Forest Glass).
+// Docs: docs/design-system.md · Live reference: /styleguide (development)
+@import "base";
+@import "hero";
+@import "card";
+@import "pill";
+@import "button";
+@import "progress";
+@import "segmented";
+@import "task";
+@import "media_card";
+@import "stats";
+@import "tabbar";
 @import "avatar";
+@import "alert";
 @import "form_legend_clear";
-@import "navbar";

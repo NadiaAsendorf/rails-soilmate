@@ -1,0 +1,64 @@
+// Buttons. Pill-shaped, min 44px touch target.
+
+.sm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--sm-radius-pill);
+  font-family: inherit;
+  font-size: 0.84375rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+  text-decoration: none;
+  cursor: pointer;
+  background: var(--sm-accent);
+  color: var(--sm-on-accent);
+  transition: transform var(--sm-duration) var(--sm-ease-out),
+              filter var(--sm-duration) var(--sm-ease-out);
+
+  &:hover { filter: brightness(1.12); color: var(--sm-on-accent); }
+  &:active { transform: scale(0.97); }
+  &:disabled, &[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; filter: none; transform: none; }
+}
+.sm-btn--soft { background: var(--sm-accent-soft); color: var(--sm-accent-ink);
+  &:hover { color: var(--sm-accent-ink); filter: brightness(0.97); } }
+.sm-btn--pop  { background: var(--sm-pop); color: var(--sm-on-pop);
+  &:hover { color: var(--sm-on-pop); filter: brightness(1.04); } }
+.sm-btn--lg   { min-height: 58px; font-size: 0.96875rem; padding: 0 24px; }
+.sm-btn--block { display: flex; width: 100%; }
+
+// Round icon-only button. Always pass an aria-label.
+.sm-btn--icon { width: 40px; min-height: 40px; height: 40px; padding: 0; }
+.sm-btn--icon.sm-btn--lg { width: 58px; height: 58px; }
+
+// Floating AI action button, above the tab bar.
+.sm-fab {
+  position: absolute; // inside .sm-dock
+  bottom: calc(18px + var(--sm-tabbar-h) + 16px + var(--sm-safe-bottom));
+  right: 18px;
+  pointer-events: auto;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--sm-pop);
+  color: var(--sm-on-pop);
+  box-shadow: var(--sm-shadow-nav);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform var(--sm-duration) var(--sm-ease-out);
+  &:hover { color: var(--sm-on-pop); transform: translateY(-2px); }
+  &:active { transform: scale(0.95); }
+}
+@media (min-width: $sm-bp-wide) {
+  .sm-fab { bottom: calc(24px + var(--sm-safe-bottom)); right: 24px; } // no tab bar below it any more
+}

@@ -1,0 +1,8 @@
+// Styleguide page only (/styleguide). Not part of the design system.
+.sg-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+.sg-swatch { display: flex; flex-direction: column; gap: 6px; font-size: var(--sm-fs-xs); }
+.sg-swatch__chip { height: 56px; border-radius: var(--sm-radius-sm); border: var(--sm-border); }
+.sg-swatch code { color: var(--sm-muted); font-size: 0.6875rem; }
+.sg-note { margin: 0; font-size: var(--sm-fs-sm); color: var(--sm-muted); line-height: 1.45; }
+.sg-divider { border: 0; border-top: var(--sm-border); margin: 16px 0 8px; }
+.sg-bleed { margin: 0 calc(var(--sm-gutter) * -1); }

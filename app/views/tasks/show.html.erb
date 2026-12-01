@@ -1,0 +1,32 @@
+<% content_for :title, "#{@task.title} · Soilmate" %>
+
+<main class="sm-page sm-page--under-topbar">
+  <%= render "components/topbar", subtitle: "Step-by-step", location: nil %>
+
+  <%= link_to "← Back to today", today_path, class: "sm-section-head__link" %>
+  <%= render "components/screen_header", title: @task.title,
+             subtitle: [(planting_name(@task.planting) if @task.planting), (pluralize(@task.duration_min, "min") if @task.duration_min)].compact.join(" · ") %>
+
+  <% if @task.description.present? %><p class="sm-lead"><%= @task.description %></p><% end %>
+  <% if @task.tools_required.present? %>
+    <div class="sm-pill-group"><%= sm_pill "Tools: #{@task.tools_required}", variant: :outline %></div>
+  <% end %>
+
+  <% @guide_steps.each do |step| %>
+    <%= render "components/card", title: "#{step.position}. #{step.title}" do %>
+      <p class="sm-text-sm sm-muted sm-flush"><%= step.body %></p>
+      <% if step.callout_text.present? %>
+        <span><%= sm_pill step.callout_text, variant: (step.warning? ? :warn : nil) %></span>
+      <% end %>
+    <% end %>
+  <% end %>
+  <% if @guide_steps.empty? %>
+    <%= render "components/card" do %>
+      <p class="sm-text-sm sm-muted sm-flush">No step-by-step guide for this task yet.</p>
+    <% end %>
+  <% end %>
+
+  <%= button_to (@task.done? ? "Mark as not done" : "Mark as done"), task_path(@task), method: :patch,
+                params: { "task[status]" => (@task.done? ? "pending" : "done") },
+                class: "sm-btn sm-btn--lg sm-btn--block" %>
+</main>

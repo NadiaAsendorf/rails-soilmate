@@ -1,0 +1,5 @@
+<%# The white sheet that overlaps the hero. Holds the rest of the screen.
+    locals: narrow (optional, true = content capped at form width on laptops)
+    usage (ERB): render "components/sheet" do ... end
+%>
+<div class="sm-sheet<%= ' sm-sheet--narrow' if local_assigns[:narrow] %>"><%= yield %></div>
