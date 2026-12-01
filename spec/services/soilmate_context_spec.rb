@@ -1,0 +1,40 @@
+require "rails_helper"
+
+RSpec.describe SoilmateContext do
+  let(:user) do
+    create(:user, first_name: "Elena", food_preferences: "tomatoes, basil", weekly_minutes: 25,
+                  care_style: "daily_ritual", household_adults: 2, household_kids: 1)
+  end
+  let(:space) do
+    create(:space, user: user, name: "Berlin Balcony", kind: "balcony", city: "Berlin",
+                   area_m2: 6, sun_hours_per_day: 6.5, orientation: "south")
+  end
+
+  subject(:prompt) { described_class.new(space, today: Date.new(2027, 4, 10)).to_prompt }
+
+  it "describes the gardener" do
+    expect(prompt).to include("Elena")
+    expect(prompt).to include("tomatoes, basil")
+    expect(prompt).to include("25 minutes a week")
+    expect(prompt).to include("2 adults and 1 kid")
+  end
+
+  it "describes the space" do
+    expect(prompt).to include("Berlin Balcony")
+    expect(prompt).to include("balcony of 6 m² in Berlin")
+    expect(prompt).to include("facing south")
+    expect(prompt).to include("6.5 hours of direct sun")
+  end
+
+  it "includes today's date for the season" do
+    expect(prompt).to include("10 April 2027")
+  end
+
+  it "says 'unknown' instead of leaving gaps when details are missing" do
+    user.update!(food_preferences: nil, weekly_minutes: nil)
+    space.update!(sun_hours_per_day: nil, orientation: nil)
+
+    expect(prompt).to include("Likes to eat: unknown")
+    expect(prompt).not_to include("facing")
+  end
+end
