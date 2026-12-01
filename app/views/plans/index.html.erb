@@ -1,0 +1,18 @@
+<div class="container py-4">
+  <h1 class="h3 mb-3">My plans</h1>
+
+  <% if @plans.any? %>
+    <div class="row g-3">
+      <% @plans.each do |plan| %>
+        <div class="col-md-6">
+          <%= link_to plan_path(plan), class: "card card-body text-decoration-none text-reset" do %>
+            <strong><%= plan.title %></strong>
+            <span class="text-muted"><%= plan.space.name %> · <%= plan.status.humanize %></span>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="text-muted">No plans yet. Add a space to create your first plan.</p>
+  <% end %>
+</div>
