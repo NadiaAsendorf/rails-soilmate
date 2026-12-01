@@ -1,0 +1,18 @@
+<div class="container py-4" style="max-width: 640px;">
+  <h1 class="h3">Log a harvest</h1>
+
+  <% if @plantings.any? %>
+    <%= simple_form_for @harvest do |f| %>
+      <%= f.error_notification %>
+      <%= f.input :planting_id, collection: @plantings, label_method: :display_name, value_method: :id,
+                                label: "What did you harvest?", prompt: "Choose a crop" %>
+      <%= f.input :weight_g, label: "Weight (grams)", input_html: { min: 1 } %>
+      <%= f.input :harvested_on, label: "When?", as: :date, html5: true %>
+      <%= f.input :note, label: "Note (optional)", placeholder: "For pasta pomodoro" %>
+      <%= f.button :submit, "Log harvest", class: "btn btn-success" %>
+    <% end %>
+  <% else %>
+    <p class="text-muted">You have nothing growing yet. Create a plan first.</p>
+    <%= link_to "My plans", plans_path, class: "btn btn-outline-secondary" %>
+  <% end %>
+</div>

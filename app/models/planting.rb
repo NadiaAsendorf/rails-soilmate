@@ -9,4 +9,8 @@ class Planting < ApplicationRecord
        default: "seedling", validate: true
 
   validates :area_m2, numericality: { greater_than: 0 }, allow_nil: true
+
+  def display_name
+    "#{crop.name} (#{plan.title})"
+  end
 end

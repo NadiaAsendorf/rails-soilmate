@@ -12,6 +12,20 @@ RSpec.describe ImpactHelper, type: :helper do
     end
   end
 
+  describe "#progress_percent" do
+    it "shows how much of the expected amount is reached" do
+      expect(helper.progress_percent(14_800, 40_000)).to eq(37)
+    end
+
+    it "stops at 100 when the harvest beats the plan" do
+      expect(helper.progress_percent(50_000, 40_000)).to eq(100)
+    end
+
+    it "is 0 when nothing is expected yet" do
+      expect(helper.progress_percent(500, 0)).to eq(0)
+    end
+  end
+
   describe "#cents_as_euros" do
     it "shows cents as euros" do
       expect(helper.cents_as_euros(20_000)).to eq("€200")
