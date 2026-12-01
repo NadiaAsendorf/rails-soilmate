@@ -1,0 +1,26 @@
+// Two-or-more option toggle ("Daily 3-Min Ritual / Weekend Batch Care").
+// Driven by the `segmented` Stimulus controller.
+
+.sm-segmented {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--sm-radius-pill);
+  background: var(--sm-track);
+}
+.sm-segmented__option {
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--sm-radius-pill);
+  background: transparent;
+  color: var(--sm-muted);
+  font-family: inherit;
+  font-size: var(--sm-fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color var(--sm-duration) var(--sm-ease-out),
+              color var(--sm-duration) var(--sm-ease-out);
+  &[aria-pressed="true"] { background: var(--sm-accent); color: var(--sm-on-accent); }
+}

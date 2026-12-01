@@ -1,0 +1,16 @@
+// Linear progress bar. Set the fill width with `style="width: N%"`
+// (or use the `sm_progress` helper, which also sets ARIA).
+
+.sm-progress {
+  height: 8px;
+  border-radius: var(--sm-radius-pill);
+  background: var(--sm-track);
+  overflow: hidden;
+}
+.sm-progress--thin { height: 6px; }
+.sm-progress__fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--sm-accent);
+  transition: width 400ms var(--sm-ease-out);
+}

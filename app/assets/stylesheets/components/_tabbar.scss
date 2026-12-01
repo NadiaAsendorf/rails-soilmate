@@ -1,0 +1,51 @@
+// Floating dark glass tab bar, fixed to the bottom of the app column.
+
+.sm-tabbar {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  bottom: calc(18px + var(--sm-safe-bottom));
+  transform: translateX(-50%);
+  width: #{"calc(min(100vw, var(--sm-app-max)) - 48px)"};
+  height: var(--sm-tabbar-h);
+  padding: 6px;
+  box-sizing: border-box;
+  border-radius: var(--sm-radius-pill);
+  background: var(--sm-nav-bg);
+  border: var(--sm-nav-border);
+  box-shadow: var(--sm-shadow-nav);
+  backdrop-filter: blur(12px) saturate(1.4);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.sm-tabbar__item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: var(--sm-radius-pill);
+  color: var(--sm-nav-text);
+  text-decoration: none;
+  font-size: var(--sm-fs-sm);
+  font-weight: 600;
+  transition: background-color var(--sm-duration) var(--sm-ease-out), color var(--sm-duration) var(--sm-ease-out);
+  &:hover { color: var(--sm-surface); }
+  &[aria-current="page"] {
+    background: var(--sm-pop);
+    color: var(--sm-on-pop);
+    font-weight: 700;
+  }
+}
+
+// In-flow version, used by the styleguide.
+.sm-tabbar--static {
+  position: relative;
+  left: auto;
+  bottom: auto;
+  transform: none;
+  width: 100%;
+  background: var(--sm-nav-solid);
+}

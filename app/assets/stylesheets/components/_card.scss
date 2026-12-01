@@ -1,0 +1,56 @@
+// White card. The default container for content blocks on the sheet.
+
+.sm-card {
+  padding: var(--sm-card-pad);
+  border-radius: var(--sm-radius);
+  background: var(--sm-surface);
+  border: var(--sm-border);
+  box-shadow: var(--sm-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sm-card__head { display: flex; align-items: center; gap: var(--sm-gap-sm); }
+.sm-card__title { font-size: var(--sm-fs-h3); }
+.sm-card__aside { margin-left: auto; }
+
+// Rounded-square icon tile used in card heads.
+.sm-icon-tile {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: var(--sm-radius-sm);
+  background: var(--sm-accent-soft);
+  color: var(--sm-accent-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// Section heading row between cards ("Today's Plant Care · 2 tasks remaining").
+.sm-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sm-gap-sm);
+  margin-top: 4px;
+}
+.sm-section-head--center { align-items: center; }
+.sm-section-head__title { font-size: var(--sm-fs-h2); }
+.sm-section-head__sub { font-size: var(--sm-fs-sm); color: var(--sm-muted); }
+.sm-section-head__link {
+  font-size: 0.84375rem;
+  font-weight: 700;
+  color: var(--sm-accent-ink);
+  text-decoration: none;
+  &:hover { text-decoration: underline; text-underline-offset: 3px; }
+}
+
+// Screen title row at the top of the sheet.
+.sm-screen-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sm-screen-head__sub { font-size: var(--sm-fs-sm); color: var(--sm-muted); margin-top: 3px; display: block; }

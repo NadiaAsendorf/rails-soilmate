@@ -1,0 +1,109 @@
+# Soilmate design system: Forest Glass
+
+Every screen in Soilmate uses one look, **Forest Glass**: a forest photo hero with frosted-glass stats, a light sheet that overlaps it, white rounded cards, deep green actions, lime highlights and a dark floating tab bar. The font is Manrope.
+
+- **Design source:** the "Forest Glass" artboards (Today, My Space, Impact) on the Soilmate design canvas in Claude.
+- **Live reference:** run `bin/dev` and open <http://localhost:3000/styleguide> (development only). Every component is rendered there with the real partials, so you can copy the markup from `app/views/pages/styleguide.html.erb`.
+
+## The rules
+
+1. **Build screens from components.** Use the partials in `app/views/components/` and the helpers in `UiHelper` before writing new markup or CSS.
+2. **Never hard-code a colour, radius, shadow or font size.** Use the CSS variables in `config/_tokens.scss` (`var(--sm-accent)`, `var(--sm-radius)`...). If you need a new value, add a token first.
+3. **Something used 3+ times becomes a component.** Add the SCSS file in `components/`, the partial in `app/views/components/`, and a demo on the styleguide page.
+4. **Page-only CSS goes in `pages/`** and should be short. Page CSS that keeps growing usually means a component is missing.
+5. **Glass only goes on top of a photo** (hero, crop cards). On the light background, use cards.
+6. **Bootstrap is still loaded**, and its variables are mapped to the palette so forms, Devise pages and simple_form look on-brand. For new UI, use the `sm-` components. Bootstrap's grid and utilities (`d-flex`, `mb-3`...) are fine for layout.
+7. **Stimulus only** for behaviour (`segmented_controller`, `dismiss_controller`). No inline scripts.
+8. **Accessibility:** icon-only buttons need an `aria-label`. Touch targets are at least 44px. Use real `<button>`/`<a>` elements.
+
+## Where things live
+
+| What | Where |
+|---|---|
+| Raw palette (Sass) | `app/assets/stylesheets/config/_colors.scss` |
+| Font | `config/_fonts.scss` (Manrope) |
+| **Design tokens (CSS variables)** | `config/_tokens.scss` |
+| Bootstrap mapped to the palette | `config/_bootstrap_variables.scss` |
+| Component styles | `components/_*.scss`, imported in `components/_index.scss` |
+| Component markup | `app/views/components/_*.html.erb` |
+| Helpers (icons, pills, progress, avatar, tabs) | `app/helpers/ui_helper.rb` |
+| App shell, tab bar, AI button | `app/views/layouts/application.html.erb` |
+| Hero photo | `app/assets/images/hero-forest.jpg` |
+
+## Tokens
+
+| Token | Value | Use for |
+|---|---|---|
+| `--sm-bg` | `#F3F6F1` | App background, the sheet |
+| `--sm-surface` | `#FFFFFF` | Cards |
+| `--sm-text` | `#13241A` | Body text, headings |
+| `--sm-muted` | `#566459` | Descriptions, meta text |
+| `--sm-accent` | `#1F4D33` | Primary buttons, progress fill, checked boxes |
+| `--sm-accent-soft` / `--sm-accent-ink` | `#DDEBD6` / `#1F4D33` | Tags, soft badges, icon tiles |
+| `--sm-pop` / `--sm-on-pop` | `#B9F26B` / `#13241A` | AI button, active tab, highlight badges. Use sparingly |
+| `--sm-warn-soft` / `--sm-warn-ink` | `#FFF1C9` / `#7A5600` | "Important" badges, notices |
+| `--sm-track` | `#E1E9DD` | Progress track, segmented background |
+| `--sm-radius` / `--sm-radius-sm` / `--sm-radius-sheet` | 26 / 14 / 30px | Cards / tiles and thumbs / the sheet |
+| `--sm-shadow` | soft green shadow | Cards (with the 1px `--sm-border`) |
+| `--sm-gutter` | 18px | Screen side padding |
+
+Type scale: `--sm-fs-h1` 25px (screen title), `--sm-fs-h2` 20px (section), `--sm-fs-h3` 17px (card title), `--sm-fs-item` 15.5px (list item), `--sm-fs-sm` 13px (descriptions). Headings are weight 800 with `-0.02em` tracking. Use the `.sm-h1/.sm-h2/.sm-h3` classes.
+
+## Screen anatomy
+
+Most signed-in screens follow the same structure:
+
+```erb
+<%= render "components/hero", subtitle: "Today Plan", location: "#{@space.city} • #{@space.kind.humanize}" do %>
+  <%= render "components/ring", value: "#{@done}/#{@total}", label: "Daily Tasks done" %>
+  <%= render "components/hero_caption", text: "Spring Cycle" %>
+<% end %>
+
+<%= render "components/sheet" do %>
+  <%= render "components/screen_header", title: "Good morning, #{current_user.first_name}", badge: "On Track" %>
+  <%= render "components/section_header", title: "Today's Plant Care", subtitle: "2 tasks remaining" %>
+  <%= render partial: "tasks/task", collection: @tasks %>  <%# which renders components/task_card %>
+<% end %>
+```
+
+The layout adds the floating tab bar and the "Ask Soilmate AI" button for signed-in users, so pages don't render them. Pages without a hero (forms, settings) wrap their content in `<main class="sm-page">`. Devise pages get this automatically.
+
+## Components
+
+All locals are plain values (strings, numbers, booleans), not models, so the same partial works anywhere. Do the formatting (grams to kg, cents to €) in a helper or model method, not in the partial.
+
+| Component | Usage |
+|---|---|
+| Hero | `render "components/hero", subtitle:, location:, photo: (opt), short: (opt) do ... end` |
+| Ring (glass stat) | `render "components/ring", value:, label:, overline: (opt), size: nil/:md/:sm, position: :center/:left/:right` |
+| Hero caption | `render "components/hero_caption", text:` |
+| Sheet | `render "components/sheet" do ... end` |
+| Screen header | `render "components/screen_header", title:, subtitle: (opt), badge: (opt)`. Pass a block to put a button on the right |
+| Card | `render "components/card", title: (opt), icon: (opt), aside: (opt) do ... end` |
+| Section header | `render "components/section_header", title:, subtitle: (opt)` or `link_text:, link_path:` |
+| Task card | `render "components/task_card", title:, description:, tag:, minutes:, done:, badge:, badge_variant: :warn, toggle_url:, path:` |
+| Media card (crop) | `render "components/media_card", title:, meta:, percent:, eta:, where:, badge:, photo:, path:` inside `<div class="sm-scroller">` |
+| List row (harvest) | `render "components/list_row", title:, value:, tag:, meta:, photo:` |
+| Stat tile | `render "components/stat", value:, label:, sub:` inside `<div class="sm-stat-grid">` |
+| Bar chart | `render "components/bar_chart", bars: [{ label:, value:, height: 0-100, current: }]` |
+| Segmented toggle | `render "components/segmented", name:, label:, options: [[label, value]], selected:` (works inside forms) |
+| Tab bar / AI button | rendered by the layout. Edit the tabs in `UiHelper#sm_tab_items` |
+
+Helpers:
+
+```erb
+<%= sm_icon :bell %>                         <%# icons: sprout building bell checklist check clock arrow sparkles calendar home trending camera plus close %>
+<%= sm_pill "Important", variant: :warn %>   <%# variants: nil :pop :warn :solid :outline · sizes: :sm :md %>
+<%= sm_progress 70, label: "Space planted" %>
+<%= sm_avatar current_user.first_name %>
+```
+
+Button classes: `sm-btn` (primary), `sm-btn--soft`, `sm-btn--pop`, `sm-btn--lg`, `sm-btn--block`, `sm-btn--icon` (round, needs `aria-label`). simple_form's `f.button :submit` already uses `sm-btn`.
+
+## Adding a component
+
+1. Check the styleguide first. It might already exist, or a variant (modifier class) might be enough.
+2. Add `components/_thing.scss` using BEM-style names with the `sm-` prefix (`.sm-thing`, `.sm-thing__part`, `.sm-thing--variant`) and tokens only. Import it in `components/_index.scss`.
+3. Add `app/views/components/_thing.html.erb`. Start it with a comment listing its locals.
+4. Add a demo to `app/views/pages/styleguide.html.erb`.
+5. If it has a helper, add a spec in `spec/helpers/ui_helper_spec.rb`.

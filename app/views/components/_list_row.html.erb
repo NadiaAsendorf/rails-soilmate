@@ -1,0 +1,15 @@
+<%# Compact row with a photo thumb (e.g. recent harvests).
+    locals: title, value (right, e.g. "640 g"), tag (optional pill), meta (optional text),
+            photo (optional asset/url)
+%>
+<article class="sm-list-row">
+  <div class="sm-list-row__thumb"><%= image_tag local_assigns.fetch(:photo, "hero-forest.jpg"), alt: "" %></div>
+  <div class="sm-list-row__body">
+    <h3 class="sm-list-row__title"><%= title %></h3>
+    <div class="sm-list-row__meta">
+      <% if local_assigns[:tag].present? %><%= sm_pill tag, size: :sm %><% end %>
+      <% if local_assigns[:meta].present? %><span><%= meta %></span><% end %>
+    </div>
+  </div>
+  <span class="sm-list-row__value"><%= value %></span>
+</article>

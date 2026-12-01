@@ -1,0 +1,6 @@
+<%# Floating "Ask Soilmate AI" button above the tab bar.
+    locals: path (default "#" until the chat route exists)
+%>
+<%= link_to local_assigns.fetch(:path, "#"), class: "sm-fab", aria: { label: "Ask Soilmate AI" } do %>
+  <%= sm_icon :sparkles, size: 24 %>
+<% end %>

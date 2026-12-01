@@ -1,0 +1,8 @@
+<%# Floating bottom navigation. Items come from UiHelper#sm_tab_items. %>
+<nav class="sm-tabbar<%= ' sm-tabbar--static' if local_assigns[:static] %>" aria-label="Main">
+  <% sm_tab_items.each do |item| %>
+    <%= link_to item[:path], class: "sm-tabbar__item", aria: { current: (current_page?(item[:path]) ? "page" : nil) } do %>
+      <%= sm_icon item[:icon] %><%= item[:label] %>
+    <% end %>
+  <% end %>
+</nav>

@@ -37,6 +37,7 @@ $btn-border-radius-sm: 999px;
 $btn-font-weight:      700;
 $btn-padding-y:        .75rem;
 $btn-padding-x:        1.25rem;
+$input-bg:             $white;
 $input-border-radius:  14px;
 $input-padding-y:      .75rem;
 $input-padding-x:      1rem;
@@ -49,3 +50,6 @@ $form-label-font-weight: 700;
 $card-border-radius: 26px;
 $card-border-color:  $forest-75;
 $card-box-shadow:    0 6px 22px rgba(19, 36, 26, 0.07);
+
+// Inline code
+$code-color: $forest-700;

@@ -1,0 +1,62 @@
+// Stat tiles (3-up grid) and the weekly bar chart.
+
+.sm-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sm-gap-sm);
+}
+.sm-stat {
+  padding: 12px 10px;
+  border-radius: var(--sm-radius);
+  background: var(--sm-surface);
+  border: var(--sm-border);
+  box-shadow: var(--sm-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sm-stat__value {
+  font-size: 1.375rem;
+  font-weight: var(--sm-heading-weight);
+  letter-spacing: var(--sm-heading-tracking);
+  color: var(--sm-accent-ink);
+}
+.sm-stat__label { font-size: 0.78125rem; font-weight: 700; line-height: 1.25; }
+.sm-stat__sub { font-size: var(--sm-fs-2xs); line-height: 1.3; color: var(--sm-muted); }
+
+// Big inline number ("25 mins/wk").
+.sm-figure { display: flex; flex-direction: column; align-items: flex-end; line-height: 1; }
+.sm-figure__value { font-size: 1.875rem; font-weight: var(--sm-heading-weight); color: var(--sm-accent-ink); }
+.sm-figure__unit { font-size: var(--sm-fs-xs); color: var(--sm-muted); margin-top: 2px; }
+
+.sm-bars {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-items: end;
+  height: 150px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sm-bars__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  height: 100%;
+}
+.sm-bars__bar {
+  width: 30px;
+  border-radius: var(--sm-radius-pill);
+  background: var(--sm-bar-soft);
+}
+.sm-bars__label { font-size: var(--sm-fs-2xs); color: var(--sm-muted); }
+.sm-bars__value { font-size: 0.78125rem; font-weight: 700; color: var(--sm-muted); }
+.sm-bars__item--current {
+  .sm-bars__bar { background: var(--sm-accent); }
+  .sm-bars__label { color: var(--sm-text); font-weight: 700; }
+  .sm-bars__value { color: var(--sm-accent-ink); }
+}

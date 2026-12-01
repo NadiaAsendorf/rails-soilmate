@@ -1,0 +1,39 @@
+<%# One care task with a round check.
+    locals: title, description, tag (crop/planter name), minutes (integer),
+            done (boolean), badge (optional: "Important", "Evening"...),
+            badge_variant (optional: :warn), toggle_url (PATCH target for the check),
+            path (optional: link to the step-by-step guide)
+%>
+<% done = local_assigns[:done] %>
+<article class="sm-task<%= ' sm-task--done' if done %>">
+  <% check_label = (done ? "Mark as not done: " : "Mark as done: ") + title %>
+  <% if local_assigns[:toggle_url] %>
+    <%= button_to toggle_url, method: :patch, class: "sm-task__check", form_class: "sm-task__form", aria: { label: check_label, pressed: done } do %>
+      <span class="sm-task__box"><%= sm_icon :check, size: 15, stroke: 3 %></span>
+    <% end %>
+  <% else %>
+    <span class="sm-task__check"><span class="sm-task__box"><%= sm_icon :check, size: 15, stroke: 3 %></span></span>
+  <% end %>
+  <div class="sm-task__body">
+    <div class="sm-task__top">
+      <h3 class="sm-task__title"><%= title %></h3>
+      <% if done %>
+        <%= sm_pill "Done" %>
+      <% elsif local_assigns[:badge].present? %>
+        <%= sm_pill badge, variant: local_assigns[:badge_variant] %>
+      <% end %>
+    </div>
+    <% if local_assigns[:description].present? %><p class="sm-task__desc"><%= description %></p><% end %>
+    <div class="sm-task__meta">
+      <% if local_assigns[:tag].present? %><%= sm_pill tag %><% end %>
+      <% if local_assigns[:minutes] %>
+        <span class="sm-task__time"><%= sm_icon :clock, size: 14 %><%= pluralize(minutes, "min") %></span>
+      <% end %>
+      <% if local_assigns[:path] %>
+        <%= link_to path, class: "sm-btn sm-btn--icon sm-task__go", aria: { label: "Open steps for #{title}" } do %>
+          <%= sm_icon :arrow, stroke: 2.2 %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,15 @@
+<%# Title row at the top of the sheet.
+    locals: title, subtitle (optional), badge (optional text, lime pill)
+    Pass a block to put a button on the right instead of a badge.
+%>
+<div class="sm-screen-head">
+  <div>
+    <h1 class="sm-h1"><%= title %></h1>
+    <% if local_assigns[:subtitle].present? %><span class="sm-screen-head__sub"><%= subtitle %></span><% end %>
+  </div>
+  <% if block_given? %>
+    <%= yield %>
+  <% elsif local_assigns[:badge].present? %>
+    <%= sm_pill badge, variant: :pop, size: :md %>
+  <% end %>
+</div>

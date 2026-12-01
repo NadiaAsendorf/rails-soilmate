@@ -1,0 +1,12 @@
+<%# Heading between blocks on the sheet.
+    locals: title, subtitle (optional, right-aligned muted text),
+            link_text + link_path (optional, replaces subtitle)
+%>
+<div class="sm-section-head">
+  <h2 class="sm-section-head__title"><%= title %></h2>
+  <% if local_assigns[:link_path].present? %>
+    <%= link_to link_text, link_path, class: "sm-section-head__link" %>
+  <% elsif local_assigns[:subtitle].present? %>
+    <span class="sm-section-head__sub"><%= subtitle %></span>
+  <% end %>
+</div>

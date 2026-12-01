@@ -1,0 +1,64 @@
+// Global base: body, browser surfaces, app shell, layout primitives.
+
+body {
+  background: var(--sm-bg);
+  color: var(--sm-text);
+  font-family: var(--sm-font);
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+}
+
+h1, h2, h3, .sm-h1, .sm-h2, .sm-h3 {
+  margin: 0;
+  font-weight: var(--sm-heading-weight);
+  letter-spacing: var(--sm-heading-tracking);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.sm-h1 { font-size: var(--sm-fs-h1); }
+.sm-h2 { font-size: var(--sm-fs-h2); }
+.sm-h3 { font-size: var(--sm-fs-h3); }
+.sm-muted { color: var(--sm-muted); }
+.sm-text-sm { font-size: var(--sm-fs-sm); line-height: 1.45; }
+
+::selection { background: var(--sm-pop); color: var(--sm-on-pop); }
+
+:focus-visible {
+  outline: 2px solid var(--sm-accent);
+  outline-offset: 2px;
+}
+.sm-hero :focus-visible,
+.sm-tabbar :focus-visible { outline-color: var(--sm-pop); }
+
+// App shell: a mobile-first column, centred on wider screens.
+.sm-app {
+  position: relative;
+  max-width: var(--sm-app-max);
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: var(--sm-bg);
+}
+.sm-app--with-tabbar {
+  padding-bottom: calc(var(--sm-tabbar-h) + 56px + var(--sm-safe-bottom));
+}
+
+// Plain screen padding for pages without a hero (forms, settings, auth).
+.sm-page {
+  padding: 24px var(--sm-gutter);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sm-gap);
+}
+
+// Vertical rhythm helper.
+.sm-stack { display: flex; flex-direction: column; gap: var(--sm-gap); }
+.sm-stack--sm { gap: var(--sm-gap-sm); }
+.sm-row { display: flex; align-items: center; gap: var(--sm-gap-sm); }
+.sm-row--between { justify-content: space-between; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+.sm-icon { display: block; flex-shrink: 0; }
