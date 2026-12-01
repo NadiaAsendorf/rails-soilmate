@@ -3,7 +3,9 @@
     <div>
       <h1 class="h4 mb-1"><%= @chat.title %></h1>
       <% if @chat.planting %>
-        <p class="text-muted mb-0"><%= @chat.planting.display_name %> · <%= @chat.planting.stage.humanize %></p>
+        <p class="text-muted mb-0">
+          <%= @chat.planting.crop.name %> in <%= @chat.planting.plan.title %> · <%= @chat.planting.stage.humanize %>
+        </p>
       <% end %>
     </div>
     <%= link_to "All chats", chats_path, class: "btn btn-outline-secondary btn-sm" %>

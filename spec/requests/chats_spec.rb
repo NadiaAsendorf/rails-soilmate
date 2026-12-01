@@ -65,6 +65,15 @@ RSpec.describe "Chats", type: :request do
         expect(response.body).to include("Is it too cold for basil?")
       end
 
+      it "shows which crop a chat about a planting is about" do
+        chat = create(:chat, user: user, planting: planting, title: "About your basil")
+
+        get chat_path(chat)
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("Basil", planting.plan.title)
+      end
+
       it "does not show someone else's chat" do
         get chat_path(create(:chat))
 
