@@ -1,12 +1,19 @@
-<div class="container py-4" style="max-width: 640px;">
-  <h1 class="h3">Edit plan</h1>
+<% content_for :title, "Edit plan · Soilmate" %>
 
-  <%= simple_form_for @plan do |f| %>
-    <%= f.error_notification %>
-    <%= f.input :title %>
-    <%= f.input :summary, as: :text %>
-    <%= f.input :status, collection: Plan.statuses.keys.map { |status| [status.humanize, status] }, include_blank: false %>
-    <%= f.button :submit, "Save", class: "btn btn-success" %>
-    <%= link_to "Cancel", plan_path(@plan), class: "btn btn-link" %>
+<main class="sm-page sm-page--under-topbar">
+  <%= render "components/topbar", subtitle: "My plans", location: nil %>
+
+  <%= link_to "← Back to the plan", plan_path(@plan), class: "sm-section-head__link" %>
+  <%= render "components/screen_header", title: "Edit plan", subtitle: @plan.space.name %>
+
+  <%= render "components/card" do %>
+    <%= simple_form_for @plan do |f| %>
+      <%= f.error_notification %>
+      <%= f.input :title %>
+      <%= f.input :summary, as: :text, input_html: { rows: 3 } %>
+      <%= f.input :status, collection: Plan.statuses.keys.map { |status| [status.humanize, status] },
+                           include_blank: false, hint: "Archived plans stay in your history." %>
+      <%= f.button :submit, "Save", class: "sm-btn--block" %>
+    <% end %>
   <% end %>
-</div>
+</main>

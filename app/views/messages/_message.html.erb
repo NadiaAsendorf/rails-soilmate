@@ -1,9 +1,9 @@
-<%# One chat bubble: the gardener's on the right, Soilmate's on the left %>
-<% from_gardener = message.user? %>
-<div class="d-flex <%= from_gardener ? 'justify-content-end' : 'justify-content-start' %>">
-  <div class="p-3 rounded-3 <%= from_gardener ? 'bg-success-subtle' : 'bg-light border' %>" style="max-width: 80%;">
-    <div class="small text-muted mb-1"><%= from_gardener ? "You" : "Soilmate" %></div>
-    <%= simple_format(message.content, {}, wrapper_tag: "div") %>
-    <%= render "messages/proposal", message: message if message.proposal? %>
-  </div>
+<%# One chat bubble: the gardener's on the right, Soilmate's on the left.
+    In planning chats Soilmate's bubble also shows its plan proposal. %>
+<div class="sm-bubble <%= message.user? ? 'sm-bubble--me' : 'sm-bubble--ai' %>">
+  <span class="sm-bubble__who">
+    <% if message.user? %>You<% else %><%= sm_icon :sparkles, size: 14 %>Soilmate<% end %>
+  </span>
+  <%= simple_format(message.content, {}, wrapper_tag: "div") %>
+  <%= render "messages/proposal", message: message if message.proposal? %>
 </div>

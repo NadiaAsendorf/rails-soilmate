@@ -1,22 +1,21 @@
-<div class="container py-4" style="max-width: 760px;">
-  <div class="d-flex justify-content-between align-items-start mb-3">
-    <div>
-      <h1 class="h4 mb-1"><%= @chat.title %></h1>
-      <% if @chat.planting %>
-        <p class="text-muted mb-0">
-          <%= @chat.planting.crop.name %> in <%= @chat.planting.plan.title %> · <%= @chat.planting.stage.humanize %>
-        </p>
-      <% end %>
-      <% if @chat.planning? %>
-        <p class="text-muted mb-0">Chat with Soilmate to shape your plan, then approve the one you like.</p>
-      <% end %>
-    </div>
-    <%= link_to "All chats", chats_path, class: "btn btn-outline-secondary btn-sm" %>
-  </div>
+<% content_for :title, "#{@chat.title} · Soilmate" %>
 
-  <div id="messages" class="d-flex flex-column gap-2">
+<% subtitle = if @chat.planting
+                "#{planting_name(@chat.planting)} in #{@chat.planting.plan.title} · #{@chat.planting.stage.humanize}"
+              elsif @chat.planning?
+                "Shape your plan with Soilmate, then approve the one you like"
+              end %>
+
+<main class="sm-page sm-page--under-topbar">
+  <%= render "components/topbar", subtitle: (@chat.planning? ? "Plan with Soilmate" : "Ask Soilmate"), location: nil %>
+
+  <%= link_to "← My chats", chats_path, class: "sm-section-head__link" %>
+  <%= render "components/screen_header", title: @chat.title, subtitle: subtitle %>
+
+  <div id="messages" class="sm-chat">
     <% if @messages.empty? %>
-      <div class="text-muted">
+      <div class="sm-bubble sm-bubble--ai">
+        <span class="sm-bubble__who"><%= sm_icon :sparkles, size: 14 %>Soilmate</span>
         Hi, I'm Soilmate! Ask me anything about your plants. I know your space and what you're growing.
       </div>
     <% end %>
@@ -24,4 +23,4 @@
   </div>
 
   <%= render "messages/form", chat: @chat %>
-</div>
+</main>

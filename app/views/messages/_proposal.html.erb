@@ -1,23 +1,22 @@
 <%# A plan Soilmate proposed in a planning chat, with the button to approve it %>
 <% proposal = message.proposal %>
-<div class="card mt-3">
-  <div class="card-body">
-    <h3 class="h6 mb-1"><%= proposal["title"] %></h3>
-    <p class="small text-muted mb-2"><%= proposal["summary"] %></p>
-    <ul class="list-unstyled mb-3">
-      <% proposal["crops"].each do |crop| %>
-        <li>🌱 <%= crop["name"] %>
-          <span class="text-muted">· <%= number_with_precision(crop["area_m2"], precision: 1, strip_insignificant_zeros: true) %> m²</span>
-        </li>
-      <% end %>
-    </ul>
-
-    <% if message.chat.plan %>
-      <%= link_to "See your approved plan", plan_path(message.chat.plan), class: "btn btn-outline-success btn-sm" %>
-    <% else %>
-      <%= button_to "Approve this plan", message_approval_path(message), class: "btn btn-success btn-sm",
-                    form: { data: { turbo_confirm: "Create this plan with its first tasks?" } } %>
-      <span class="small text-muted">or write below what you'd like to change</span>
+<div class="sm-proposal">
+  <span class="sm-overline">Proposed plan</span>
+  <h3 class="sm-h3"><%= proposal["title"] %></h3>
+  <p class="sm-text-sm sm-muted sm-flush"><%= proposal["summary"] %></p>
+  <div class="sm-pill-group">
+    <% proposal["crops"].each do |crop| %>
+      <%= sm_pill "#{crop['name']} · #{square_metres(crop['area_m2'])}", variant: :outline %>
     <% end %>
   </div>
+
+  <% if message.chat.plan %>
+    <%= link_to "See your approved plan", plan_path(message.chat.plan), class: "sm-btn sm-btn--soft sm-btn--block" %>
+  <% else %>
+    <%= button_to message_approval_path(message), class: "sm-btn sm-btn--block",
+                  form: { data: { turbo_confirm: "Create this plan with its first tasks?" } } do %>
+      <%= sm_icon :check %>Approve this plan
+    <% end %>
+    <span class="sm-text-sm sm-muted">or write below what you'd like to change</span>
+  <% end %>
 </div>

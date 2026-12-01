@@ -1,33 +1,29 @@
-<div class="container py-4">
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">My plans</h1>
-    <%= link_to new_plan_path, class: "btn btn-success" do %>
-      <i class="fa-solid fa-plus me-1"></i> New plan
+<% content_for :title, "My plans · Soilmate" %>
+
+<main class="sm-page sm-page--under-topbar">
+  <%= render "components/topbar", subtitle: "My plans", location: nil %>
+
+  <%= render "components/screen_header", title: "My plans" do %>
+    <%= link_to new_plan_path, class: "sm-btn" do %>
+      <%= sm_icon :plus %>New plan
     <% end %>
-  </div>
+  <% end %>
 
   <% if @plans.any? %>
-    <div class="row g-3">
-      <% @plans.each do |plan| %>
-        <div class="col-md-6">
-          <div class="card h-100">
-            <div class="card-body">
-              <%= link_to plan_path(plan), class: "stretched-link text-decoration-none text-reset" do %>
-                <strong><%= plan.title %></strong>
-              <% end %>
-              <div class="text-muted small"><%= plan.space.name %> · <%= plan.status.humanize %></div>
-            </div>
-            <%# position-relative + z-index keeps these buttons clickable above the card link %>
-            <div class="card-footer bg-transparent d-flex gap-2 position-relative" style="z-index: 2;">
-              <%= link_to "Edit", edit_plan_path(plan), class: "btn btn-sm btn-outline-secondary" %>
-              <%= button_to "Delete", plan_path(plan), method: :delete, class: "btn btn-sm btn-outline-danger",
-                            form: { data: { turbo_confirm: "Delete \"#{plan.title}\" and all its tasks?" } } %>
-            </div>
-          </div>
+    <% @plans.each do |plan| %>
+      <%= render "components/card", title: plan.title, icon: :sprout, aside: plan.status.humanize do %>
+        <span class="sm-text-sm sm-muted"><%= plan.space.name %> · started <%= l(plan.starts_on || plan.created_at.to_date, format: "%-d %b %Y") %></span>
+        <div class="sm-row">
+          <%= link_to "Open", plan_path(plan), class: "sm-btn" %>
+          <%= link_to "Edit", edit_plan_path(plan), class: "sm-btn sm-btn--soft" %>
+          <%= button_to "Delete", plan_path(plan), method: :delete, class: "sm-btn sm-btn--soft",
+                        form: { data: { turbo_confirm: "Delete \"#{plan.title}\" and all its tasks?" } } %>
         </div>
       <% end %>
-    </div>
+    <% end %>
   <% else %>
-    <p class="text-muted">No plans yet. Click <strong>New plan</strong> to make your first one with Soilmate.</p>
+    <%= render "components/card" do %>
+      <p class="sm-text-sm sm-muted sm-flush">No plans yet. Tap <strong>New plan</strong> to make your first one with Soilmate.</p>
+    <% end %>
   <% end %>
-</div>
+</main>

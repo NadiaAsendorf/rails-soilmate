@@ -1,0 +1,67 @@
+// Chat with Soilmate: message bubbles, proposal block, chat list rows.
+
+.sm-chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sm-gap-sm);
+}
+
+.sm-bubble {
+  max-width: 85%;
+  padding: 12px 14px;
+  border-radius: var(--sm-radius-sm);
+  font-size: var(--sm-fs-body);
+  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sm-gap-xs);
+  p, div { margin: 0; }
+}
+.sm-bubble--me {
+  align-self: flex-end;
+  background: var(--sm-accent-soft);
+  color: var(--sm-accent-ink);
+}
+.sm-bubble--ai {
+  align-self: flex-start;
+  background: var(--sm-surface);
+  border: var(--sm-border);
+  box-shadow: var(--sm-shadow);
+}
+.sm-bubble__who {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sm-gap-xs);
+  font-size: var(--sm-fs-xs);
+  font-weight: 700;
+  color: var(--sm-muted);
+}
+
+// A plan proposal inside Soilmate's bubble
+.sm-proposal {
+  margin-top: var(--sm-gap-xs);
+  padding-top: var(--sm-gap-sm);
+  border-top: var(--sm-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sm-gap-sm);
+}
+
+.sm-chat-form { gap: var(--sm-gap-sm); }
+
+// One conversation in the "My chats" list
+.sm-chat-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sm-gap-sm);
+  min-height: 44px;
+  color: var(--sm-text);
+  text-decoration: none;
+  & + & { border-top: var(--sm-border); padding-top: var(--sm-gap-sm); }
+  &:hover .sm-chat-link__title { text-decoration: underline; text-underline-offset: 3px; }
+}
+.sm-chat-link__title {
+  font-size: var(--sm-fs-item);
+  font-weight: 700;
+}
