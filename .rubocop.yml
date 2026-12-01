@@ -9,6 +9,13 @@ AllCops:
     - 'support/**/*'
     - 'tmp/**/*'
     - 'test/**/*'
+    - 'spec/spec_helper.rb'
+    - 'spec/rails_helper.rb'
+
+# Spec files are long describe blocks by nature
+Metrics/BlockLength:
+  Exclude:
+    - 'spec/**/*'
 
 Style/ConditionalAssignment:
   Enabled: false

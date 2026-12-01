@@ -18,13 +18,13 @@ bin/rails db:seed
 bundle exec rspec                                # all specs
 bundle exec rspec spec/models/task_spec.rb       # one file
 bundle exec rspec spec/models/task_spec.rb:12    # one example by line
-bin/rubocop                     # lint (.rubocop.yml excludes db/, config/, test/, bin/)
-bin/ci                          # full CI pipeline defined in config/ci.rb (rubocop, audits, brakeman, tests, seeds)
+bin/rubocop                     # lint (.rubocop.yml excludes db/, config/, bin/; spec blocks may be long)
+bin/ci                          # full CI pipeline defined in config/ci.rb (rubocop, audits, brakeman, rspec, seeds)
 ```
 
 CI also runs `RAILS_ENV=test bin/rails db:seed:replant`, so `db/seeds.rb` must be idempotent and run cleanly on an empty DB.
 
-**RSpec is the team's test framework but is not installed yet.** The app was generated with Minitest (`test/`, `bin/rails test`), and `config/application.rb` still sets `generate.test_framework :test_unit`. Switching means: add `rspec-rails` to the `:development, :test` group, run `bin/rails generate rspec:install`, change the generator to `:rspec`, update the test step in `config/ci.rb` to `bundle exec rspec`, and remove `test/`.
+**Testing setup**: RSpec (`spec/`) with FactoryBot (`spec/factories/`, one factory per model, call `build(:task)` / `create(:task)` directly) and shoulda-matchers for one-line association/validation/enum specs. Shared config lives in `spec/support/`. `bin/rails generate model ...` creates a spec stub, no fixtures. In `define_enum_for(...).with_default(...)` pass the default as a string (`"pending"`), because enums are string-backed. Every model spec starts with a "has a valid factory" example, so keep factories valid when adding required columns.
 
 ## How we work
 
@@ -63,3 +63,4 @@ User ──< Space ──< Plan ──< Planting >── Crop (seeded catalog)
 - AI plan generation (a `PlanGenerator` service using `ruby_llm`, choosing only from seeded crops) and guide-step generation.
 - Weather alerts: a recurring Solid Queue job calling Open-Meteo per space lat/lng and creating `weather_alert` tasks via plain-Ruby threshold rules against `crops.min_temp_c` / `max_temp_c`.
 - Routes beyond Devise and `pages#home` are not built yet.
+- Later user stories: a task calendar (reads existing `tasks.due_on`), a photo of a space for more precise AI advice (Active Storage on `Space`), and notifications for alerts (start from `weather_alert` tasks before adding a separate model).

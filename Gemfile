@@ -49,6 +49,9 @@ gem "sassc-rails"
 
 group :development, :test do
   gem "dotenv-rails"
+  # Testing: RSpec as test framework, FactoryBot to build test records
+  gem "rspec-rails"
+  gem "factory_bot_rails"
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
 
@@ -71,4 +74,6 @@ group :test do
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
   gem "capybara"
   gem "selenium-webdriver"
+  # One-line matchers for validations and associations in model specs
+  gem "shoulda-matchers"
 end
