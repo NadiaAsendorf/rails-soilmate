@@ -36,8 +36,10 @@
     </div>
 
     <% if user_signed_in? %>
-      <%= render "components/fab" %>
-      <%= render "components/tabbar" %>
+      <div class="sm-dock">
+        <%= render "components/fab" %>
+        <%= render "components/tabbar" %>
+      </div>
     <% end %>
   </body>
 </html>

@@ -175,3 +175,22 @@
 // Ring positions for the two-ring layout (My Space).
 .sm-ring--left  { top: 96px;  left: 22px; }
 .sm-ring--right { top: 150px; right: 26px; }
+
+// Avatar button + account menu in the top bar.
+.sm-topbar__avatar {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.sm-menu {
+  text-shadow: none;
+  border: var(--sm-border);
+  border-radius: var(--sm-radius-sm);
+  box-shadow: var(--sm-shadow-float);
+  font-size: var(--sm-fs-body);
+  font-weight: 600;
+  .dropdown-item { color: var(--sm-text); padding: 10px 16px; }
+  .dropdown-item:active { background: var(--sm-accent-soft); color: var(--sm-accent-ink); }
+}

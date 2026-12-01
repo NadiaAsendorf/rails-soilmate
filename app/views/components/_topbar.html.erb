@@ -15,9 +15,16 @@
       <%= sm_icon :bell, size: 20 %>
     </button>
     <% if user_signed_in? %>
-      <%= link_to edit_user_registration_path, aria: { label: "Your account" } do %>
-        <%= sm_avatar current_user.first_name %>
-      <% end %>
+      <div class="dropdown">
+        <button type="button" class="sm-topbar__avatar" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
+          <%= sm_avatar current_user.first_name %>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end sm-menu">
+          <li><%= link_to "My plans", plans_path, class: "dropdown-item" %></li>
+          <li><%= link_to "Account", edit_user_registration_path, class: "dropdown-item" %></li>
+          <li><%= button_to "Log out", destroy_user_session_path, method: :delete, class: "dropdown-item" %></li>
+        </ul>
+      </div>
     <% end %>
   </div>
 </header>

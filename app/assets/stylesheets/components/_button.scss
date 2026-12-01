@@ -37,10 +37,10 @@
 
 // Floating AI action button, above the tab bar.
 .sm-fab {
-  position: fixed;
-  z-index: 20;
+  position: absolute; // inside .sm-dock
   bottom: calc(18px + var(--sm-tabbar-h) + 16px + var(--sm-safe-bottom));
-  right: #{"max(18px, calc((100vw - var(--sm-app-max)) / 2 + 18px))"}; // interpolated: libsass would treat max() as Sass
+  right: 18px;
+  pointer-events: auto;
   width: 56px;
   height: 56px;
   border-radius: 50%;

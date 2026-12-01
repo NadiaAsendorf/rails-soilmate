@@ -43,6 +43,9 @@ CI also runs `RAILS_ENV=test bin/rails db:seed:replant`, so `db/seeds.rb` must b
 - **Never read or print `.env`** (it holds API keys). Reading it is blocked in `.claude/settings.json`; to learn which variables exist, ask the user or look at how the code uses `ENV[...]`.
 
 - **Auth is on by default**: `ApplicationController` has `before_action :authenticate_user!`. Public pages must `skip_before_action :authenticate_user!` (see `PagesController`).
+- **Authorization with Pundit**: every controller action must call `authorize record` (index actions use `policy_scope(Model)` instead); `verify_authorized` / `verify_policy_scoped` raise if you forget. Devise and `pages` controllers are skipped. One policy per model in `app/policies/`, ownership checked through the space (`record.space.user == user`). Unauthorized requests redirect to root with an alert. Each policy gets a spec in `spec/policies/` using `permissions :show? do ... end`.
+- **Routes for all MVP features are already defined** in `config/routes.rb` (some controllers don't exist yet). Plans are created under a space (`/spaces/:space_id/plans/new`); everything else about a plan is shallow (`/plans/:id`).
+- **Plan generation goes through `PlanGenerator.new(space).call`**, which returns a `Plan` (saved, or unsaved with `errors`). The current version is rule-based; the AI version must keep this interface. Impact estimates are always calculated by `PlanEstimates.new(plan).call`, whoever picked the crops. Format grams/cents in views with `grams_as_kg` / `cents_as_euros` (`ImpactHelper`).
 - **Never edit migrations already merged to main** — teammates have run them. Add a new migration instead.
 - **Fixed-value columns are string-backed enums with validation**, e.g. `enum :status, { pending: "pending", done: "done" }, default: "pending", validate: true`. The DB column stays a readable string. Use `validate: { allow_nil: true }` for optional ones. `Crop.category` uses an inclusion check against `Crop::CATEGORIES` instead, since crops are seeded.
 - **Units are integers in the smallest unit**: grams (`weight_g`, `*_g_per_kg`) and cents (`*_cents`). Convert to kg/€ only in views. Areas and sun hours are decimals.
@@ -64,7 +67,8 @@ User ──< Space ──< Plan ──< Planting >── Crop (seeded catalog)
 ## In progress / planned (not yet in the code)
 
 - **Chats and messages were intentionally removed** so they can be recreated by the `ruby_llm` generator (a teammate owns that setup). Don't hand-roll `Chat`/`Message` models.
-- AI plan generation (a `PlanGenerator` service using `ruby_llm`, choosing only from seeded crops) and guide-step generation.
+- AI plan generation: swap the crop/task choice inside `PlanGenerator` for `ruby_llm` (choosing only from seeded crops), keeping the interface; plus guide-step generation.
 - Weather alerts: a recurring Solid Queue job calling Open-Meteo per space lat/lng and creating `weather_alert` tasks via plain-Ruby threshold rules against `crops.min_temp_c` / `max_temp_c`.
-- Routes beyond Devise, `pages#home` and the dev-only `/styleguide` are not built yet. The tab bar links in `UiHelper#sm_tab_items` (My Space, Impact) are `"#"` placeholders until those screens exist, and so is the AI button (`components/_fab`).
+- Controllers not built yet: profiles, spaces, tasks, harvests, impact, chats/messages.
+- The dev-only `/styleguide` page is the live reference for the Forest Glass components.
 - Later user stories: a task calendar (reads existing `tasks.due_on`), a photo of a space for more precise AI advice (Active Storage on `Space`), and notifications for alerts (start from `weather_alert` tasks before adding a separate model).
