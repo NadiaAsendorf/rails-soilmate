@@ -1,0 +1,23 @@
+<%# A plan Soilmate proposed in a planning chat, with the button to approve it %>
+<% proposal = message.proposal %>
+<div class="card mt-3">
+  <div class="card-body">
+    <h3 class="h6 mb-1"><%= proposal["title"] %></h3>
+    <p class="small text-muted mb-2"><%= proposal["summary"] %></p>
+    <ul class="list-unstyled mb-3">
+      <% proposal["crops"].each do |crop| %>
+        <li>🌱 <%= crop["name"] %>
+          <span class="text-muted">· <%= number_with_precision(crop["area_m2"], precision: 1, strip_insignificant_zeros: true) %> m²</span>
+        </li>
+      <% end %>
+    </ul>
+
+    <% if message.chat.plan %>
+      <%= link_to "See your approved plan", plan_path(message.chat.plan), class: "btn btn-outline-success btn-sm" %>
+    <% else %>
+      <%= button_to "Approve this plan", message_approval_path(message), class: "btn btn-success btn-sm",
+                    form: { data: { turbo_confirm: "Create this plan with its first tasks?" } } %>
+      <span class="small text-muted">or write below what you'd like to change</span>
+    <% end %>
+  </div>
+</div>

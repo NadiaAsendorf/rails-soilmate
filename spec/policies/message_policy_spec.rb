@@ -15,4 +15,20 @@ RSpec.describe MessagePolicy, type: :policy do
       expect(subject).not_to permit(create(:user), Message.new(chat: chat))
     end
   end
+
+  permissions :approve? do
+    let(:proposal) { build(:message, chat: chat, role: "assistant", proposal: { "crops" => [] }) }
+
+    it "lets me approve a plan proposed in my chat" do
+      expect(subject).to permit(owner, proposal)
+    end
+
+    it "does not let others approve it" do
+      expect(subject).not_to permit(create(:user), proposal)
+    end
+
+    it "does not approve a message without a proposal" do
+      expect(subject).not_to permit(owner, build(:message, chat: chat, proposal: nil))
+    end
+  end
 end

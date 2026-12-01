@@ -1,0 +1,43 @@
+require "rails_helper"
+
+RSpec.describe PlanBuilder do
+  let(:april) { Date.new(2027, 4, 10) }
+  let(:space) { create(:space, area_m2: 6) }
+  let(:tomato) { create(:crop, name: "Tomato", days_to_harvest: 80, yield_g_per_m2: 4000) }
+  let(:basil) { create(:crop, name: "Basil", days_to_harvest: 60, yield_g_per_m2: 1000) }
+
+  subject(:plan) do
+    described_class.new(space, today: april).call(
+      title: "Sunny herbs", summary: "Tomato and basil, great together.",
+      plantings: [{ crop: tomato, area_m2: 4 }, { crop: basil, area_m2: 2 }]
+    )
+  end
+
+  it "saves the plan with its title and summary" do
+    expect(plan).to be_persisted
+    expect(plan).to have_attributes(space: space, title: "Sunny herbs", starts_on: april,
+                                    summary: "Tomato and basil, great together.")
+  end
+
+  it "plants each crop on its own area" do
+    expect(plan.plantings.map { |planting| [planting.crop, planting.area_m2] }).to eq([[tomato, 4], [basil, 2]])
+    expect(plan.plantings.find_by(crop: tomato).expected_harvest_on).to eq(april + 80)
+  end
+
+  it "creates a sowing task and three watering tasks per crop" do
+    expect(plan.tasks.count).to eq(8)
+    expect(plan.tasks.where(due_on: april).pluck(:title)).to contain_exactly("Sow the tomato", "Sow the basil")
+  end
+
+  it "fills in the impact estimates" do
+    # 4 m² × 4000 g + 2 m² × 1000 g
+    expect(plan.estimated_harvest_g).to eq(18_000)
+  end
+
+  describe ".even_split" do
+    it "shares the space area evenly between crops" do
+      expect(described_class.even_split(space, [tomato, basil]))
+        .to eq([{ crop: tomato, area_m2: 3.0 }, { crop: basil, area_m2: 3.0 }])
+    end
+  end
+end

@@ -1,0 +1,114 @@
+require "rails_helper"
+
+RSpec.describe PlanProposer do
+  let(:april) { Date.new(2027, 4, 10) }
+  let(:user) { create(:user, food_preferences: "") }
+  let(:space) { create(:space, user: user, name: "Berlin Balcony", area_m2: 6, sun_hours_per_day: 6.5) }
+  let(:chat) { create(:chat, user: user, kind: "planning", space: space, title: "Plan for Berlin Balcony") }
+
+  # Both fit the space in April
+  let!(:tomato) { create(:crop, name: "Tomato", sun_hours_min: 6, sow_from_month: 3, sow_to_month: 5) }
+  let!(:lettuce) { create(:crop, name: "Lettuce", sun_hours_min: 4, sow_from_month: 3, sow_to_month: 9) }
+
+  # A pretend AI chat that answers with `ai_answer`
+  let(:ai_answer) do
+    {
+      "reply" => "Here is a sunny salad plan! Shall I change anything?",
+      "title" => "Salad balcony",
+      "summary" => "Tomatoes and lettuce for summer salads.",
+      "crops" => [{ "name" => "Tomato", "area_m2" => 4 }, { "name" => "Lettuce", "area_m2" => 2 }]
+    }
+  end
+  let(:fake_chat) { instance_double(RubyLLM::Chat) }
+
+  before do
+    allow(RubyLLM.config).to receive(:openai_api_key).and_return("test-key")
+    allow(RubyLLM).to receive(:chat).and_return(fake_chat)
+    allow(fake_chat).to receive_messages(with_instructions: fake_chat, with_schema: fake_chat)
+    allow(fake_chat).to receive(:add_message)
+    allow(fake_chat).to receive(:ask) { instance_double(RubyLLM::Message, parsed: ai_answer) }
+  end
+
+  def propose(text = nil)
+    described_class.new(chat, today: april).call(text)
+  end
+
+  describe "the first proposal" do
+    it "saves Soilmate's reply with the proposed plan as JSON" do
+      question, answer = propose
+
+      expect(question).to be_nil
+      expect(answer).to be_persisted
+      expect(answer.content).to eq("Here is a sunny salad plan! Shall I change anything?")
+      expect(answer.proposal).to eq(
+        "title" => "Salad balcony",
+        "summary" => "Tomatoes and lettuce for summer salads.",
+        "crops" => [
+          { "crop_id" => tomato.id, "name" => "Tomato", "area_m2" => 4.0 },
+          { "crop_id" => lettuce.id, "name" => "Lettuce", "area_m2" => 2.0 }
+        ]
+      )
+    end
+
+    it "tells the AI about the gardener and the crops that fit" do
+      propose
+
+      expect(fake_chat).to have_received(:with_instructions)
+        .with(a_string_including("Berlin Balcony", "Tomato", "Lettuce", "6 m²"))
+    end
+  end
+
+  describe "refining the plan" do
+    it "saves the gardener's message and sends the conversation so far" do
+      first_question, first_answer = propose
+      expect(first_question).to be_nil
+
+      question, = propose("No tomatoes please, more salad")
+
+      expect(question).to have_attributes(role: "user", content: "No tomatoes please, more salad")
+      expect(fake_chat).to have_received(:add_message)
+        .with(role: :assistant, content: a_string_including(first_answer.content, "Tomato 4.0 m²"))
+      expect(fake_chat).to have_received(:ask).with("No tomatoes please, more salad")
+    end
+  end
+
+  describe "keeping the proposal realistic" do
+    it "ignores crops that don't fit the space or that the AI made up" do
+      create(:crop, name: "Pepper", sun_hours_min: 8, sow_from_month: 3, sow_to_month: 5)
+      ai_answer["crops"] = [{ "name" => "Pepper", "area_m2" => 2 }, { "name" => "Moon Melon", "area_m2" => 2 },
+                            { "name" => "lettuce", "area_m2" => 2 }]
+
+      _, answer = propose
+
+      expect(answer.proposal["crops"].map { |crop| crop["name"] }).to eq(["Lettuce"])
+    end
+
+    it "shares the area evenly when the AI's areas don't fit the space" do
+      ai_answer["crops"] = [{ "name" => "Tomato", "area_m2" => 10 }, { "name" => "Lettuce", "area_m2" => 5 }]
+
+      _, answer = propose
+
+      expect(answer.proposal["crops"].map { |crop| crop["area_m2"] }).to eq([3.0, 3.0])
+    end
+  end
+
+  describe "without an AI answer" do
+    before { allow(fake_chat).to receive(:ask).and_raise(RubyLLM::ServiceUnavailableError) }
+
+    it "still proposes a simple plan based on the rules" do
+      _, answer = propose
+
+      expect(answer.proposal["crops"].map { |crop| crop["name"] }).to eq(%w[Lettuce Tomato])
+      expect(answer.content).to include("simple rules")
+    end
+  end
+
+  it "explains when no crop fits the space right now" do
+    space.update!(sun_hours_per_day: 1)
+
+    _, answer = propose
+
+    expect(answer).not_to be_proposal
+    expect(answer.content).to include("No crops fit this space right now")
+  end
+end

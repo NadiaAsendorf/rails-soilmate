@@ -1,6 +1,10 @@
 <%# Replaced with an empty form after each question (see create.turbo_stream.erb) %>
 <%= form_with model: [chat, Message.new], id: "message_form", class: "d-flex gap-2 mt-3" do |f| %>
-  <%= f.text_area :content, rows: 2, required: true, class: "form-control",
-                            placeholder: "Ask about your plants, e.g. why are my basil leaves yellow?" %>
+  <% placeholder = if chat.planning?
+                     "What would you change? e.g. no tomatoes, more herbs, less time"
+                   else
+                     "Ask about your plants, e.g. why are my basil leaves yellow?"
+                   end %>
+  <%= f.text_area :content, rows: 2, required: true, class: "form-control", placeholder: placeholder %>
   <%= f.submit "Send", class: "btn btn-success align-self-end", data: { turbo_submits_with: "Thinking…" } %>
 <% end %>

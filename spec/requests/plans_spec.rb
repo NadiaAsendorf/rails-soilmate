@@ -41,6 +41,13 @@ RSpec.describe "Plans", type: :request do
         expect(response.body).to include(space.name)
       end
 
+      it "offers to plan together with Soilmate or to make a quick plan" do
+        get new_space_plan_path(space)
+
+        expect(response.body).to include("Plan with Soilmate", space_planning_chats_path(space))
+        expect(response.body).to include("Quick plan", space_plans_path(space))
+      end
+
       it "does not let me create a plan for someone else's space" do
         get new_space_plan_path(create(:space))
 

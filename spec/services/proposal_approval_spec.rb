@@ -1,0 +1,37 @@
+require "rails_helper"
+
+RSpec.describe ProposalApproval do
+  let(:space) { create(:space, area_m2: 6) }
+  let(:chat) { create(:chat, user: space.user, kind: "planning", space: space) }
+  let(:tomato) { create(:crop, name: "Tomato") }
+  let(:basil) { create(:crop, name: "Basil") }
+  let(:message) do
+    create(:message, chat: chat, role: "assistant", content: "Here you go!", proposal: {
+             "title" => "Sunny herbs", "summary" => "Tomato and basil.",
+             "crops" => [{ "crop_id" => tomato.id, "name" => "Tomato", "area_m2" => 4.0 },
+                         { "crop_id" => basil.id, "name" => "Basil", "area_m2" => 2.0 }]
+           })
+  end
+
+  subject(:plan) { described_class.new(message).call }
+
+  it "creates the plan exactly as proposed" do
+    expect(plan).to be_persisted
+    expect(plan).to have_attributes(space: space, title: "Sunny herbs", summary: "Tomato and basil.")
+    expect(plan.plantings.map { |planting| [planting.crop, planting.area_m2] }).to eq([[tomato, 4], [basil, 2]])
+    expect(plan.tasks).not_to be_empty
+  end
+
+  it "links the planning chat to the new plan" do
+    approved_plan = plan
+
+    expect(chat.reload.plan).to eq(approved_plan)
+  end
+
+  it "skips crops that were deleted since the proposal" do
+    message.proposal["crops"] << { "crop_id" => 999_999, "name" => "Gone", "area_m2" => 1 }
+    message.save!
+
+    expect(plan.plantings.count).to eq(2)
+  end
+end

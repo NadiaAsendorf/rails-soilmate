@@ -10,10 +10,19 @@
     <div class="alert alert-warning"><%= @plan.errors.full_messages.to_sentence %></div>
   <% end %>
 
-  <p>
-    Soilmate picks crops that fit your space and this season,
-    and plans your first week of tasks.
-  </p>
+  <div class="card card-body mb-3">
+    <h2 class="h5">Plan with Soilmate</h2>
+    <p class="mb-3">
+      Soilmate proposes a plan from your profile and space. Tell it what you'd like to change
+      ("no tomatoes", "more herbs", "only 15 minutes a week"), then approve the plan you like.
+    </p>
+    <%= button_to "Plan with Soilmate", space_planning_chats_path(@space), class: "btn btn-success",
+                  data: { turbo_submits_with: "Soilmate is thinking…" } %>
+  </div>
 
-  <%= button_to "Generate my plan", space_plans_path(@space), class: "btn btn-success" %>
+  <div class="card card-body">
+    <h2 class="h5">Quick plan</h2>
+    <p class="mb-3">No chatting: get a plan with crops that fit your space and this season in one click.</p>
+    <%= button_to "Quick plan", space_plans_path(@space), class: "btn btn-outline-success" %>
+  </div>
 </div>

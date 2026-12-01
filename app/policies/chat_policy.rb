@@ -8,9 +8,9 @@ class ChatPolicy < ApplicationPolicy
     owner?
   end
 
-  # A chat about a planting must be about one of your own plantings
+  # A chat about a planting, or planning a space, must be about your own
   def create?
-    owner? && (record.planting.nil? || record.planting.plan.space.user == user)
+    owner? && own_planting? && own_space?
   end
 
   class Scope < ApplicationPolicy::Scope
@@ -23,5 +23,13 @@ class ChatPolicy < ApplicationPolicy
 
   def owner?
     record.user == user
+  end
+
+  def own_planting?
+    record.planting.nil? || record.planting.plan.space.user == user
+  end
+
+  def own_space?
+    record.space.nil? || record.space.user == user
   end
 end

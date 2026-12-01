@@ -7,6 +7,9 @@
           <%= @chat.planting.crop.name %> in <%= @chat.planting.plan.title %> · <%= @chat.planting.stage.humanize %>
         </p>
       <% end %>
+      <% if @chat.planning? %>
+        <p class="text-muted mb-0">Chat with Soilmate to shape your plan, then approve the one you like.</p>
+      <% end %>
     </div>
     <%= link_to "All chats", chats_path, class: "btn btn-outline-secondary btn-sm" %>
   </div>

@@ -21,4 +21,11 @@ RSpec.describe Message, type: :model do
   describe "validations" do
     it { should validate_presence_of(:content) }
   end
+
+  describe "#proposal?" do
+    it "is true when Soilmate proposed a plan in this message" do
+      expect(build(:message, proposal: { "crops" => [] })).to be_proposal
+      expect(build(:message, proposal: nil)).not_to be_proposal
+    end
+  end
 end

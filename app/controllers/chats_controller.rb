@@ -1,6 +1,6 @@
 class ChatsController < ApplicationController
   def index
-    @chats = policy_scope(Chat).includes(planting: :crop).order(updated_at: :desc)
+    @chats = policy_scope(Chat).includes(:plan, planting: :crop).order(updated_at: :desc)
   end
 
   def show

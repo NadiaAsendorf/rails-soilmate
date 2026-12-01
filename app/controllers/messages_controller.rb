@@ -6,7 +6,9 @@ class MessagesController < ApplicationController
     content = message_params[:content].to_s.strip
     return redirect_to(@chat, alert: "Type a question first.") if content.blank?
 
-    @question, @answer = ChatReply.new(@chat).call(content)
+    # In a planning chat Soilmate answers with a new plan proposal
+    responder = @chat.planning? ? PlanProposer.new(@chat) : ChatReply.new(@chat)
+    @question, @answer = responder.call(content)
 
     respond_to do |format|
       format.turbo_stream # adds both messages to the page (create.turbo_stream.erb)

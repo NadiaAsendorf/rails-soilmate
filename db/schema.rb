@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -20,7 +20,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_130000) do
     t.string "title", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "kind", default: "question", null: false
+    t.bigint "space_id"
+    t.bigint "plan_id"
+    t.index ["plan_id"], name: "index_chats_on_plan_id"
     t.index ["planting_id"], name: "index_chats_on_planting_id"
+    t.index ["space_id"], name: "index_chats_on_space_id"
     t.index ["user_id"], name: "index_chats_on_user_id"
   end
 
@@ -69,6 +74,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_130000) do
     t.text "content", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.jsonb "proposal"
     t.index ["chat_id"], name: "index_messages_on_chat_id"
   end
 
@@ -154,7 +160,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_130000) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  add_foreign_key "chats", "plans"
   add_foreign_key "chats", "plantings"
+  add_foreign_key "chats", "spaces"
   add_foreign_key "chats", "users"
   add_foreign_key "guide_steps", "tasks"
   add_foreign_key "harvests", "plantings"

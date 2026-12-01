@@ -23,6 +23,14 @@ RSpec.describe ChatPolicy, type: :policy do
 
       expect(subject).not_to permit(owner, build(:chat, user: owner, planting: someone_elses_planting))
     end
+
+    it "allows planning my own space" do
+      expect(subject).to permit(owner, build(:chat, user: owner, kind: "planning", space: create(:space, user: owner)))
+    end
+
+    it "denies planning someone else's space" do
+      expect(subject).not_to permit(owner, build(:chat, user: owner, kind: "planning", space: create(:space)))
+    end
   end
 
   describe "Scope" do

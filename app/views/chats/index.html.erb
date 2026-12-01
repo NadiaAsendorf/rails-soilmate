@@ -8,7 +8,12 @@
     <div class="list-group">
       <% @chats.each do |chat| %>
         <%= link_to chat_path(chat), class: "list-group-item list-group-item-action d-flex justify-content-between" do %>
-          <span><%= chat.title %></span>
+          <span>
+            <%= chat.title %>
+            <% if chat.planning? %>
+              <span class="badge text-bg-success ms-1"><%= chat.plan ? "Plan approved" : "Planning" %></span>
+            <% end %>
+          </span>
           <span class="text-muted small"><%= time_ago_in_words(chat.updated_at) %> ago</span>
         <% end %>
       <% end %>
