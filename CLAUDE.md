@@ -1,0 +1,65 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project
+
+Soilmate is a Le Wagon bootcamp project (generated from `lewagon/rails-templates`, Devise flavour): an AI growing assistant for urban beginners with a balcony, terrace or small garden. Users describe their space, get an AI-generated growing plan (crops + daily care tasks with step-by-step guides), log harvests and see their impact (kg harvested, CO₂, money and plastic saved).
+
+Stack: Ruby 3.3.5, Rails 8.1, PostgreSQL, Devise, Bootstrap 5 + SCSS via Sprockets/sassc (not cssbundling), Importmap + Turbo + Stimulus, simple_form, Solid Queue/Cache/Cable. Env vars are loaded from `.env` via dotenv-rails.
+
+## Commands
+
+```bash
+bin/setup                       # install gems, prepare DB
+bin/dev                         # rails server (no separate CSS/JS watcher needed)
+bin/rails db:migrate
+bin/rails db:seed
+bundle exec rspec                                # all specs
+bundle exec rspec spec/models/task_spec.rb       # one file
+bundle exec rspec spec/models/task_spec.rb:12    # one example by line
+bin/rubocop                     # lint (.rubocop.yml excludes db/, config/, test/, bin/)
+bin/ci                          # full CI pipeline defined in config/ci.rb (rubocop, audits, brakeman, tests, seeds)
+```
+
+CI also runs `RAILS_ENV=test bin/rails db:seed:replant`, so `db/seeds.rb` must be idempotent and run cleanly on an empty DB.
+
+**RSpec is the team's test framework but is not installed yet.** The app was generated with Minitest (`test/`, `bin/rails test`), and `config/application.rb` still sets `generate.test_framework :test_unit`. Switching means: add `rspec-rails` to the `:development, :test` group, run `bin/rails generate rspec:install`, change the generator to `:rspec`, update the test step in `config/ci.rb` to `bundle exec rspec`, and remove `test/`.
+
+## How we work
+
+- **TDD for every feature.** Write a failing model or unit spec first (RSpec, under `spec/`), make it pass, then refactor. Each model's validations, enums, associations and any calculation method (e.g. impact maths) get specs; service objects get unit specs.
+- **Single responsibility and separation of concerns.** Controllers stay thin (load records, call one thing, render or redirect). Domain rules live on models. Multi-step work or anything calling an external service (AI plan generation, Open-Meteo weather) goes in a plain Ruby service object in `app/services/` with one public method, e.g. `PlanGenerator.new(space).call`. Views don't run queries or calculations.
+- **Readable for beginners.** This is a bootcamp team: prefer clear names and plain Ruby over clever metaprogramming, short methods, and standard Rails patterns over custom abstractions. Add a short comment where the *why* isn't obvious.
+- **Frontend: Bootstrap 5** (via the `bootstrap` gem and SCSS in `app/assets/stylesheets/`, organised into `config/`, `components/` and `pages/`). Use Bootstrap classes and components first, and add custom SCSS partials only when needed. Forms use simple_form with its Bootstrap wrapper.
+- **JavaScript: Stimulus only** (controllers in `app/javascript/controllers/`, loaded via importmap). No inline `<script>` tags or jQuery. Add npm packages with `bin/importmap pin`.
+
+## Conventions
+
+- **Never read or print `.env`** (it holds API keys). Reading it is blocked in `.claude/settings.json`; to learn which variables exist, ask the user or look at how the code uses `ENV[...]`.
+
+- **Auth is on by default**: `ApplicationController` has `before_action :authenticate_user!`. Public pages must `skip_before_action :authenticate_user!` (see `PagesController`).
+- **Never edit migrations already merged to main** — teammates have run them. Add a new migration instead.
+- **Fixed-value columns are string-backed enums with validation**, e.g. `enum :status, { pending: "pending", done: "done" }, default: "pending", validate: true`. The DB column stays a readable string. Use `validate: { allow_nil: true }` for optional ones. `Crop.category` uses an inclusion check against `Crop::CATEGORIES` instead, since crops are seeded.
+- **Units are integers in the smallest unit**: grams (`weight_g`, `*_g_per_kg`) and cents (`*_cents`). Convert to kg/€ only in views. Areas and sun hours are decimals.
+
+## Domain model
+
+```
+User ──< Space ──< Plan ──< Planting >── Crop (seeded catalog)
+                     │         │
+                     └──< Task ┘ (planting optional)     Planting ──< Harvest
+                           └──< GuideStep (ordered by position)
+```
+
+- **User** holds personal AI context (food preferences, weekly minutes, care style, household size). **Space** holds the physical context (kind, area, sun, orientation, city + lat/lng for weather). A user can have several spaces; `user.plans` goes `through: :spaces`, and a plan's user is `plan.space.user` (plans have no `user_id`).
+- **Crop** is shared reference data seeded once (sowing months, temp thresholds, yield/m², price, CO₂ and plastic factors). **Planting** is one user's instance of a crop within a plan. Don't merge them.
+- **Impact**: *expected* values are stored on `plans.estimated_*` when the plan is created; *actual* values are computed on the fly from `harvests.weight_g` × the planting's crop factors. Don't store derived impact numbers on harvests.
+- **Tasks** are rows created by plan generation (and later by a weather job, `kind: "weather_alert"`); marking done/skipped is a plain `update` of `status`.
+
+## In progress / planned (not yet in the code)
+
+- **Chats and messages were intentionally removed** so they can be recreated by the `ruby_llm` generator (a teammate owns that setup). Don't hand-roll `Chat`/`Message` models.
+- AI plan generation (a `PlanGenerator` service using `ruby_llm`, choosing only from seeded crops) and guide-step generation.
+- Weather alerts: a recurring Solid Queue job calling Open-Meteo per space lat/lng and creating `weather_alert` tasks via plain-Ruby threshold rules against `crops.min_temp_c` / `max_temp_c`.
+- Routes beyond Devise and `pages#home` are not built yet.
