@@ -1,0 +1,84 @@
+// Soilmate · Forest Glass design tokens
+// -------------------------------------------------------------------
+// The single source of truth for the look. Every component reads these.
+// Never hard-code a hex, radius or shadow in a component or page file:
+// add or reuse a token here instead.
+
+:root {
+  // Surfaces & text
+  --sm-bg:           #{$forest-50};
+  --sm-surface:      #{$white};
+  --sm-text:         #{$forest-900};
+  --sm-muted:        #{$forest-600};
+  --sm-border-color: #{$forest-75};
+  --sm-border:       1px solid var(--sm-border-color);
+
+  // Brand
+  --sm-accent:       #{$forest-700}; // primary action, progress, checked
+  --sm-on-accent:    #{$white};
+  --sm-accent-soft:  #{$forest-200}; // tags, soft badges, icon tiles
+  --sm-accent-ink:   #{$forest-700}; // text on accent-soft
+  --sm-pop:          #{$lime};       // AI, active nav, highlight badges
+  --sm-on-pop:       #{$forest-900};
+  --sm-warn-soft:    #{$amber-100};
+  --sm-warn-ink:     #{$amber-800};
+  --sm-track:        #{$forest-100}; // progress track, segmented ground
+  --sm-bar-soft:     #{$forest-150};
+  --sm-danger:       #{$red};
+
+  // Dark floating nav
+  --sm-nav-bg:       rgba(12, 30, 18, 0.80);
+  --sm-nav-solid:    #{$forest-900};
+  --sm-nav-text:     #{$nav-text};
+  --sm-nav-border:   1px solid rgba(255, 255, 255, 0.25);
+
+  // Glass (only ever on top of the forest photo)
+  --sm-glass-bg:     rgba(255, 255, 255, 0.16);
+  --sm-glass-border: 1px solid rgba(255, 255, 255, 0.5);
+  --sm-glass-text:   #{$white};
+  --sm-glass-blur:   12px;
+  --sm-photo-tint:   rgba(9, 30, 17, 0.42);
+  --sm-photo-fallback: #17321F;
+
+  // Type
+  --sm-font:          #{$body-font};
+  --sm-heading-weight: 800;
+  --sm-heading-tracking: -0.02em;
+  --sm-fs-display:   3.125rem;  // 50px  hero ring number
+  --sm-fs-stat:      2.5rem;    // 40px  secondary ring number
+  --sm-fs-h1:        1.5625rem; // 25px  screen title
+  --sm-fs-h2:        1.25rem;   // 20px  section title
+  --sm-fs-h3:        1.0625rem; // 17px  card title
+  --sm-fs-item:      0.96875rem;// 15.5px list/card item title
+  --sm-fs-body:      0.875rem;  // 14px
+  --sm-fs-sm:        0.8125rem; // 13px  descriptions, meta
+  --sm-fs-xs:        0.75rem;   // 12px  tags, chips
+  --sm-fs-2xs:       0.71875rem;// 11.5px badges, top-bar pills
+
+  // Space
+  --sm-gutter:       1.125rem;  // 18px  screen side padding
+  --sm-gap:          1rem;      // 16px  default vertical rhythm
+  --sm-gap-sm:       0.625rem;  // 10px
+  --sm-gap-xs:       0.375rem;  // 6px
+  --sm-card-pad:     1rem;      // 16px
+
+  // Radii
+  --sm-radius:       26px;      // cards
+  --sm-radius-sm:    14px;      // icon tiles, thumbnails, small badges
+  --sm-radius-sheet: 30px;      // white sheet that overlaps the hero
+  --sm-radius-pill:  999px;
+
+  // Elevation
+  --sm-shadow:       0 6px 22px rgba(19, 36, 26, 0.07);
+  --sm-shadow-float: 0 10px 30px rgba(19, 36, 26, 0.35);
+  --sm-shadow-nav:   0 10px 30px rgba(0, 0, 0, 0.22);
+
+  // Motion
+  --sm-ease-out:     cubic-bezier(0.22, 1, 0.36, 1);
+  --sm-duration:     180ms;
+
+  // Layout
+  --sm-app-max:      30rem;     // mobile-first column; centred on desktop
+  --sm-tabbar-h:     64px;
+  --sm-safe-bottom:  env(safe-area-inset-bottom, 0px);
+}
