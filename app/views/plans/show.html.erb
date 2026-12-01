@@ -1,0 +1,57 @@
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+      <h1 class="h3 mb-1"><%= @plan.title %></h1>
+      <p class="text-muted mb-0"><%= @plan.space.name %> · <%= @plan.status.humanize %></p>
+    </div>
+    <div class="d-flex gap-2">
+      <%= link_to "Edit", edit_plan_path(@plan), class: "btn btn-outline-secondary btn-sm" %>
+      <%= button_to "Delete", plan_path(@plan), method: :delete, class: "btn btn-outline-danger btn-sm",
+                    form: { data: { turbo_confirm: "Delete this plan and all its tasks?" } } %>
+    </div>
+  </div>
+
+  <% if @plan.summary.present? %>
+    <p><%= @plan.summary %></p>
+  <% end %>
+
+  <h2 class="h5 mt-4">Expected impact per year</h2>
+  <div class="row g-3">
+    <div class="col-6 col-md-3">
+      <div class="card card-body"><strong><%= grams_as_kg(@plan.estimated_harvest_g) %></strong>harvest</div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card card-body"><strong><%= grams_as_kg(@plan.estimated_co2_saved_g) %></strong>CO₂ saved</div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card card-body"><strong><%= cents_as_euros(@plan.estimated_money_saved_cents) %></strong>saved on groceries</div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card card-body"><strong><%= @plan.estimated_veg_share_percent.to_i %>%</strong>of your veg needs</div>
+    </div>
+  </div>
+
+  <h2 class="h5 mt-4">Crops</h2>
+  <ul class="list-group">
+    <% @plantings.each do |planting| %>
+      <li class="list-group-item d-flex justify-content-between">
+        <span><%= planting.crop.name %> <span class="text-muted">· <%= planting.stage.humanize %></span></span>
+        <span class="text-muted">first harvest around <%= l(planting.expected_harvest_on, format: :short) if planting.expected_harvest_on %></span>
+      </li>
+    <% end %>
+  </ul>
+
+  <h2 class="h5 mt-4">Upcoming tasks</h2>
+  <% if @upcoming_tasks.any? %>
+    <ul class="list-group">
+      <% @upcoming_tasks.each do |task| %>
+        <li class="list-group-item d-flex justify-content-between">
+          <span><%= task.title %></span>
+          <span class="text-muted"><%= l(task.due_on, format: :short) %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="text-muted">No upcoming tasks.</p>
+  <% end %>
+</div>

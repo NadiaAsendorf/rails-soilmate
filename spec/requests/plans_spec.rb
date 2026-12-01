@@ -1,0 +1,124 @@
+require "rails_helper"
+
+RSpec.describe "Plans", type: :request do
+  let(:user) { create(:user) }
+  let(:space) { create(:space, user: user, sun_hours_per_day: 6.5) }
+  let(:plan) { create(:plan, space: space) }
+  let(:someone_elses_plan) { create(:plan) }
+
+  # A crop that fits any month, so the generator always finds something
+  before { create(:crop, name: "Basil", sun_hours_min: 4, sow_from_month: 1, sow_to_month: 12) }
+
+  context "when logged out" do
+    it "sends visitors to the login page" do
+      get plan_path(plan)
+
+      expect(response).to redirect_to(new_user_session_path)
+    end
+  end
+
+  context "when logged in" do
+    before { sign_in user }
+
+    describe "GET /plans" do
+      it "lists only my own plans" do
+        plan
+        someone_elses_plan.update!(title: "Not mine")
+
+        get plans_path
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include(plan.title)
+        expect(response.body).not_to include("Not mine")
+      end
+    end
+
+    describe "GET /spaces/:space_id/plans/new" do
+      it "shows the page to generate a plan for my space" do
+        get new_space_plan_path(space)
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include(space.name)
+      end
+
+      it "does not let me create a plan for someone else's space" do
+        get new_space_plan_path(create(:space))
+
+        expect(response).to redirect_to(root_path)
+      end
+    end
+
+    describe "POST /spaces/:space_id/plans" do
+      it "generates a plan and shows it" do
+        expect { post space_plans_path(space) }.to change(Plan, :count).by(1)
+
+        expect(response).to redirect_to(plan_path(Plan.last))
+        expect(Plan.last.plantings.count).to eq(1)
+      end
+
+      it "shows the reason when no crop fits" do
+        space.update!(sun_hours_per_day: 1)
+
+        expect { post space_plans_path(space) }.not_to change(Plan, :count)
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.body).to include("No crops fit this space")
+      end
+
+      it "does not generate a plan for someone else's space" do
+        expect { post space_plans_path(create(:space)) }.not_to change(Plan, :count)
+        expect(response).to redirect_to(root_path)
+      end
+    end
+
+    describe "GET /plans/:id" do
+      it "shows my plan" do
+        get plan_path(plan)
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include(plan.title)
+      end
+
+      it "does not show someone else's plan" do
+        get plan_path(someone_elses_plan)
+
+        expect(response).to redirect_to(root_path)
+      end
+    end
+
+    describe "PATCH /plans/:id" do
+      it "updates my plan" do
+        patch plan_path(plan), params: { plan: { title: "Summer on the balcony" } }
+
+        expect(response).to redirect_to(plan_path(plan))
+        expect(plan.reload.title).to eq("Summer on the balcony")
+      end
+
+      it "shows the form again when the title is blank" do
+        patch plan_path(plan), params: { plan: { title: "" } }
+
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
+
+      it "does not update someone else's plan" do
+        patch plan_path(someone_elses_plan), params: { plan: { title: "Hacked" } }
+
+        expect(someone_elses_plan.reload.title).not_to eq("Hacked")
+      end
+    end
+
+    describe "DELETE /plans/:id" do
+      it "deletes my plan" do
+        plan
+
+        expect { delete plan_path(plan) }.to change(Plan, :count).by(-1)
+        expect(response).to redirect_to(plans_path)
+      end
+
+      it "does not delete someone else's plan" do
+        someone_elses_plan
+
+        expect { delete plan_path(someone_elses_plan) }.not_to change(Plan, :count)
+      end
+    end
+  end
+end

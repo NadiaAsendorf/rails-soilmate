@@ -1,0 +1,12 @@
+<div class="container py-4" style="max-width: 640px;">
+  <h1 class="h3">Edit plan</h1>
+
+  <%= simple_form_for @plan do |f| %>
+    <%= f.error_notification %>
+    <%= f.input :title %>
+    <%= f.input :summary, as: :text %>
+    <%= f.input :status, collection: Plan.statuses.keys.map { |status| [status.humanize, status] }, include_blank: false %>
+    <%= f.button :submit, "Save", class: "btn btn-success" %>
+    <%= link_to "Cancel", plan_path(@plan), class: "btn btn-link" %>
+  <% end %>
+</div>
