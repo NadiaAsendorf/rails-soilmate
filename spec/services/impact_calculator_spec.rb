@@ -46,10 +46,32 @@ RSpec.describe ImpactCalculator do
     end
   end
 
+  describe "with an archived plan from last season" do
+    let(:old_plan) do
+      create(:plan, status: "archived", estimated_harvest_g: 99_000,
+                    space: create(:space, user: plan.space.user))
+    end
+
+    before { create(:harvest, planting: create(:planting, plan: old_plan, crop: basil), weight_g: 1000) }
+
+    subject(:impact) { described_class.new(Plan.where(id: [plan.id, other_plan.id, old_plan.id])).call }
+
+    it "compares only the active plans with what they expect" do
+      expect(impact[:actual][:harvest_g]).to eq(200)
+      expect(impact[:expected][:harvest_g]).to eq(50_000)
+    end
+
+    it "still counts its harvests in the all-time totals" do
+      # 200 g this season + 1000 g last season; 1.2 kg of basil × 40.00 €/kg = 48.00 €
+      expect(impact[:all_time]).to eq(harvest_g: 1200, money_saved_cents: 4800, co2_saved_g: 720, plastic_saved_g: 72)
+    end
+  end
+
   it "returns zeros when there is nothing yet" do
     empty = described_class.new(Plan.none).call
 
     expect(empty[:actual][:harvest_g]).to eq(0)
     expect(empty[:expected][:harvest_g]).to eq(0)
+    expect(empty[:all_time][:harvest_g]).to eq(0)
   end
 end

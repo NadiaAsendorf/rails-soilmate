@@ -38,4 +38,31 @@ RSpec.describe Plan, type: :model do
   it "is active when created" do
     expect(create(:plan)).to be_active
   end
+
+  describe "one active plan per space" do
+    let(:space) { create(:space) }
+
+    before { create(:plan, space: space, title: "Spring") }
+
+    it "does not allow a second active plan in the same space" do
+      second = build(:plan, space: space, status: "active")
+
+      expect(second).not_to be_valid
+      expect(second.errors[:status]).to include("can't be active: this space already has an active plan (Spring)")
+    end
+
+    it "allows archived plans next to the active one" do
+      expect(build(:plan, space: space, status: "archived")).to be_valid
+    end
+
+    it "allows an active plan in each space" do
+      expect(build(:plan, space: create(:space, user: space.user))).to be_valid
+    end
+
+    it "is also enforced by the database, even if validations are skipped" do
+      second = build(:plan, space: space)
+
+      expect { second.save!(validate: false) }.to raise_error(ActiveRecord::RecordNotUnique)
+    end
+  end
 end

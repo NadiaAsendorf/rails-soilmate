@@ -2,16 +2,22 @@ class ImpactsController < ApplicationController
   def show
     authorize :impact
 
-    plans = policy_scope(Plan).active
+    plans = policy_scope(Plan) # all of them: archived plans still count in all-time totals
     impact = ImpactCalculator.new(plans).call
     @actual = impact[:actual]
     @expected = impact[:expected]
-    @recent_harvests = Harvest.for_plans(plans).includes(planting: :crop)
-                              .order(harvested_on: :desc, created_at: :desc).limit(5)
+    @all_time = impact[:all_time]
+    @recent_harvests = recent_harvests(plans)
 
     # For the Forest Glass hero, sheet copy and weekly chart (current space's active plan)
     @space = current_space
     @plan = current_plan
     @report = ImpactReport.new(@plan).call if @plan
+  end
+
+  private
+
+  def recent_harvests(plans)
+    Harvest.for_plans(plans).includes(planting: :crop).order(harvested_on: :desc, created_at: :desc).limit(5)
   end
 end

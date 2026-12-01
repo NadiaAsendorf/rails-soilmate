@@ -34,6 +34,21 @@ RSpec.describe PlanBuilder do
     expect(plan.estimated_harvest_g).to eq(18_000)
   end
 
+  it "archives the space's previous active plan, so the new one is the active plan" do
+    old_plan = create(:plan, space: space, title: "Last season")
+
+    expect(plan).to be_active
+    expect(old_plan.reload).to be_archived
+  end
+
+  it "leaves active plans of other spaces alone" do
+    other_plan = create(:plan, space: create(:space, user: space.user))
+
+    plan
+
+    expect(other_plan.reload).to be_active
+  end
+
   describe ".even_split" do
     it "shares the space area evenly between crops" do
       expect(described_class.even_split(space, [tomato, basil]))
