@@ -3,4 +3,26 @@ class Harvest < ApplicationRecord
 
   validates :harvested_on, presence: true
   validates :weight_g, presence: true, numericality: { only_integer: true, greater_than: 0 }
+
+  scope :for_plans, ->(plans) { joins(:planting).where(plantings: { plan_id: plans }) }
+
+  # What this harvest would have cost at the shop
+  def money_saved_cents
+    per_kg(planting.crop.price_cents_per_kg)
+  end
+
+  def co2_saved_g
+    per_kg(planting.crop.co2_g_per_kg)
+  end
+
+  def plastic_saved_g
+    per_kg(planting.crop.plastic_g_per_kg)
+  end
+
+  private
+
+  # Crop factors are "per kg", so divide the grams by 1000
+  def per_kg(crop_factor)
+    (weight_g.to_i * crop_factor.to_i / 1000.0).round
+  end
 end

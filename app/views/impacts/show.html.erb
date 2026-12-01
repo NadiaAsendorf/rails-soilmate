@@ -1,0 +1,44 @@
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+      <h1 class="h3 mb-1">See your tangible impact.</h1>
+      <p class="text-muted mb-0">What you have harvested so far, compared with what your active plans expect this year.</p>
+    </div>
+    <%= link_to "Log a harvest", new_harvest_path, class: "btn btn-success" %>
+  </div>
+
+  <div class="row g-3">
+    <%= render "impacts/metric", label: "harvested",
+               actual: grams_as_kg(@actual[:harvest_g]), expected: grams_as_kg(@expected[:harvest_g]),
+               percent: progress_percent(@actual[:harvest_g], @expected[:harvest_g]) %>
+    <%= render "impacts/metric", label: "CO₂ saved",
+               actual: grams_as_kg(@actual[:co2_saved_g]), expected: grams_as_kg(@expected[:co2_saved_g]),
+               percent: progress_percent(@actual[:co2_saved_g], @expected[:co2_saved_g]) %>
+    <%= render "impacts/metric", label: "saved on groceries",
+               actual: cents_as_euros(@actual[:money_saved_cents]), expected: cents_as_euros(@expected[:money_saved_cents]),
+               percent: progress_percent(@actual[:money_saved_cents], @expected[:money_saved_cents]) %>
+    <%= render "impacts/metric", label: "plastic packaging avoided",
+               actual: grams_as_kg(@actual[:plastic_saved_g]), expected: grams_as_kg(@expected[:plastic_saved_g]),
+               percent: progress_percent(@actual[:plastic_saved_g], @expected[:plastic_saved_g]) %>
+  </div>
+
+  <h2 class="h5 mt-4">Recent harvests</h2>
+  <% if @recent_harvests.any? %>
+    <ul class="list-group">
+      <% @recent_harvests.each do |harvest| %>
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <div>
+            <strong><%= harvest.planting.crop.name %></strong>
+            <div class="text-muted small">
+              <%= l(harvest.harvested_on, format: :short) %> · <%= harvest.weight_g %> g
+              <%= "· #{harvest.note}" if harvest.note.present? %>
+            </div>
+          </div>
+          <span class="text-success">+<%= cents_as_euros(harvest.money_saved_cents) %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="text-muted">No harvests yet. Log your first one when you pick something!</p>
+  <% end %>
+</div>

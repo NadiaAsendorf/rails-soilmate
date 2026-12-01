@@ -57,7 +57,7 @@ User ──< Space ──< Plan ──< Planting >── Crop (seeded catalog)
 
 - **User** holds personal AI context (food preferences, weekly minutes, care style, household size). **Space** holds the physical context (kind, area, sun, orientation, city + lat/lng for weather). A user can have several spaces; `user.plans` goes `through: :spaces`, and a plan's user is `plan.space.user` (plans have no `user_id`).
 - **Crop** is shared reference data seeded once (sowing months, temp thresholds, yield/m², price, CO₂ and plastic factors). **Planting** is one user's instance of a crop within a plan. Don't merge them.
-- **Impact**: *expected* values are stored on `plans.estimated_*` when the plan is created; *actual* values are computed on the fly from `harvests.weight_g` × the planting's crop factors. Don't store derived impact numbers on harvests.
+- **Impact**: *expected* values are stored on `plans.estimated_*` when the plan is created; *actual* values are computed on the fly from `harvests.weight_g` × the planting's crop factors (`Harvest#money_saved_cents`, `#co2_saved_g`, `#plastic_saved_g`). Don't store derived impact numbers on harvests. `ImpactCalculator.new(plans).call` returns `{ actual:, expected: }` for the Impact page, counting active plans only.
 - **Tasks** are rows created by plan generation (and later by a weather job, `kind: "weather_alert"`); marking done/skipped is a plain `update` of `status`.
 
 ## In progress / planned (not yet in the code)
@@ -65,5 +65,5 @@ User ──< Space ──< Plan ──< Planting >── Crop (seeded catalog)
 - **Chats and messages were intentionally removed** so they can be recreated by the `ruby_llm` generator (a teammate owns that setup). Don't hand-roll `Chat`/`Message` models.
 - AI plan generation: swap the crop/task choice inside `PlanGenerator` for `ruby_llm` (choosing only from seeded crops), keeping the interface; plus guide-step generation.
 - Weather alerts: a recurring Solid Queue job calling Open-Meteo per space lat/lng and creating `weather_alert` tasks via plain-Ruby threshold rules against `crops.min_temp_c` / `max_temp_c`.
-- Controllers not built yet: profiles, spaces, tasks, harvests, impact, chats/messages.
+- Controllers not built yet: profiles, spaces, tasks, chats/messages.
 - Later user stories: a task calendar (reads existing `tasks.due_on`), a photo of a space for more precise AI advice (Active Storage on `Space`), and notifications for alerts (start from `weather_alert` tasks before adding a separate model).
