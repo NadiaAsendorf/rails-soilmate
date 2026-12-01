@@ -41,6 +41,16 @@
     <% end %>
   </ul>
 
+  <% if @plantings.any? %>
+    <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+      <span class="text-muted small">Questions? Ask Soilmate about:</span>
+      <% @plantings.each do |planting| %>
+        <%= button_to planting.crop.name, chats_path, params: { planting_id: planting.id },
+                      class: "btn btn-sm btn-outline-success" %>
+      <% end %>
+    </div>
+  <% end %>
+
   <h2 class="h5 mt-4">Upcoming tasks</h2>
   <% if @upcoming_tasks.any? %>
     <ul class="list-group">

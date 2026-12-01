@@ -1,0 +1,24 @@
+require "rails_helper"
+
+RSpec.describe Message, type: :model do
+  it "has a valid factory" do
+    expect(build(:message)).to be_valid
+  end
+
+  describe "associations" do
+    it { should belong_to(:chat).touch(true) }
+  end
+
+  describe "enums" do
+    it do
+      should define_enum_for(:role)
+        .with_values(user: "user", assistant: "assistant")
+        .backed_by_column_of_type(:string)
+        .validating
+    end
+  end
+
+  describe "validations" do
+    it { should validate_presence_of(:content) }
+  end
+end

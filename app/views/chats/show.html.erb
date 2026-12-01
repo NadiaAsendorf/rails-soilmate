@@ -1,0 +1,22 @@
+<div class="container py-4" style="max-width: 760px;">
+  <div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+      <h1 class="h4 mb-1"><%= @chat.title %></h1>
+      <% if @chat.planting %>
+        <p class="text-muted mb-0"><%= @chat.planting.display_name %> · <%= @chat.planting.stage.humanize %></p>
+      <% end %>
+    </div>
+    <%= link_to "All chats", chats_path, class: "btn btn-outline-secondary btn-sm" %>
+  </div>
+
+  <div id="messages" class="d-flex flex-column gap-2">
+    <% if @messages.empty? %>
+      <div class="text-muted">
+        Hi, I'm Soilmate! Ask me anything about your plants. I know your space and what you're growing.
+      </div>
+    <% end %>
+    <%= render @messages %>
+  </div>
+
+  <%= render "messages/form", chat: @chat %>
+</div>

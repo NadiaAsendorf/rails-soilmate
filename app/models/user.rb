@@ -6,6 +6,7 @@ class User < ApplicationRecord
 
   has_many :spaces, dependent: :destroy
   has_many :plans, through: :spaces
+  has_many :chats, dependent: :destroy
 
   enum :care_style, { daily_ritual: "daily_ritual", weekend_batch: "weekend_batch" },
        validate: { allow_nil: true }

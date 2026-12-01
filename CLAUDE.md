@@ -54,7 +54,11 @@ User ──< Space ──< Plan ──< Planting >── Crop (seeded catalog)
                      │         │
                      └──< Task ┘ (planting optional)     Planting ──< Harvest
                            └──< GuideStep (ordered by position)
+User ──< Chat ──< Message (role: user / assistant)
+           └── planting (optional: a chat about one crop)
 ```
+
+- **Chat** is our own simple model (not ruby_llm's `acts_as_chat`, whose generator adds ~9 tables we don't need). `ChatReply.new(chat).call(text)` saves the question, replays the history with `add_message`, asks the AI with `ChatInstructions` as system prompt, and saves the answer; on any AI problem it returns an unsaved apology. Answers are plain text (no Markdown) and appended with Turbo Streams (`messages/create.turbo_stream.erb`). One chat per planting: asking about the same crop reopens it.
 
 - **User** holds personal AI context (food preferences, weekly minutes, care style, household size). **Space** holds the physical context (kind, area, sun, orientation, city + lat/lng for weather). A user can have several spaces; `user.plans` goes `through: :spaces`, and a plan's user is `plan.space.user` (plans have no `user_id`).
 - **Crop** is shared reference data seeded once (sowing months, temp thresholds, yield/m², price, CO₂ and plastic factors). **Planting** is one user's instance of a crop within a plan. Don't merge them.
@@ -63,8 +67,7 @@ User ──< Space ──< Plan ──< Planting >── Crop (seeded catalog)
 
 ## In progress / planned (not yet in the code)
 
-- **Chats and messages were intentionally removed** so they can be recreated by the `ruby_llm` generator (a teammate owns that setup). Don't hand-roll `Chat`/`Message` models.
-- AI chat: run `rails g ruby_llm:install` for chats/messages, add `user_id` and optional `planting_id` to chats, `ChatPolicy` (owner only), and use `SoilmateContext` as the system prompt. AI-written tasks and guide steps are also still to do (tasks are rule-based for now).
+- AI-written tasks and guide steps (tasks are rule-based for now). The chat answers synchronously in the request; a background job with streaming could come later.
 - Weather alerts: a recurring Solid Queue job calling Open-Meteo per space lat/lng and creating `weather_alert` tasks via plain-Ruby threshold rules against `crops.min_temp_c` / `max_temp_c`.
-- Controllers not built yet: profiles, spaces, tasks, harvests, impact, chats/messages.
+- Controllers not built yet: profiles, spaces, tasks, harvests, impact.
 - Later user stories: a task calendar (reads existing `tasks.due_on`), a photo of a space for more precise AI advice (Active Storage on `Space`), and notifications for alerts (start from `weather_alert` tasks before adding a separate model).
