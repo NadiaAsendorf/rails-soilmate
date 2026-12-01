@@ -1,0 +1,23 @@
+<%# Heading between blocks on the sheet.
+    locals: title, subtitle (optional, right-aligned muted text),
+            link_text + link_path (optional, replaces subtitle),
+            caption (optional, muted line under the title),
+            badge (optional, soft pill on the right, replaces subtitle)
+%>
+<div class="sm-section-head<%= ' sm-section-head--center' if local_assigns[:caption].present? %>">
+  <% if local_assigns[:caption].present? %>
+    <div>
+      <h2 class="sm-section-head__title"><%= title %></h2>
+      <span class="sm-section-head__sub sm-section-head__caption"><%= caption %></span>
+    </div>
+  <% else %>
+    <h2 class="sm-section-head__title"><%= title %></h2>
+  <% end %>
+  <% if local_assigns[:badge].present? %>
+    <%= sm_pill badge, size: :md %>
+  <% elsif local_assigns[:link_path].present? %>
+    <%= link_to link_text, link_path, class: "sm-section-head__link" %>
+  <% elsif local_assigns[:subtitle].present? %>
+    <span class="sm-section-head__sub"><%= subtitle %></span>
+  <% end %>
+</div>

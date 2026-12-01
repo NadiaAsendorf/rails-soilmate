@@ -36,7 +36,10 @@
     <% @plantings.each do |planting| %>
       <li class="list-group-item d-flex justify-content-between">
         <span><%= planting.crop.name %> <span class="text-muted">· <%= planting.stage.humanize %></span></span>
-        <span class="text-muted">first harvest around <%= l(planting.expected_harvest_on, format: :short) if planting.expected_harvest_on %></span>
+        <span>
+          <span class="text-muted">first harvest around <%= l(planting.expected_harvest_on, format: :short) if planting.expected_harvest_on %></span>
+          <%= link_to "Log harvest", new_harvest_path(planting_id: planting.id), class: "btn btn-sm btn-outline-success ms-2" %>
+        </span>
       </li>
     <% end %>
   </ul>

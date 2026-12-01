@@ -1,0 +1,83 @@
+# Small building blocks of the Forest Glass design system.
+# Bigger pieces (cards, hero, tab bar...) are partials in app/views/components.
+# See docs/design-system.md and /styleguide (development only).
+module UiHelper
+  # Stroke icons drawn for the design (24x24, round caps). Add new ones here
+  # in the same style instead of mixing in another icon set.
+  ICONS = {
+    sprout:
+      '<path d="M12 20v-8"/>' \
+      '<path d="M12 12c0-4-3-6-7-6 0 4 3 6 7 6z"/>' \
+      '<path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6z"/>',
+    building:
+      '<rect x="5" y="3" width="14" height="18" rx="1"/>' \
+      '<path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1"/>',
+    bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+    checklist: '<path d="M3 6l2 2 3-3M3 13l2 2 3-3"/><path d="M12 6h9M12 13h9M12 19h9"/>',
+    check: '<path d="M5 12l5 5 9-10"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    arrow: '<path d="M7 17L17 7M9 7h8v8"/>',
+    sparkles:
+      '<path d="M11 3l1.8 4.7 4.7 1.8-4.7 1.8L11 16l-1.8-4.7L4.5 9.5l4.7-1.8z"/>' \
+      '<path d="M18.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    home: '<path d="M3 21V10l9-7 9 7v11z"/><path d="M8 21v-8h8v8M12 13v8"/>',
+    trending: '<path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/>',
+    camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    plus: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+    close: '<path d="M6 6l12 12M18 6L6 18"/>'
+  }.freeze
+
+  # <%= sm_icon :bell %>  /  <%= sm_icon :check, size: 15, stroke: 3 %>
+  # Decorative by default; pass label: "..." when the icon is the only content.
+  def sm_icon(name, size: 18, stroke: 2, label: nil)
+    paths = ICONS.fetch(name.to_sym) { raise ArgumentError, "Unknown icon :#{name}. Add it to UiHelper::ICONS." }
+    a11y = label ? { role: "img", 'aria-label': label } : { 'aria-hidden': "true" }
+    content_tag(:svg, paths.html_safe, width: size, height: size, viewBox: "0 0 24 24", fill: "none",
+                                       stroke: "currentColor", 'stroke-width': stroke, 'stroke-linecap': "round",
+                                       'stroke-linejoin': "round", class: "sm-icon", **a11y)
+  end
+
+  # <%= sm_pill "Important", variant: :warn %>
+  # variants: nil (soft green), :pop (lime), :warn (amber), :solid (dark green), :outline
+  # sizes: nil, :sm, :md
+  def sm_pill(text, variant: nil, size: nil, tag: :span)
+    classes = ["sm-pill"]
+    classes << "sm-pill--#{variant}" if variant
+    classes << "sm-pill--#{size}" if size
+    content_tag(tag, text, class: classes.join(" "))
+  end
+
+  # <%= sm_progress 70, label: "Daily tasks progress" %>
+  def sm_progress(percent, label:, thin: false)
+    percent = percent.to_i.clamp(0, 100)
+    content_tag(:div, class: ["sm-progress", ("sm-progress--thin" if thin)].compact.join(" "),
+                      role: "progressbar", 'aria-label': label, 'aria-valuenow': percent,
+                      'aria-valuemin': 0, 'aria-valuemax': 100) do
+      content_tag(:div, "", class: "sm-progress__fill", style: "width: #{percent}%")
+    end
+  end
+
+  # <%= sm_avatar current_user.first_name %> shows the first letter on lime.
+  def sm_avatar(name, size: nil)
+    initial = name.to_s.strip.first.presence&.upcase || "?"
+    classes = ["sm-avatar", ("sm-avatar--#{size}" if size)].compact.join(" ")
+    content_tag(:span, initial, class: classes, role: "img", 'aria-label': "#{name.presence || 'Your'} profile")
+  end
+
+  # Items for the bottom tab bar. My Space goes to the user's space, or to
+  # "add a space" when they don't have one yet.
+  def sm_tab_items
+    my_space_path = current_space ? space_path(current_space) : new_space_path
+    [
+      { label: "Today",    icon: :calendar, path: today_path },
+      { label: "My Space", icon: :home,     path: my_space_path },
+      { label: "Impact",   icon: :trending, path: impact_path }
+    ]
+  end
+
+  # Where the floating AI button sends its POST: start or reopen a general chat.
+  def sm_ai_path
+    chats_path
+  end
+end

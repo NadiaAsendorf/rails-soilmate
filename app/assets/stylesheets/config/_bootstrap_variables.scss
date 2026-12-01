@@ -1,28 +1,55 @@
-// This is where you override default Bootstrap variables
-// 1. Find all Bootstrap variables that you can override at the end of each component's documentation under the `Sass variables` anchor
-// e.g. here are the ones you can override for the navbar https://getbootstrap.com/docs/5.3/components/navbar/#sass-variables
-// 2. These variables are defined with default value (see https://robots.thoughtbot.com/sass-default)
-// 3. You can override them below!
+// Bootstrap overrides, mapped to the Forest Glass palette so that any
+// Bootstrap / simple_form markup (forms, Devise pages, dropdowns) already
+// looks on-brand. Prefer the `sm-` components for new UI.
 
 // General style
 $font-family-sans-serif: $body-font;
 $headings-font-family:   $headers-font;
-$body-bg:                $light-gray;
+$headings-font-weight:   800;
+$body-bg:                $forest-50;
+$body-color:             $forest-900;
 $font-size-base:         1rem;
+$link-color:             $forest-700;
 
 // Colors
-$body-color: $gray;
-$primary:    $blue;
-$success:    $green;
-$info:       $yellow;
-$danger:     $red;
-$warning:    $orange;
+$primary:   $forest-700;
+$secondary: $forest-200;
+$success:   $forest-700;
+$info:      $lime;
+$warning:   $amber-100;
+$danger:    $red;
+$light:     $forest-50;
+$dark:      $forest-900;
 
-// Buttons & inputs' radius
-$border-radius-sm:            .0625rem;
-$border-radius:               .125rem;
-$border-radius-lg:            .25rem;
-$border-radius-xl:            .5rem;
-$border-radius-xxl:           1rem;
+// Radii
+$border-radius-sm:  10px;
+$border-radius:     14px;
+$border-radius-lg:  26px;
+$border-radius-xl:  30px;
+$border-radius-xxl: 30px;
+$border-radius-pill: 999px;
+$border-color:      $forest-75;
 
-// Override other variables below!
+// Buttons & inputs
+$btn-border-radius:    999px;
+$btn-border-radius-lg: 999px;
+$btn-border-radius-sm: 999px;
+$btn-font-weight:      700;
+$btn-padding-y:        .75rem;
+$btn-padding-x:        1.25rem;
+$input-bg:             $white;
+$input-border-radius:  14px;
+$input-padding-y:      .75rem;
+$input-padding-x:      1rem;
+$input-border-color:   $forest-75;
+$input-focus-border-color: $forest-700;
+$input-focus-box-shadow: 0 0 0 .25rem rgba($forest-700, .15);
+$form-label-font-weight: 700;
+
+// Cards
+$card-border-radius: 26px;
+$card-border-color:  $forest-75;
+$card-box-shadow:    0 6px 22px rgba(19, 36, 26, 0.07);
+
+// Inline code
+$code-color: $forest-700;

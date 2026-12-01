@@ -31,7 +31,11 @@ CI also runs `RAILS_ENV=test bin/rails db:seed:replant`, so `db/seeds.rb` must b
 - **TDD for every feature.** Write a failing model or unit spec first (RSpec, under `spec/`), make it pass, then refactor. Each model's validations, enums, associations and any calculation method (e.g. impact maths) get specs; service objects get unit specs.
 - **Single responsibility and separation of concerns.** Controllers stay thin (load records, call one thing, render or redirect). Domain rules live on models. Multi-step work or anything calling an external service (AI plan generation, Open-Meteo weather) goes in a plain Ruby service object in `app/services/` with one public method, e.g. `PlanGenerator.new(space).call`. Views don't run queries or calculations.
 - **Readable for beginners.** This is a bootcamp team: prefer clear names and plain Ruby over clever metaprogramming, short methods, and standard Rails patterns over custom abstractions. Add a short comment where the *why* isn't obvious.
-- **Frontend: Bootstrap 5** (via the `bootstrap` gem and SCSS in `app/assets/stylesheets/`, organised into `config/`, `components/` and `pages/`). Use Bootstrap classes and components first, and add custom SCSS partials only when needed. Forms use simple_form with its Bootstrap wrapper.
+- **Frontend: the Forest Glass design system.** All UI must follow the approved Forest Glass design (photo hero with glass stats, light sheet, white rounded cards, deep green `#1F4D33` actions, lime `#B9F26B` highlights, dark floating tab bar, Manrope). Read `docs/design-system.md` before building or changing any view, and check `/styleguide` (dev only) for what already exists. The app is responsive: phone styles are the default and must not change; tablet (640px+) and laptop (1024px+) layer on top with `min-width` queries using `$sm-bp-tablet` / `$sm-bp-wide`, and screens with a summary plus a list use `.sm-split` (see "Responsive layout" in the design doc).
+  - **Reuse components first**: partials in `app/views/components/` and helpers in `app/helpers/ui_helper.rb` (`sm_icon`, `sm_pill`, `sm_progress`, `sm_avatar`). Don't re-create a card, pill, button, hero or task row with new markup.
+  - **Tokens only**: no hard-coded hex colours, radii, shadows or font sizes in SCSS or inline styles. Use the CSS variables in `app/assets/stylesheets/config/_tokens.scss`, and add a token there if one is missing.
+  - **New pattern used 3+ times = new component**: SCSS in `components/` (BEM with `sm-` prefix, imported in `components/_index.scss`), a partial whose header comment lists its locals, and a demo on `app/views/pages/styleguide.html.erb`.
+  - Partials take plain values, not models, and do no queries or calculations. Bootstrap stays loaded and its variables are mapped to the palette, so forms (simple_form) and Bootstrap layout utilities are fine. New visual UI uses `sm-` components.
 - **JavaScript: Stimulus only** (controllers in `app/javascript/controllers/`, loaded via importmap). No inline `<script>` tags or jQuery. Add npm packages with `bin/importmap pin`.
 
 ## Conventions
@@ -66,12 +70,13 @@ User ──< Chat ──< Message (role: user / assistant; proposal JSON in plan
 
 - **User** holds personal AI context (food preferences, weekly minutes, care style, household size). **Space** holds the physical context (kind, area, sun, orientation, city + lat/lng for weather). A user can have several spaces; `user.plans` goes `through: :spaces`, and a plan's user is `plan.space.user` (plans have no `user_id`).
 - **Crop** is shared reference data seeded once (sowing months, temp thresholds, yield/m², price, CO₂ and plastic factors). **Planting** is one user's instance of a crop within a plan. Don't merge them.
-- **Impact**: *expected* values are stored on `plans.estimated_*` when the plan is created; *actual* values are computed on the fly from `harvests.weight_g` × the planting's crop factors. Don't store derived impact numbers on harvests.
+- **Impact**: *expected* values are stored on `plans.estimated_*` when the plan is created; *actual* values are computed on the fly from `harvests.weight_g` × the planting's crop factors (`Harvest#money_saved_cents`, `#co2_saved_g`, `#plastic_saved_g`). Don't store derived impact numbers on harvests. `ImpactCalculator.new(plans).call` returns `{ actual:, expected: }` for the Impact page, counting active plans only.
 - **Tasks** are rows created by plan generation (and later by a weather job, `kind: "weather_alert"`); marking done/skipped is a plain `update` of `status`.
 
 ## In progress / planned (not yet in the code)
 
 - AI-written tasks and guide steps (tasks are rule-based for now). The chat answers synchronously in the request; a background job with streaming could come later.
 - Weather alerts: a recurring Solid Queue job calling Open-Meteo per space lat/lng and creating `weather_alert` tasks via plain-Ruby threshold rules against `crops.min_temp_c` / `max_temp_c`.
-- Controllers not built yet: profiles, spaces, tasks, harvests, impact.
+- Controllers not built yet: profiles#edit, and spaces index/edit/update/destroy. Built for the three tab-bar screens: `today#show` (signed-in root), `spaces#show/new/create`, `tasks#show/update`, `harvests#new/create`, `impacts#show`, `profiles#update`. Screen numbers come from `TodayOverview`, `SpaceOverview` and `ImpactReport` in `app/services/`.
+- The dev-only `/styleguide` page is the live reference for the Forest Glass components (see `docs/design-system.md`); all new screens use them.
 - Later user stories: a task calendar (reads existing `tasks.due_on`), a photo of a space for more precise AI advice (Active Storage on `Space`), and notifications for alerts (start from `weather_alert` tasks before adding a separate model).

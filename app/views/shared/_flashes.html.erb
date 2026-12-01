@@ -1,14 +1,7 @@
-<% if notice %>
-  <div class="alert alert-info alert-dismissible fade show m-1" role="alert">
-    <%= notice %>
-    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close">
-    </button>
-  </div>
-<% end %>
-<% if alert %>
-  <div class="alert alert-warning alert-dismissible fade show m-1" role="alert">
-    <%= alert %>
-    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close">
-    </button>
+<% { notice: notice, alert: alert }.each do |type, message| %>
+  <% next if message.blank? %>
+  <div class="sm-toast<%= ' sm-toast--alert' if type == :alert %>" role="<%= type == :alert ? 'alert' : 'status' %>" data-controller="dismiss">
+    <span><%= message %></span>
+    <button type="button" class="sm-toast__close" data-action="dismiss#close" aria-label="Dismiss"><%= sm_icon :close %></button>
   </div>
 <% end %>

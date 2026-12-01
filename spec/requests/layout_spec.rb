@@ -1,36 +1,31 @@
 require "rails_helper"
 
-# Things every page shows: the navbar and the floating "Ask Soilmate" button
+# The app shell every signed-in screen shares (Forest Glass): the floating
+# "Ask Soilmate AI" button and the account menu in the top bar.
 RSpec.describe "Layout", type: :request do
   let(:user) { create(:user) }
-  let(:plan) { create(:plan, space: create(:space, user: user)) }
+  let(:space) { create(:space, user: user) }
 
   context "when logged in" do
     before { sign_in user }
 
-    it "has a New plan button in the navbar" do
-      get plan_path(plan)
+    it "has a floating Ask Soilmate AI button that starts a chat" do
+      get space_path(space)
 
-      expect(response.body).to include("New plan", new_plan_path)
-    end
-
-    it "has a floating Ask Soilmate button that starts a chat" do
-      get plan_path(plan)
-
-      expect(response.body).to include('id="ask-soilmate-button"', "Ask Soilmate")
+      expect(response.body).to include("sm-fab", 'aria-label="Ask Soilmate AI"')
       expect(response.body).to include(%(action="#{chats_path}"))
     end
 
-    it "hides the floating button on chat pages, where you are already chatting" do
-      get chats_path
+    it "offers New plan and My chats in the account menu" do
+      get space_path(space)
 
-      expect(response.body).not_to include('id="ask-soilmate-button"')
+      expect(response.body).to include(new_plan_path, "New plan", chats_path, "My chats")
     end
   end
 
-  it "does not show the floating button to visitors" do
+  it "does not show the AI button to visitors" do
     get root_path
 
-    expect(response.body).not_to include('id="ask-soilmate-button"')
+    expect(response.body).not_to include("sm-fab")
   end
 end

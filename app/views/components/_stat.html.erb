@@ -1,0 +1,8 @@
+<%# Stat tile. Put three inside <div class="sm-stat-grid">.
+    locals: value ("30 kg"), label ("CO₂ saved"), sub (optional small print)
+%>
+<div class="sm-stat">
+  <span class="sm-stat__value"><%= value %></span>
+  <span class="sm-stat__label"><%= label %></span>
+  <% if local_assigns[:sub].present? %><span class="sm-stat__sub"><%= sub %></span><% end %>
+</div>

@@ -1,0 +1,19 @@
+<%# Weekly bar chart. Compute heights in the controller/model, not here.
+    locals: bars, an array of hashes:
+      { label: "W22", value: "1.2 kg", height: 30, current: false, empty: false }
+    height is in percent of the chart (0-100). The `current` bar is dark green.
+    `empty: true` (a week with nothing logged) draws a 6px light stub instead.
+%>
+<ul class="sm-bars">
+  <% bars.each do |bar| %>
+    <li class="sm-bars__item<%= ' sm-bars__item--current' if bar[:current] %><%= ' sm-bars__item--empty' if bar[:empty] %>">
+      <% if bar[:empty] %>
+        <span class="sm-bars__bar"></span>
+      <% else %>
+        <span class="sm-bars__bar" style="height: <%= bar[:height].to_i.clamp(0, 100) %>%"></span>
+      <% end %>
+      <span class="sm-bars__label"><%= bar[:label] %></span>
+      <span class="sm-bars__value"><%= bar[:value] %></span>
+    </li>
+  <% end %>
+</ul>

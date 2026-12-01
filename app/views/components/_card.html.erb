@@ -1,0 +1,17 @@
+<%# White content card.
+    locals (all optional): title, icon (UiHelper icon name), aside (text pill on the right)
+    usage (ERB):
+      render "components/card", title: "Daily Tasks", icon: :checklist, aside: "3 of 5 done" do
+        sm_progress 60, label: "Daily tasks"
+      end
+%>
+<section class="sm-card">
+  <% if local_assigns[:title].present? %>
+    <div class="sm-card__head">
+      <% if local_assigns[:icon] %><span class="sm-icon-tile"><%= sm_icon icon %></span><% end %>
+      <h2 class="sm-card__title"><%= title %></h2>
+      <% if local_assigns[:aside].present? %><span class="sm-card__aside"><%= sm_pill aside, size: :md %></span><% end %>
+    </div>
+  <% end %>
+  <%= yield %>
+</section>

@@ -1,0 +1,64 @@
+require "rails_helper"
+
+RSpec.describe "Harvests", type: :request do
+  let(:user) { create(:user) }
+  let(:plan) { create(:plan, space: create(:space, user: user)) }
+  let(:planting) { create(:planting, plan: plan, crop: create(:crop, name: "Basil")) }
+  let(:someone_elses_planting) { create(:planting) }
+
+  it "sends visitors to the login page" do
+    get new_harvest_path
+
+    expect(response).to redirect_to(new_user_session_path)
+  end
+
+  context "when logged in" do
+    before { sign_in user }
+
+    describe "GET /harvests/new" do
+      it "offers only my active plantings to choose from" do
+        planting
+        someone_elses_planting.crop.update!(name: "Not my kale")
+
+        get new_harvest_path
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("Basil")
+        expect(response.body).not_to include("Not my kale")
+      end
+
+      it "preselects the planting when coming from a crop card" do
+        get new_harvest_path(planting_id: planting.id)
+
+        expect(response.body).to include(%(<option selected="selected" value="#{planting.id}">))
+      end
+    end
+
+    describe "POST /harvests" do
+      let(:valid_params) do
+        { harvest: { planting_id: planting.id, weight_g: 320, harvested_on: Date.today, note: "For pesto" } }
+      end
+
+      it "logs the harvest and shows my impact" do
+        expect { post harvests_path, params: valid_params }.to change(Harvest, :count).by(1)
+
+        expect(response).to redirect_to(impact_path)
+        expect(flash[:notice]).to eq("Logged 320 g of basil.")
+      end
+
+      it "shows the form again when the weight is missing" do
+        valid_params[:harvest][:weight_g] = ""
+
+        expect { post harvests_path, params: valid_params }.not_to change(Harvest, :count)
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
+
+      it "does not log a harvest on someone else's planting" do
+        valid_params[:harvest][:planting_id] = someone_elses_planting.id
+
+        expect { post harvests_path, params: valid_params }.not_to change(Harvest, :count)
+        expect(response).to redirect_to(root_path)
+      end
+    end
+  end
+end

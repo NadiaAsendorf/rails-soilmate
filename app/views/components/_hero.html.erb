@@ -1,0 +1,15 @@
+<%# Photo hero with the glass top bar. Put rings/captions inside the block.
+    locals: subtitle (top bar, e.g. "Today Plan"), location (optional),
+            photo (asset name, default "forest.jpg"), short (true = 330px)
+    usage (ERB):
+      render "components/hero", subtitle: "Today Plan", location: "Berlin • Balcony" do
+        render "components/ring", value: "3/5", label: "Daily Tasks done"
+      end
+    See pages/styleguide.html.erb for the exact markup.
+%>
+<% photo = local_assigns.fetch(:photo, "forest.jpg") %>
+<section class="sm-hero<%= ' sm-hero--short' if local_assigns[:short] %>">
+  <%= image_tag photo, alt: "", class: "sm-hero__photo" %>
+  <%= render "components/topbar", subtitle: local_assigns[:subtitle], location: local_assigns[:location] %>
+  <%= yield %>
+</section>

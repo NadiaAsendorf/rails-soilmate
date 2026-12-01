@@ -1,0 +1,10 @@
+<%# Glass stat circle on the hero.
+    locals: value, label (below), overline (above, optional),
+            size (nil | :md | :sm), position (:center | :left | :right)
+%>
+<% size = local_assigns[:size]; position = local_assigns.fetch(:position, :center) %>
+<div class="sm-ring sm-glass sm-ring--<%= position %><%= " sm-ring--#{size}" if size %>">
+  <% if local_assigns[:overline].present? %><span class="sm-ring__overline"><%= overline %></span><% end %>
+  <span class="sm-ring__value"><%= value %></span>
+  <span class="sm-ring__label"><%= label %></span>
+</div>

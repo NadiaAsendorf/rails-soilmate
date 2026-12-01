@@ -1,0 +1,16 @@
+# Only the owner of a space may see it. Anyone signed in may create their own.
+class SpacePolicy < ApplicationPolicy
+  def show?
+    record.user == user
+  end
+
+  def create?
+    record.user == user
+  end
+
+  class Scope < ApplicationPolicy::Scope
+    def resolve
+      scope.where(user: user)
+    end
+  end
+end

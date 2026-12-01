@@ -1,0 +1,147 @@
+<% content_for :title, "Soilmate · Styleguide" %>
+<%# Reference for the Forest Glass design system. Every block below uses
+    the real partials and helpers: copy the snippet, swap in your data.
+    Docs: docs/design-system.md %>
+
+<%# ---------- 1. A full screen, composed from components ---------- %>
+<%= render "components/hero", subtitle: "Today Plan", location: "Berlin • Balcony" do %>
+  <%= render "components/ring", value: "3/5", label: "Daily Tasks done" %>
+  <%= render "components/hero_caption", text: "Spring Cycle" %>
+<% end %>
+
+<%= render "components/sheet" do %>
+  <%= render "components/screen_header", title: "Good morning, Elena", badge: "On Track" %>
+
+  <%= render "components/card", title: "Daily Tasks", icon: :checklist, aside: "3 of 5 done" do %>
+    <%= sm_progress 60, label: "Daily tasks done" %>
+    <span class="sm-text-sm sm-muted">Projected harvest: <strong style="color: var(--sm-text)">40 kg</strong> balcony greens</span>
+  <% end %>
+
+  <%= render "components/section_header", title: "Today's Plant Care", subtitle: "2 tasks remaining" %>
+  <%= render "components/task_card", title: "Check Soil Hydration", description: "Top 2cm moisture optimal on rail planters.",
+             tag: "Basil & Chives", minutes: 5, done: true %>
+  <%= render "components/task_card", title: "Foliar Spraying & Gentle Misting",
+             description: "Space seedlings to 4cm distance in your rail box to allow root bulbs to swell.",
+             tag: "Cherry Belle", minutes: 10, badge: "Important", badge_variant: :warn, path: "#" %>
+  <%= render "components/task_card", title: "Airflow Pruning on Lower Vines",
+             description: "Snip bottom yellowing leaves touching compost to prevent fungal issues.",
+             tag: "San Marzano", minutes: 15, badge: "Evening", path: "#" %>
+
+  <hr class="sg-divider">
+  <h1 class="sm-h1">Component catalogue</h1>
+  <p class="sg-note">Tokens live in <code>config/_tokens.scss</code>, styles in <code>components/</code>, markup in <code>app/views/components/</code> and <code>UiHelper</code>.</p>
+
+  <%# ---------- Colour tokens ---------- %>
+  <%= render "components/section_header", title: "Colour" %>
+  <div class="sg-swatches">
+    <% %w[bg surface text muted accent accent-soft pop warn-soft warn-ink track bar-soft nav-solid].each do |token| %>
+      <div class="sg-swatch">
+        <span class="sg-swatch__chip" style="background: var(--sm-<%= token %>)"></span>
+        <span><%= token %></span>
+        <code>--sm-<%= token %></code>
+      </div>
+    <% end %>
+  </div>
+
+  <%# ---------- Type ---------- %>
+  <%= render "components/section_header", title: "Type" %>
+  <%= render "components/card" do %>
+    <span class="sm-h1">Screen title · 25 / 800</span>
+    <span class="sm-h2">Section title · 20 / 800</span>
+    <span class="sm-h3">Card title · 17 / 800</span>
+    <span style="font-size: var(--sm-fs-item); font-weight: 700">Item title · 15.5 / 700</span>
+    <span class="sm-text-sm sm-muted">Description · 13 / 400, muted</span>
+  <% end %>
+
+  <%# ---------- Buttons ---------- %>
+  <%= render "components/section_header", title: "Buttons" %>
+  <div class="sm-row" style="flex-wrap: wrap">
+    <button type="button" class="sm-btn"><%= sm_icon :sparkles %>AI Space Scan</button>
+    <button type="button" class="sm-btn sm-btn--soft">Soft</button>
+    <button type="button" class="sm-btn sm-btn--pop">Pop</button>
+    <button type="button" class="sm-btn" disabled>Disabled</button>
+    <button type="button" class="sm-btn sm-btn--icon" aria-label="Open"><%= sm_icon :arrow %></button>
+  </div>
+  <div class="sm-row">
+    <button type="button" class="sm-btn sm-btn--lg" style="flex: 1"><%= sm_icon :plus, size: 20 %>Log Fresh Harvest Today</button>
+    <button type="button" class="sm-btn sm-btn--soft sm-btn--icon sm-btn--lg" aria-label="Log harvest with a photo"><%= sm_icon :camera, size: 22 %></button>
+  </div>
+
+  <%# ---------- Pills ---------- %>
+  <%= render "components/section_header", title: "Pills" %>
+  <div class="sm-pill-group">
+    <%= sm_pill "Basil & Chives" %>
+    <%= sm_pill "On Track", variant: :pop %>
+    <%= sm_pill "Important", variant: :warn %>
+    <%= sm_pill "8 Units Active", variant: :solid %>
+    <%= sm_pill "4× Railing Planters", variant: :outline %>
+  </div>
+
+  <%# ---------- Card with segmented control ---------- %>
+  <%= render "components/section_header", title: "Card + segmented" %>
+  <%= render "components/card" do %>
+    <div class="sm-row sm-row--between">
+      <div>
+        <h2 class="sm-card__title">Your Weekly Dedication</h2>
+        <span class="sm-text-sm sm-muted">Calibrated to your micro-climate routine</span>
+      </div>
+      <div class="sm-figure"><span class="sm-figure__value">25</span><span class="sm-figure__unit">mins/wk</span></div>
+    </div>
+    <%= render "components/segmented", name: "care_style", label: "Care style", selected: "daily",
+               options: [ [ "Daily 3-Min Ritual", "daily" ], [ "Weekend Batch Care", "weekend" ] ] %>
+  <% end %>
+
+  <%# ---------- Stats + chart ---------- %>
+  <%= render "components/section_header", title: "Stats" %>
+  <div class="sm-stat-grid">
+    <%= render "components/stat", value: "30 kg", label: "CO₂ saved", sub: "Zero freight & logistics" %>
+    <%= render "components/stat", value: "€200", label: "saved on groceries", sub: "Bio-grade fresh herbs" %>
+    <%= render "components/stat", value: "10%", label: "of your veg needs", sub: "Household self-reliance" %>
+  </div>
+  <%= render "components/card", title: "Weekly Kitchen Harvest" do %>
+    <%= render "components/bar_chart", bars: [
+          { label: "W22", value: "1.2k", height: 30 },
+          { label: "W23", value: "2.4k", height: 52 },
+          { label: "W24", value: "3.6k", height: 74 },
+          { label: "W25", value: "4.1k", height: 84 },
+          { label: "This Wk", value: "4.8k", height: 98, current: true }
+        ] %>
+  <% end %>
+
+  <%# ---------- Lists ---------- %>
+  <%= render "components/section_header", title: "Recent Basket Pickings", link_text: "View all", link_path: "#" %>
+  <%= render "components/list_row", title: "Sweet Cherry Tomatoes", tag: "Peak Crisp", meta: "Today", value: "640 g" %>
+  <%= render "components/list_row", title: "Basil & Chives", tag: "Fresh Cut", meta: "Yesterday", value: "120 g" %>
+
+  <%= render "components/section_header", title: "Active Micro-Crops", subtitle: "Scroll →" %>
+<% end %>
+
+<div class="sm-scroller">
+  <%= render "components/media_card", title: "Sweet Cherry Tomatoes", meta: "Planted 28 Apr • Fruit Stage",
+             percent: 75, eta: "18 days", where: "20L Bag", badge: "98% Thriving", path: "#" %>
+  <%= render "components/media_card", title: "Cherry Belle Radish", meta: "Planted 20 May • Root Swell",
+             percent: 88, eta: "6 days", where: "Railing Planter", badge: "95% Thriving", path: "#" %>
+</div>
+
+<%= render "components/sheet" do %>
+  <%= render "components/section_header", title: "Split layout",
+             subtitle: "Stacks on phones, two columns from 1024px" %>
+  <div class="sm-split">
+    <div class="sm-split__side">
+      <%= render "components/card", title: "Side column", icon: :checklist do %>
+        <p class="sm-text-sm sm-muted sm-flush">Summary cards. Stays in view while the main column scrolls on laptops.</p>
+      <% end %>
+    </div>
+    <div class="sm-split__main">
+      <%= render "components/card", title: "Main column", icon: :sprout do %>
+        <p class="sm-text-sm sm-muted sm-flush">Lists, charts, crop grids.</p>
+      <% end %>
+    </div>
+  </div>
+<% end %>
+
+<div class="sm-page">
+  <%= render "components/section_header", title: "Tab bar" %>
+  <%= render "components/tabbar", static: true %>
+  <p class="sg-note">Signed-in pages get the floating tab bar and AI button from the layout automatically.</p>
+</div>

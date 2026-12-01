@@ -1,0 +1,24 @@
+<%# Photo-topped card for the horizontal scroller (crops).
+    Wrap several in <div class="sm-scroller">...</div>.
+    locals: title, meta, percent (0-100), eta, photo (asset/url, optional),
+            where (glass label on photo, optional), badge (lime pill, optional),
+            path (optional)
+%>
+<article class="sm-media-card">
+  <div class="sm-media-card__photo">
+    <%= image_tag local_assigns.fetch(:photo, "forest.jpg"), alt: "" %>
+    <% if local_assigns[:where].present? %><span class="sm-media-card__where sm-glass"><%= where %></span><% end %>
+    <% if local_assigns[:badge].present? %><span class="sm-media-card__badge"><%= sm_pill badge, variant: :pop %></span><% end %>
+  </div>
+  <div class="sm-media-card__body">
+    <h3 class="sm-media-card__title"><%= title %></h3>
+    <span class="sm-media-card__meta"><%= meta %></span>
+    <%= sm_progress percent, label: "#{title} growth", thin: true %>
+    <div class="sm-media-card__foot">
+      <span class="sm-media-card__eta"><%= eta %> · <%= percent %>%</span>
+      <% if local_assigns[:path] %>
+        <%= link_to path, class: "sm-btn sm-btn--icon", aria: { label: "Open #{title}" } do %><%= sm_icon :arrow, stroke: 2.2 %><% end %>
+      <% end %>
+    </div>
+  </div>
+</article>

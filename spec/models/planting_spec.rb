@@ -27,4 +27,12 @@ RSpec.describe Planting, type: :model do
   describe "validations" do
     it { should validate_numericality_of(:area_m2).is_greater_than(0).allow_nil }
   end
+
+  describe "#display_name" do
+    it "shows the crop and the plan it belongs to, for dropdowns" do
+      planting = build(:planting, crop: build(:crop, name: "Basil"), plan: build(:plan, title: "Balcony garden"))
+
+      expect(planting.display_name).to eq("Basil (Balcony garden)")
+    end
+  end
 end
