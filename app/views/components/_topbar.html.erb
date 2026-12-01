@@ -11,9 +11,12 @@
     <% if location.present? %>
       <span class="sm-glass-pill"><%= sm_icon :building, size: 13 %><%= location %></span>
     <% end %>
-    <button type="button" class="sm-topbar__bell" aria-label="Notifications" data-unread>
-      <%= sm_icon :bell, size: 20 %>
-    </button>
+    <% if user_signed_in? %>
+      <%= link_to today_path, class: "sm-topbar__bell", data: { unread: (true if pending_alerts?) },
+                  aria: { label: pending_alerts? ? "Notifications: weather alert" : "Notifications" } do %>
+        <%= sm_icon :bell, size: 20 %>
+      <% end %>
+    <% end %>
     <% if user_signed_in? %>
       <div class="dropdown">
         <button type="button" class="sm-topbar__avatar" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">

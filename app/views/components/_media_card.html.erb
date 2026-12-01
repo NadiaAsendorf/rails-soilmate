@@ -6,7 +6,7 @@
 %>
 <article class="sm-media-card">
   <div class="sm-media-card__photo">
-    <%= image_tag local_assigns.fetch(:photo, "hero-forest.jpg"), alt: "" %>
+    <%= image_tag local_assigns.fetch(:photo, "forest.jpg"), alt: "" %>
     <% if local_assigns[:where].present? %><span class="sm-media-card__where sm-glass"><%= where %></span><% end %>
     <% if local_assigns[:badge].present? %><span class="sm-media-card__badge"><%= sm_pill badge, variant: :pop %></span><% end %>
   </div>

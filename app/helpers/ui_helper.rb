@@ -65,12 +65,20 @@ module UiHelper
     content_tag(:span, initial, class: classes, role: "img", 'aria-label': "#{name.presence || 'Your'} profile")
   end
 
-  # Items for the bottom tab bar. Replace the "#" paths as the screens get routes.
+  # Items for the bottom tab bar. My Space goes to the user's space, or to
+  # "add a space" when they don't have one yet.
   def sm_tab_items
+    my_space_path = current_space ? space_path(current_space) : new_space_path
     [
-      { label: "Today",    icon: :calendar, path: root_path },
-      { label: "My Space", icon: :home,     path: "#" },
-      { label: "Impact",   icon: :trending, path: "#" }
+      { label: "Today",    icon: :calendar, path: today_path },
+      { label: "My Space", icon: :home,     path: my_space_path },
+      { label: "Impact",   icon: :trending, path: impact_path }
     ]
+  end
+
+  # The AI chat is being built with ruby_llm. Until ChatsController exists the
+  # button points nowhere, so it can't crash the page.
+  def sm_ai_path
+    defined?(ChatsController) ? chats_path : "#"
   end
 end

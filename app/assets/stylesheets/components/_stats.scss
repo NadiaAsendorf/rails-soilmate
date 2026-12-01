@@ -60,3 +60,9 @@
   .sm-bars__label { color: var(--sm-text); font-weight: 700; }
   .sm-bars__value { color: var(--sm-accent-ink); }
 }
+// A week with no harvest: a short light stub, even for the current week,
+// so the chart never looks empty and never suggests a harvest that didn't happen.
+.sm-bars__item--empty .sm-bars__bar {
+  height: 6px;
+  background: var(--sm-bar-soft);
+}

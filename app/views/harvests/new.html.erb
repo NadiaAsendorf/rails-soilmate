@@ -1,0 +1,25 @@
+<% content_for :title, "Log a harvest · Soilmate" %>
+
+<main class="sm-page sm-page--under-topbar">
+  <%= render "components/topbar", subtitle: "Impact", location: nil %>
+
+  <%= link_to "← Back to impact", impact_path, class: "sm-section-head__link" %>
+  <%= render "components/screen_header", title: "Log Fresh Harvest", subtitle: "Weigh what you picked today" %>
+
+  <% if @plantings.any? %>
+    <%= render "components/card" do %>
+      <%= simple_form_for @harvest do |f| %>
+        <%= f.association :planting, collection: @plantings, label_method: ->(planting) { planting_name(planting) },
+                                     prompt: "Which crop?", label: "Crop" %>
+        <%= f.input :weight_g, label: "Weight (grams)", input_html: { min: 1, inputmode: "numeric" } %>
+        <%= f.input :harvested_on, as: :date, html5: true, label: "Picked on" %>
+        <%= f.input :note, required: false, placeholder: "Made pesto!" %>
+        <%= f.button :submit, "Save harvest", class: "sm-btn--block" %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <%= render "components/card" do %>
+      <p class="sm-text-sm sm-muted sm-flush">You need a growing plan with crops before you can log a harvest.</p>
+    <% end %>
+  <% end %>
+</main>

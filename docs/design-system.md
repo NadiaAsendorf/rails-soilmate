@@ -28,7 +28,9 @@ Every screen in Soilmate uses one look, **Forest Glass**: a forest photo hero wi
 | Component markup | `app/views/components/_*.html.erb` |
 | Helpers (icons, pills, progress, avatar, tabs) | `app/helpers/ui_helper.rb` |
 | App shell, tab bar, AI button | `app/views/layouts/application.html.erb` |
-| Hero photo | `app/assets/images/hero-forest.jpg` |
+| Hero photo | `app/assets/images/forest.jpg` |
+| Real screens to copy from | `app/views/today/show.html.erb`, `spaces/show.html.erb`, `impacts/show.html.erb` |
+| Screen text helpers (greeting, season, units) | `app/helpers/screens_helper.rb` |
 
 ## Tokens
 
@@ -66,7 +68,9 @@ Most signed-in screens follow the same structure:
 <% end %>
 ```
 
-The layout adds the floating tab bar and the "Ask Soilmate AI" button for signed-in users, so pages don't render them. Pages without a hero (forms, settings) wrap their content in `<main class="sm-page">`. Devise pages get this automatically.
+The layout adds the floating tab bar and the "Ask Soilmate AI" button for signed-in users, so pages don't render them. Pages without a hero (forms, settings) wrap their content in `<main class="sm-page sm-page--under-topbar">` and render `components/topbar` first (see `harvests/new`). Devise pages get a plain `sm-page` automatically.
+
+The top bar is fixed and 90% see-through, so it sits on the photo and blurs the sheet as it scrolls under.
 
 ## Components
 
@@ -78,16 +82,16 @@ All locals are plain values (strings, numbers, booleans), not models, so the sam
 | Ring (glass stat) | `render "components/ring", value:, label:, overline: (opt), size: nil/:md/:sm, position: :center/:left/:right` |
 | Hero caption | `render "components/hero_caption", text:` |
 | Sheet | `render "components/sheet" do ... end` |
-| Screen header | `render "components/screen_header", title:, subtitle: (opt), badge: (opt)`. Pass a block to put a button on the right |
+| Screen header | `render "components/screen_header", title:, subtitle: (opt), badge: (opt), badge_variant: (opt, default :pop)`. Pass a block to put a button on the right |
 | Card | `render "components/card", title: (opt), icon: (opt), aside: (opt) do ... end` |
-| Section header | `render "components/section_header", title:, subtitle: (opt)` or `link_text:, link_path:` |
-| Task card | `render "components/task_card", title:, description:, tag:, minutes:, done:, badge:, badge_variant: :warn, toggle_url:, path:` |
+| Section header | `render "components/section_header", title:, subtitle: (opt)` or `link_text:, link_path:`; `caption:` (line under the title) and `badge:` (pill on the right) |
+| Task card | `render "components/task_card", title:, description:, tag:, minutes:, done:, badge:, badge_variant: :warn, toggle_url:, toggle_params:, path:` |
 | Media card (crop) | `render "components/media_card", title:, meta:, percent:, eta:, where:, badge:, photo:, path:` inside `<div class="sm-scroller">` |
 | List row (harvest) | `render "components/list_row", title:, value:, tag:, meta:, photo:` |
 | Stat tile | `render "components/stat", value:, label:, sub:` inside `<div class="sm-stat-grid">` |
 | Bar chart | `render "components/bar_chart", bars: [{ label:, value:, height: 0-100, current: }]` |
-| Segmented toggle | `render "components/segmented", name:, label:, options: [[label, value]], selected:` (works inside forms) |
-| Tab bar / AI button | rendered by the layout. Edit the tabs in `UiHelper#sm_tab_items` |
+| Segmented toggle | `render "components/segmented", name:, label:, options: [[label, value]], selected:, submit: (opt)` (works inside forms; `submit: true` saves on click) |
+| Tab bar / AI button | rendered by the layout inside `.sm-dock`. Tabs come from `UiHelper#sm_tab_items`; the AI button uses `UiHelper#sm_ai_path` (live once `ChatsController` exists) |
 
 Helpers:
 

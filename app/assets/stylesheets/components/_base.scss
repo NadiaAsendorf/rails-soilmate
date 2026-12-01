@@ -62,3 +62,12 @@ h1, h2, h3, .sm-h1, .sm-h2, .sm-h3 {
 }
 
 .sm-icon { display: block; flex-shrink: 0; }
+
+.sm-strong { color: var(--sm-text); font-weight: 700; }
+.sm-flush { margin: 0; }
+.sm-lead { margin: 0; font-size: var(--sm-fs-body); line-height: 1.45; color: var(--sm-muted); }
+.sm-lead strong { color: var(--sm-accent-ink); }
+
+// Page without a hero that still shows the fixed top bar.
+.sm-page--under-topbar { padding-top: calc(76px + env(safe-area-inset-top, 0px)); }
+.sm-page--under-topbar .sm-topbar { background: var(--sm-nav-solid); }

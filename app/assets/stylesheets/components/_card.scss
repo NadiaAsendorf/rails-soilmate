@@ -54,3 +54,14 @@
   gap: 12px;
 }
 .sm-screen-head__sub { font-size: var(--sm-fs-sm); color: var(--sm-muted); margin-top: 3px; display: block; }
+.sm-section-head__caption { display: block; margin-top: 2px; }
+
+// Small uppercase label above a title ("HARVEST YIELDS", "MODULAR PLANTER LAYOUT").
+.sm-overline {
+  display: block;
+  font-size: var(--sm-fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sm-muted);
+}

@@ -2,13 +2,14 @@
     locals: title, description, tag (crop/planter name), minutes (integer),
             done (boolean), badge (optional: "Important", "Evening"...),
             badge_variant (optional: :warn), toggle_url (PATCH target for the check),
+            toggle_params (optional hash sent with the PATCH, e.g. { "task[status]" => "done" }),
             path (optional: link to the step-by-step guide)
 %>
 <% done = local_assigns[:done] %>
 <article class="sm-task<%= ' sm-task--done' if done %>">
   <% check_label = (done ? "Mark as not done: " : "Mark as done: ") + title %>
   <% if local_assigns[:toggle_url] %>
-    <%= button_to toggle_url, method: :patch, class: "sm-task__check", form_class: "sm-task__form", aria: { label: check_label, pressed: done } do %>
+    <%= button_to toggle_url, method: :patch, params: local_assigns.fetch(:toggle_params, {}), class: "sm-task__check", form_class: "sm-task__form", aria: { label: check_label, pressed: done } do %>
       <span class="sm-task__box"><%= sm_icon :check, size: 15, stroke: 3 %></span>
     <% end %>
   <% else %>

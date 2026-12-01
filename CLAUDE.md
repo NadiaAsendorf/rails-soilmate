@@ -69,6 +69,6 @@ User ──< Space ──< Plan ──< Planting >── Crop (seeded catalog)
 - **Chats and messages were intentionally removed** so they can be recreated by the `ruby_llm` generator (a teammate owns that setup). Don't hand-roll `Chat`/`Message` models.
 - AI plan generation: swap the crop/task choice inside `PlanGenerator` for `ruby_llm` (choosing only from seeded crops), keeping the interface; plus guide-step generation.
 - Weather alerts: a recurring Solid Queue job calling Open-Meteo per space lat/lng and creating `weather_alert` tasks via plain-Ruby threshold rules against `crops.min_temp_c` / `max_temp_c`.
-- Controllers not built yet: profiles, spaces, tasks, harvests, impact, chats/messages.
+- Controllers not built yet: chats/messages, profiles#edit, and spaces index/edit/update/destroy. Built for the three tab-bar screens: `today#show` (signed-in root), `spaces#show/new/create`, `tasks#show/update`, `harvests#new/create`, `impacts#show`, `profiles#update`. Screen numbers come from `TodayOverview`, `SpaceOverview` and `ImpactReport` in `app/services/`.
 - The dev-only `/styleguide` page is the live reference for the Forest Glass components.
 - Later user stories: a task calendar (reads existing `tasks.due_on`), a photo of a space for more precise AI advice (Active Storage on `Space`), and notifications for alerts (start from `weather_alert` tasks before adding a separate model).

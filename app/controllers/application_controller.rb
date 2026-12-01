@@ -12,7 +12,28 @@ class ApplicationController < ActionController::Base
 
   rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
 
+  # The space and active plan the tab-bar screens show. Users have one space
+  # for now; when they can have several, pick the chosen one here.
+  helper_method :current_space, :current_plan, :pending_alerts?
+
   private
+
+  def current_space
+    return nil unless user_signed_in?
+
+    @current_space ||= current_user.spaces.order(:created_at).first
+  end
+
+  def current_plan
+    return nil unless current_space
+
+    @current_plan ||= current_space.plans.active.order(created_at: :desc).first
+  end
+
+  # Weather alerts are tasks; the bell shows a dot while one is still pending
+  def pending_alerts?
+    current_plan.present? && current_plan.tasks.weather_alert.pending.exists?
+  end
 
   # Devise pages (sign up, log in) and static pages need no authorization
   def pundit_needed?

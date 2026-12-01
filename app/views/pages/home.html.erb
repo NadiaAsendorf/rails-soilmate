@@ -1,2 +1,18 @@
-<h1>Pages#home</h1>
-<p>Find me in app/views/pages/home.html.erb</p>
+<% content_for :title, "Soilmate · Grow food where you live" %>
+
+<%= render "components/hero" do %>
+  <%= render "components/ring", value: "40 kg", label: "from a 6 m² balcony" %>
+  <%= render "components/hero_caption", text: "Example yearly harvest" %>
+<% end %>
+
+<%= render "components/sheet" do %>
+  <div class="sm-stack sm-stack--sm">
+    <h1 class="sm-h1">Grow your own food, even on a balcony.</h1>
+    <p class="sm-lead">
+      Tell Soilmate about your balcony, terrace or garden. You get a growing plan, a few minutes of
+      daily care with step-by-step guides, and a clear view of what you harvest and save.
+    </p>
+  </div>
+  <%= link_to "Create my plan", new_user_registration_path, class: "sm-btn sm-btn--lg sm-btn--block" %>
+  <%= link_to "I already have an account", new_user_session_path, class: "sm-btn sm-btn--soft sm-btn--block" %>
+<% end %>

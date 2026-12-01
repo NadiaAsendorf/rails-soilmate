@@ -1,5 +1,10 @@
 Rails.application.routes.draw do
   devise_for :users
+
+  # Signed-in users land on the Today screen; visitors see the welcome page
+  authenticated :user do
+    root to: "today#show", as: :today
+  end
   root to: "pages#home"
 
   # Living design-system reference (Forest Glass). Development only.

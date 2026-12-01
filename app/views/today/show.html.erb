@@ -1,0 +1,61 @@
+<% content_for :title, "Today · Soilmate" %>
+
+<%= render "components/hero", subtitle: "Today Plan", location: (space_location(@space) if @space) do %>
+  <% if @today %>
+    <%= render "components/ring", value: "#{@today[:done_count]}/#{@today[:total_count]}", label: "Daily Tasks done" %>
+    <%= render "components/hero_caption", text: season_caption(@space) %>
+  <% end %>
+<% end %>
+
+<%= render "components/sheet" do %>
+  <% if @today %>
+    <%= render "components/screen_header", title: greeting(current_user.first_name),
+               badge: (@today[:on_track] ? "On Track" : "Catch up"),
+               badge_variant: (@today[:on_track] ? :pop : :warn) %>
+
+    <%= render "components/card", title: "Daily Tasks", icon: :checklist,
+               aside: "#{@today[:done_count]} of #{@today[:total_count]} done" do %>
+      <%= sm_progress @today[:done_percent], label: "Daily tasks done" %>
+      <span class="sm-text-sm sm-muted">
+        Projected harvest: <strong class="sm-strong"><%= grams_as_kg(@plan.estimated_harvest_g) %></strong> <%= @space.kind %> greens
+      </span>
+    <% end %>
+
+    <%= render "components/section_header", title: "Today's Plant Care",
+               subtitle: (@today[:remaining_count].zero? ? "All done today" : pluralize(@today[:remaining_count], "task") + " remaining") %>
+
+    <% @today[:tasks].each do |task| %>
+      <% badge, badge_variant = task_badge(task) %>
+      <%= render "components/task_card",
+                 title: task.title,
+                 description: task.description,
+                 tag: (planting_name(task.planting) if task.planting),
+                 minutes: task.duration_min,
+                 done: task.done?,
+                 badge: badge, badge_variant: badge_variant,
+                 toggle_url: task_path(task),
+                 toggle_params: { "task[status]" => (task.done? ? "pending" : "done") },
+                 path: task_path(task) %>
+    <% end %>
+
+    <% if @today[:tasks].empty? %>
+      <%= render "components/card" do %>
+        <p class="sm-text-sm sm-muted sm-flush">No care tasks today. Enjoy your plants!</p>
+      <% end %>
+    <% end %>
+
+  <% elsif @space %>
+    <%= render "components/screen_header", title: greeting(current_user.first_name) %>
+    <%= render "components/card", title: "Get your growing plan", icon: :sprout do %>
+      <p class="sm-text-sm sm-muted sm-flush">We'll pick crops that fit <%= @space.name %> and plan your daily care.</p>
+      <%= link_to "Generate my plan", new_space_plan_path(@space), class: "sm-btn sm-btn--block" %>
+    <% end %>
+
+  <% else %>
+    <%= render "components/screen_header", title: greeting(current_user.first_name) %>
+    <%= render "components/card", title: "Tell us about your space", icon: :home do %>
+      <p class="sm-text-sm sm-muted sm-flush">Your balcony, terrace or garden: its size, sun and city shape your plan.</p>
+      <%= link_to "Add my space", new_space_path, class: "sm-btn sm-btn--block" %>
+    <% end %>
+  <% end %>
+<% end %>

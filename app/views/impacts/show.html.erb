@@ -1,0 +1,72 @@
+<% content_for :title, "Impact · Soilmate" %>
+
+<%= render "components/hero", subtitle: "Impact", location: (space_location(@space) if @space), short: true do %>
+  <% if @plan %>
+    <%= render "components/ring", value: grams_as_kg(@plan.estimated_harvest_g), label: "harvest a year" %>
+    <%= render "components/hero_caption", text: "#{grams_as_kg(@report[:harvested_g])} picked so far" %>
+  <% end %>
+<% end %>
+
+<%= render "components/sheet" do %>
+  <div class="sm-stack sm-stack--sm">
+    <h1 class="sm-h1">See your tangible impact.</h1>
+    <% if @plan %>
+      <p class="sm-lead">
+        Real harvest, food miles averted, and budget saved from your
+        <strong><%= space_summary(@space) %></strong>.
+      </p>
+      <span><%= sm_pill "Yearly estimate for #{@plan.title}", variant: :warn %></span>
+    <% end %>
+  </div>
+
+  <% if @plan %>
+    <div class="sm-stat-grid">
+      <%= render "components/stat", value: grams_as_kg(@plan.estimated_co2_saved_g), label: "CO₂ saved", sub: "Zero freight & logistics" %>
+      <%= render "components/stat", value: cents_as_euros(@plan.estimated_money_saved_cents), label: "saved on groceries", sub: "Bio-grade fresh herbs" %>
+      <%= render "components/stat", value: "#{@plan.estimated_veg_share_percent.to_i}%", label: "of your veg needs", sub: "Household self-reliance" %>
+    </div>
+
+    <div class="sm-row">
+      <%= link_to new_harvest_path, class: "sm-btn sm-btn--lg", style: "flex: 1" do %>
+        <%= sm_icon :plus, size: 20 %>Log Fresh Harvest Today
+      <% end %>
+      <%= link_to new_harvest_path, class: "sm-btn sm-btn--soft sm-btn--icon sm-btn--lg", aria: { label: "Log harvest with a photo" } do %>
+        <%= sm_icon :camera, size: 22 %>
+      <% end %>
+    </div>
+
+    <%= render "components/card" do %>
+      <div class="sm-row sm-row--between" style="align-items: flex-start">
+        <div>
+          <span class="sm-overline">Harvest yields</span>
+          <h2 class="sm-card__title">Weekly Kitchen Harvest</h2>
+        </div>
+        <% if @report[:week_change_percent] %>
+          <%= sm_pill "#{'+' if @report[:week_change_percent].positive?}#{@report[:week_change_percent]}% vs last wk", variant: :pop %>
+        <% end %>
+      </div>
+      <%= render "components/bar_chart",
+                 bars: @report[:weekly_bars].map { |bar| chart_bar(bar) } %>
+    <% end %>
+
+    <%= render "components/section_header", title: "Recent Basket Pickings" %>
+    <% @report[:recent_harvests].each do |harvest| %>
+      <%= render "components/list_row",
+                 title: planting_name(harvest.planting),
+                 tag: harvest.planting.crop.category&.humanize,
+                 meta: relative_day(harvest.harvested_on),
+                 value: grams_short(harvest.weight_g) %>
+    <% end %>
+    <% if @report[:recent_harvests].empty? %>
+      <%= render "components/card" do %>
+        <p class="sm-text-sm sm-muted sm-flush">No harvests yet. Log your first one when you pick something.</p>
+      <% end %>
+    <% end %>
+
+  <% else %>
+    <%= render "components/card", title: "No plan yet", icon: :sprout do %>
+      <p class="sm-text-sm sm-muted sm-flush">Your impact shows up once you have a growing plan.</p>
+      <%= link_to "Get started", (@space ? new_space_plan_path(@space) : new_space_path), class: "sm-btn sm-btn--block" %>
+    <% end %>
+  <% end %>
+<% end %>
