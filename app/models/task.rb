@@ -5,9 +5,10 @@ class Task < ApplicationRecord
 
   enum :status, { pending: "pending", done: "done", skipped: "skipped" },
        default: "pending", validate: true
-  enum :kind, { care: "care", weather_alert: "weather_alert" }, default: "care", validate: true
+  enum :kind, { care: "care", watering: "watering", maintenance: "maintenance", weather_alert: "weather_alert" },
+       default: "care", validate: true
   enum :priority, { normal: "normal", important: "important" }, default: "normal", validate: true
-  enum :time_of_day, { morning: "morning", evening: "evening", anytime: "anytime" },
+  enum :time_of_day, { morning: "morning", afternoon: "afternoon", evening: "evening", anytime: "anytime" },
        validate: { allow_nil: true }
 
   validates :title, :due_on, presence: true

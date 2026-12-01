@@ -1,5 +1,5 @@
 class Crop < ApplicationRecord
-  CATEGORIES = %w[veg herb fruit].freeze
+  CATEGORIES = %w[veg leafy herb fruit].freeze
 
   has_many :plantings, dependent: :restrict_with_error
 
