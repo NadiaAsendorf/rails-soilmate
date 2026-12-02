@@ -1,18 +1,106 @@
-<% content_for :title, "Soilmate · Grow food where you live" %>
+<% content_for :title, "Soilmate · Grow your own food. Even on a balcony." %>
+<%# Public landing page (visitors only; signed-in users get Today at root).
+    Every link is href="#" for now: we decide where each one goes later. %>
 
-<%= render "components/hero" do %>
-  <%= render "components/ring", value: "40 kg", label: "from a 6 m² balcony" %>
-  <%= render "components/hero_caption", text: "Example yearly harvest" %>
-<% end %>
+<div class="sm-landing">
+  <section class="sm-landing__hero">
+    <%= image_tag "landing-hero.jpg", alt: "Young green plants growing in dark soil", class: "sm-landing__hero-photo" %>
 
-<%= render "components/sheet", narrow: true do %>
-  <div class="sm-stack sm-stack--sm">
-    <h1 class="sm-h1">Grow your own food, even on a balcony.</h1>
-    <p class="sm-lead">
-      Tell Soilmate about your balcony, terrace or garden. You get a growing plan, a few minutes of
-      daily care with step-by-step guides, and a clear view of what you harvest and save.
-    </p>
+    <nav class="sm-landing__nav" aria-label="Main">
+      <a href="#" class="sm-landing__brand">
+        <span class="sm-logo-mark"><%= sm_icon :sprout, size: 20, stroke: 2.2 %></span>
+        <strong>Soilmate</strong>
+      </a>
+      <div class="sm-landing__links">
+        <a href="#">How it works</a>
+        <a href="#">Why grow</a>
+        <a href="#">Who we are</a>
+      </div>
+      <div class="sm-landing__auth">
+        <a href="#" class="sm-btn sm-landing__btn sm-landing__btn--login">Log in</a>
+        <a href="#" class="sm-btn sm-btn--pop sm-landing__btn sm-landing__btn--signup">Sign up</a>
+      </div>
+    </nav>
+
+    <div class="sm-landing__intro">
+      <div class="sm-landing__copy">
+        <span class="sm-glass sm-landing__badge">Your AI growing coach for small spaces</span>
+        <h1 class="sm-landing__title">Grow your own food. <em>Even on a balcony.</em></h1>
+        <p class="sm-landing__lead">Tell Soilmate about your space, what you like to eat and how much time you have. You get a growing plan made for you, and one small task a day to follow it.</p>
+        <div class="sm-landing__actions">
+          <a href="#" class="sm-btn sm-btn--pop sm-landing__btn--cta">
+            Start growing <%= sm_icon :arrow_right, stroke: 2.4 %>
+          </a>
+          <a href="#" class="sm-btn sm-landing__btn--ghost">See how it works</a>
+        </div>
+      </div>
+      <div class="sm-landing__circle-wrap">
+        <div class="sm-landing__circle">
+          <%= image_tag "landing-circle.jpg", alt: "Hands holding fresh soil" %>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="sm-landing__sheet">
+    <section id="how" class="sm-landing__section sm-landing__section--offer">
+      <h2 class="sm-landing__h2">What we offer</h2>
+      <p class="sm-landing__offer">Soilmate is your AI growing coach. Tell it about your space, what you love to eat and how much time you have, and it builds a growing plan made just for you. Our goal: to help young people grow their own food, even on the smallest balcony.</p>
+    </section>
+
+    <section id="why" class="sm-landing__section">
+      <div class="sm-landing__heading">
+        <span class="sm-landing__kicker">Why grow your own</span>
+        <h2 class="sm-landing__h2">Good for you. Good for the planet.</h2>
+      </div>
+      <div class="sm-landing__facts">
+        <%= render "components/fact_card", variant: :dark,
+                   title: "Metres, not miles", subtitle: "A smaller carbon footprint",
+                   body: "Your veg skips the trucks, cold storage and plastic packaging. Tomatoes are one of the biggest wins, as they're often grown in heated greenhouses or shipped far." %>
+        <%= render "components/fact_card",
+                   title: "Healthier you", subtitle: "More fibre, more movement",
+                   body: "New gardeners ate more fibre and were more active than people who didn't garden. Veg picked the same day also keeps more of its nutrients." %>
+        <%= render "components/fact_card",
+                   title: "Less stress", subtitle: "Good for your mind",
+                   body: "In the same study, people who started gardening felt less stressed and anxious, especially those who were most stressed at the start." %>
+        <%= render "components/fact_card", variant: :pop,
+                   title: "Save money", subtitle: "Grow more than you spend",
+                   body: "An average home veg garden grows around $677 of food a year, for about $238 of seeds and supplies." %>
+      </div>
+    </section>
+
+    <section id="us" class="sm-landing__section">
+      <div class="sm-landing__heading sm-landing__heading--wide">
+        <span class="sm-landing__kicker">Who we are</span>
+        <h2 class="sm-landing__h2">Built in Berlin by a team that started from zero.</h2>
+        <p class="sm-landing__text">We met at Le Wagon's AI Software Development bootcamp in Berlin. Most of us had never written code before. Soilmate is the app we wished we had: we built it in 2 weeks with Ruby on Rails and AI that plans each garden.</p>
+      </div>
+      <div class="sm-landing__team">
+        <% @team.each do |member| %>
+          <%= render "components/team_card", name: member[:name], country: member[:country], role: member[:role] %>
+        <% end %>
+      </div>
+    </section>
+
+    <section class="sm-landing__goal-wrap">
+      <div class="sm-landing__goal">
+        <%= image_tag "landing-goal.jpg", alt: "", class: "sm-landing__goal-photo" %>
+        <div class="sm-landing__goal-body">
+          <span class="sm-landing__kicker">Our goal</span>
+          <h2 class="sm-landing__goal-title">We want a generation that knows where its food comes from.</h2>
+          <p class="sm-landing__goal-lead">One balcony at a time, we want young people to grow their own food, save money and cut their footprint, and have fun doing it.</p>
+          <a href="#" class="sm-btn sm-btn--pop sm-landing__btn--cta sm-landing__btn--goal">
+            Start growing <%= sm_icon :arrow_right, stroke: 2.4 %>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="sm-landing__footer">
+      <span class="sm-landing__footer-brand">
+        <span class="sm-logo-mark"><%= sm_icon :sprout, size: 15, stroke: 2.4 %></span>Soilmate
+      </span>
+      <span>Made in Berlin · Le Wagon AI Software Development, 2026</span>
+    </footer>
   </div>
-  <%= link_to "Create my plan", new_user_registration_path, class: "sm-btn sm-btn--lg sm-btn--block" %>
-  <%= link_to "I already have an account", new_user_session_path, class: "sm-btn sm-btn--soft sm-btn--block" %>
-<% end %>
+</div>
