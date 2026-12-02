@@ -15,6 +15,13 @@ RSpec.describe "My Space", type: :request do
     expect(response.body).to include(planting_path(planting), "Ready to pick", "sm-pill--pop")
   end
 
+  it "uses its own banner photo" do
+    get space_path(space)
+
+    banner = %r{<img (?=[^>]*class="sm-hero__photo")(?=[^>]*src="/assets/my-space-[0-9a-f]+\.jpg")}
+    expect(response.body).to match(banner)
+  end
+
   it "shows the sun hours in the page instead of in the photo banner" do
     get space_path(space)
 
