@@ -18,6 +18,11 @@ class ApplicationController < ActionController::Base
 
   private
 
+  # Devise: after logging out, say goodbye instead of dropping users on the landing page
+  def after_sign_out_path_for(_resource_or_scope)
+    signed_out_path
+  end
+
   def current_space
     return nil unless user_signed_in?
 

@@ -1,0 +1,128 @@
+// "You're signed out" page (pages/signed_out.html.erb).
+// Full-page photo under a dark tint, one glass card in the middle.
+
+// The app column is narrower than the window on phones; this page is
+// full-bleed at every width.
+.sm-app:has(.sm-signed-out) { max-width: none; }
+
+.sm-signed-out {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+  background: var(--sm-signed-out-ground);
+  color: var(--sm-glass-text);
+
+  // The tint sits between the photo and the content
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--sm-signed-out-tint);
+  }
+
+  a { color: var(--sm-glass-text); }
+  a:hover { color: var(--sm-pop); }
+  :focus-visible { outline-color: var(--sm-pop); }
+}
+
+.sm-signed-out__photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+
+.sm-signed-out__brand {
+  position: absolute;
+  top: 24px;
+  left: var(--sm-signed-out-gutter);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  text-shadow: var(--sm-signed-out-shadow);
+
+  strong { font-size: var(--sm-fs-signed-out-brand); font-weight: 800; }
+}
+.sm-signed-out__logo { width: 40px; height: 40px; }
+
+.sm-signed-out__card {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  padding: 40px 32px 32px;
+  border-radius: var(--sm-radius-card-lg);
+  background: var(--sm-signed-out-glass-bg);
+  border: var(--sm-signed-out-glass-border);
+  backdrop-filter: blur(var(--sm-signed-out-blur));
+  -webkit-backdrop-filter: blur(var(--sm-signed-out-blur));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+}
+
+.sm-signed-out__mark {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: var(--sm-pop);
+  color: var(--sm-on-pop);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sm-signed-out__text { display: flex; flex-direction: column; gap: 8px; }
+.sm-signed-out__title {
+  font-size: var(--sm-fs-signed-out-title);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.sm-signed-out__lead {
+  margin: 0;
+  font-size: var(--sm-fs-lead);
+  line-height: 1.5;
+  color: var(--sm-signed-out-lead);
+}
+
+.sm-signed-out__actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 6px;
+}
+.sm-signed-out__btn {
+  gap: 10px;
+  min-height: 54px;
+  font-size: var(--sm-fs-lead);
+  font-weight: 800;
+}
+.sm-signed-out .sm-signed-out__btn.sm-btn--pop { color: var(--sm-on-pop); }
+.sm-signed-out__btn--ghost {
+  background: var(--sm-signed-out-ghost-bg);
+  border: var(--sm-signed-out-ghost-border);
+  font-weight: 700;
+}
+
+.sm-signed-out a.sm-signed-out__home {
+  padding: 6px 0;
+  font-size: var(--sm-fs-body);
+  font-weight: 600;
+  color: var(--sm-signed-out-link);
+  text-underline-offset: 3px;
+
+  &:hover { color: var(--sm-pop); }
+}
