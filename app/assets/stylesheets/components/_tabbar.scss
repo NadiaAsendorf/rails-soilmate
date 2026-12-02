@@ -54,20 +54,52 @@
   }
 }
 
-// Laptop: the dock covers the whole column height so the tab bar can sit in
-// the middle of the fixed top bar (normal website navigation), while the AI
-// button stays bottom-right.
+// Laptop and desktop: the main links live in the fixed top bar instead
+// (.sm-topnav below), so the floating bottom tab bar is hidden. The AI button
+// stays bottom-right.
 @media (min-width: $sm-bp-wide) {
-  .sm-dock {
-    top: 0;
-    z-index: 26; // above the top bar
+  .sm-tabbar:not(.sm-tabbar--static) { display: none; }
+}
+
+// Main links inside the top bar, next to the bell and the avatar.
+// Hidden on phones and tablets (they use the bottom tab bar).
+.sm-topnav {
+  display: none;
+  align-items: center;
+  gap: var(--sm-gap-xs);
+  margin-right: var(--sm-gap-sm);
+}
+.sm-topnav__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: var(--sm-radius-pill);
+  color: var(--sm-nav-text);
+  text-decoration: none;
+  text-shadow: none;
+  font-size: var(--sm-fs-sm);
+  font-weight: 600;
+  transition: background-color var(--sm-duration) var(--sm-ease-out), color var(--sm-duration) var(--sm-ease-out);
+  &:hover { color: var(--sm-surface); background: rgba(255, 255, 255, 0.1); }
+  &[aria-current="page"] {
+    background: var(--sm-pop);
+    color: var(--sm-on-pop);
+    font-weight: 700;
   }
-  .sm-tabbar {
-    top: calc(10px + var(--sm-safe-top));
-    bottom: auto;
-    width: 22rem;
-    height: 48px;
-    padding: 4px;
+}
+@media (min-width: $sm-bp-wide) {
+  .sm-topnav { display: flex; }
+
+  // A solid dark bar, so the links stay readable when the page scrolls under it
+  .sm-topbar,
+  .sm-hero > .sm-topbar {
+    max-width: none;
+    padding-inline: 32px;
+    background: var(--sm-nav-bg);
+    backdrop-filter: blur(12px) saturate(1.4);
+    -webkit-backdrop-filter: blur(12px) saturate(1.4);
   }
 }
 

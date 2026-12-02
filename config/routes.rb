@@ -1,5 +1,15 @@
 Rails.application.routes.draw do
-  devise_for :users
+  # Our own registrations controller only changes where users go after sign up (the onboarding)
+  devise_for :users, controllers: { registrations: "users/registrations" }
+
+  # Onboarding modal after sign up: /onboarding/food, /time, /household, /space and /photo
+  constraints(step: /food|time|household|space|photo/) do
+    get "onboarding/:step", to: "onboarding#show", as: :onboarding
+    patch "onboarding/:step", to: "onboarding#update"
+  end
+
+  # City suggestions (JSON) for the City field: /cities?q=Lisb
+  resources :cities, only: [:index]
 
   # Signed-in users land on the Today screen; visitors see the welcome page
   authenticated :user do

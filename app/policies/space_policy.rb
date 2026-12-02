@@ -8,6 +8,11 @@ class SpacePolicy < ApplicationPolicy
     record.user == user
   end
 
+  # Only the owner may change their space (used by the onboarding space and photo steps)
+  def update?
+    record.user == user
+  end
+
   class Scope < ApplicationPolicy::Scope
     def resolve
       scope.where(user: user)

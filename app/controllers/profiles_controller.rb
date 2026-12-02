@@ -1,5 +1,7 @@
-# Personal AI context. For now only update, used by the care-style toggle on My Space.
+# Personal AI context. Used by the care-style toggle on My Space and by the
+# Profile section of the Account page. No password needed for these fields.
 class ProfilesController < ApplicationController
+  # PATCH /profile: saves the user's name and preferences, then goes back to the page they came from
   def update
     authorize current_user
 
@@ -12,7 +14,9 @@ class ProfilesController < ApplicationController
 
   private
 
+  # The only user fields this form may change (email and password live in Security, handled by Devise)
   def profile_params
-    params.require(:user).permit(:care_style, :weekly_minutes, :food_preferences, :household_adults, :household_kids)
+    params.require(:user).permit(:first_name, :care_style, :weekly_minutes, :food_preferences,
+                                 :household_adults, :household_kids)
   end
 end

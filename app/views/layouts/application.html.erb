@@ -28,7 +28,9 @@
     <%# Forest Glass app shell: see docs/design-system.md %>
     <div class="sm-app<%= ' sm-app--with-tabbar' if user_signed_in? %>">
       <%= render "shared/flashes" %>
-      <% if devise_controller? %>
+      <%# Devise pages get a plain padded page, except the ones that use
+          devise/shared/auth_screen: they set :full_screen to show the photo hero %>
+      <% if devise_controller? && !content_for?(:full_screen) %>
         <main class="sm-page"><%= yield %></main>
       <% else %>
         <%= yield %>

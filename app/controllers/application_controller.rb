@@ -1,6 +1,9 @@
 class ApplicationController < ActionController::Base
   before_action :authenticate_user!
 
+  # On Devise pages (sign up, account edit), allow our extra user fields
+  before_action :configure_permitted_parameters, if: :devise_controller?
+
   # Pundit: every action must call `authorize` (and index actions `policy_scope`),
   # otherwise the request fails loudly in development and tests.
   include Pundit::Authorization
@@ -47,5 +50,21 @@ class ApplicationController < ActionController::Base
   def user_not_authorized
     flash[:alert] = "You are not allowed to do that."
     redirect_to(root_path)
+  end
+
+  # Devise only accepts email and password by default.
+  # Here we also allow first_name, used for the greeting and the avatar.
+  def configure_permitted_parameters
+    # Fields from the sign up form (devise/registrations/new)
+    devise_parameter_sanitizer.permit(:sign_up, keys: [:first_name])
+
+    # Fields from the account edit form (devise/registrations/edit)
+    devise_parameter_sanitizer.permit(:account_update, keys: [:first_name])
+  end
+
+  # Devise calls this method after log out to know where to send the user.
+  # We send them to the log in page ("Welcome back"), which also links to sign up.
+  def after_sign_out_path_for(_resource_or_scope)
+    new_user_session_path
   end
 end

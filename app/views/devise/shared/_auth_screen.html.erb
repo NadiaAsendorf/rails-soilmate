@@ -1,0 +1,33 @@
+<%# Shared screen for the Devise pages (sign up, log in, forgot password, new password):
+    the forest photo on top and the white sheet with the form below.
+
+    locals: subtitle (small text next to the logo, e.g. "Log in"),
+            caption  (glass pill on the photo, e.g. "Your garden is waiting"),
+            title    (big title above the form),
+            lead     (one sentence under the title)
+
+    usage (ERB): render layout: "devise/shared/auth_screen",
+                        locals: { subtitle: "Log in", caption: "...", title: "Welcome back", lead: "..." } do
+                   ... the form ...
+                 end
+%>
+
+<%# Tells the main layout not to wrap this page in the plain padded page,
+    so the photo can use the full width of the screen %>
+<% content_for :full_screen, true %>
+
+<%# Short forest photo with the Soilmate logo and a glass caption %>
+<%= render "components/hero", subtitle: subtitle, short: true do %>
+  <%= render "components/hero_caption", text: caption %>
+<% end %>
+
+<%# White sheet that overlaps the photo, kept at form width on big screens %>
+<%= render "components/sheet", narrow: true do %>
+  <div class="sm-stack sm-stack--sm">
+    <h1 class="sm-h1"><%= title %></h1>
+    <p class="sm-lead"><%= lead %></p>
+  </div>
+
+  <%# The page's own content (the form and its links) goes here %>
+  <%= yield %>
+<% end %>

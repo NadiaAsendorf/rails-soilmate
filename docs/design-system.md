@@ -81,7 +81,7 @@ Phone styles are the default. Two breakpoints layer on top (Sass variables in
 |---|---|---|
 | under 640px | phone | The approved design, pixel for pixel. Don't change it when adding desktop styles. |
 | `$sm-bp-tablet` 640px+ | tablet | The photo hero and bars span the window; sheet content is one centred column (`--sm-form-max`, 40rem). Two-ring heroes keep their rings as a pair in the middle. |
-| `$sm-bp-wide` 1024px+ | laptop | Tab bar moves into the centre of the top bar, AI button goes bottom-right, sheet content widens to `--sm-content-max` (70rem), `.sm-split` turns into two columns, the crop carousel becomes a grid. |
+| `$sm-bp-wide` 1024px+ | laptop | The bottom tab bar is hidden and the same links (`.sm-topnav`) show in the fixed top bar next to the bell, which turns solid dark; AI button goes bottom-right, sheet content widens to `--sm-content-max` (70rem), `.sm-split` turns into two columns, the crop carousel becomes a grid. |
 
 Rules:
 
@@ -117,6 +117,8 @@ All locals are plain values (strings, numbers, booleans), not models, so the sam
 | Stat tile | `render "components/stat", value:, label:, sub:` inside `<div class="sm-stat-grid">` |
 | Bar chart | `render "components/bar_chart", bars: [{ label:, value:, height: 0-100, current: }]` |
 | Segmented toggle | `render "components/segmented", name:, label:, options: [[label, value]], selected:, submit: (opt)` (works inside forms; `submit: true` saves on click) |
+| Choice chips | `render "components/choice_chips", name:, label:, options: [[label, value]], selected:, multiple: (opt)` (real checkboxes or radios styled as pills; `multiple: true` for checkboxes, then use a `[]` name) |
+| City field | `render "components/city_field", f: f` inside a Space form. Drop list of world cities (Open-Meteo geocoding via `/cities?q=`, `CitySearch` service, `city_search_controller.js`); picking one also fills `latitude`/`longitude` |
 | Tab bar / AI button | rendered by the layout inside `.sm-dock`. Tabs come from `UiHelper#sm_tab_items`; the AI button uses `UiHelper#sm_ai_path` (live once `ChatsController` exists) |
 
 Helpers:

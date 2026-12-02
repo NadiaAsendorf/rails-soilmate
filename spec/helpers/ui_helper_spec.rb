@@ -11,6 +11,10 @@ RSpec.describe UiHelper, type: :helper do
       expect(helper.sm_icon(:bell, label: "Notifications")).to include('role="img"', 'aria-label="Notifications"')
     end
 
+    it "has an upload icon (used by the photo upload area)" do
+      expect(helper.sm_icon(:upload)).to include("<svg")
+    end
+
     it "raises a helpful error for unknown icons" do
       expect { helper.sm_icon(:nope) }.to raise_error(ArgumentError, /UiHelper::ICONS/)
     end

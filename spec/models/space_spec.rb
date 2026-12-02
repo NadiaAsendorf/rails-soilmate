@@ -27,6 +27,24 @@ RSpec.describe Space, type: :model do
     end
   end
 
+  # A photo of the space, uploaded in the onboarding (Active Storage)
+  describe "photo" do
+    it "accepts an image" do
+      space = build(:space)
+      space.photo.attach(fixture_file_upload("space.jpg", "image/jpeg"))
+
+      expect(space).to be_valid
+    end
+
+    it "rejects a file that is not an image" do
+      space = build(:space)
+      space.photo.attach(fixture_file_upload("notes.txt", "text/plain"))
+
+      expect(space).not_to be_valid
+      expect(space.errors[:photo]).to include("must be a JPG, PNG, WEBP or HEIC image")
+    end
+  end
+
   describe "validations" do
     it { should validate_presence_of(:name) }
     it { should validate_presence_of(:city) }

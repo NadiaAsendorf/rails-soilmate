@@ -1,0 +1,40 @@
+<%# Onboarding modal: one step at a time (food, time, household).
+    The step's own fields live in app/views/onboarding/_<step>.html.erb %>
+<% content_for :title, "Welcome · Soilmate" %>
+
+<%# Full-screen layer over the forest photo. It sits above the tab bar, like a real modal. %>
+<div class="sm-onboarding">
+  <%= image_tag "forest.jpg", alt: "", class: "sm-onboarding__photo" %>
+
+  <section class="sm-onboarding__dialog" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
+    <%# Top row: logo, step counter and the "skip everything" link %>
+    <div class="sm-row sm-row--between">
+      <span class="sm-row">
+        <span class="sm-logo-mark"><%= sm_icon :sprout, stroke: 2.2 %></span>
+        <span class="sm-text-sm sm-muted">Step <%= @step_number %> of <%= @total_steps %></span>
+      </span>
+      <%= link_to "I'll do this later", @finish_path, class: "sm-text-sm" %>
+    </div>
+
+    <%# Progress bar: 33%, 66%, 100% %>
+    <%= sm_progress(@step_number * 100 / @total_steps, label: "Onboarding progress", thin: true) %>
+
+    <%# @record is the user (food, time, household) or their space (space, photo): see OnboardingController#set_record %>
+    <%= simple_form_for @record, url: onboarding_path(@step), method: :patch do |f| %>
+      <%# Shows a summary message when something is not valid %>
+      <%= f.error_notification %>
+
+      <%# The fields of this step (title, tags, inputs) %>
+      <%= render @step, f: f %>
+
+      <%# Bottom row: Back (not on step 1), Skip this step, Continue %>
+      <div class="sm-onboarding__actions">
+        <% if @previous_path %>
+          <%= link_to "Back", @previous_path, class: "sm-btn sm-btn--soft" %>
+        <% end %>
+        <%= link_to "Skip", @next_path, class: "sm-btn sm-btn--soft sm-onboarding__skip" %>
+        <%= f.button :submit, @step_number == @total_steps ? "Finish" : "Continue" %>
+      </div>
+    <% end %>
+  </section>
+</div>

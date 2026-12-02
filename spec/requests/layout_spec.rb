@@ -16,10 +16,21 @@ RSpec.describe "Layout", type: :request do
       expect(response.body).to include(%(action="#{chats_path}"))
     end
 
-    it "offers New plan and My chats in the account menu" do
+    # New plans start from "My plans", so the menu only links there
+    it "offers My plans and My chats, but not New plan, in the account menu" do
       get space_path(space)
 
-      expect(response.body).to include(new_plan_path, "New plan", chats_path, "My chats")
+      menu = response.body[%r{<ul class="dropdown-menu.*?</ul>}m]
+      expect(menu).to include(plans_path, "My plans", chats_path, "My chats")
+      expect(menu).not_to include("New plan")
+    end
+
+    # On laptops the main links sit in the fixed top bar, next to the bell
+    it "puts the main links in the top bar too" do
+      get space_path(space)
+
+      top_nav = response.body[%r{<nav class="sm-topnav.*?</nav>}m]
+      expect(top_nav).to include(today_path, impact_path)
     end
   end
 

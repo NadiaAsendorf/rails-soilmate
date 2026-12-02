@@ -1,0 +1,31 @@
+<%# City field with a drop list of cities from around the world (city_search_controller.js).
+    Picking a city also fills the hidden latitude and longitude fields (used by the weather alerts).
+    locals: f (the form builder of a Space form)
+    usage (ERB): render "components/city_field", f: f
+%>
+<% errors = f.object.errors[:city] %>
+
+<div class="mb-3" data-controller="city-search" data-city-search-url-value="<%= cities_path %>">
+  <%= f.label :city, "City", class: "form-label" %>
+
+  <div class="sm-city">
+    <%= f.text_field :city,
+                     class: ["form-control", ("is-invalid" if errors.any?)].compact.join(" "),
+                     placeholder: "Start typing, e.g. Lisbon",
+                     autocomplete: "off", # turns off the browser's own suggestions, we show ours
+                     role: "combobox",
+                     aria: { autocomplete: "list", expanded: "false", controls: "city-options" },
+                     data: { city_search_target: "input",
+                             action: "input->city-search#search keydown->city-search#navigate blur->city-search#close" } %>
+
+    <%# The drop list, filled in by the Stimulus controller %>
+    <ul id="city-options" class="sm-city__list" role="listbox" aria-label="Cities" hidden
+        data-city-search-target="list"></ul>
+  </div>
+
+  <% if errors.any? %><div class="invalid-feedback d-block"><%= errors.to_sentence %></div><% end %>
+  <div class="form-text">Pick your city from the list. We use it for the weather alerts.</div>
+
+  <%= f.hidden_field :latitude, data: { city_search_target: "latitude" } %>
+  <%= f.hidden_field :longitude, data: { city_search_target: "longitude" } %>
+</div>

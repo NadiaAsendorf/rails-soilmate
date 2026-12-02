@@ -25,7 +25,9 @@ module UiHelper
     trending: '<path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/>',
     camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
     plus: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
-    close: '<path d="M6 6l12 12M18 6L6 18"/>'
+    close: '<path d="M6 6l12 12M18 6L6 18"/>',
+    # Cloud with an arrow going up (photo upload)
+    upload: '<path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9a4 4 0 0 1 .5 7.97"/><path d="M12 12v8M9 15l3-3 3 3"/>'
   }.freeze
 
   # <%= sm_icon :bell %>  /  <%= sm_icon :check, size: 15, stroke: 3 %>

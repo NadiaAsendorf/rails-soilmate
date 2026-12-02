@@ -1,0 +1,29 @@
+<%# Clickable tags (chips) to choose options in a form. No JavaScript: each chip is a real
+    checkbox (pick several) or radio button (pick one) styled as a pill.
+    locals: name     (form field name, e.g. "user[food_tags][]" or "user[care_style]"),
+            options  (array of [label, value]),
+            selected (the chosen value, or a list of values when multiple),
+            label    (accessible group name, read by screen readers),
+            multiple (optional, true = checkboxes, default false = radio buttons)
+    usage (ERB):
+      render "components/choice_chips", name: "user[food_tags][]", label: "Food you like", multiple: true,
+             options: [["Tomatoes", "tomatoes"], ["Herbs", "herbs"]], selected: current_user.food_tags
+%>
+<% multiple = local_assigns.fetch(:multiple, false) %>
+<% chosen = Array(selected).map(&:to_s) %>
+
+<div class="sm-chips" role="group" aria-label="<%= label %>">
+  <%# Sends an empty value so "nothing selected" is saved too %>
+  <%= hidden_field_tag name, "", id: nil if multiple %>
+
+  <% options.each do |option_label, value| %>
+    <label class="sm-chip">
+      <% if multiple %>
+        <%= check_box_tag name, value, chosen.include?(value.to_s), id: nil, class: "sm-chip__input" %>
+      <% else %>
+        <%= radio_button_tag name, value, chosen.include?(value.to_s), id: nil, class: "sm-chip__input" %>
+      <% end %>
+      <span class="sm-chip__label"><%= option_label %></span>
+    </label>
+  <% end %>
+</div>

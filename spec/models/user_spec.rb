@@ -26,6 +26,29 @@ RSpec.describe User, type: :model do
     it { should validate_numericality_of(:household_kids).only_integer.is_greater_than_or_equal_to(0).allow_nil }
   end
 
+  # food_preferences is saved as text ("tomatoes, basil"); the onboarding tags read and write it as a list
+  describe "#food_tags" do
+    it "splits the food preferences into a list" do
+      user = build(:user, food_preferences: "tomatoes, basil")
+
+      expect(user.food_tags).to eq(["tomatoes", "basil"])
+    end
+
+    it "is empty when there are no food preferences" do
+      expect(build(:user, food_preferences: nil).food_tags).to eq([])
+    end
+  end
+
+  describe "#food_tags=" do
+    it "joins the chosen tags into the food preferences text, ignoring blanks" do
+      user = build(:user)
+
+      user.food_tags = ["", "tomatoes", "herbs"]
+
+      expect(user.food_preferences).to eq("tomatoes, herbs")
+    end
+  end
+
   describe "#plans" do
     it "returns the plans of all the user's spaces" do
       user = create(:user)
