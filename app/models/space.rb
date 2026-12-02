@@ -20,8 +20,8 @@ class Space < ApplicationRecord
   validate :photo_is_an_image
 
   # The coordinates decide the season and the weather alerts, so look them up
-  # from the city, unless they were given on purpose (e.g. by the seeds)
-  before_save :locate_city, if: -> { will_save_change_to_city? && !will_save_change_to_latitude? }
+  # from the city, unless they were given on purpose (e.g. by the seeds or the city drop list)
+  before_save :locate_city, if: :city_needs_locating?
 
   private
 
@@ -33,6 +33,14 @@ class Space < ApplicationRecord
     errors.add(:photo, "must be smaller than 10 MB") if photo.byte_size > PHOTO_MAX_SIZE
   end
 
+  # True when the city changed and no new coordinates came with it.
+  # "New coordinates" means a latitude was set to a value: when the city drop list
+  # clears it (city typed by hand), we still look the city up.
+  def city_needs_locating?
+    will_save_change_to_city? && !(will_save_change_to_latitude? && latitude.present?)
+  end
+
+  # Finds the city's coordinates (Open-Meteo). Keeps the space saveable if the city isn't found.
   def locate_city
     location = CityLocator.new(city).call
     assign_attributes(location) if location

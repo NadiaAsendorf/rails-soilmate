@@ -26,6 +26,35 @@ RSpec.describe User, type: :model do
     it { should validate_numericality_of(:household_kids).only_integer.is_greater_than_or_equal_to(0).allow_nil }
   end
 
+  # Secure passwords: 8+ characters with a lowercase and an uppercase letter, a number and a symbol
+  describe "password rules" do
+    it "accepts a password that follows all the rules" do
+      expect(build(:user, password: "Soilmate123!")).to be_valid
+    end
+
+    {
+      "Sh0rt!" => "at least 8 characters",
+      "SOILMATE123!" => "one lowercase letter",
+      "soilmate123!" => "one uppercase letter",
+      "Soilmate!!!" => "one number",
+      "Soilmate123" => "one symbol (e.g. ! ? @ #)"
+    }.each do |password, missing_rule|
+      it "rejects #{password.inspect} because it needs #{missing_rule}" do
+        user = build(:user, password: password)
+
+        expect(user).not_to be_valid
+        expect(user.errors[:password].join).to include(missing_rule)
+      end
+    end
+
+    # Saving other fields doesn't ask for the password again
+    it "doesn't check the password when it isn't being changed" do
+      user = create(:user)
+
+      expect(User.find(user.id).update(first_name: "Bia")).to be(true)
+    end
+  end
+
   # food_preferences is saved as text ("tomatoes, basil"); the onboarding tags read and write it as a list
   describe "#food_tags" do
     it "splits the food preferences into a list" do

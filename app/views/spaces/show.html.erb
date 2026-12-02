@@ -1,15 +1,9 @@
 <% content_for :title, "My Space · Soilmate" %>
 
-<%# The space's own photo (uploaded in the onboarding) replaces the forest photo when there is one %>
+<%# My Space = your space + its active plan, in one place. Rings only on Today.
+    The banner shows the space's own photo (uploaded in the onboarding), or the default one. %>
 <%= render "components/hero", subtitle: "My Space", location: space_location(@space), short: true,
-                              photo: (@space.photo.attached? ? @space.photo : "forest.jpg") do %>
-  <%= render "components/ring", position: :left, size: :md, overline: "Total footprint",
-             value: (@space.area_m2 ? square_metres(@space.area_m2) : "–"),
-             label: "#{square_metres(@overview[:planted_m2])} planted" %>
-  <%= render "components/ring", position: :right, size: :sm, overline: "Daily sun light",
-             value: (@space.sun_hours_per_day ? number_with_precision(@space.sun_hours_per_day, precision: 1, strip_insignificant_zeros: true) : "–"),
-             label: "hrs/day" %>
-<% end %>
+                              photo: (@space.photo.attached? ? @space.photo : "my-space.jpg") %>
 
 <%= render "components/sheet" do %>
   <%= render "components/screen_header", title: @space.name, subtitle: space_description(@space) do %>

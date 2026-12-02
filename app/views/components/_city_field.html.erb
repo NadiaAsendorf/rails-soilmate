@@ -24,7 +24,7 @@
   </div>
 
   <% if errors.any? %><div class="invalid-feedback d-block"><%= errors.to_sentence %></div><% end %>
-  <div class="form-text">Pick your city from the list. We use it for the weather alerts.</div>
+  <div class="form-text">Pick your city from the list. Soilmate uses it for the seasons and the weather.</div>
 
   <%= f.hidden_field :latitude, data: { city_search_target: "latitude" } %>
   <%= f.hidden_field :longitude, data: { city_search_target: "longitude" } %>

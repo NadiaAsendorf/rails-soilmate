@@ -3,10 +3,13 @@
 
 <%= render layout: "devise/shared/auth_screen",
            locals: {
-             subtitle: "Sign up",
-             caption: "Grow food where you live",
+             badge: "Your AI growing coach for small spaces",
+             headline: "Grow your own food.",
+             highlight: "Even on a balcony.",
              title: "Create your account",
-             lead: "Start your first growing plan in a few minutes."
+             lead: "Start your first growing plan in a few minutes.",
+             switch_label: "Log in",
+             switch_path: new_session_path(resource_name)
            } do %>
 
   <%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
@@ -23,17 +26,15 @@
                 required: true,
                 placeholder: "you@example.com",
                 input_html: { autocomplete: "email" } %>
-    <%= f.input :password,
-                required: true,
-                hint: ("#{@minimum_password_length} characters minimum" if @minimum_password_length),
-                input_html: { autocomplete: "new-password" } %>
-    <%= f.input :password_confirmation,
-                required: true,
-                input_html: { autocomplete: "new-password" } %>
+    <%# Password + confirmation with the secure password rules (User::PASSWORD_RULES) %>
+    <%= render "components/password_fields", f: f %>
 
-    <%= f.button :submit, "Create account", class: "sm-btn sm-btn--lg sm-btn--block" %>
+    <%# Lime button with an arrow, like "Start growing" on the landing page %>
+    <%= f.button :button, type: "submit", class: "sm-btn sm-btn--pop sm-btn--lg sm-btn--block" do %>
+      Create account <%= sm_icon :arrow_right, stroke: 2.4 %>
+    <% end %>
   <% end %>
 
   <%# For people who already have an account %>
-  <%= link_to "I already have an account", new_session_path(resource_name), class: "sm-btn sm-btn--soft sm-btn--block" %>
+  <p class="sm-auth__alt">Already have an account? <%= link_to "Log in", new_session_path(resource_name) %></p>
 <% end %>

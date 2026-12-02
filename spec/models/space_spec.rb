@@ -86,6 +86,16 @@ RSpec.describe Space, type: :model do
       expect(CityLocator).not_to have_received(:new)
     end
 
+    # The city drop list clears the coordinates when a city is typed by hand (edit page),
+    # so the old coordinates must be replaced by the new city's ones
+    it "looks the city up when it changes and the coordinates were cleared" do
+      space = create(:space, city: "Berlin", latitude: 52.52, longitude: 13.4)
+
+      space.update!(city: "Barcelona", latitude: "", longitude: "")
+
+      expect(space.reload).to have_attributes(latitude: 41.39, longitude: 2.17)
+    end
+
     it "still saves the space when the city can't be found" do
       allow(locator).to receive(:call).and_return(nil)
 

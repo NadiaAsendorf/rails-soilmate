@@ -17,6 +17,19 @@ class User < ApplicationRecord
     courgettes peas radishes carrots spinach chillies
   ].freeze
 
+  # Rules for a secure password. The only place they are written: the validation below
+  # uses them, and the checklist under the password fields shows them (components/password_rules).
+  # Each pattern also works in JavaScript, so the checklist can tick the rules as the user types.
+  PASSWORD_RULES = [
+    { pattern: /.{8,}/, text: "At least 8 characters" },
+    { pattern: /[a-z]/, text: "One lowercase letter" },
+    { pattern: /[A-Z]/, text: "One uppercase letter" },
+    { pattern: /[0-9]/, text: "One number" },
+    { pattern: /[^A-Za-z0-9]/, text: "One symbol (e.g. ! ? @ #)" }
+  ].freeze
+
+  validate :password_follows_rules
+
   validates :weekly_minutes, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
   validates :household_adults, :household_kids,
             numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
@@ -31,5 +44,19 @@ class User < ApplicationRecord
   # Blank values are ignored (forms send an empty "" so nothing selected still works).
   def food_tags=(tags)
     self.food_preferences = Array(tags).compact_blank.join(", ")
+  end
+
+  private
+
+  # Checks a new password against PASSWORD_RULES and lists what is missing, e.g.
+  # "needs one uppercase letter and one number".
+  # Only runs when a password is being set (sign up, reset, change), not on every save.
+  def password_follows_rules
+    return if password.blank?
+
+    missing = PASSWORD_RULES.reject { |rule| password.match?(rule[:pattern]) }
+    return if missing.empty?
+
+    errors.add(:password, "needs #{missing.map { |rule| rule[:text].downcase }.to_sentence}")
   end
 end

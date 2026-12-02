@@ -31,4 +31,12 @@
 
     <%= f.button :submit, "Save profile", class: "sm-btn--block sm-btn--lg mt-3" %>
   <% end %>
+
+  <%# Email and password. After a failed change, Devise shows this page again with its errors
+      (devise/registrations/edit passes them in as security_user). %>
+  <%= render "profiles/security", user: local_assigns.fetch(:security_user, @user) %>
+
+  <%= render "profiles/spaces", spaces: @spaces %>
+
+  <%= render "profiles/account" %>
 </main>

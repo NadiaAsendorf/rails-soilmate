@@ -1,17 +1,18 @@
-<%# Onboarding modal: one step at a time (food, time, household).
+<%# Onboarding modal: one step at a time (food, time, household, space, photo).
     The step's own fields live in app/views/onboarding/_<step>.html.erb %>
 <% content_for :title, "Welcome · Soilmate" %>
 
-<%# Full-screen layer over the forest photo. It sits above the tab bar, like a real modal. %>
+<%# Full-screen layer over the landing photo (same look as the landing and sign up pages).
+    It sits above the tab bar, like a real modal. %>
 <div class="sm-onboarding">
-  <%= image_tag "forest.jpg", alt: "", class: "sm-onboarding__photo" %>
+  <%= image_tag "landing-hero.jpg", alt: "", class: "sm-onboarding__photo" %>
 
   <section class="sm-onboarding__dialog" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
-    <%# Top row: logo, step counter and the "skip everything" link %>
+    <%# Top row: logo, step counter (styled like the landing's small uppercase labels) and "skip everything" %>
     <div class="sm-row sm-row--between">
       <span class="sm-row">
         <span class="sm-logo-mark"><%= sm_icon :sprout, stroke: 2.2 %></span>
-        <span class="sm-text-sm sm-muted">Step <%= @step_number %> of <%= @total_steps %></span>
+        <span class="sm-onboarding__kicker">Step <%= @step_number %> of <%= @total_steps %></span>
       </span>
       <%= link_to "I'll do this later", @finish_path, class: "sm-text-sm" %>
     </div>
@@ -33,7 +34,10 @@
           <%= link_to "Back", @previous_path, class: "sm-btn sm-btn--soft" %>
         <% end %>
         <%= link_to "Skip", @next_path, class: "sm-btn sm-btn--soft sm-onboarding__skip" %>
-        <%= f.button :submit, @step_number == @total_steps ? "Finish" : "Continue" %>
+        <%# Lime button with an arrow, like "Start growing" on the landing page %>
+        <%= f.button :button, type: "submit", class: "sm-btn sm-btn--pop" do %>
+          <%= @step_number == @total_steps ? "Finish" : "Continue" %> <%= sm_icon :arrow_right, stroke: 2.4 %>
+        <% end %>
       </div>
     <% end %>
   </section>

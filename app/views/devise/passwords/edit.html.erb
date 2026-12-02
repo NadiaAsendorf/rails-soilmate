@@ -3,10 +3,13 @@
 
 <%= render layout: "devise/shared/auth_screen",
            locals: {
-             subtitle: "Password",
-             caption: "Almost there",
+             badge: "Your AI growing coach for small spaces",
+             headline: "A fresh start.",
+             highlight: "Your garden is waiting.",
              title: "Choose a new password",
-             lead: "Pick something you'll remember."
+             lead: "Pick something you'll remember.",
+             switch_label: "Log in",
+             switch_path: new_session_path(resource_name)
            } do %>
 
   <%= simple_form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :put }) do |f| %>
@@ -17,19 +20,15 @@
     <%= f.input :reset_password_token, as: :hidden %>
     <%= f.full_error :reset_password_token %>
 
-    <%= f.input :password,
-                label: "New password",
-                required: true,
-                autofocus: true,
-                hint: ("#{@minimum_password_length} characters minimum" if @minimum_password_length),
-                input_html: { autocomplete: "new-password" } %>
-    <%= f.input :password_confirmation,
-                label: "Confirm your new password",
-                required: true,
-                input_html: { autocomplete: "new-password" } %>
+    <%# New password + confirmation with the secure password rules (User::PASSWORD_RULES) %>
+    <%= render "components/password_fields", f: f, label: "New password",
+                                             confirmation_label: "Confirm your new password" %>
 
-    <%= f.button :submit, "Save new password", class: "sm-btn sm-btn--lg sm-btn--block" %>
+    <%# Lime button with an arrow, like "Start growing" on the landing page %>
+    <%= f.button :button, type: "submit", class: "sm-btn sm-btn--pop sm-btn--lg sm-btn--block" do %>
+      Save new password <%= sm_icon :arrow_right, stroke: 2.4 %>
+    <% end %>
   <% end %>
 
-  <%= link_to "Back to log in", new_session_path(resource_name), class: "sm-btn sm-btn--soft sm-btn--block" %>
+  <p class="sm-auth__alt"><%= link_to "Back to log in", new_session_path(resource_name) %></p>
 <% end %>

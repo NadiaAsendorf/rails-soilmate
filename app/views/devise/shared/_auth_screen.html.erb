@@ -1,33 +1,55 @@
-<%# Shared screen for the Devise pages (sign up, log in, forgot password, new password):
-    the forest photo on top and the white sheet with the form below.
+<%# Shared screen for the Devise pages (sign up, log in, forgot password, new password),
+    in the style of the landing page: the landing photo under a dark tint, the same glass
+    navigation, a big headline with a lime highlight, and the form in a white card.
+    Phones: headline on top, the card slides over the photo like the landing sheet.
+    Laptops: headline on the left, card on the right.
 
-    locals: subtitle (small text next to the logo, e.g. "Log in"),
-            caption  (glass pill on the photo, e.g. "Your garden is waiting"),
-            title    (big title above the form),
-            lead     (one sentence under the title)
+    locals: badge     (glass pill above the headline, e.g. "Your AI growing coach"),
+            headline  (big text on the photo) and highlight (its lime ending),
+            title     (the form's title, e.g. "Welcome back") and lead (one sentence under it),
+            switch_label / switch_path (optional button in the navigation, e.g. "Sign up"),
+            switch_pop (optional, true = lime button like the landing's Sign up)
 
-    usage (ERB): render layout: "devise/shared/auth_screen",
-                        locals: { subtitle: "Log in", caption: "...", title: "Welcome back", lead: "..." } do
+    usage (ERB): render layout: "devise/shared/auth_screen", locals: { ... } do
                    ... the form ...
                  end
 %>
 
-<%# Tells the main layout not to wrap this page in the plain padded page,
-    so the photo can use the full width of the screen %>
+<%# Tells the main layout not to wrap this page in the plain padded page (full-width photo) %>
 <% content_for :full_screen, true %>
 
-<%# Short forest photo with the Soilmate logo and a glass caption %>
-<%= render "components/hero", subtitle: subtitle, short: true do %>
-  <%= render "components/hero_caption", text: caption %>
-<% end %>
+<div class="sm-auth">
+  <%= image_tag "landing-hero.jpg", alt: "", class: "sm-auth__photo" %>
 
-<%# White sheet that overlaps the photo, kept at form width on big screens %>
-<%= render "components/sheet", narrow: true do %>
-  <div class="sm-stack sm-stack--sm">
-    <h1 class="sm-h1"><%= title %></h1>
-    <p class="sm-lead"><%= lead %></p>
+  <%# Same navigation as the landing page: logo on the left, log in / sign up on the right %>
+  <nav class="sm-auth__nav" aria-label="Main">
+    <%= link_to root_path, class: "sm-auth__brand" do %>
+      <span class="sm-logo-mark"><%= sm_icon :sprout, size: 20, stroke: 2.2 %></span>
+      <strong>Soilmate</strong>
+    <% end %>
+
+    <% if local_assigns[:switch_path] %>
+      <%= link_to switch_label, switch_path,
+                  class: ["sm-btn sm-auth__switch", (local_assigns[:switch_pop] ? "sm-btn--pop" : "sm-auth__switch--ghost")].join(" ") %>
+    <% end %>
+  </nav>
+
+  <div class="sm-auth__body">
+    <%# Headline on the photo, like the landing hero %>
+    <div class="sm-auth__copy">
+      <span class="sm-glass sm-auth__badge"><%= badge %></span>
+      <p class="sm-auth__headline"><%= headline %> <em><%= highlight %></em></p>
+    </div>
+
+    <%# The white card with the page's form %>
+    <main class="sm-auth__card">
+      <div class="sm-stack sm-stack--sm">
+        <h1 class="sm-h1 sm-flush"><%= title %></h1>
+        <p class="sm-lead"><%= lead %></p>
+      </div>
+
+      <%# The page's own content (the form and its links) goes here %>
+      <%= yield %>
+    </main>
   </div>
-
-  <%# The page's own content (the form and its links) goes here %>
-  <%= yield %>
-<% end %>
+</div>

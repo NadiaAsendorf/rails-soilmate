@@ -1,23 +1,21 @@
-<%# The space form, used to add a space and to edit it. locals: space, submit_label %>
+<%# The space form, used to add a space (spaces/new) and to edit it (spaces/edit).
+    locals: space (the Space), submit_label (button text, e.g. "Save my space") %>
 <%= simple_form_for space do |f| %>
+  <%# Shows a summary message when the form has errors %>
   <%= f.error_notification %>
-  <%= f.input :name, placeholder: "Berlin Balcony" %>
-  <%= f.input :kind, collection: Space.kinds.keys.map { |kind| [kind.humanize, kind] }, include_blank: false, label: "Type of space" %>
-  <%= f.input :city, hint: "Soilmate uses it for the seasons and the weather." %>
-  <%= f.input :area_m2, label: "Size (m²)", input_html: { min: 0.5, step: 0.5 } %>
-  <%= f.input :sun_hours_per_day, label: "Direct sun (hours a day)", input_html: { min: 0, max: 24, step: 0.5 } %>
-  <%= f.input :orientation, collection: Space.orientations.keys.map { |o| [o.humanize, o] }, label: "Facing", include_blank: "Not sure" %>
-  <%= f.button :submit, submit_label, class: "sm-btn--block" %>
-<% end %>
 
-<%# For claude: please compare the form below with the form above and merge them to keep both columns so nothing gets lost %>
-<%= simple_form_for @space do |f| %>
   <%= f.input :name, placeholder: "Berlin Balcony" %>
-  <%= f.input :kind, collection: Space.kinds.keys.map { |kind| [kind.humanize, kind] }, include_blank: false, label: "Type of space" %>
-  <%# City with a drop list of cities from around the world (also saves latitude and longitude) %>
+  <%= f.input :kind, collection: Space.kinds.keys.map { |kind| [kind.humanize, kind] }, include_blank: false,
+                     label: "Type of space" %>
+
+  <%# City with a drop list of cities from around the world. Picking one also saves its
+      latitude and longitude; a city typed by hand is located by Space#locate_city instead. %>
   <%= render "components/city_field", f: f %>
+
   <%= f.input :area_m2, label: "Size (m²)", input_html: { min: 0.5, step: 0.5 } %>
   <%= f.input :sun_hours_per_day, label: "Direct sun (hours a day)", input_html: { min: 0, max: 24, step: 0.5 } %>
-  <%= f.input :orientation, collection: Space.orientations.keys.map { |o| [o.humanize, o] }, label: "Facing", include_blank: "Not sure" %>
-  <%= f.button :submit, "Save my space", class: "sm-btn--block" %>
+  <%= f.input :orientation, collection: Space.orientations.keys.map { |o| [o.humanize, o] }, label: "Facing",
+                            include_blank: "Not sure" %>
+
+  <%= f.button :submit, submit_label, class: "sm-btn--block" %>
 <% end %>

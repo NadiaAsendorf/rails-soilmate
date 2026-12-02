@@ -1,0 +1,14 @@
+<%# Account section of the Profile page: log out, or delete the account and all its data.
+    Deleting is handled by Devise (DELETE /users). %>
+<%= render "components/card", title: "Account", icon: :close do %>
+  <div class="sm-stack sm-stack--sm">
+    <%= button_to "Log out", destroy_user_session_path, method: :delete, class: "sm-btn sm-btn--soft sm-btn--block" %>
+
+    <p class="sm-text-sm sm-muted sm-flush">
+      Deleting your account removes your spaces, plans and harvests. This can't be undone.
+    </p>
+    <%= button_to "Delete account", user_registration_path, method: :delete,
+                  class: "sm-btn sm-btn--soft sm-btn--block text-danger",
+                  data: { turbo_confirm: "Delete your account and all your data?" } %>
+  </div>
+<% end %>

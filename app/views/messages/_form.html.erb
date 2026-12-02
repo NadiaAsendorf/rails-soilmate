@@ -4,9 +4,15 @@
                  else
                    "Ask about your plants, e.g. why are my basil leaves yellow?"
                  end %>
-<%= form_with model: [chat, Message.new], id: "message_form", class: "sm-card sm-chat-form" do |f| %>
+<%# Enter sends the message, Shift + Enter adds a new line (submit_on_enter_controller.js) %>
+<%= form_with model: [chat, Message.new], id: "message_form", class: "sm-card sm-chat-form",
+              data: { controller: "submit-on-enter" } do |f| %>
   <%= f.label :content, (chat.planning? ? "Your feedback" : "Your question"), class: "visually-hidden" %>
-  <%= f.text_area :content, rows: 2, required: true, class: "form-control", placeholder: placeholder %>
+  <%# enterkeyhint="send": phone keyboards show a "Send" key instead of the return key %>
+  <%= f.text_area :content, rows: 2, required: true, class: "form-control", placeholder: placeholder,
+                            enterkeyhint: "send", aria: { describedby: "message_form_hint" },
+                            data: { action: "keydown.enter->submit-on-enter#submit" } %>
+  <p id="message_form_hint" class="sm-text-sm sm-muted sm-flush">Enter to send · Shift + Enter for a new line</p>
   <%= f.button class: "sm-btn sm-btn--block", data: { turbo_submits_with: "Soilmate is thinking…" } do %>
     <%= sm_icon :sparkles %>Send
   <% end %>

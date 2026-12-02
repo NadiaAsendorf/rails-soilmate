@@ -14,6 +14,48 @@ RSpec.describe "Profile", type: :request do
       expect(response.body).to include("user[weekly_minutes]", "user[care_style]", "user[food_preferences]",
                                        "user[household_adults]", "user[household_kids]")
     end
+
+    # Everything about the user lives on this one page (there is no separate Account page)
+    it "also has the Security, Spaces and Account sections" do
+      get edit_profile_path
+
+      expect(response.body).to include("Security", "user[current_password]", "Spaces", "Log out", "Delete account")
+    end
+
+    it "lists my spaces with a link to add a new one" do
+      space = create(:space, user: user, name: "Sunny balcony")
+
+      get edit_profile_path
+
+      expect(response.body).to include("Sunny balcony", space_path(space), new_space_path)
+    end
+  end
+
+  # The old Devise account page now lives inside the profile
+  describe "GET /users/edit" do
+    it "sends me to the profile page" do
+      get edit_user_registration_path
+
+      expect(response).to redirect_to(edit_profile_path)
+    end
+  end
+
+  describe "Security section (PUT /users)" do
+    it "changes my email when I give my current password, then goes back to the profile" do
+      put user_registration_path, params: { user: { email: "new@example.com", current_password: "Soilmate123!" } }
+
+      expect(user.reload.email).to eq("new@example.com")
+      expect(response).to redirect_to(edit_profile_path)
+    end
+
+    it "shows the error on the profile page when the current password is wrong" do
+      put user_registration_path, params: { user: { email: "new@example.com", current_password: "wrong" } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("What Soilmate knows about you", "Current password is invalid")
+      expect(response.body.scan("<main").size).to eq(1) # one page, not a page inside a page
+      expect(user.reload.email).not_to eq("new@example.com")
+    end
   end
 
   describe "PATCH /profile" do

@@ -119,6 +119,7 @@ All locals are plain values (strings, numbers, booleans), not models, so the sam
 | Segmented toggle | `render "components/segmented", name:, label:, options: [[label, value]], selected:, submit: (opt)` (works inside forms; `submit: true` saves on click) |
 | Choice chips | `render "components/choice_chips", name:, label:, options: [[label, value]], selected:, multiple: (opt)` (real checkboxes or radios styled as pills; `multiple: true` for checkboxes, then use a `[]` name) |
 | City field | `render "components/city_field", f: f` inside a Space form. Drop list of world cities (Open-Meteo geocoding via `/cities?q=`, `CitySearch` service, `city_search_controller.js`); picking one also fills `latitude`/`longitude` |
+| Password fields | `render "components/password_fields", f: f, label: (opt), confirmation_label: (opt), required: (opt), hint: (opt)`. Password + confirmation with the rules from `User::PASSWORD_RULES` ticked live (`password_rules_controller.js`), "Passwords match" and Show/Hide |
 | Tab bar / AI button | rendered by the layout inside `.sm-dock`. Tabs come from `UiHelper#sm_tab_items`; the AI button uses `UiHelper#sm_ai_path` (live once `ChatsController` exists) |
 
 Helpers:

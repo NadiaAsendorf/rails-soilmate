@@ -12,7 +12,8 @@ RSpec.describe "Onboarding", type: :request do
   describe "after sign up" do
     it "sends the new user to the first onboarding step" do
       post user_registration_path, params: {
-        user: { first_name: "Ana", email: "new@example.com", password: "123456", password_confirmation: "123456" }
+        user: { first_name: "Ana", email: "new@example.com",
+                password: "Soilmate123!", password_confirmation: "Soilmate123!" }
       }
 
       expect(response).to redirect_to(onboarding_path("food"))
