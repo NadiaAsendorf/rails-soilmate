@@ -1,0 +1,30 @@
+<% content_for :title, "Soilmate · Signed out" %>
+
+<%# Shown right after logging out. Full-page photo with one glass card. %>
+<div class="sm-signed-out">
+  <%= image_tag "landing-hero.jpg", alt: "Young green plants growing in dark soil", class: "sm-signed-out__photo" %>
+
+  <%= link_to root_path, class: "sm-signed-out__brand" do %>
+    <span class="sm-logo-mark sm-signed-out__logo"><%= sm_icon :sprout, size: 20, stroke: 2.2 %></span>
+    <strong>Soilmate</strong>
+  <% end %>
+
+  <main class="sm-signed-out__card">
+    <div class="sm-signed-out__mark"><%= sm_icon :sprout, size: 60, label: "Soilmate" %></div>
+
+    <div class="sm-signed-out__text">
+      <h1 class="sm-signed-out__title">You're signed out</h1>
+      <p class="sm-signed-out__lead">See you soon. Your plants will be waiting for you.</p>
+    </div>
+
+    <div class="sm-signed-out__actions">
+      <%= link_to new_user_session_path, class: "sm-btn sm-btn--pop sm-btn--block sm-signed-out__btn" do %>
+        Log in again <%= sm_icon :arrow_right, size: 18, stroke: 2.4 %>
+      <% end %>
+      <%= link_to "Create a new account", new_user_registration_path,
+                  class: "sm-btn sm-btn--block sm-signed-out__btn sm-signed-out__btn--ghost" %>
+    </div>
+
+    <%= link_to "Back to the home page", root_path, class: "sm-signed-out__home" %>
+  </main>
+</div>

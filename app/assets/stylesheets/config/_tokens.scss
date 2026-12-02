@@ -95,6 +95,23 @@ $sm-bp-wide:   1024px;
   --sm-topbar-h:     69px;      // fixed top bar, for sticky offsets
   --sm-safe-top:     env(safe-area-inset-top, 0px);
   --sm-safe-bottom:  env(safe-area-inset-bottom, 0px);
+
+  // Signed-out page (full-photo glass card, pages/_signed_out.scss)
+  --sm-signed-out-ground:      #{$forest-950};
+  --sm-signed-out-tint:        rgba(9, 30, 17, 0.55);
+  --sm-signed-out-glass-bg:    rgba(255, 255, 255, 0.14);
+  --sm-signed-out-glass-border: 1px solid rgba(255, 255, 255, 0.45);
+  --sm-signed-out-blur:        16px;
+  --sm-signed-out-ghost-bg:    rgba(255, 255, 255, 0.12);
+  --sm-signed-out-ghost-border: 1px solid rgba(255, 255, 255, 0.55);
+  --sm-signed-out-lead:        rgba(255, 255, 255, 0.88);
+  --sm-signed-out-link:        rgba(255, 255, 255, 0.85);
+  --sm-signed-out-shadow:      0 1px 6px rgba(0, 0, 0, 0.35);
+  --sm-signed-out-gutter:      clamp(20px, 5vw, 48px);
+  --sm-radius-card-lg:         32px;
+  --sm-fs-signed-out-title:    2rem;      // 32px
+  --sm-fs-signed-out-brand:    1.1875rem; // 19px
+  --sm-fs-lead:                1rem;      // 16px
 }
 
 // Tablet and up: the photo and bars span the window; the sheet content is

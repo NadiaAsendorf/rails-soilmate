@@ -7,6 +7,9 @@ Rails.application.routes.draw do
   end
   root to: "pages#home"
 
+  # "You're signed out" page, where Devise sends users after logging out
+  get "signed_out", to: "pages#signed_out"
+
   # Living design-system reference (Forest Glass). Development only.
   get "styleguide", to: "pages#styleguide" if Rails.env.development?
 
