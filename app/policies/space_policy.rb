@@ -1,10 +1,14 @@
-# Only the owner of a space may see it. Anyone signed in may create their own.
+# Only the owner of a space may see or change it. Anyone signed in may create their own.
 class SpacePolicy < ApplicationPolicy
   def show?
     record.user == user
   end
 
   def create?
+    record.user == user
+  end
+
+  def update?
     record.user == user
   end
 

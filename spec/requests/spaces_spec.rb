@@ -77,4 +77,77 @@ RSpec.describe "My Space", type: :request do
 
     expect(response.body).to include(%(action="#{space_weather_check_path(space)}"), "Check the weather now")
   end
+
+  describe "editing a space" do
+    it "shows the form with the current values" do
+      get edit_space_path(space)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Edit your space", space.name, "space[area_m2]")
+    end
+
+    it "saves the changes and goes back to My Space" do
+      patch space_path(space), params: { space: { area_m2: 8.5, sun_hours_per_day: 4 } }
+
+      expect(space.reload).to have_attributes(area_m2: 8.5, sun_hours_per_day: 4)
+      expect(response).to redirect_to(space_path(space))
+    end
+
+    it "finds the new location when the city changes" do
+      lisbon = instance_double(CityLocator, call: { latitude: 38.7, longitude: -9.1 })
+      allow(CityLocator).to receive(:new).with("Lisbon").and_return(lisbon)
+
+      patch space_path(space), params: { space: { city: "Lisbon" } }
+
+      expect(space.reload).to have_attributes(city: "Lisbon", latitude: 38.7, longitude: -9.1)
+    end
+
+    it "shows what's wrong" do
+      patch space_path(space), params: { space: { name: "" } }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+
+    it "doesn't let me edit someone else's space" do
+      other = create(:space, name: "Not mine")
+
+      patch space_path(other), params: { space: { name: "Hacked" } }
+
+      expect(other.reload.name).to eq("Not mine")
+      expect(response).to redirect_to(root_path)
+    end
+
+    it "is linked from My Space" do
+      get space_path(space)
+
+      expect(response.body).to include(edit_space_path(space))
+    end
+  end
+
+  describe "several spaces" do
+    let!(:allotment) { create(:space, user: user, name: "Allotment", kind: "garden") }
+
+    it "lists my other spaces on My Space, and lets me add one" do
+      get space_path(space)
+
+      expect(response.body).to include(space_path(allotment), "Allotment", new_space_path, "Add a space")
+    end
+
+    it "remembers the space I opened, for Today and the tab bar" do
+      create(:plan, space: allotment, title: "Allotment veg")
+
+      get space_path(allotment)
+      get today_path
+
+      expect(response.body).to include("Berlin • Garden") # the allotment, not the balcony
+      expect(response.body).to include(%(href="#{space_path(allotment)}"))
+    end
+
+    it "makes a newly added space the current one" do
+      post spaces_path, params: { space: { name: "Terrace", kind: "terrace", city: "Berlin" } }
+      get today_path
+
+      expect(response.body).to include(%(href="#{space_path(Space.find_by(name: 'Terrace'))}"))
+    end
+  end
 end
