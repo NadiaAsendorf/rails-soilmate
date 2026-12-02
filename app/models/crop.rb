@@ -7,9 +7,11 @@ class Crop < ApplicationRecord
   validates :category, inclusion: { in: CATEGORIES }, allow_nil: true
   validates :sow_from_month, :sow_to_month, numericality: { in: 1..12 }, allow_nil: true
 
-  # The crop's photo lives at app/assets/images/crops/<name>.jpg,
+  PHOTO_EXTENSIONS = %w[jpg jpeg png webp].freeze
+
+  # The crop's photo lives at app/assets/images/crops/<name>.<ext>,
   # e.g. "Cherry Tomato" -> "crops/cherry-tomato.jpg". See the README in that folder.
-  def photo_filename
-    "crops/#{name.parameterize}.jpg"
+  def photo_filenames
+    PHOTO_EXTENSIONS.map { |extension| "crops/#{name.parameterize}.#{extension}" }
   end
 end

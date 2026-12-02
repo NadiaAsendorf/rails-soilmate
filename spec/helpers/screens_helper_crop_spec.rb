@@ -10,6 +10,14 @@ RSpec.describe ScreensHelper, type: :helper do
       expect(helper.crop_photo(crop)).to eq("crops/basil.jpg")
     end
 
+    it "also finds .jpeg, .png and .webp photos" do
+      crop = build(:crop, name: "Rocket")
+      allow(File).to receive(:exist?).and_call_original
+      allow(File).to receive(:exist?).with(Rails.root.join("app/assets/images/crops/rocket.jpeg")).and_return(true)
+
+      expect(helper.crop_photo(crop)).to eq("crops/rocket.jpeg")
+    end
+
     it "falls back to the forest photo until someone adds the file" do
       expect(helper.crop_photo(build(:crop, name: "Moon Melon"))).to eq("forest.jpg")
     end

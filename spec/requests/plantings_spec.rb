@@ -30,7 +30,16 @@ RSpec.describe "Plantings", type: :request do
         expect(response.body).to include("Genovese Basil", "Balcony herbs", "Growing")
         expect(response.body).to include("Cold nights turn leaves black.", "Pick once it has 3–4 pairs of leaves.",
                                          "Pinch off the top pair of leaves every week.")
-        expect(response.body).to include("Water the basil", "Log harvest", "Ask Soilmate")
+        expect(response.body).to include("Water the basil", "Log a harvest", "Ask Soilmate")
+      end
+
+      it "has a way back to all my crops and a big Log harvest button" do
+        get planting_path(planting)
+
+        expect(response.body).to include(space_path(plan.space), "All my crops")
+        harvest_link = Regexp.escape(new_harvest_path(planting_id: planting.id))
+        big_button = /<a (?=[^>]*sm-btn--lg)(?=[^>]*href="#{harvest_link}")/
+        expect(response.body).to match(big_button)
       end
 
       it "does not show someone else's planting" do

@@ -24,41 +24,15 @@
                   variant: (@overview[:light_ok] ? nil : :warn) %>
     </div>
     <%= sm_progress @overview[:planted_percent], label: "Share of your space planted" %>
-    <div class="sm-row sm-row--between">
-      <span class="sm-overline">Modular planter layout</span>
-      <%= sm_pill "#{@overview[:crops].size} Units Active" %>
-    </div>
-    <% if @overview[:containers].any? %>
-      <div class="sm-pill-group">
-        <% @overview[:containers].each do |container, count| %>
-          <%= sm_pill "#{count}× #{container}", variant: :outline %>
-        <% end %>
-      </div>
-    <% end %>
-  <% end %>
-
-  <%= render "components/card" do %>
-    <div class="sm-row sm-row--between">
-      <div>
-        <h2 class="sm-card__title">Your Weekly Dedication</h2>
-        <span class="sm-text-sm sm-muted">Calibrated to your micro-climate routine</span>
-      </div>
-      <div class="sm-figure">
-        <span class="sm-figure__value"><%= current_user.weekly_minutes || "–" %></span>
-        <span class="sm-figure__unit">mins/wk</span>
-      </div>
-    </div>
-    <%= form_with url: profile_path, method: :patch do %>
-      <%= render "components/segmented", name: "user[care_style]", label: "Care style", submit: true,
-                 selected: current_user.care_style,
-                 options: [["Daily 3-Min Ritual", "daily_ritual"], ["Weekend Batch Care", "weekend_batch"]] %>
-    <% end %>
+    <span class="sm-text-sm sm-muted">
+      Your time, care style and what you like to eat are in your <%= link_to "profile", edit_profile_path, class: "sm-section-head__link" %>.
+    </span>
   <% end %>
   </div>
 
   <div class="sm-split__main">
   <% if @plan %>
-    <%= render "components/section_header", title: "Active Micro-Crops",
+    <%= render "components/section_header", title: "Growing now",
                caption: "#{pluralize(@overview[:crops].size, 'planting')} in #{@plan.title}",
                badge: ("#{@overview[:ready_count]} ready to pick" if @overview[:ready_count].positive?) %>
   <% else %>
@@ -79,6 +53,8 @@
                  eta: harvest_eta(crop[:days_left]),
                  where: planting.container&.capitalize,
                  badge: stage_label(planting.stage), badge_variant: stage_variant(planting.stage),
+                 action_text: ("Log harvest" if planting.harvesting? || crop[:days_left]&.zero?),
+                 action_path: (new_harvest_path(planting_id: planting.id) if planting.harvesting? || crop[:days_left]&.zero?),
                  photo: crop_photo(planting.crop),
                  path: planting_path(planting) %>
     <% end %>

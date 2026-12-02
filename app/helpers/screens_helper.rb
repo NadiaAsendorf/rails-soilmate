@@ -89,8 +89,7 @@ module ScreensHelper
 
   # The crop's own photo, or the forest photo until someone adds the file
   def crop_photo(crop)
-    file = Rails.root.join("app/assets/images", crop.photo_filename)
-    File.exist?(file) ? crop.photo_filename : "forest.jpg"
+    crop.photo_filenames.find { |name| File.exist?(Rails.root.join("app/assets/images", name)) } || "forest.jpg"
   end
 
   STAGE_PILLS = {

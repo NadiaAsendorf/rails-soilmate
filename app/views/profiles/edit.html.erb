@@ -1,0 +1,34 @@
+<% content_for :title, "Profile · Soilmate" %>
+
+<main class="sm-page sm-page--under-topbar">
+  <%= render "components/topbar", subtitle: "Profile", location: nil %>
+
+  <%= render "components/screen_header", title: "What Soilmate knows about you",
+             subtitle: "Soilmate uses this to propose plans and answer your questions" %>
+
+  <%= simple_form_for @user, url: profile_path, method: :patch do |f| %>
+    <%= f.error_notification %>
+
+    <%= render "components/card", title: "About you", icon: :sprout do %>
+      <%= f.input :first_name, label: "First name" %>
+      <%= f.input :food_preferences, as: :text, label: "What do you like to eat?",
+                                     placeholder: "e.g. tomatoes, herbs for pasta, salads",
+                                     input_html: { rows: 2 } %>
+      <div class="row g-2">
+        <div class="col"><%= f.input :household_adults, label: "Adults at home", input_html: { min: 0 } %></div>
+        <div class="col"><%= f.input :household_kids, label: "Kids at home", input_html: { min: 0 } %></div>
+      </div>
+    <% end %>
+
+    <%= render "components/card", title: "Your weekly dedication", icon: :clock do %>
+      <%= f.input :weekly_minutes, label: "Minutes a week for your plants",
+                                   hint: "Soilmate keeps your plan within this time.",
+                                   input_html: { min: 1, inputmode: "numeric" } %>
+      <%= render "components/segmented", name: "user[care_style]", label: "Care style",
+                 selected: @user.care_style,
+                 options: [["Daily 3-min ritual", "daily_ritual"], ["Weekend batch care", "weekend_batch"]] %>
+    <% end %>
+
+    <%= f.button :submit, "Save profile", class: "sm-btn--block sm-btn--lg mt-3" %>
+  <% end %>
+</main>

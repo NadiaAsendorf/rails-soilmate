@@ -5,7 +5,7 @@ One photo per crop in the catalog (`db/seeds/crops.rb`). Until a file is here, t
 ## How to add a photo
 
 1. Find a photo you are allowed to use: [Unsplash](https://unsplash.com) or [Pexels](https://www.pexels.com) photos are free to use in apps; or take your own.
-2. Crop it to **landscape, about 1200 × 800 px**, and save it as **JPG under 300 KB** (e.g. with [Squoosh](https://squoosh.app)).
+2. Crop it to **landscape, about 1200 × 800 px**, and save it as **JPG under 300 KB** (`.jpeg`, `.png` and `.webp` also work) (e.g. with [Squoosh](https://squoosh.app)).
 3. Name it exactly as in the table below (lowercase, dashes) and put it in this folder.
 4. Write who took it in the Credit column, e.g. "Jane Doe, Unsplash". Not required by Unsplash or Pexels, but good practice.
 5. Refresh the page; no restart needed in development.
