@@ -86,4 +86,34 @@ module ScreensHelper
 
     [nil, nil]
   end
+
+  # The crop's own photo, or the forest photo until someone adds the file
+  def crop_photo(crop)
+    file = Rails.root.join("app/assets/images", crop.photo_filename)
+    File.exist?(file) ? crop.photo_filename : "forest.jpg"
+  end
+
+  STAGE_PILLS = {
+    "seedling" => ["Seedling", :outline],
+    "growing" => ["Growing", nil],
+    "fruiting" => ["Fruiting", :warn],
+    "harvesting" => ["Ready to pick", :pop],
+    "done" => ["Done", :solid]
+  }.freeze
+
+  # "Seedling", "Ready to pick"...
+  def stage_label(stage)
+    STAGE_PILLS.fetch(stage.to_s, [stage.to_s.humanize]).first
+  end
+
+  # :pop, :warn... for components that take a variant (card aside, media card badge)
+  def stage_variant(stage)
+    STAGE_PILLS.fetch(stage.to_s, [nil, nil]).last
+  end
+
+  # A coloured pill for a planting's growth stage
+  def stage_pill(stage, size: nil)
+    text, variant = STAGE_PILLS.fetch(stage.to_s, [stage.to_s.humanize, nil])
+    sm_pill text, variant: variant, size: size
+  end
 end

@@ -1,13 +1,7 @@
 <% content_for :title, "My Space · Soilmate" %>
 
-<%= render "components/hero", subtitle: "My Space", location: space_location(@space), short: true do %>
-  <%= render "components/ring", position: :left, size: :md, overline: "Total footprint",
-             value: (@space.area_m2 ? square_metres(@space.area_m2) : "–"),
-             label: "#{square_metres(@overview[:planted_m2])} planted" %>
-  <%= render "components/ring", position: :right, size: :sm, overline: "Daily sun light",
-             value: (@space.sun_hours_per_day ? number_with_precision(@space.sun_hours_per_day, precision: 1, strip_insignificant_zeros: true) : "–"),
-             label: "hrs/day" %>
-<% end %>
+<%# Rings only on Today: footprint and sun are shown in the first card below %>
+<%= render "components/hero", subtitle: "My Space", location: space_location(@space), short: true %>
 
 <%= render "components/sheet" do %>
   <%= render "components/screen_header", title: @space.name,
@@ -25,7 +19,9 @@
         <%= square_metres(@overview[:planted_m2]) %> planted
         <% if @space.area_m2 %><span class="sm-muted" style="font-weight: 500">of <%= square_metres(@space.area_m2) %></span><% end %>
       </span>
-      <%= sm_pill (@overview[:light_ok] ? "Optimal light level" : "Low light for some crops"), variant: :warn %>
+      <%= sm_pill [("#{number_with_precision(@space.sun_hours_per_day, precision: 1, strip_insignificant_zeros: true)} h sun" if @space.sun_hours_per_day),
+                   (@overview[:light_ok] ? "good for your crops" : "low for some crops")].compact.join(" · "),
+                  variant: (@overview[:light_ok] ? nil : :warn) %>
     </div>
     <%= sm_progress @overview[:planted_percent], label: "Share of your space planted" %>
     <div class="sm-row sm-row--between">
@@ -82,8 +78,9 @@
                  percent: crop[:percent],
                  eta: harvest_eta(crop[:days_left]),
                  where: planting.container&.capitalize,
-                 badge: planting.stage.humanize,
-                 path: plan_path(@plan) %>
+                 badge: stage_label(planting.stage), badge_variant: stage_variant(planting.stage),
+                 photo: crop_photo(planting.crop),
+                 path: planting_path(planting) %>
     <% end %>
   </div>
 <% end %>

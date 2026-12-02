@@ -1,0 +1,27 @@
+require "rails_helper"
+
+RSpec.describe ScreensHelper, type: :helper do
+  describe "#crop_photo" do
+    it "uses the crop's own photo when the file exists" do
+      crop = build(:crop, name: "Basil")
+      allow(File).to receive(:exist?).and_call_original
+      allow(File).to receive(:exist?).with(Rails.root.join("app/assets/images/crops/basil.jpg")).and_return(true)
+
+      expect(helper.crop_photo(crop)).to eq("crops/basil.jpg")
+    end
+
+    it "falls back to the forest photo until someone adds the file" do
+      expect(helper.crop_photo(build(:crop, name: "Moon Melon"))).to eq("forest.jpg")
+    end
+  end
+
+  describe "#stage_pill" do
+    it "colours each growth stage differently" do
+      expect(helper.stage_pill("seedling")).to include("sm-pill--outline", "Seedling")
+      expect(helper.stage_pill("growing")).to include("sm-pill", "Growing")
+      expect(helper.stage_pill("fruiting")).to include("sm-pill--warn")
+      expect(helper.stage_pill("harvesting")).to include("sm-pill--pop", "Ready to pick")
+      expect(helper.stage_pill("done")).to include("sm-pill--solid", "Done")
+    end
+  end
+end

@@ -26,4 +26,11 @@ RSpec.describe Crop, type: :model do
     expect(crop.destroy).to be(false)
     expect(crop.errors.full_messages).to include("Cannot delete record because dependent plantings exist")
   end
+
+  describe "#photo_filename" do
+    it "names the photo after the crop, for app/assets/images/crops/" do
+      expect(build(:crop, name: "Cherry Tomato").photo_filename).to eq("crops/cherry-tomato.jpg")
+      expect(build(:crop, name: "Potato (grow bag)").photo_filename).to eq("crops/potato-grow-bag.jpg")
+    end
+  end
 end

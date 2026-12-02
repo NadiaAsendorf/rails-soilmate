@@ -1,0 +1,67 @@
+require "rails_helper"
+
+RSpec.describe "Plantings", type: :request do
+  let(:user) { create(:user) }
+  let(:plan) { create(:plan, space: create(:space, user: user), title: "Balcony herbs") }
+  let(:basil) do
+    create(:crop, name: "Basil", category: "herb",
+                  watch_out: "Cold nights turn leaves black.",
+                  ready_sign: "Pick once it has 3–4 pairs of leaves.",
+                  care_tip: "Pinch off the top pair of leaves every week.")
+  end
+  let(:planting) { create(:planting, plan: plan, crop: basil, variety: "Genovese", stage: "growing") }
+
+  it "sends visitors to the login page" do
+    get planting_path(planting)
+
+    expect(response).to redirect_to(new_user_session_path)
+  end
+
+  context "when logged in" do
+    before { sign_in user }
+
+    describe "GET /plantings/:id" do
+      it "shows the crop with its stage, guidance and next tasks" do
+        create(:task, plan: plan, planting: planting, title: "Water the basil", due_on: Date.today)
+
+        get planting_path(planting)
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("Genovese Basil", "Balcony herbs", "Growing")
+        expect(response.body).to include("Cold nights turn leaves black.", "Pick once it has 3–4 pairs of leaves.",
+                                         "Pinch off the top pair of leaves every week.")
+        expect(response.body).to include("Water the basil", "Log harvest", "Ask Soilmate")
+      end
+
+      it "does not show someone else's planting" do
+        get planting_path(create(:planting))
+
+        expect(response).to redirect_to(root_path)
+      end
+    end
+
+    describe "PATCH /plantings/:id" do
+      it "moves the planting to another stage" do
+        patch planting_path(planting), params: { planting: { stage: "harvesting" } }
+
+        expect(planting.reload).to be_harvesting
+        expect(response).to redirect_to(planting_path(planting))
+      end
+
+      it "ignores an unknown stage" do
+        patch planting_path(planting), params: { planting: { stage: "flying" } }
+
+        expect(planting.reload).to be_growing
+        expect(flash[:alert]).to be_present
+      end
+
+      it "does not change someone else's planting" do
+        other = create(:planting, stage: "growing")
+
+        patch planting_path(other), params: { planting: { stage: "done" } }
+
+        expect(other.reload).to be_growing
+      end
+    end
+  end
+end

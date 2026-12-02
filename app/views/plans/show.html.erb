@@ -1,11 +1,7 @@
 <% content_for :title, "#{@plan.title} · Soilmate" %>
 
-<%= render "components/hero", subtitle: "My plan", location: space_location(@plan.space), short: true do %>
-  <%= render "components/ring", position: :left, size: :md, overline: "Expected harvest",
-             value: "≈ #{grams_as_kg(@plan.estimated_harvest_g)}", label: "this season" %>
-  <%= render "components/ring", position: :right, size: :sm, overline: "Crops",
-             value: @plantings.size, label: "planted" %>
-<% end %>
+<%# Rings only on Today: the expected harvest is the first stat below %>
+<%= render "components/hero", subtitle: "My plan", location: space_location(@plan.space), short: true %>
 
 <%= render "components/sheet" do %>
   <%= render "components/screen_header", title: @plan.title, subtitle: @plan.space.name,
@@ -16,6 +12,7 @@
     <% if @plan.summary.present? %><p class="sm-lead"><%= @plan.summary %></p><% end %>
 
     <div class="sm-stat-grid">
+      <%= render "components/stat", value: "≈ #{grams_as_kg(@plan.estimated_harvest_g)}", label: "harvest", sub: "this season" %>
       <%= render "components/stat", value: "≈ #{grams_as_kg(@plan.estimated_co2_saved_g)}", label: "CO₂ saved", sub: "this season" %>
       <%= render "components/stat", value: "≈ #{cents_as_euros(@plan.estimated_money_saved_cents)}", label: "saved", sub: "this season" %>
       <%= render "components/stat", value: "≈ #{@plan.estimated_veg_share_percent.to_i}%", label: "of a year's veg", sub: "for your household" %>
@@ -33,12 +30,14 @@
   <div class="sm-split__main">
     <%= render "components/section_header", title: "Crops", subtitle: pluralize(@plantings.size, "planting") %>
     <% @plantings.each do |planting| %>
-      <%= render "components/card", title: planting_name(planting), icon: :sprout, aside: planting.stage.humanize do %>
+      <%= render "components/card", title: planting_name(planting), icon: :sprout,
+                 aside: stage_label(planting.stage), aside_variant: stage_variant(planting.stage) do %>
         <span class="sm-text-sm sm-muted">
           <%= square_metres(planting.area_m2) if planting.area_m2 %>
           <% if planting.expected_harvest_on %>· first harvest around <%= l(planting.expected_harvest_on, format: "%-d %b") %><% end %>
         </span>
         <div class="sm-row">
+          <%= link_to "Details", planting_path(planting), class: "sm-btn" %>
           <%= link_to "Log harvest", new_harvest_path(planting_id: planting.id), class: "sm-btn sm-btn--soft" %>
           <%= button_to chats_path, params: { planting_id: planting.id }, class: "sm-btn sm-btn--pop",
                                     aria: { label: "Ask Soilmate about #{planting.crop.name}" } do %>
