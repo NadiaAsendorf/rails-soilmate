@@ -2,7 +2,7 @@
 
 <%= render "components/hero", subtitle: "Impact", location: (space_location(@space) if @space), short: true do %>
   <% if @plan %>
-    <%= render "components/ring", value: grams_as_kg(@expected[:harvest_g]), label: "harvest a year" %>
+    <%= render "components/ring", value: grams_as_kg(@expected[:harvest_g]), label: "expected this season" %>
     <%= render "components/hero_caption", text: "#{grams_as_kg(@actual[:harvest_g])} picked so far" %>
   <% end %>
 <% end %>
@@ -30,6 +30,8 @@
       <%= render "components/stat", value: grams_as_kg(@actual[:plastic_saved_g]), label: "plastic avoided",
                  sub: "of #{grams_as_kg(@expected[:plastic_saved_g])} expected" %>
     </div>
+
+    <%= render "plans/estimates_note" %>
 
     <%# Every plan, archived ones too: a new plan never erases your history %>
     <% if @all_time[:harvest_g].positive? %>

@@ -139,6 +139,14 @@ RSpec.describe "Plans", type: :request do
         expect(response.body).to include(plan.title)
       end
 
+      it "labels the numbers as estimates for one season and explains them" do
+        get plan_path(plan)
+
+        expect(response.body).to include("this season", "of a year&#39;s veg", "for your household")
+        expect(response.body).to include("How are these estimated?", "Poore &amp; Nemecek")
+        expect(response.body).not_to include("a year</span>")
+      end
+
       it "does not show someone else's plan" do
         get plan_path(someone_elses_plan)
 

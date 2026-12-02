@@ -30,6 +30,13 @@ RSpec.describe SoilmateContext do
     expect(prompt).to include("10 April 2027")
   end
 
+  it "describes the climate, so the AI knows the season where the gardener lives" do
+    expect(prompt).to include("Climate: northern hemisphere, it is spring there now")
+
+    space.update!(city: "Rio de Janeiro", latitude: -22.9)
+    expect(described_class.new(space, today: Date.new(2027, 4, 10)).to_prompt).to include("tropical climate")
+  end
+
   it "says 'unknown' instead of leaving gaps when details are missing" do
     user.update!(food_preferences: nil, weekly_minutes: nil)
     space.update!(sun_hours_per_day: nil, orientation: nil)

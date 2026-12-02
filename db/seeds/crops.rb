@@ -1,0 +1,99 @@
+# The crop catalog: balcony-friendly crops Soilmate can plan with.
+#
+# These are rough guides for beginners, not measurements. Where the numbers come from:
+# - sow_from_month / sow_to_month: when to sow or plant out young plants, for the
+#   NORTHERN hemisphere outside the tropics. GrowingSeason flips them for the
+#   southern hemisphere and ignores them in the tropics. nil = any time (indoors).
+# - days_to_harvest: from sowing/planting out to the first harvest.
+# - sun_hours_min: direct sun per day the crop needs to do well.
+# - min_temp_c / max_temp_c: below / above this the crop suffers (frost, bolting, heat
+#   stress). Used for weather alerts.
+# - yield_g_per_m2: typical harvest in containers or a raised bed for ONE season.
+# - price_cents_per_kg: typical German supermarket price (2025/26), e.g. basil
+#   at about €2 per 50 g = €40/kg.
+# - co2_g_per_kg: greenhouse gas footprint of the shop-bought equivalent, from the
+#   food category averages of Poore & Nemecek (2018), published by Our World in Data
+#   (tomatoes 2.1 kg, berries 1.5 kg, peas 1.0 kg, other vegetables about 0.5 kg,
+#   root vegetables 0.4 kg CO₂e per kg). Growing at home has a small footprint too,
+#   so treat this as the most you could save.
+# - plastic_g_per_kg: typical shop packaging per kg (estimate): herbs in sleeves and
+#   salad bags use a lot, loose roots almost none.
+CROP_CATALOG = [
+  # --- Herbs ---
+  { name: "Basil", category: "herb", sun_hours_min: 5, sow_from_month: 4, sow_to_month: 7, days_to_harvest: 50,
+    min_temp_c: 10, max_temp_c: 35, yield_g_per_m2: 1000, price_cents_per_kg: 4000, co2_g_per_kg: 500, plastic_g_per_kg: 150 },
+  { name: "Parsley", category: "herb", sun_hours_min: 3, sow_from_month: 3, sow_to_month: 8, days_to_harvest: 70,
+    min_temp_c: -5, max_temp_c: 30, yield_g_per_m2: 1200, price_cents_per_kg: 2000, co2_g_per_kg: 500, plastic_g_per_kg: 150 },
+  { name: "Chives", category: "herb", sun_hours_min: 3, sow_from_month: 3, sow_to_month: 9, days_to_harvest: 60,
+    min_temp_c: -10, max_temp_c: 30, yield_g_per_m2: 1000, price_cents_per_kg: 4000, co2_g_per_kg: 500, plastic_g_per_kg: 150 },
+  { name: "Mint", category: "herb", sun_hours_min: 3, sow_from_month: 3, sow_to_month: 9, days_to_harvest: 60,
+    min_temp_c: -10, max_temp_c: 32, yield_g_per_m2: 1500, price_cents_per_kg: 4000, co2_g_per_kg: 500, plastic_g_per_kg: 150 },
+  { name: "Coriander", category: "herb", sun_hours_min: 3, sow_from_month: 4, sow_to_month: 9, days_to_harvest: 45,
+    min_temp_c: 0, max_temp_c: 28, yield_g_per_m2: 700, price_cents_per_kg: 4000, co2_g_per_kg: 500, plastic_g_per_kg: 150 },
+  { name: "Dill", category: "herb", sun_hours_min: 4, sow_from_month: 4, sow_to_month: 8, days_to_harvest: 50,
+    min_temp_c: 0, max_temp_c: 30, yield_g_per_m2: 700, price_cents_per_kg: 3000, co2_g_per_kg: 500, plastic_g_per_kg: 150 },
+  { name: "Thyme", category: "herb", sun_hours_min: 6, sow_from_month: 4, sow_to_month: 9, days_to_harvest: 90,
+    min_temp_c: -10, max_temp_c: 35, yield_g_per_m2: 300, price_cents_per_kg: 6000, co2_g_per_kg: 500, plastic_g_per_kg: 150 },
+  { name: "Rosemary", category: "herb", sun_hours_min: 6, sow_from_month: 4, sow_to_month: 9, days_to_harvest: 120,
+    min_temp_c: -5, max_temp_c: 35, yield_g_per_m2: 400, price_cents_per_kg: 5000, co2_g_per_kg: 500, plastic_g_per_kg: 150 },
+  { name: "Oregano", category: "herb", sun_hours_min: 6, sow_from_month: 4, sow_to_month: 9, days_to_harvest: 80,
+    min_temp_c: -10, max_temp_c: 35, yield_g_per_m2: 400, price_cents_per_kg: 6000, co2_g_per_kg: 500, plastic_g_per_kg: 150 },
+
+  # --- Salads and leafy greens ---
+  { name: "Lettuce", category: "leafy", sun_hours_min: 3, sow_from_month: 3, sow_to_month: 9, days_to_harvest: 45,
+    min_temp_c: 0, max_temp_c: 26, yield_g_per_m2: 2500, price_cents_per_kg: 400, co2_g_per_kg: 500, plastic_g_per_kg: 20 },
+  { name: "Rocket", category: "leafy", sun_hours_min: 3, sow_from_month: 3, sow_to_month: 9, days_to_harvest: 30,
+    min_temp_c: -2, max_temp_c: 26, yield_g_per_m2: 1500, price_cents_per_kg: 1600, co2_g_per_kg: 500, plastic_g_per_kg: 60 },
+  { name: "Baby Spinach", category: "leafy", sun_hours_min: 3, sow_from_month: 3, sow_to_month: 9, days_to_harvest: 40,
+    min_temp_c: -5, max_temp_c: 24, yield_g_per_m2: 1500, price_cents_per_kg: 1000, co2_g_per_kg: 500, plastic_g_per_kg: 60 },
+  { name: "Swiss Chard", category: "leafy", sun_hours_min: 3, sow_from_month: 4, sow_to_month: 8, days_to_harvest: 55,
+    min_temp_c: -3, max_temp_c: 30, yield_g_per_m2: 3000, price_cents_per_kg: 600, co2_g_per_kg: 500, plastic_g_per_kg: 20 },
+  { name: "Kale", category: "leafy", sun_hours_min: 4, sow_from_month: 3, sow_to_month: 8, days_to_harvest: 60,
+    min_temp_c: -10, max_temp_c: 28, yield_g_per_m2: 2500, price_cents_per_kg: 600, co2_g_per_kg: 500, plastic_g_per_kg: 40 },
+  { name: "Pak Choi", category: "leafy", sun_hours_min: 3, sow_from_month: 4, sow_to_month: 9, days_to_harvest: 45,
+    min_temp_c: 0, max_temp_c: 27, yield_g_per_m2: 2500, price_cents_per_kg: 600, co2_g_per_kg: 500, plastic_g_per_kg: 20 },
+  { name: "Microgreens", category: "leafy", sun_hours_min: 2, sow_from_month: nil, sow_to_month: nil, days_to_harvest: 12,
+    min_temp_c: 10, max_temp_c: 30, yield_g_per_m2: 1000, price_cents_per_kg: 6000, co2_g_per_kg: 500, plastic_g_per_kg: 200 },
+  { name: "Garden Cress", category: "leafy", sun_hours_min: 2, sow_from_month: nil, sow_to_month: nil, days_to_harvest: 10,
+    min_temp_c: 5, max_temp_c: 28, yield_g_per_m2: 800, price_cents_per_kg: 4000, co2_g_per_kg: 500, plastic_g_per_kg: 100 },
+  { name: "Pea Shoots", category: "leafy", sun_hours_min: 2, sow_from_month: nil, sow_to_month: nil, days_to_harvest: 21,
+    min_temp_c: 5, max_temp_c: 26, yield_g_per_m2: 1000, price_cents_per_kg: 4000, co2_g_per_kg: 1000, plastic_g_per_kg: 150 },
+
+  # --- Roots, onions and pods ---
+  { name: "Radish", category: "veg", sun_hours_min: 4, sow_from_month: 3, sow_to_month: 9, days_to_harvest: 28,
+    min_temp_c: -2, max_temp_c: 26, yield_g_per_m2: 1500, price_cents_per_kg: 400, co2_g_per_kg: 400, plastic_g_per_kg: 5 },
+  { name: "Carrot", category: "veg", sun_hours_min: 5, sow_from_month: 3, sow_to_month: 7, days_to_harvest: 75,
+    min_temp_c: -3, max_temp_c: 30, yield_g_per_m2: 3000, price_cents_per_kg: 200, co2_g_per_kg: 400, plastic_g_per_kg: 10 },
+  { name: "Beetroot", category: "veg", sun_hours_min: 4, sow_from_month: 4, sow_to_month: 7, days_to_harvest: 60,
+    min_temp_c: -3, max_temp_c: 30, yield_g_per_m2: 2500, price_cents_per_kg: 250, co2_g_per_kg: 400, plastic_g_per_kg: 10 },
+  { name: "Spring Onion", category: "veg", sun_hours_min: 4, sow_from_month: 3, sow_to_month: 8, days_to_harvest: 60,
+    min_temp_c: -5, max_temp_c: 30, yield_g_per_m2: 2000, price_cents_per_kg: 600, co2_g_per_kg: 500, plastic_g_per_kg: 5 },
+  { name: "Garlic", category: "veg", sun_hours_min: 6, sow_from_month: 10, sow_to_month: 3, days_to_harvest: 240,
+    min_temp_c: -15, max_temp_c: 30, yield_g_per_m2: 800, price_cents_per_kg: 800, co2_g_per_kg: 500, plastic_g_per_kg: 10 },
+  { name: "Potato (grow bag)", category: "veg", sun_hours_min: 5, sow_from_month: 3, sow_to_month: 5, days_to_harvest: 90,
+    min_temp_c: 2, max_temp_c: 28, yield_g_per_m2: 4000, price_cents_per_kg: 150, co2_g_per_kg: 500, plastic_g_per_kg: 10 },
+  { name: "Bush Beans", category: "veg", sun_hours_min: 5, sow_from_month: 5, sow_to_month: 7, days_to_harvest: 60,
+    min_temp_c: 10, max_temp_c: 32, yield_g_per_m2: 1500, price_cents_per_kg: 800, co2_g_per_kg: 500, plastic_g_per_kg: 40 },
+  { name: "Climbing Beans", category: "veg", sun_hours_min: 5, sow_from_month: 5, sow_to_month: 6, days_to_harvest: 70,
+    min_temp_c: 10, max_temp_c: 32, yield_g_per_m2: 3000, price_cents_per_kg: 800, co2_g_per_kg: 500, plastic_g_per_kg: 40 },
+  { name: "Sugar Snap Peas", category: "veg", sun_hours_min: 5, sow_from_month: 3, sow_to_month: 6, days_to_harvest: 65,
+    min_temp_c: -2, max_temp_c: 26, yield_g_per_m2: 1200, price_cents_per_kg: 1400, co2_g_per_kg: 1000, plastic_g_per_kg: 60 },
+  { name: "Broad Beans", category: "veg", sun_hours_min: 5, sow_from_month: 2, sow_to_month: 5, days_to_harvest: 90,
+    min_temp_c: -8, max_temp_c: 26, yield_g_per_m2: 1500, price_cents_per_kg: 600, co2_g_per_kg: 1000, plastic_g_per_kg: 40 },
+
+  # --- Fruiting crops (need the most sun) ---
+  { name: "Cherry Tomato", category: "fruit", sun_hours_min: 6, sow_from_month: 3, sow_to_month: 6, days_to_harvest: 70,
+    min_temp_c: 10, max_temp_c: 35, yield_g_per_m2: 4000, price_cents_per_kg: 700, co2_g_per_kg: 2100, plastic_g_per_kg: 60 },
+  { name: "Chilli Pepper", category: "fruit", sun_hours_min: 6, sow_from_month: 3, sow_to_month: 6, days_to_harvest: 90,
+    min_temp_c: 12, max_temp_c: 35, yield_g_per_m2: 1200, price_cents_per_kg: 1500, co2_g_per_kg: 500, plastic_g_per_kg: 60 },
+  { name: "Sweet Pepper", category: "fruit", sun_hours_min: 6, sow_from_month: 3, sow_to_month: 6, days_to_harvest: 90,
+    min_temp_c: 12, max_temp_c: 35, yield_g_per_m2: 2000, price_cents_per_kg: 500, co2_g_per_kg: 500, plastic_g_per_kg: 20 },
+  { name: "Courgette", category: "fruit", sun_hours_min: 6, sow_from_month: 5, sow_to_month: 6, days_to_harvest: 55,
+    min_temp_c: 10, max_temp_c: 35, yield_g_per_m2: 5000, price_cents_per_kg: 300, co2_g_per_kg: 500, plastic_g_per_kg: 10 },
+  { name: "Snack Cucumber", category: "fruit", sun_hours_min: 6, sow_from_month: 5, sow_to_month: 6, days_to_harvest: 60,
+    min_temp_c: 12, max_temp_c: 35, yield_g_per_m2: 4000, price_cents_per_kg: 600, co2_g_per_kg: 500, plastic_g_per_kg: 10 },
+  { name: "Aubergine", category: "fruit", sun_hours_min: 6, sow_from_month: 4, sow_to_month: 6, days_to_harvest: 100,
+    min_temp_c: 12, max_temp_c: 35, yield_g_per_m2: 2500, price_cents_per_kg: 400, co2_g_per_kg: 500, plastic_g_per_kg: 5 },
+  { name: "Strawberries", category: "fruit", sun_hours_min: 5, sow_from_month: 4, sow_to_month: 9, days_to_harvest: 90,
+    min_temp_c: -10, max_temp_c: 32, yield_g_per_m2: 800, price_cents_per_kg: 800, co2_g_per_kg: 1500, plastic_g_per_kg: 40 }
+].freeze
