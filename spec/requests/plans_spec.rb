@@ -132,14 +132,23 @@ RSpec.describe "Plans", type: :request do
     end
 
     describe "GET /plans/:id" do
-      it "shows my plan" do
+      it "shows my active plan on My Space, so there is one place for it" do
         get plan_path(plan)
 
+        expect(response).to redirect_to(space_path(space))
+      end
+
+      it "shows an archived plan on its own page" do
+        old_plan = create(:plan, space: space, status: "archived", title: "Last season")
+
+        get plan_path(old_plan)
+
         expect(response).to have_http_status(:ok)
-        expect(response.body).to include(plan.title)
+        expect(response.body).to include("Last season")
       end
 
       it "labels the numbers as estimates for one season and explains them" do
+        plan.archived!
         get plan_path(plan)
 
         expect(response.body).to include("this season", "of a year&#39;s veg", "for your household")

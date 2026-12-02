@@ -4,7 +4,7 @@
             where (glass label on photo, optional), badge (pill, optional),
             badge_variant (optional, default :pop lime),
             path (optional),
-            action_text + action_path (optional: a small green button, e.g. "Log harvest")
+            action_text + action_path (optional: a small lime button, e.g. "Log harvest")
 %>
 <article class="sm-media-card">
   <div class="sm-media-card__photo">
@@ -19,7 +19,7 @@
     <div class="sm-media-card__foot">
       <span class="sm-media-card__eta"><%= eta %> · <%= percent %>%</span>
       <% if local_assigns[:action_path] %>
-        <%= link_to action_text, action_path, class: "sm-btn sm-media-card__action" %>
+        <%= link_to action_text, action_path, class: "sm-btn sm-btn--pop sm-media-card__action" %>
       <% end %>
       <% if local_assigns[:path] %>
         <%= link_to path, class: "sm-btn sm-btn--icon", aria: { label: "Open #{title}" } do %><%= sm_icon :arrow, stroke: 2.2 %><% end %>

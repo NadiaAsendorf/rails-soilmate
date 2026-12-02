@@ -6,8 +6,8 @@
   gap: var(--sm-gap-sm);
 }
 
+// Every message has the same full width as the input box below (calmer than bubbles)
 .sm-bubble {
-  max-width: 85%;
   padding: 12px 14px;
   border-radius: var(--sm-radius-sm);
   font-size: var(--sm-fs-body);
@@ -18,12 +18,10 @@
   p, div { margin: 0; }
 }
 .sm-bubble--me {
-  align-self: flex-end;
   background: var(--sm-accent-soft);
   color: var(--sm-accent-ink);
 }
 .sm-bubble--ai {
-  align-self: flex-start;
   background: var(--sm-surface);
   border: var(--sm-border);
   box-shadow: var(--sm-shadow);
@@ -46,6 +44,9 @@
   flex-direction: column;
   gap: var(--sm-gap-sm);
 }
+
+// An older proposal, folded away so only the newest can be approved
+.sm-proposal--earlier summary { cursor: pointer; }
 
 .sm-chat-form { gap: var(--sm-gap-sm); }
 

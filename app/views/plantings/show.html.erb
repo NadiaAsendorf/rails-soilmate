@@ -1,6 +1,9 @@
 <% content_for :title, "#{planting_name(@planting)} · Soilmate" %>
 <% crop = @planting.crop %>
 <% plan = @planting.plan %>
+<%# The floating AI button asks about this crop (see components/fab) %>
+<% content_for :ai_planting_id, @planting.id.to_s %>
+<% content_for :ai_label, "Ask Soilmate about #{crop.name}" %>
 
 <%= render "components/hero", subtitle: "My crop", location: space_location(plan.space),
                               photo: crop_photo(crop), short: true %>
@@ -12,7 +15,7 @@
   <% end %>
 
   <%# Logging harvests is what makes the Impact numbers real, so it's the main action here %>
-  <%= link_to new_harvest_path(planting_id: @planting.id), class: "sm-btn sm-btn--lg sm-btn--block" do %>
+  <%= link_to new_harvest_path(planting_id: @planting.id), class: "sm-btn sm-btn--pop sm-btn--lg sm-btn--block-phone" do %>
     <%= sm_icon :plus, size: 20 %>Log a harvest
   <% end %>
 
@@ -48,11 +51,6 @@
           Nothing picked yet. Log your first harvest when it's ready.
         <% end %>
       </span>
-      <div class="sm-row">
-        <%= button_to chats_path, params: { planting_id: @planting.id }, class: "sm-btn sm-btn--pop" do %>
-          <%= sm_icon :sparkles %>Ask Soilmate
-        <% end %>
-      </div>
     <% end %>
 
     <%= render "components/card", title: "Fits your space?", icon: :home do %>

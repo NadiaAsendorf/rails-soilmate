@@ -35,7 +35,8 @@ RSpec.describe "My Space", type: :request do
 
     get space_path(space)
 
-    expect(response.body).to include(new_harvest_path(planting_id: ready.id))
+    ready_button = /<a (?=[^>]*sm-btn--pop)(?=[^>]*href="#{Regexp.escape(new_harvest_path(planting_id: ready.id))}")/
+    expect(response.body).to match(ready_button)
     expect(response.body).not_to include(new_harvest_path(planting_id: growing.id))
   end
 
@@ -43,5 +44,21 @@ RSpec.describe "My Space", type: :request do
     get space_path(space)
 
     expect(response.body).not_to include("Weekly Dedication", "Modular planter layout")
+  end
+
+  it "shows the active plan here: summary, estimates, tasks and plan actions" do
+    plan.update!(title: "Balcony herbs", summary: "Herbs for pasta.", estimated_harvest_g: 6000)
+    create(:task, plan: plan, title: "Water the basil", due_on: Date.today)
+
+    get space_path(space)
+
+    expect(response.body).to include("Balcony herbs", "Herbs for pasta.", "≈ 6 kg", "How are these estimated?")
+    expect(response.body).to include("Water the basil", edit_plan_path(plan), "New plan", new_space_plan_path(space))
+  end
+
+  it "invites me to make a plan when there is none" do
+    get space_path(space)
+
+    expect(response.body).to include("No plan yet", new_space_plan_path(space))
   end
 end

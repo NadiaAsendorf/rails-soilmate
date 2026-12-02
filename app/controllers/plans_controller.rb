@@ -6,7 +6,10 @@ class PlansController < ApplicationController
     @plans = policy_scope(Plan).includes(:space).order(created_at: :desc)
   end
 
+  # The active plan lives on My Space; archived plans keep their own page (history)
   def show
+    return redirect_to(space_path(@plan.space)) if @plan.active?
+
     @plantings = @plan.plantings.includes(:crop)
     @upcoming_tasks = @plan.tasks.pending.where(due_on: Date.today..).order(:due_on).limit(10)
   end
