@@ -1,0 +1,10 @@
+<%# Fact card (landing page "Why grow your own").
+    locals: title (big line), subtitle (bold line), body (text),
+            variant (optional: nil = white, :dark = deep green, :pop = lime)
+%>
+<% variant = local_assigns[:variant] %>
+<div class="sm-fact<%= " sm-fact--#{variant}" if variant %>">
+  <span class="sm-fact__title"><%= title %></span>
+  <strong class="sm-fact__subtitle"><%= subtitle %></strong>
+  <span class="sm-fact__body"><%= body %></span>
+</div>
