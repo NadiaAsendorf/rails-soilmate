@@ -35,6 +35,10 @@
       <span class="sm-text-sm sm-muted">
         Your time, care style and what you like to eat are in your <%= link_to "profile", edit_profile_path, class: "sm-section-head__link" %>.
       </span>
+      <%# Soilmate checks the weather every afternoon; this runs it right away %>
+      <%= button_to space_weather_check_path(@space), class: "sm-btn sm-btn--soft sm-btn--block-phone" do %>
+        <%= sm_icon :bell %>Check the weather now
+      <% end %>
     <% end %>
 
     <%# The active plan: what it is and what it should give this season %>

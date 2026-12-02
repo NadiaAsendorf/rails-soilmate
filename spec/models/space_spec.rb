@@ -40,4 +40,38 @@ RSpec.describe Space, type: :model do
     expect(space.reload.area_m2).to eq(4.5)
     expect(space.sun_hours_per_day).to eq(6.5)
   end
+
+  describe "finding the location from the city" do
+    let(:locator) { instance_double(CityLocator, call: { latitude: 41.39, longitude: 2.17 }) }
+
+    before { allow(CityLocator).to receive(:new).and_return(locator) }
+
+    it "fills in the coordinates when the city is set" do
+      space = create(:space, city: "Barcelona", latitude: nil, longitude: nil)
+
+      expect(space).to have_attributes(latitude: 41.39, longitude: 2.17)
+      expect(CityLocator).to have_received(:new).with("Barcelona")
+    end
+
+    it "looks the city up again when it changes" do
+      space = create(:space, city: "Berlin")
+
+      space.update!(city: "Barcelona")
+
+      expect(space.reload).to have_attributes(latitude: 41.39, longitude: 2.17)
+    end
+
+    it "keeps coordinates that were given on purpose (e.g. the seeds)" do
+      space = create(:space, city: "Berlin", latitude: 52.52, longitude: 13.4)
+
+      expect(space.latitude).to eq(52.52)
+      expect(CityLocator).not_to have_received(:new)
+    end
+
+    it "still saves the space when the city can't be found" do
+      allow(locator).to receive(:call).and_return(nil)
+
+      expect(create(:space, city: "Atlantis", latitude: nil, longitude: nil)).to be_persisted
+    end
+  end
 end

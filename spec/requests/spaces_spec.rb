@@ -71,4 +71,10 @@ RSpec.describe "My Space", type: :request do
     expect(header).to include(new_harvest_path, "sm-btn--pop", "Log harvest", "New plan")
     expect(header.index("Log harvest")).to be < header.index("New plan")
   end
+
+  it "has a button to check the weather now" do
+    get space_path(space)
+
+    expect(response.body).to include(%(action="#{space_weather_check_path(space)}"), "Check the weather now")
+  end
 end
