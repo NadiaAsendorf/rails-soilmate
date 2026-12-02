@@ -1,13 +1,17 @@
-// Flash messages as a floating toast above the tab bar.
+// Flash messages ("Signed in successfully.") as a toast in the bottom-right
+// corner, stacked just above the floating AI button so they never cover the
+// top bar. Phones: above the AI button, which sits above the tab bar.
+
+$sm-fab-size: 56px; // the floating AI button (components/_button.scss)
 
 .sm-toast {
   position: fixed;
   z-index: 30;
   left: 16px;
   right: 16px;
-  top: calc(16px + env(safe-area-inset-top, 0px));
+  bottom: calc(18px + var(--sm-tabbar-h) + 16px + #{$sm-fab-size} + 12px + var(--sm-safe-bottom));
   max-width: var(--sm-toast-max);
-  margin: 0 auto;
+  margin-left: auto; // on wide screens the toast hugs the right edge
   display: flex;
   align-items: center;
   gap: var(--sm-gap-sm);
@@ -32,4 +36,18 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
+}
+
+// Laptop: no tab bar below the AI button any more
+@media (min-width: $sm-bp-wide) {
+  .sm-toast {
+    left: auto;
+    right: 24px;
+    bottom: calc(24px + #{$sm-fab-size} + 12px + var(--sm-safe-bottom));
+  }
+}
+
+// Logged-out pages have no AI button: the toast sits in the corner itself
+.sm-app:not(.sm-app--with-tabbar) .sm-toast {
+  bottom: calc(24px + var(--sm-safe-bottom));
 }
