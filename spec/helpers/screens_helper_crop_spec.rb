@@ -23,6 +23,19 @@ RSpec.describe ScreensHelper, type: :helper do
     end
   end
 
+  describe "#relative_day" do
+    let(:today) { Date.new(2027, 5, 12) } # a Wednesday
+
+    it "names days close to today, past and future" do
+      expect(helper.relative_day(today, today: today)).to eq("Today")
+      expect(helper.relative_day(today - 1, today: today)).to eq("Yesterday")
+      expect(helper.relative_day(today + 1, today: today)).to eq("Tomorrow")
+      expect(helper.relative_day(today + 3, today: today)).to eq("Saturday")
+      expect(helper.relative_day(today - 3, today: today)).to eq("Sunday")
+      expect(helper.relative_day(today + 20, today: today)).to eq("1 Jun")
+    end
+  end
+
   describe "#stage_pill" do
     it "colours each growth stage differently" do
       expect(helper.stage_pill("seedling")).to include("sm-pill--outline", "Seedling")

@@ -61,12 +61,13 @@ module ScreensHelper
     [planting.variety, planting.crop.name].compact_blank.join(" ")
   end
 
-  # "Today", "Yesterday", "Saturday" (this week), else "12 May"
+  # "Today", "Yesterday", "Tomorrow", "Saturday" (within a week either way), else "12 May"
   def relative_day(date, today: Date.today)
     case (today - date).to_i
     when 0 then "Today"
     when 1 then "Yesterday"
-    when 2..6 then date.strftime("%A")
+    when -1 then "Tomorrow"
+    when 2..6, -6..-2 then date.strftime("%A")
     else l(date, format: "%-d %b")
     end
   end

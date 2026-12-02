@@ -49,6 +49,14 @@ RSpec.describe PlantingOverview do
     expect(overview[:next_tasks]).to eq([sooner, later])
   end
 
+  it "groups the next tasks by day, for a 'today, tomorrow, later' list" do
+    water = create(:task, plan: plan, planting: planting, title: "Water", due_on: today)
+    check = create(:task, plan: plan, planting: planting, title: "Check leaves", due_on: today)
+    feed = create(:task, plan: plan, planting: planting, title: "Feed", due_on: today + 2)
+
+    expect(overview[:next_tasks_by_day]).to eq([[today, [water, check]], [today + 2, [feed]]])
+  end
+
   it "compares what was harvested with what this crop should give" do
     create(:harvest, planting: planting, weight_g: 300)
     create(:harvest, planting: planting, weight_g: 200)

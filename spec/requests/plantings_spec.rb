@@ -30,7 +30,25 @@ RSpec.describe "Plantings", type: :request do
         expect(response.body).to include("Genovese Basil", "Balcony herbs", "Growing")
         expect(response.body).to include("Cold nights turn leaves black.", "Pick once it has 3–4 pairs of leaves.",
                                          "Pinch off the top pair of leaves every week.")
-        expect(response.body).to include("Water the basil", "Log a harvest")
+        expect(response.body).to include("Water the basil", "Log harvest")
+      end
+
+      it "reads like an article: big photo, one reading column, Log harvest top right" do
+        get planting_path(planting)
+
+        expect(response.body).not_to include("sm-hero--short")
+        expect(response.body).to include("sm-sheet--narrow")
+        header = response.body[%r{<div class="sm-screen-head">.*?</h1>.*?</a>}m]
+        expect(header).to include("Genovese Basil", new_harvest_path(planting_id: planting.id), "sm-btn--pop")
+      end
+
+      it "lists next steps under day headings" do
+        create(:task, plan: plan, planting: planting, title: "Water the basil", due_on: Date.today)
+        create(:task, plan: plan, planting: planting, title: "Feed the basil", due_on: Date.today + 1)
+
+        get planting_path(planting)
+
+        expect(response.body).to match(/Today.*Water the basil.*Tomorrow.*Feed the basil/m)
       end
 
       it "has a way back to all my crops and a neon Log harvest button" do

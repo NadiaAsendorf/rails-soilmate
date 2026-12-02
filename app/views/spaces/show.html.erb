@@ -6,9 +6,16 @@
 
 <%= render "components/sheet" do %>
   <%= render "components/screen_header", title: @space.name, subtitle: space_description(@space) do %>
-    <%= link_to new_space_plan_path(@space), class: "sm-btn" do %>
-      <%= sm_icon :plus %>New plan
-    <% end %>
+    <div class="sm-row">
+      <% if @plan %>
+        <%= link_to new_harvest_path, class: "sm-btn sm-btn--pop" do %>
+          <%= sm_icon :plus %>Log harvest
+        <% end %>
+      <% end %>
+      <%= link_to new_space_plan_path(@space), class: "sm-btn" do %>
+        <%= sm_icon :plus %>New plan
+      <% end %>
+    </div>
   <% end %>
 
   <div class="sm-split">

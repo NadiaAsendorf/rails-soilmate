@@ -61,4 +61,14 @@ RSpec.describe "My Space", type: :request do
 
     expect(response.body).to include("No plan yet", new_space_plan_path(space))
   end
+
+  it "has Log harvest in lime next to New plan, at the top" do
+    create(:planting, plan: plan)
+
+    get space_path(space)
+
+    header = response.body[%r{<div class="sm-screen-head">.*?</div>\s*<div class="sm-split">}m]
+    expect(header).to include(new_harvest_path, "sm-btn--pop", "Log harvest", "New plan")
+    expect(header.index("Log harvest")).to be < header.index("New plan")
+  end
 end
