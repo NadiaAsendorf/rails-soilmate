@@ -1,9 +1,14 @@
-<%# One chat bubble: the gardener's on the right, Soilmate's on the left.
-    In planning chats Soilmate's bubble also shows its plan proposal. %>
-<div class="sm-bubble <%= message.user? ? 'sm-bubble--me' : 'sm-bubble--ai' %>">
+<%# One message in a chat, full width: the gardener's on a soft green background,
+    Soilmate's on a white card. In planning chats Soilmate's message also shows its
+    plan proposal.
+    locals: message, latest_proposal_id (optional: the only proposal that can be approved) %>
+<div id="<%= dom_id(message) %>" class="sm-bubble <%= message.user? ? 'sm-bubble--me' : 'sm-bubble--ai' %>">
   <span class="sm-bubble__who">
     <% if message.user? %>You<% else %><%= sm_icon :sparkles, size: 14 %>Soilmate<% end %>
   </span>
   <%= simple_format(message.content, {}, wrapper_tag: "div") %>
-  <%= render "messages/proposal", message: message if message.proposal? %>
+  <% if message.proposal? %>
+    <%= render "messages/proposal", message: message,
+                                    latest: local_assigns[:latest_proposal_id].nil? || message.id == latest_proposal_id %>
+  <% end %>
 </div>

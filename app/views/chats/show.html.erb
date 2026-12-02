@@ -19,7 +19,8 @@
         Hi, I'm Soilmate! Ask me anything about your plants. I know your space and what you're growing.
       </div>
     <% end %>
-    <%= render @messages %>
+    <%= render partial: "messages/message", collection: @messages, as: :message,
+               locals: { latest_proposal_id: @chat.latest_proposal_message&.id } %>
   </div>
 
   <%= render "messages/form", chat: @chat %>

@@ -22,6 +22,19 @@
         Projected harvest: <strong class="sm-strong"><%= grams_as_kg(@plan.estimated_harvest_g) %></strong> <%= @space.kind %> greens
       </span>
     <% end %>
+
+    <%# Logging harvests makes the Impact numbers real, so remind about ripe crops %>
+    <% if @today[:ready_plantings].any? %>
+      <%= render "components/card", title: "Ready to pick", icon: :sprout, aside_variant: :pop,
+                 aside: pluralize(@today[:ready_plantings].size, "crop") do %>
+        <% @today[:ready_plantings].each do |planting| %>
+          <div class="sm-row sm-row--between">
+            <%= link_to planting_name(planting), planting_path(planting), class: "sm-chat-link__title text-reset text-decoration-none" %>
+            <%= link_to "Log harvest", new_harvest_path(planting_id: planting.id), class: "sm-btn sm-btn--pop" %>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
     </div>
 
     <div class="sm-split__main">

@@ -1,0 +1,59 @@
+require "rails_helper"
+
+RSpec.describe GrowingSeason do
+  # Planting windows are stored for the northern hemisphere outside the tropics
+  let(:tomato) { build(:crop, sow_from_month: 4, sow_to_month: 6) }   # April–June
+  let(:garlic) { build(:crop, sow_from_month: 10, sow_to_month: 3) }  # October–March (over New Year)
+  let(:any_time) { build(:crop, sow_from_month: nil, sow_to_month: nil) }
+
+  def season(latitude, date)
+    described_class.new(latitude: latitude, date: date)
+  end
+
+  describe "northern hemisphere (Berlin)" do
+    it "uses the planting window as stored" do
+      expect(season(52.5, Date.new(2027, 5, 1)).plantable?(tomato)).to be(true)
+      expect(season(52.5, Date.new(2027, 12, 1)).plantable?(tomato)).to be(false)
+    end
+
+    it "understands windows that run over New Year" do
+      expect(season(52.5, Date.new(2027, 1, 15)).plantable?(garlic)).to be(true)
+      expect(season(52.5, Date.new(2027, 7, 15)).plantable?(garlic)).to be(false)
+    end
+  end
+
+  describe "southern hemisphere outside the tropics (Buenos Aires)" do
+    it "shifts the seasons by six months: December there is like June in Berlin" do
+      expect(season(-34.6, Date.new(2027, 12, 1)).plantable?(tomato)).to be(true)
+      expect(season(-34.6, Date.new(2027, 5, 1)).plantable?(tomato)).to be(false)
+    end
+  end
+
+  describe "the tropics (Rio de Janeiro, Singapore)" do
+    it "has no cold season, so any month works" do
+      expect(season(-22.9, Date.new(2027, 5, 1)).plantable?(tomato)).to be(true)
+      expect(season(1.3, Date.new(2027, 12, 1)).plantable?(tomato)).to be(true)
+    end
+
+    it "knows it is tropical" do
+      expect(season(-22.9, Date.today)).to be_tropical
+      expect(season(52.5, Date.today)).not_to be_tropical
+    end
+  end
+
+  it "treats a crop without a window as plantable any time" do
+    expect(season(52.5, Date.new(2027, 12, 1)).plantable?(any_time)).to be(true)
+  end
+
+  it "assumes the northern hemisphere when the latitude is unknown" do
+    expect(season(nil, Date.new(2027, 12, 1)).plantable?(tomato)).to be(false)
+  end
+
+  describe "#description" do
+    it "describes the climate for the AI" do
+      expect(season(-22.9, Date.new(2027, 12, 1)).description).to include("tropical", "no cold season")
+      expect(season(-34.6, Date.new(2027, 12, 1)).description).to include("southern hemisphere", "summer")
+      expect(season(52.5, Date.new(2027, 12, 1)).description).to include("northern hemisphere", "winter")
+    end
+  end
+end

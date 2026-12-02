@@ -9,6 +9,11 @@ class PlanEstimates
   # Rough yearly vegetable consumption per person (about 80 kg in Germany).
   YEARLY_VEG_PER_PERSON_G = 80_000
 
+  # Expected harvest of one planting: area × yield per m² (also used by PlantingOverview)
+  def self.harvest_g(planting)
+    (planting.area_m2.to_f * planting.crop.yield_g_per_m2.to_i).round
+  end
+
   def initialize(plan)
     @plan = plan
   end
@@ -29,9 +34,8 @@ class PlanEstimates
     @plan.plantings.sum { |planting| harvest_g(planting) }
   end
 
-  # Expected harvest of one planting: area × yield per m²
   def harvest_g(planting)
-    (planting.area_m2.to_f * planting.crop.yield_g_per_m2.to_i).round
+    self.class.harvest_g(planting)
   end
 
   # Crop factors are "per kg", e.g. price_cents_per_kg, so divide grams by 1000

@@ -1,0 +1,36 @@
+// Fact card on the landing page ("Metres, not miles").
+// Variants: default white, --dark (deep green), --pop (lime).
+
+.sm-fact {
+  padding: 24px;
+  border-radius: var(--sm-radius);
+  background: var(--sm-surface);
+  border: var(--sm-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sm-fact__title {
+  font-size: var(--sm-fs-landing-fact);
+  font-weight: var(--sm-heading-weight);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--sm-accent-ink);
+}
+.sm-fact__subtitle { font-size: var(--sm-fs-h3); font-weight: 700; }
+.sm-fact__body { font-size: var(--sm-fs-landing-body); line-height: 1.5; color: var(--sm-muted); }
+
+.sm-fact--dark {
+  background: var(--sm-accent);
+  border-color: transparent;
+  color: var(--sm-on-accent);
+  .sm-fact__title { color: var(--sm-pop); }
+  .sm-fact__body { color: var(--sm-on-dark-muted); }
+}
+.sm-fact--pop {
+  background: var(--sm-pop);
+  border-color: transparent;
+  color: var(--sm-on-pop);
+  .sm-fact__title { color: var(--sm-on-pop); }
+  .sm-fact__body { color: var(--sm-on-pop-muted); }
+}

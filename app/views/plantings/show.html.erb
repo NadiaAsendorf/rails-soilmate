@@ -1,0 +1,125 @@
+<% content_for :title, "#{planting_name(@planting)} · Soilmate" %>
+<% crop = @planting.crop %>
+<% plan = @planting.plan %>
+<%# The floating AI button asks about this crop (see components/fab) %>
+<% content_for :ai_planting_id, @planting.id.to_s %>
+<% content_for :ai_label, "Ask Soilmate about #{crop.name}" %>
+
+<%# Reads like an article about this crop: big photo, one reading column. Rings only on Today. %>
+<%= render "components/hero", subtitle: "My crop", location: space_location(plan.space), photo: crop_photo(crop) %>
+
+<%= render "components/sheet", narrow: true do %>
+  <%= link_to "← All my crops", space_path(plan.space), class: "sm-section-head__link" %>
+
+  <%# Log harvest sits top right, like on My Space: logging harvests makes Impact real %>
+  <%= render "components/screen_header", title: planting_name(@planting), subtitle: "in #{plan.title}" do %>
+    <%= link_to new_harvest_path(planting_id: @planting.id), class: "sm-btn sm-btn--pop" do %>
+      <%= sm_icon :plus %>Log harvest
+    <% end %>
+  <% end %>
+
+  <%# Quick facts %>
+  <div class="sm-pill-group">
+    <%= stage_pill @planting.stage, size: :md %>
+    <%= sm_pill (@overview[:days_left]&.positive? ? "≈ #{pluralize(@overview[:days_left], 'day')} to first harvest" : "Ready to pick"), size: :md %>
+    <%= sm_pill "≈ #{grams_short(@overview[:expected_g])} expected", size: :md, variant: :pop %>
+    <% if @overview[:sun][:needed] %>
+      <%= sm_pill "Needs #{number_with_precision(@overview[:sun][:needed], precision: 1, strip_insignificant_zeros: true)} h sun",
+                  size: :md, variant: (@overview[:sun][:ok] ? :outline : :warn) %>
+    <% end %>
+    <% if crop.min_temp_c && crop.max_temp_c %>
+      <%= sm_pill "Happy at #{crop.min_temp_c}–#{crop.max_temp_c} °C", size: :md, variant: :outline %>
+    <% end %>
+  </div>
+  <p class="sm-lead">
+    <% if @planting.planted_on %>Planted <%= l(@planting.planted_on, format: "%-d %B") %><% end %>
+    <%= " in a #{@planting.container}" if @planting.container.present? %><%= " on #{square_metres(@planting.area_m2)}" if @planting.area_m2 %>.
+    <% if @planting.expected_harvest_on %>First harvest expected around <strong><%= l(@planting.expected_harvest_on, format: "%-d %B") %></strong>.<% end %>
+    <% unless @overview[:sun][:ok] %>Your space gets less sun than it likes, so it may grow more slowly.<% end %>
+  </p>
+
+  <%# Growth, compact: tap a step when the plant gets there %>
+  <%= render "components/card" do %>
+    <div class="sm-row sm-row--between">
+      <span class="sm-text-sm sm-strong">Growth</span>
+      <span class="sm-text-sm sm-muted"><%= @overview[:percent] %>% of the way to the first harvest</span>
+    </div>
+    <%= sm_progress @overview[:percent], label: "Growth until first harvest", thin: true %>
+    <ol class="sm-timeline sm-timeline--compact" aria-label="Growth stages: tap one when your plant gets there">
+      <% @overview[:timeline].each do |step| %>
+        <li class="sm-timeline__step sm-timeline__step--<%= step[:state] %>">
+          <%= button_to planting_path(@planting), method: :patch, params: { "planting[stage]" => step[:stage] },
+                                                  class: "sm-timeline__button", disabled: step[:state] == :current,
+                                                  aria: { label: "Set stage to #{stage_label(step[:stage])}" } do %>
+            <span class="sm-timeline__dot"><% if step[:state] == :done %><%= sm_icon :check, size: 12, stroke: 3 %><% end %></span>
+            <span class="sm-timeline__name"><%= stage_label(step[:stage]) %></span>
+            <span class="sm-timeline__date"><%= step[:date] ? "≈ #{l(step[:date], format: '%-d %b')}" : "" %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ol>
+  <% end %>
+
+  <%# The article: about this crop, then the guide %>
+  <% if crop.story.present? %>
+    <h2 class="sm-h2">About <%= crop.name.downcase %></h2>
+    <p class="sm-lead"><%= crop.story %></p>
+  <% end %>
+
+  <% if crop.watch_out.present? %>
+    <h2 class="sm-h2">What to watch out for</h2>
+    <p class="sm-lead"><%= crop.watch_out %></p>
+  <% end %>
+
+  <% if crop.ready_sign.present? %>
+    <h2 class="sm-h2">Ready to pick when…</h2>
+    <p class="sm-lead"><%= crop.ready_sign %></p>
+  <% end %>
+
+  <% if crop.care_tip.present? %>
+    <%= render "components/card", title: "Soilmate's tip", icon: :sparkles do %>
+      <p class="sm-text-sm sm-flush"><%= crop.care_tip %></p>
+    <% end %>
+  <% end %>
+
+  <%# Your harvest from this crop so far %>
+  <%= render "components/card", title: "Your harvest", icon: :trending,
+             aside: "#{grams_short(@overview[:harvested_g])} of ≈ #{grams_as_kg(@overview[:expected_g])}" do %>
+    <%= sm_progress progress_percent(@overview[:harvested_g], @overview[:expected_g]), label: "Harvested so far" %>
+    <span class="sm-text-sm sm-muted">
+      <% if @overview[:harvested_g].positive? %>
+        You've saved about <strong class="sm-strong"><%= cents_as_euros(@overview[:money_saved_cents]) %></strong> on groceries with it so far.
+      <% else %>
+        Nothing picked yet. Tap Log harvest at the top when it's ready.
+      <% end %>
+    </span>
+  <% end %>
+
+  <%# Next steps at the end, folded: the same tasks as on Today, grouped by day %>
+  <% task_count = @overview[:next_tasks].size %>
+  <details class="sm-card sm-expand"<%= " open" if task_count.positive? && @overview[:next_tasks_by_day].first&.first == Date.today %>>
+    <summary class="sm-expand__summary">
+      <span class="sm-icon-tile"><%= sm_icon :checklist %></span>
+      <h2 class="sm-card__title">Next steps</h2>
+      <%= sm_pill (task_count.zero? ? "None" : pluralize(task_count, "task")), size: :md %>
+    </summary>
+    <div class="sm-stack sm-stack--sm">
+      <% @overview[:next_tasks_by_day].each do |day, tasks| %>
+        <span class="sm-overline"><%= relative_day(day) %></span>
+        <% tasks.each do |task| %>
+          <% badge, badge_variant = task_badge(task) %>
+          <%= render "components/task_card",
+                     title: task.title, description: task.description,
+                     minutes: task.duration_min, done: task.done?,
+                     badge: badge, badge_variant: badge_variant,
+                     toggle_url: task_path(task),
+                     toggle_params: { "task[status]" => (task.done? ? "pending" : "done") },
+                     path: task_path(task) %>
+        <% end %>
+      <% end %>
+      <% if task_count.zero? %>
+        <p class="sm-text-sm sm-muted sm-flush">Nothing to do for this crop in the next days. Enjoy watching it grow!</p>
+      <% end %>
+    </div>
+  </details>
+<% end %>

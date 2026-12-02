@@ -1,18 +1,26 @@
-# Personal AI context. For now only update, used by the care-style toggle on My Space.
+# The gardener's profile: everything Soilmate's AI uses to plan for them
+# (see SoilmateContext). update is also used by quick toggles elsewhere.
 class ProfilesController < ApplicationController
-  def update
-    authorize current_user
+  def edit
+    @user = current_user
+    authorize @user
+  end
 
-    if current_user.update(profile_params)
-      redirect_back_or_to today_path, status: :see_other
+  def update
+    @user = current_user
+    authorize @user
+
+    if @user.update(profile_params)
+      redirect_back_or_to edit_profile_path, notice: "Profile saved.", status: :see_other
     else
-      redirect_back_or_to today_path, alert: current_user.errors.full_messages.to_sentence, status: :see_other
+      render :edit, status: :unprocessable_entity
     end
   end
 
   private
 
   def profile_params
-    params.require(:user).permit(:care_style, :weekly_minutes, :food_preferences, :household_adults, :household_kids)
+    params.require(:user).permit(:first_name, :care_style, :weekly_minutes, :food_preferences,
+                                 :household_adults, :household_kids)
   end
 end

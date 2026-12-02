@@ -1,0 +1,62 @@
+# Decides whether a crop can be planted now, wherever the gardener lives.
+#
+#   GrowingSeason.new(latitude: space.latitude, date: Date.today).plantable?(crop)
+#
+# Crop planting windows (sow_from_month..sow_to_month: sowing or planting out
+# young plants) are stored for the NORTHERN hemisphere outside the tropics.
+# - Northern hemisphere: use the window as it is (Berlin).
+# - Southern hemisphere: seasons are flipped, so shift by six months
+#   (December in Buenos Aires is like June in Berlin).
+# - Tropics (close to the equator): there is no cold season, so the month
+#   doesn't limit planting. Heat and rain do, which the AI takes into account.
+class GrowingSeason
+  TROPICS_LATITUDE = 23.5 # the tropics of Cancer and Capricorn, roughly
+  SEASONS = %w[winter winter spring spring spring summer summer summer autumn autumn autumn winter].freeze
+
+  def initialize(latitude:, date: Date.today)
+    @latitude = latitude&.to_f
+    @date = date
+  end
+
+  def tropical?
+    @latitude.present? && @latitude.abs < TROPICS_LATITUDE
+  end
+
+  def southern?
+    @latitude.present? && @latitude.negative?
+  end
+
+  def plantable?(crop)
+    return true if tropical?
+
+    from = crop.sow_from_month
+    to = crop.sow_to_month
+    return true if from.nil? || to.nil?
+
+    in_window?(northern_month, from, to)
+  end
+
+  # Plain text for AI prompts, e.g. "southern hemisphere, it is summer there now"
+  def description
+    return "tropical climate (close to the equator): no cold season, heat and rain matter more" if tropical?
+
+    hemisphere = southern? ? "southern hemisphere" : "northern hemisphere"
+    "#{hemisphere}, it is #{SEASONS[northern_month - 1]} there now"
+  end
+
+  private
+
+  # The month as it would be in the northern hemisphere: June stays June in
+  # Berlin, but December in Buenos Aires counts as June.
+  def northern_month
+    southern? ? ((@date.month + 5) % 12) + 1 : @date.month
+  end
+
+  def in_window?(month, from, to)
+    if from <= to
+      month.between?(from, to)
+    else
+      month >= from || month <= to # the window runs over New Year, e.g. October to March
+    end
+  end
+end

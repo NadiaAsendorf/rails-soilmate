@@ -32,6 +32,9 @@ Rails.application.routes.draw do
   # Today screen ticks tasks done/skipped; show is the step-by-step guide
   resources :tasks, only: [:show, :update]
 
+  # One crop in a plan: growth, guidance, next tasks, harvests. update = change its stage
+  resources :plantings, only: [:show, :update]
+
   resources :harvests, only: [:new, :create]
   resource :impact, only: [:show]
 

@@ -27,6 +27,20 @@ RSpec.describe "Harvests", type: :request do
         expect(response.body).not_to include("Not my kale")
       end
 
+      it "goes back to My Space" do
+        planting
+
+        get new_harvest_path
+
+        expect(response.body).to include(space_path(plan.space), "Back to My Space")
+      end
+
+      it "goes back to the crop's page when coming from it" do
+        get new_harvest_path(planting_id: planting.id)
+
+        expect(response.body).to include(planting_path(planting), "Back to Basil")
+      end
+
       it "preselects the planting when coming from a crop card" do
         get new_harvest_path(planting_id: planting.id)
 
@@ -42,7 +56,7 @@ RSpec.describe "Harvests", type: :request do
       it "logs the harvest and shows my impact" do
         expect { post harvests_path, params: valid_params }.to change(Harvest, :count).by(1)
 
-        expect(response).to redirect_to(impact_path)
+        expect(response).to redirect_to(space_path(plan.space))
         expect(flash[:notice]).to eq("Logged 320 g of basil.")
       end
 
