@@ -82,6 +82,7 @@ module ScreensHelper
 
   # Task badge: "Important" (amber) or the time of day ("Evening")
   def task_badge(task)
+    return ["Weather alert", :warn] if task.weather_alert?
     return ["Important", :warn] if task.important?
     return [task.time_of_day.humanize, nil] if task.time_of_day.present? && !task.anytime?
 

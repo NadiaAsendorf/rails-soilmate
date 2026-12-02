@@ -17,6 +17,7 @@ Rails.application.routes.draw do
   resources :spaces do
     resources :plans, only: [:new, :create]           # quick plan (one click)
     resources :planning_chats, only: [:create]        # plan it together with Soilmate
+    resource :weather_check, only: [:create]          # "Check the weather now" (the daily job does it for everyone)
   end
   # Approve the plan Soilmate proposed in a planning chat message
   resources :messages, only: [] do

@@ -18,6 +18,18 @@
     </div>
   <% end %>
 
+  <%# Switch to another space, or add one %>
+  <div class="sm-pill-group">
+    <% @other_spaces.each do |space| %>
+      <%= link_to space_path(space), class: "text-decoration-none" do %>
+        <%= sm_pill space.name, variant: :outline, size: :md %>
+      <% end %>
+    <% end %>
+    <%= link_to new_space_path, class: "text-decoration-none" do %>
+      <%= sm_pill "+ Add a space", size: :md %>
+    <% end %>
+  </div>
+
   <div class="sm-split">
   <div class="sm-split__side">
     <%# The space: how much is planted and how much sun it gets %>
@@ -35,6 +47,11 @@
       <span class="sm-text-sm sm-muted">
         Your time, care style and what you like to eat are in your <%= link_to "profile", edit_profile_path, class: "sm-section-head__link" %>.
       </span>
+      <%= link_to "Edit space", edit_space_path(@space), class: "sm-section-head__link" %>
+      <%# Soilmate checks the weather every afternoon; this runs it right away %>
+      <%= button_to space_weather_check_path(@space), class: "sm-btn sm-btn--soft sm-btn--block-phone" do %>
+        <%= sm_icon :bell %>Check the weather now
+      <% end %>
     <% end %>
 
     <%# The active plan: what it is and what it should give this season %>

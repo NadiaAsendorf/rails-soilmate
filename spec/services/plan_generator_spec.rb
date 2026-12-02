@@ -56,7 +56,7 @@ RSpec.describe PlanGenerator do
     it "schedules watering every two days for the first week" do
       tomato_watering = plan.tasks.watering.where(planting: plan.plantings.find_by(crop: tomato))
 
-      expect(tomato_watering.pluck(:due_on)).to contain_exactly(april + 2, april + 4, april + 6)
+      expect(tomato_watering.pluck(:due_on)).to include(april + 2, april + 4, april + 6)
     end
 
     it "fills in the impact estimates" do

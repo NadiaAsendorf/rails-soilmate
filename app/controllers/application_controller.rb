@@ -12,8 +12,8 @@ class ApplicationController < ActionController::Base
 
   rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
 
-  # The space and active plan the tab-bar screens show. Users have one space
-  # for now; when they can have several, pick the chosen one here.
+  # The space and active plan the tab-bar screens show: the space the user last
+  # opened (remembered in the session), or else their first space.
   helper_method :current_space, :current_plan, :pending_alerts?
 
   private
@@ -21,7 +21,8 @@ class ApplicationController < ActionController::Base
   def current_space
     return nil unless user_signed_in?
 
-    @current_space ||= current_user.spaces.order(:created_at).first
+    @current_space ||= current_user.spaces.find_by(id: session[:space_id]) ||
+                       current_user.spaces.order(:created_at).first
   end
 
   def current_plan

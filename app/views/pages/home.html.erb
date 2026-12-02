@@ -1,24 +1,24 @@
 <% content_for :title, "Soilmate · Grow your own food. Even on a balcony." %>
 <%# Public landing page (visitors only; signed-in users get Today at root).
-    Every link is href="#" for now: we decide where each one goes later. %>
+    The navbar links scroll to the sections below; Start growing opens sign up. %>
 
 <div class="sm-landing">
   <section class="sm-landing__hero">
     <%= image_tag "landing-hero.jpg", alt: "Young green plants growing in dark soil", class: "sm-landing__hero-photo" %>
 
     <nav class="sm-landing__nav" aria-label="Main">
-      <a href="#" class="sm-landing__brand">
+      <a href="<%= root_path %>" class="sm-landing__brand">
         <span class="sm-logo-mark"><%= sm_icon :sprout, size: 20, stroke: 2.2 %></span>
         <strong>Soilmate</strong>
       </a>
       <div class="sm-landing__links">
-        <a href="#">How it works</a>
-        <a href="#">Why grow</a>
-        <a href="#">Who we are</a>
+        <a href="#how">How it works</a>
+        <a href="#why">Why grow</a>
+        <a href="#us">Who we are</a>
       </div>
       <div class="sm-landing__auth">
-        <a href="#" class="sm-btn sm-landing__btn sm-landing__btn--login">Log in</a>
-        <a href="#" class="sm-btn sm-btn--pop sm-landing__btn sm-landing__btn--signup">Sign up</a>
+        <%= link_to "Log in", new_user_session_path, class: "sm-btn sm-landing__btn sm-landing__btn--login" %>
+        <%= link_to "Sign up", new_user_registration_path, class: "sm-btn sm-btn--pop sm-landing__btn sm-landing__btn--signup" %>
       </div>
     </nav>
 
@@ -28,10 +28,10 @@
         <h1 class="sm-landing__title">Grow your own food. <em>Even on a balcony.</em></h1>
         <p class="sm-landing__lead">Tell Soilmate about your space, what you like to eat and how much time you have. You get a growing plan made for you, and one small task a day to follow it.</p>
         <div class="sm-landing__actions">
-          <a href="#" class="sm-btn sm-btn--pop sm-landing__btn--cta">
+          <%= link_to new_user_registration_path, class: "sm-btn sm-btn--pop sm-landing__btn--cta" do %>
             Start growing <%= sm_icon :arrow_right, stroke: 2.4 %>
-          </a>
-          <a href="#" class="sm-btn sm-landing__btn--ghost">See how it works</a>
+          <% end %>
+          <a href="#how" class="sm-btn sm-landing__btn--ghost">See how it works</a>
         </div>
       </div>
       <div class="sm-landing__circle-wrap">
@@ -89,9 +89,9 @@
           <span class="sm-landing__kicker">Our goal</span>
           <h2 class="sm-landing__goal-title">We want a generation that knows where its food comes from.</h2>
           <p class="sm-landing__goal-lead">One balcony at a time, we want young people to grow their own food, save money and cut their footprint, and have fun doing it.</p>
-          <a href="#" class="sm-btn sm-btn--pop sm-landing__btn--cta sm-landing__btn--goal">
+          <%= link_to new_user_registration_path, class: "sm-btn sm-btn--pop sm-landing__btn--cta sm-landing__btn--goal" do %>
             Start growing <%= sm_icon :arrow_right, stroke: 2.4 %>
-          </a>
+          <% end %>
         </div>
       </div>
     </section>

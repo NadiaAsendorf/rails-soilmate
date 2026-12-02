@@ -24,9 +24,10 @@ RSpec.describe PlanBuilder do
     expect(plan.plantings.find_by(crop: tomato).expected_harvest_on).to eq(april + 80)
   end
 
-  it "creates a sowing task and three watering tasks per crop" do
-    expect(plan.tasks.count).to eq(8)
+  it "plans the first weeks of care, with step-by-step guides (CareTaskPlanner)" do
     expect(plan.tasks.where(due_on: april).pluck(:title)).to contain_exactly("Sow the tomato", "Sow the basil")
+    expect(plan.tasks.watering.count).to eq(2 * CareTaskRules::WATERING_DAYS.size)
+    expect(plan.tasks.first.guide_steps).not_to be_empty
   end
 
   it "fills in the impact estimates" do

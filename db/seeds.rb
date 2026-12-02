@@ -82,13 +82,9 @@ bruno_plan = seed_plan(bruno_garden, title: "Backyard greens and beans",
                                      ])
 
 puts "Creating tasks and guide steps..."
-[elena_plan, ana_plan, bruno_plan].each do |plan|
-  plan.plantings.each do |planting|
-    plan.tasks.create!(planting: planting, title: "Water the #{planting.crop.name.downcase}", due_on: Date.today,
-                       description: "Water at the base when the top 2 cm of soil feel dry.",
-                       kind: "watering", time_of_day: "morning", duration_min: 5)
-  end
-end
+# Three weeks of care with step-by-step guides, from the crops' own guidance.
+# use_ai: false keeps seeding fast, free and the same every time.
+[elena_plan, ana_plan, bruno_plan].each { |plan| CareTaskPlanner.new(plan, use_ai: false).call }
 
 check = ana_plan.tasks.create!(planting: ana_plan.plantings.find_by(crop: crop.("Cherry Tomato")),
                                title: "Tie the tomato to its stake", due_on: Date.today, kind: "maintenance",

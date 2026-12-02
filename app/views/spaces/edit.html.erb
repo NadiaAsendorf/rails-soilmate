@@ -1,0 +1,13 @@
+<% content_for :title, "Edit your space · Soilmate" %>
+
+<main class="sm-page sm-page--under-topbar">
+  <%= render "components/topbar", subtitle: "My Space", location: nil %>
+
+  <%= link_to "← Back to #{@space.name_was || @space.name}", space_path(@space), class: "sm-section-head__link" %>
+  <%= render "components/screen_header", title: "Edit your space",
+             subtitle: "Size, sun and city decide what grows well" %>
+
+  <%= render "components/card" do %>
+    <%= render "spaces/form", space: @space, submit_label: "Save changes" %>
+  <% end %>
+</main>
