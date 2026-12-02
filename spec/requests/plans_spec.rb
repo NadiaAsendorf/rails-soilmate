@@ -88,6 +88,20 @@ RSpec.describe "Plans", type: :request do
         expect(response.body).to include("Quick plan", space_plans_path(space))
       end
 
+      it "warns that the current active plan will be archived" do
+        plan.update!(title: "Balcony garden")
+
+        get new_space_plan_path(space)
+
+        expect(response.body).to include("Balcony garden", "will be archived")
+      end
+
+      it "doesn't warn when the space has no active plan" do
+        get new_space_plan_path(space)
+
+        expect(response.body).not_to include("will be archived")
+      end
+
       it "does not let me create a plan for someone else's space" do
         get new_space_plan_path(create(:space))
 
@@ -138,6 +152,17 @@ RSpec.describe "Plans", type: :request do
 
         expect(response).to redirect_to(plan_path(plan))
         expect(plan.reload.title).to eq("Summer on the balcony")
+      end
+
+      it "refuses to re-activate an old plan while another plan is active" do
+        old_plan = create(:plan, space: space, status: "archived", title: "Last season")
+        plan
+
+        patch plan_path(old_plan), params: { plan: { status: "active" } }
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.body).to include("already has an active plan")
+        expect(old_plan.reload).to be_archived
       end
 
       it "shows the form again when the title is blank" do

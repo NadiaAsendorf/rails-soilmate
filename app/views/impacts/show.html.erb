@@ -31,6 +31,16 @@
                  sub: "of #{grams_as_kg(@expected[:plastic_saved_g])} expected" %>
     </div>
 
+    <%# Every plan, archived ones too: a new plan never erases your history %>
+    <% if @all_time[:harvest_g].positive? %>
+      <%= render "components/card", title: "All time", icon: :trending, aside: grams_as_kg(@all_time[:harvest_g]) do %>
+        <span class="sm-text-sm sm-muted">
+          Since you started: <%= cents_as_euros(@all_time[:money_saved_cents]) %> saved,
+          <%= grams_as_kg(@all_time[:co2_saved_g]) %> CO₂ and <%= grams_as_kg(@all_time[:plastic_saved_g]) %> plastic avoided.
+        </span>
+      <% end %>
+    <% end %>
+
     <div class="sm-row">
       <%= link_to new_harvest_path, class: "sm-btn sm-btn--lg", style: "flex: 1" do %>
         <%= sm_icon :plus, size: 20 %>Log Fresh Harvest Today

@@ -55,6 +55,7 @@ class PlansController < ApplicationController
 
   def set_space
     @space = Space.find(params[:space_id])
+    @active_plan = @space.plans.active.first # a new plan will archive it
   end
 
   def set_plan

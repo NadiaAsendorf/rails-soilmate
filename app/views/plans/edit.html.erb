@@ -12,7 +12,7 @@
       <%= f.input :title %>
       <%= f.input :summary, as: :text, input_html: { rows: 3 } %>
       <%= f.input :status, collection: Plan.statuses.keys.map { |status| [status.humanize, status] },
-                           include_blank: false, hint: "Archived plans stay in your history." %>
+                           include_blank: false, hint: "Only one plan per space can be active. Archived plans stay in your history." %>
       <%= f.button :submit, "Save", class: "sm-btn--block" %>
     <% end %>
   <% end %>

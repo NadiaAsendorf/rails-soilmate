@@ -41,6 +41,16 @@ RSpec.describe "Impact", type: :request do
       expect(response.body).not_to include("99 kg")
     end
 
+    it "keeps counting harvests from archived plans in the all-time totals" do
+      old_plan = create(:plan, space: plan.space, status: "archived")
+      create(:harvest, planting: create(:planting, plan: old_plan, crop: basil), weight_g: 2500)
+      create(:harvest, planting: create(:planting, plan: plan, crop: basil), weight_g: 500)
+
+      get impact_path
+
+      expect(response.body).to include("All time", "3 kg")
+    end
+
     it "leaves out archived plans" do
       plan.update!(status: "archived")
 

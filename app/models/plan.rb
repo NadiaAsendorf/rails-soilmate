@@ -9,4 +9,16 @@ class Plan < ApplicationRecord
   enum :status, { active: "active", archived: "archived" }, default: "active", validate: true
 
   validates :title, presence: true
+  # Today, My Space and the chat show "the" active plan of a space, so there is only one.
+  # New plans archive the previous one (PlanBuilder); the database enforces it too.
+  validate :only_active_plan_in_space, if: :active?
+
+  private
+
+  def only_active_plan_in_space
+    other = Plan.active.where(space_id: space_id).where.not(id: id).first
+    return if other.nil?
+
+    errors.add(:status, "can't be active: this space already has an active plan (#{other.title})")
+  end
 end

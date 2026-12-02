@@ -25,6 +25,8 @@ class PlanBuilder
     plan = Plan.new(space: @space, title: title, summary: summary, starts_on: @today)
 
     Plan.transaction do
+      # Only one active plan per space: the new plan replaces the current one
+      @space.plans.active.find_each(&:archived!)
       plantings.each { |planting| build_planting(plan, planting[:crop], planting[:area_m2]) }
       plan.assign_attributes(PlanEstimates.new(plan).call)
       plan.save!

@@ -11,6 +11,16 @@
     <% end %>
   <% end %>
 
+  <% if @active_plan %>
+    <%= render "components/card" do %>
+      <span><%= sm_pill "One active plan per space", variant: :warn %></span>
+      <p class="sm-text-sm sm-muted sm-flush">
+        Your current plan <strong class="sm-strong"><%= @active_plan.title %></strong> will be archived
+        when you create a new one. It stays in My plans, and its harvests still count in your impact.
+      </p>
+    <% end %>
+  <% end %>
+
   <%= render "components/card", title: "Plan with Soilmate", icon: :sparkles, aside: "Recommended" do %>
     <p class="sm-text-sm sm-muted sm-flush">
       Soilmate proposes a plan from your profile and space. Tell it what to change
