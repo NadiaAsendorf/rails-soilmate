@@ -1,0 +1,321 @@
+// Public landing page (pages#home, visitors only).
+// Ported value for value from the approved Landing design. Values that only
+// exist on this page live as --sm-landing-* tokens in config/_tokens.scss.
+
+.sm-landing {
+  color: var(--sm-text);
+  background: var(--sm-bg);
+}
+
+// ---------- Hero ----------
+.sm-landing__hero {
+  position: relative;
+  min-height: 680px;
+  overflow: hidden;
+  isolation: isolate; // keeps the tint's z-index inside the hero, so the sheet still covers it
+  color: var(--sm-glass-text);
+}
+.sm-landing__hero-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sm-landing__hero::before { // tint so white text reads on the photo
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1; // above the photo, below the nav and text
+  background: var(--sm-landing-tint);
+}
+.sm-landing__nav,
+.sm-landing__intro { z-index: 2; }
+
+// Top navigation (in the page flow, not fixed)
+.sm-landing__nav {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  padding: 18px var(--sm-landing-gutter);
+  background: rgba(12, 30, 18, 0.10);
+  backdrop-filter: blur(1.5px);
+  -webkit-backdrop-filter: blur(1.5px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+.sm-landing__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--sm-glass-text);
+  text-decoration: none;
+  &:hover { color: var(--sm-glass-text); }
+  .sm-logo-mark { width: 40px; height: 40px; }
+  strong { font-size: var(--sm-fs-landing-brand); font-weight: var(--sm-heading-weight); }
+}
+.sm-landing__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin-left: auto;
+  font-size: var(--sm-fs-landing-nav);
+  font-weight: 600;
+  a {
+    padding: 10px 0;
+    color: var(--sm-glass-text);
+    text-decoration: none;
+    &:hover { color: var(--sm-pop); }
+  }
+}
+.sm-landing__auth { display: flex; gap: 10px; }
+
+// Landing buttons build on .sm-btn; these set the design's exact sizes.
+.sm-landing__btn {
+  min-height: 44px;
+  font-size: var(--sm-fs-landing-nav);
+  line-height: 1;
+}
+.sm-landing__btn--login {
+  padding: 0 18px;
+  background: transparent;
+  border: var(--sm-glass-border-strong);
+  color: var(--sm-glass-text);
+  &:hover { color: var(--sm-glass-text); background: var(--sm-glass-bg-soft); filter: none; }
+}
+.sm-landing__btn--signup { padding: 0 20px; font-weight: var(--sm-heading-weight); text-shadow: none; }
+.sm-landing__btn--cta {
+  min-height: 56px;
+  gap: 10px;
+  padding: 0 28px;
+  font-size: var(--sm-fs-landing-cta);
+  font-weight: var(--sm-heading-weight);
+}
+.sm-landing__btn--goal { padding: 0 30px; margin-top: 8px; }
+.sm-landing__btn--ghost {
+  min-height: 56px;
+  padding: 0 24px;
+  font-size: var(--sm-fs-landing-cta);
+  background: var(--sm-glass-bg-soft);
+  border: var(--sm-glass-border);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--sm-glass-text);
+  &:hover { color: var(--sm-glass-text); }
+}
+
+// Hero content: text column + round photo, wraps to one column on phones
+.sm-landing__intro {
+  position: relative;
+  max-width: var(--sm-landing-max);
+  margin: 0 auto;
+  padding: 72px var(--sm-landing-gutter) 120px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 48px;
+}
+.sm-landing__copy {
+  flex: 999 1 520px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.sm-landing__badge {
+  align-self: flex-start;
+  padding: 7px 14px;
+  border-radius: var(--sm-radius-pill);
+  font-size: var(--sm-fs-landing-pill);
+  font-weight: 700;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.sm-landing__title {
+  margin: 0;
+  font-size: var(--sm-fs-landing-hero);
+  font-weight: var(--sm-heading-weight);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  color: inherit;
+  em { font-style: normal; color: var(--sm-pop); }
+}
+.sm-landing__lead {
+  margin: 0;
+  max-width: 560px;
+  font-size: var(--sm-fs-landing-lead);
+  line-height: 1.55;
+  color: var(--sm-on-photo-strong);
+}
+.sm-landing__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+.sm-landing__circle-wrap { flex: 1 1 260px; display: flex; justify-content: center; }
+.sm-landing__circle {
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: var(--sm-glass-border);
+  box-sizing: border-box;
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 65% 58%; // keeps the hands and soil in the middle
+  }
+}
+
+// ---------- Sheet that overlaps the hero ----------
+.sm-landing__sheet {
+  position: relative;
+  margin-top: -40px;
+  border-radius: var(--sm-radius-landing-sheet) var(--sm-radius-landing-sheet) 0 0;
+  background: var(--sm-bg);
+}
+.sm-landing__section {
+  max-width: var(--sm-landing-max);
+  margin: 0 auto;
+  padding: 56px var(--sm-landing-gutter);
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+.sm-landing__section--offer {
+  padding: 72px var(--sm-landing-gutter) 40px;
+  align-items: center;
+  text-align: center;
+  gap: 18px;
+}
+.sm-landing__heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  max-width: 680px;
+  margin: 0 auto;
+}
+.sm-landing__heading--wide { max-width: 760px; gap: 14px; }
+.sm-landing__kicker {
+  font-size: var(--sm-fs-sm);
+  font-weight: var(--sm-heading-weight);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sm-accent-ink);
+}
+.sm-landing__h2 {
+  margin: 0;
+  font-size: var(--sm-fs-landing-h2);
+  font-weight: var(--sm-heading-weight);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.sm-landing__offer {
+  margin: 0;
+  max-width: 780px;
+  font-size: var(--sm-fs-landing-offer);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--sm-landing-lead);
+  text-wrap: pretty;
+}
+.sm-landing__text {
+  margin: 0;
+  font-size: var(--sm-fs-landing-copy);
+  line-height: 1.6;
+  color: var(--sm-muted);
+}
+.sm-landing__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+.sm-landing__team {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+// ---------- "Our goal" photo banner ----------
+.sm-landing__goal-wrap { padding: 24px var(--sm-landing-gutter) 80px; }
+.sm-landing__goal {
+  position: relative;
+  max-width: var(--sm-landing-max);
+  margin: 0 auto;
+  border-radius: var(--sm-radius-banner);
+  overflow: hidden;
+  color: var(--sm-glass-text);
+}
+.sm-landing__goal-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 80%;
+}
+.sm-landing__goal::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--sm-landing-tint-strong);
+}
+.sm-landing__goal-body {
+  position: relative;
+  z-index: 2;
+  padding: var(--sm-landing-banner-pad-y) var(--sm-landing-banner-pad-x);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 18px;
+  .sm-landing__kicker { color: var(--sm-pop); }
+}
+.sm-landing__goal-title {
+  margin: 0;
+  max-width: 820px;
+  font-size: var(--sm-fs-landing-goal);
+  font-weight: var(--sm-heading-weight);
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  text-wrap: balance;
+  color: inherit;
+}
+.sm-landing__goal-lead {
+  margin: 0;
+  max-width: 620px;
+  font-size: var(--sm-fs-landing-goal-lead);
+  line-height: 1.55;
+  color: var(--sm-on-photo);
+}
+
+// ---------- Footer ----------
+.sm-landing__footer {
+  border-top: 1px solid var(--sm-divider);
+  padding: 28px var(--sm-landing-gutter);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--sm-fs-body);
+  color: var(--sm-muted);
+}
+.sm-landing__footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: var(--sm-heading-weight);
+  color: var(--sm-text);
+  .sm-logo-mark { width: 28px; height: 28px; }
+}
+
+// Navbar links scroll smoothly to their section (unless the visitor prefers less motion)
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.sm-landing) { scroll-behavior: smooth; }
+}
+.sm-landing__section { scroll-margin-top: var(--sm-gap); }

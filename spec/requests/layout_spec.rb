@@ -19,7 +19,6 @@ RSpec.describe "Layout", type: :request do
     # New plans start from "My plans", so the menu only links there
     it "offers My plans and My chats, but not New plan, in the account menu" do
       get space_path(space)
-
       menu = response.body[%r{<ul class="dropdown-menu.*?</ul>}m]
       expect(menu).to include(plans_path, "My plans", chats_path, "My chats")
       expect(menu).not_to include("New plan")

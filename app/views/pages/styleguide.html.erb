@@ -119,6 +119,14 @@
         ] %>
   <% end %>
 
+  <%# ---------- Landing page cards ---------- %>
+  <%= render "components/section_header", title: "Fact cards (landing)" %>
+  <%= render "components/fact_card", variant: :dark, title: "Metres, not miles", subtitle: "A smaller carbon footprint", body: "Variant :dark" %>
+  <%= render "components/fact_card", title: "Healthier you", subtitle: "More fibre, more movement", body: "Default (white)" %>
+  <%= render "components/fact_card", variant: :pop, title: "Save money", subtitle: "Grow more than you spend", body: "Variant :pop" %>
+  <%= render "components/section_header", title: "Team card (landing)" %>
+  <%= render "components/team_card", name: "Gabin", country: "Belgium", role: "Front-end & design" %>
+
   <%# ---------- Lists ---------- %>
   <%= render "components/section_header", title: "Recent Basket Pickings", link_text: "View all", link_path: "#" %>
   <%= render "components/list_row", title: "Sweet Cherry Tomatoes", tag: "Peak Crisp", meta: "Today", value: "640 g" %>
@@ -131,7 +139,8 @@
   <%= render "components/media_card", title: "Sweet Cherry Tomatoes", meta: "Planted 28 Apr • Fruit Stage",
              percent: 75, eta: "18 days", where: "20L Bag", badge: "98% Thriving", path: "#" %>
   <%= render "components/media_card", title: "Cherry Belle Radish", meta: "Planted 20 May • Root Swell",
-             percent: 88, eta: "6 days", where: "Railing Planter", badge: "95% Thriving", path: "#" %>
+             percent: 100, eta: "Ready", where: "Railing Planter", badge: "Ready to pick", path: "#",
+             action_text: "Log harvest", action_path: "#" %>
 </div>
 
 <%= render "components/sheet" do %>

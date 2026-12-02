@@ -32,6 +32,11 @@
   &:hover { color: var(--sm-on-pop); filter: brightness(1.04); } }
 .sm-btn--lg   { min-height: 58px; font-size: 0.96875rem; padding: 0 24px; }
 .sm-btn--block { display: flex; width: 100%; }
+// Full width on phones, its natural size from tablet up (e.g. "Log a harvest")
+.sm-btn--block-phone { display: flex; width: 100%; }
+@media (min-width: $sm-bp-tablet) {
+  .sm-btn--block-phone { display: inline-flex; width: auto; align-self: flex-start; }
+}
 
 // Round icon-only button. Always pass an aria-label.
 .sm-btn--icon { width: 40px; min-height: 40px; height: 40px; padding: 0; }

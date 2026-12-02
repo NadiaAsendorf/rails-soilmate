@@ -1,0 +1,15 @@
+<%# "How are these estimated?": shown wherever we show estimated impact
+    (plan page, Impact). The numbers come from db/seeds/crops.rb. No locals. %>
+<%= render "components/card" do %>
+  <details>
+    <summary class="sm-text-sm sm-strong">How are these estimated?</summary>
+    <ul class="sm-text-sm sm-muted mt-2 mb-0 ps-3">
+      <li><strong class="sm-strong">Harvest:</strong> your area × a typical yield per m² for one growing season in pots or a raised bed.</li>
+      <li><strong class="sm-strong">Money:</strong> what the same amount costs in a German supermarket.</li>
+      <li><strong class="sm-strong">CO₂:</strong> the footprint of buying it in a shop (food averages by Poore &amp; Nemecek, 2018, via Our World in Data). Growing at home has a small footprint too, so this is the most you could save.</li>
+      <li><strong class="sm-strong">Plastic:</strong> typical shop packaging for that food.</li>
+      <li><strong class="sm-strong">Veg share:</strong> this season's harvest compared with about 80 kg of vegetables per person per year.</li>
+    </ul>
+    <p class="sm-text-sm sm-muted mt-2 mb-0">These are rough guides to show what's possible, not measurements. Log your harvests to see the real numbers.</p>
+  </details>
+<% end %>

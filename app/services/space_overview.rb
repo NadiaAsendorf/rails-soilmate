@@ -3,10 +3,12 @@
 #   SpaceOverview.new(space, plan).call
 #   # => { planted_m2: 4.2, planted_percent: 70, light_ok: true,
 #   #      containers: [["Pot", 2]], crops: [{ planting:, percent:, days_left: }],
-#   #      ready_count: 1 }
+#   #      ready_count: 1, upcoming_tasks: [...] }
 #
 # plan may be nil (no plan yet): everything planted is then empty.
 class SpaceOverview
+  UPCOMING_TASKS_SHOWN = 5
+
   def initialize(space, plan, today: Date.today)
     @space = space
     @plan = plan
@@ -20,11 +22,18 @@ class SpaceOverview
       light_ok: light_ok?,
       containers: containers,
       crops: crops,
-      ready_count: crops.count { |crop| crop[:days_left]&.zero? }
+      ready_count: crops.count { |crop| crop[:days_left]&.zero? },
+      upcoming_tasks: upcoming_tasks
     }
   end
 
   private
+
+  def upcoming_tasks
+    return [] if @plan.nil?
+
+    @plan.tasks.pending.where(due_on: @today..).order(:due_on, :id).limit(UPCOMING_TASKS_SHOWN).to_a
+  end
 
   def plantings
     @plantings ||= @plan ? @plan.plantings.includes(:crop).order(:planted_on).to_a : []

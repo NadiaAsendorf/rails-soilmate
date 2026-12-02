@@ -61,12 +61,13 @@ module ScreensHelper
     [planting.variety, planting.crop.name].compact_blank.join(" ")
   end
 
-  # "Today", "Yesterday", "Saturday" (this week), else "12 May"
+  # "Today", "Yesterday", "Tomorrow", "Saturday" (within a week either way), else "12 May"
   def relative_day(date, today: Date.today)
     case (today - date).to_i
     when 0 then "Today"
     when 1 then "Yesterday"
-    when 2..6 then date.strftime("%A")
+    when -1 then "Tomorrow"
+    when 2..6, -6..-2 then date.strftime("%A")
     else l(date, format: "%-d %b")
     end
   end
@@ -81,9 +82,39 @@ module ScreensHelper
 
   # Task badge: "Important" (amber) or the time of day ("Evening")
   def task_badge(task)
+    return ["Weather alert", :warn] if task.weather_alert?
     return ["Important", :warn] if task.important?
     return [task.time_of_day.humanize, nil] if task.time_of_day.present? && !task.anytime?
 
     [nil, nil]
+  end
+
+  # The crop's own photo, or the forest photo until someone adds the file
+  def crop_photo(crop)
+    crop.photo_filenames.find { |name| File.exist?(Rails.root.join("app/assets/images", name)) } || "forest.jpg"
+  end
+
+  STAGE_PILLS = {
+    "seedling" => ["Seedling", :outline],
+    "growing" => ["Growing", nil],
+    "fruiting" => ["Fruiting", :warn],
+    "harvesting" => ["Ready to pick", :pop],
+    "done" => ["Done", :solid]
+  }.freeze
+
+  # "Seedling", "Ready to pick"...
+  def stage_label(stage)
+    STAGE_PILLS.fetch(stage.to_s, [stage.to_s.humanize]).first
+  end
+
+  # :pop, :warn... for components that take a variant (card aside, media card badge)
+  def stage_variant(stage)
+    STAGE_PILLS.fetch(stage.to_s, [nil, nil]).last
+  end
+
+  # A coloured pill for a planting's growth stage
+  def stage_pill(stage, size: nil)
+    text, variant = STAGE_PILLS.fetch(stage.to_s, [stage.to_s.humanize, nil])
+    sm_pill text, variant: variant, size: size
   end
 end

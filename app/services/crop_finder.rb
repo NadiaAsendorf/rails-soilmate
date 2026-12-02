@@ -1,5 +1,5 @@
 # Finds the crops that CAN grow in a space right now: enough sun and in their
-# sowing season. Crops the gardener likes to eat come first.
+# planting season where the space is (see GrowingSeason). Crops the gardener likes to eat come first.
 #
 #   CropFinder.new(space).call # => [tomato, lettuce, ...]
 #
@@ -23,18 +23,10 @@ class CropFinder
     crop.sun_hours_min <= @space.sun_hours_per_day
   end
 
+  # Hemisphere and tropics are handled by GrowingSeason
   def sowing_season?(crop)
-    from = crop.sow_from_month
-    to = crop.sow_to_month
-    return true if from.nil? || to.nil?
-
-    month = @today.month
-    if from <= to
-      month.between?(from, to)
-    else
-      # The season runs over New Year, e.g. September to February
-      month >= from || month <= to
-    end
+    @season ||= GrowingSeason.new(latitude: @space.latitude, date: @today)
+    @season.plantable?(crop)
   end
 
   # "tomatoes, basil" likes the crop "Cherry Tomato"

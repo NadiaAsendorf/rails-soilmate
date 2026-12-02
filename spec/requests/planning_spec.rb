@@ -38,6 +38,28 @@ RSpec.describe "Planning chats", type: :request do
       expect(response.body).to include("Only herbs please", "Approve this plan")
       expect(chat.messages.where.not(proposal: nil).count).to eq(2)
     end
+
+    it "folds the previous proposal away on the page, so only the newest can be approved" do
+      post space_planning_chats_path(space)
+      chat = Chat.last
+      first_proposal = chat.latest_proposal_message
+
+      post chat_messages_path(chat), params: { message: { content: "Only herbs please" } },
+                                     headers: { "Accept" => "text/vnd.turbo-stream.html" }
+
+      expect(response.body).to include(%(action="replace" target="message_#{first_proposal.id}"), "Earlier version")
+    end
+
+    it "shows one Approve button, on the newest proposal, when the chat is opened" do
+      post space_planning_chats_path(space)
+      chat = Chat.last
+      post chat_messages_path(chat), params: { message: { content: "Only herbs please" } }
+
+      get chat_path(chat)
+
+      expect(response.body.scan("Approve this plan").size).to eq(1)
+      expect(response.body).to include("Earlier version")
+    end
   end
 
   describe "POST /messages/:message_id/approval" do

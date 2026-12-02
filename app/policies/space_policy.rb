@@ -1,4 +1,4 @@
-# Only the owner of a space may see it. Anyone signed in may create their own.
+# Only the owner of a space may see or change it. Anyone signed in may create their own.
 class SpacePolicy < ApplicationPolicy
   def show?
     record.user == user
@@ -8,7 +8,7 @@ class SpacePolicy < ApplicationPolicy
     record.user == user
   end
 
-  # Only the owner may change their space (used by the onboarding space and photo steps)
+  # Only the owner may change their space (used by the onboarding space and photo steps)goit
   def update?
     record.user == user
   end

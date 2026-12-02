@@ -1,14 +1,19 @@
 # Personal AI context. Used by the care-style toggle on My Space and by the
 # Profile section of the Account page. No password needed for these fields.
 class ProfilesController < ApplicationController
-  # PATCH /profile: saves the user's name and preferences, then goes back to the page they came from
-  def update
-    authorize current_user
+  def edit
+    @user = current_user
+    authorize @user
+  end
 
-    if current_user.update(profile_params)
-      redirect_back_or_to today_path, status: :see_other
+  def update
+    @user = current_user
+    authorize @user
+
+    if @user.update(profile_params)
+      redirect_back_or_to edit_profile_path, notice: "Profile saved.", status: :see_other
     else
-      redirect_back_or_to today_path, alert: current_user.errors.full_messages.to_sentence, status: :see_other
+      render :edit, status: :unprocessable_entity
     end
   end
 

@@ -19,6 +19,10 @@ class Space < ApplicationRecord
   validates :sun_hours_per_day, numericality: { in: 0..24 }, allow_nil: true
   validate :photo_is_an_image
 
+  # The coordinates decide the season and the weather alerts, so look them up
+  # from the city, unless they were given on purpose (e.g. by the seeds)
+  before_save :locate_city, if: -> { will_save_change_to_city? && !will_save_change_to_latitude? }
+
   private
 
   # Rails has no built-in validation for uploads, so we check the type and size ourselves
@@ -27,5 +31,10 @@ class Space < ApplicationRecord
 
     errors.add(:photo, "must be a JPG, PNG, WEBP or HEIC image") unless photo.content_type.in?(PHOTO_TYPES)
     errors.add(:photo, "must be smaller than 10 MB") if photo.byte_size > PHOTO_MAX_SIZE
+  end
+
+  def locate_city
+    location = CityLocator.new(city).call
+    assign_attributes(location) if location
   end
 end

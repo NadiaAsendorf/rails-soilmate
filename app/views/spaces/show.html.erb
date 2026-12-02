@@ -12,83 +12,126 @@
 <% end %>
 
 <%= render "components/sheet" do %>
-  <%= render "components/screen_header", title: @space.name,
-             subtitle: space_description(@space) do %>
-    <%= link_to new_space_plan_path(@space), class: "sm-btn" do %>
-      <%= sm_icon :camera %>AI Space Scan
-    <% end %>
+  <%= render "components/screen_header", title: @space.name, subtitle: space_description(@space) do %>
+    <div class="sm-row">
+      <% if @plan %>
+        <%= link_to new_harvest_path, class: "sm-btn sm-btn--pop" do %>
+          <%= sm_icon :plus %>Log harvest
+        <% end %>
+      <% end %>
+      <%= link_to new_space_plan_path(@space), class: "sm-btn" do %>
+        <%= sm_icon :plus %>New plan
+      <% end %>
+    </div>
   <% end %>
+
+  <%# Switch to another space, or add one %>
+  <div class="sm-pill-group">
+    <% @other_spaces.each do |space| %>
+      <%= link_to space_path(space), class: "text-decoration-none" do %>
+        <%= sm_pill space.name, variant: :outline, size: :md %>
+      <% end %>
+    <% end %>
+    <%= link_to new_space_path, class: "text-decoration-none" do %>
+      <%= sm_pill "+ Add a space", size: :md %>
+    <% end %>
+  </div>
 
   <div class="sm-split">
   <div class="sm-split__side">
-  <%= render "components/card" do %>
-    <div class="sm-row sm-row--between">
-      <span class="sm-text-sm sm-strong">
-        <%= square_metres(@overview[:planted_m2]) %> planted
-        <% if @space.area_m2 %><span class="sm-muted" style="font-weight: 500">of <%= square_metres(@space.area_m2) %></span><% end %>
+    <%# The space: how much is planted and how much sun it gets %>
+    <%= render "components/card" do %>
+      <div class="sm-row sm-row--between">
+        <span class="sm-text-sm sm-strong">
+          <%= square_metres(@overview[:planted_m2]) %> planted
+          <% if @space.area_m2 %><span class="sm-muted" style="font-weight: 500">of <%= square_metres(@space.area_m2) %></span><% end %>
+        </span>
+        <%= sm_pill [("#{number_with_precision(@space.sun_hours_per_day, precision: 1, strip_insignificant_zeros: true)} h sun" if @space.sun_hours_per_day),
+                     (@overview[:light_ok] ? "good for your crops" : "low for some crops")].compact.join(" · "),
+                    variant: (@overview[:light_ok] ? nil : :warn) %>
+      </div>
+      <%= sm_progress @overview[:planted_percent], label: "Share of your space planted" %>
+      <span class="sm-text-sm sm-muted">
+        Your time, care style and what you like to eat are in your <%= link_to "profile", edit_profile_path, class: "sm-section-head__link" %>.
       </span>
-      <%= sm_pill (@overview[:light_ok] ? "Optimal light level" : "Low light for some crops"), variant: :warn %>
-    </div>
-    <%= sm_progress @overview[:planted_percent], label: "Share of your space planted" %>
-    <div class="sm-row sm-row--between">
-      <span class="sm-overline">Modular planter layout</span>
-      <%= sm_pill "#{@overview[:crops].size} Units Active" %>
-    </div>
-    <% if @overview[:containers].any? %>
-      <div class="sm-pill-group">
-        <% @overview[:containers].each do |container, count| %>
-          <%= sm_pill "#{count}× #{container}", variant: :outline %>
-        <% end %>
-      </div>
+      <%= link_to "Edit space", edit_space_path(@space), class: "sm-section-head__link" %>
+      <%# Soilmate checks the weather every afternoon; this runs it right away %>
+      <%= button_to space_weather_check_path(@space), class: "sm-btn sm-btn--soft sm-btn--block-phone" do %>
+        <%= sm_icon :bell %>Check the weather now
+      <% end %>
     <% end %>
-  <% end %>
 
-  <%= render "components/card" do %>
-    <div class="sm-row sm-row--between">
-      <div>
-        <h2 class="sm-card__title">Your Weekly Dedication</h2>
-        <span class="sm-text-sm sm-muted">Calibrated to your micro-climate routine</span>
+    <%# The active plan: what it is and what it should give this season %>
+    <% if @plan %>
+      <div class="sm-stack sm-stack--sm">
+        <div class="sm-row sm-row--between">
+          <h2 class="sm-h2"><%= @plan.title %></h2>
+          <%= sm_pill "Active plan", variant: :pop %>
+        </div>
+        <% if @plan.summary.present? %><p class="sm-lead"><%= @plan.summary %></p><% end %>
       </div>
-      <div class="sm-figure">
-        <span class="sm-figure__value"><%= current_user.weekly_minutes || "–" %></span>
-        <span class="sm-figure__unit">mins/wk</span>
+
+      <div class="sm-stat-grid">
+        <%= render "components/stat", value: "≈ #{grams_as_kg(@plan.estimated_harvest_g)}", label: "harvest", sub: "this season" %>
+        <%= render "components/stat", value: "≈ #{grams_as_kg(@plan.estimated_co2_saved_g)}", label: "CO₂ saved", sub: "this season" %>
+        <%= render "components/stat", value: "≈ #{cents_as_euros(@plan.estimated_money_saved_cents)}", label: "saved", sub: "this season" %>
+        <%= render "components/stat", value: "≈ #{@plan.estimated_veg_share_percent.to_i}%", label: "of a year's veg", sub: "for your household" %>
       </div>
-    </div>
-    <%= form_with url: profile_path, method: :patch do %>
-      <%= render "components/segmented", name: "user[care_style]", label: "Care style", submit: true,
-                 selected: current_user.care_style,
-                 options: [["Daily 3-Min Ritual", "daily_ritual"], ["Weekend Batch Care", "weekend_batch"]] %>
+
+      <%= render "plans/estimates_note" %>
+
+      <div class="sm-row">
+        <%= link_to "Edit plan", edit_plan_path(@plan), class: "sm-btn sm-btn--soft" %>
+        <%= button_to "Delete plan", plan_path(@plan), method: :delete, class: "sm-btn sm-btn--soft",
+                      form: { data: { turbo_confirm: "Delete this plan and all its tasks?" } } %>
+        <%= link_to "Past plans", plans_path, class: "sm-section-head__link" %>
+      </div>
     <% end %>
-  <% end %>
   </div>
 
   <div class="sm-split__main">
   <% if @plan %>
-    <%= render "components/section_header", title: "Active Micro-Crops",
-               caption: "#{pluralize(@overview[:crops].size, 'planting')} in #{@plan.title}",
+    <%= render "components/section_header", title: "Growing now",
+               caption: "#{pluralize(@overview[:crops].size, 'crop')} · tap one for details",
                badge: ("#{@overview[:ready_count]} ready to pick" if @overview[:ready_count].positive?) %>
+
+    <div class="sm-scroller">
+      <% @overview[:crops].each do |crop| %>
+        <% planting = crop[:planting] %>
+        <% ready = planting.harvesting? || crop[:days_left]&.zero? %>
+        <%= render "components/media_card",
+                   title: planting_name(planting),
+                   meta: planting_meta(planting),
+                   percent: crop[:percent],
+                   eta: harvest_eta(crop[:days_left]),
+                   where: planting.container&.capitalize,
+                   badge: stage_label(planting.stage), badge_variant: stage_variant(planting.stage),
+                   action_text: ("Log harvest" if ready),
+                   action_path: (new_harvest_path(planting_id: planting.id) if ready),
+                   photo: crop_photo(planting.crop),
+                   path: planting_path(planting) %>
+      <% end %>
+    </div>
+
+    <%= render "components/section_header", title: "Coming up", link_text: "Today's plan", link_path: today_path %>
+    <%= render "components/card" do %>
+      <% if @overview[:upcoming_tasks].any? %>
+        <% @overview[:upcoming_tasks].each do |task| %>
+          <%= link_to task_path(task), class: "sm-chat-link" do %>
+            <span class="sm-chat-link__title"><%= task.title %></span>
+            <span class="sm-text-sm sm-muted"><%= relative_day(task.due_on) %></span>
+          <% end %>
+        <% end %>
+      <% else %>
+        <p class="sm-text-sm sm-muted sm-flush">Nothing planned for the next days.</p>
+      <% end %>
+    <% end %>
   <% else %>
     <%= render "components/card", title: "No plan yet", icon: :sprout do %>
-      <p class="sm-text-sm sm-muted sm-flush">Generate a plan to see which crops fit this space.</p>
-      <%= link_to "Generate my plan", new_space_plan_path(@space), class: "sm-btn sm-btn--block" %>
+      <p class="sm-text-sm sm-muted sm-flush">Make a plan with Soilmate to see which crops fit this space.</p>
+      <%= link_to "Make my plan", new_space_plan_path(@space), class: "sm-btn sm-btn--pop sm-btn--block" %>
     <% end %>
   <% end %>
-
-<% if @overview[:crops].any? %>
-  <div class="sm-scroller">
-    <% @overview[:crops].each do |crop| %>
-      <% planting = crop[:planting] %>
-      <%= render "components/media_card",
-                 title: planting_name(planting),
-                 meta: planting_meta(planting),
-                 percent: crop[:percent],
-                 eta: harvest_eta(crop[:days_left]),
-                 where: planting.container&.capitalize,
-                 badge: planting.stage.humanize,
-                 path: plan_path(@plan) %>
-    <% end %>
-  </div>
-<% end %>
   </div>
   </div>
 <% end %>

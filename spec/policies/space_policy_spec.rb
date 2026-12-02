@@ -9,7 +9,8 @@ RSpec.describe SpacePolicy do
     expect(described_class.new(create(:user), space).show?).to be(false)
   end
 
-  it "lets only the owner change a space" do
+  it "lets only the owner edit a space" do
+    expect(described_class.new(owner, space).edit?).to be(true)
     expect(described_class.new(owner, space).update?).to be(true)
     expect(described_class.new(create(:user), space).update?).to be(false)
   end

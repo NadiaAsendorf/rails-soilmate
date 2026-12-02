@@ -62,6 +62,39 @@ $sm-bp-wide:   1024px;
   --sm-fs-xs:        0.75rem;   // 12px  tags, chips
   --sm-fs-2xs:       0.71875rem;// 11.5px badges, top-bar pills
 
+  // Public landing page (pages#home). Sizes are fluid where the design is.
+  --sm-landing-gutter:   clamp(20px, 5vw, 64px);
+  --sm-landing-max:      1200px;
+  --sm-landing-banner-pad-y: clamp(40px, 6vw, 80px);
+  --sm-landing-banner-pad-x: clamp(24px, 5vw, 64px);
+  --sm-landing-tint:     rgba(9, 30, 17, 0.5);
+  --sm-landing-tint-strong: rgba(9, 30, 17, 0.62);
+  --sm-landing-lead:     #{$forest-650};
+  --sm-muted-soft:       #{$forest-500};
+  --sm-on-pop-muted:     #{$lime-ink};
+  --sm-divider:          #{$forest-100};
+  --sm-on-photo-strong:  rgba(255, 255, 255, 0.92);
+  --sm-on-photo:         rgba(255, 255, 255, 0.9);
+  --sm-on-dark-muted:    rgba(255, 255, 255, 0.8);
+  --sm-glass-bg-soft:    rgba(255, 255, 255, 0.14);
+  --sm-glass-border-strong: 1px solid rgba(255, 255, 255, 0.55);
+  --sm-radius-landing-sheet: 40px;
+  --sm-radius-banner:    36px;
+  --sm-fs-landing-hero:  clamp(42px, 6vw, 72px);
+  --sm-fs-landing-h2:    clamp(32px, 4vw, 46px);
+  --sm-fs-landing-goal:  clamp(32px, 4.6vw, 54px);
+  --sm-fs-landing-offer: clamp(19px, 2vw, 23px);
+  --sm-fs-landing-fact:  1.875rem;   // 30px
+  --sm-fs-landing-brand: 1.1875rem;  // 19px
+  --sm-fs-landing-lead:  1.1875rem;  // 19px
+  --sm-fs-landing-goal-lead: 1.125rem; // 18px
+  --sm-fs-landing-cta:   1.0625rem;  // 17px
+  --sm-fs-landing-copy:  1rem;       // 16px
+  --sm-fs-landing-nav:   0.9375rem;  // 15px
+  --sm-fs-landing-body:  0.90625rem; // 14.5px
+  --sm-fs-landing-pill:  0.84375rem; // 13.5px
+  --sm-fs-landing-meta:  0.78125rem; // 12.5px
+
   // Space
   --sm-gutter:       1.125rem;  // 18px  screen side padding
   --sm-gap:          1rem;      // 16px  default vertical rhythm
@@ -95,6 +128,23 @@ $sm-bp-wide:   1024px;
   --sm-topbar-h:     69px;      // fixed top bar, for sticky offsets
   --sm-safe-top:     env(safe-area-inset-top, 0px);
   --sm-safe-bottom:  env(safe-area-inset-bottom, 0px);
+
+  // Signed-out page (full-photo glass card, pages/_signed_out.scss)
+  --sm-signed-out-ground:      #{$forest-950};
+  --sm-signed-out-tint:        rgba(9, 30, 17, 0.55);
+  --sm-signed-out-glass-bg:    rgba(255, 255, 255, 0.14);
+  --sm-signed-out-glass-border: 1px solid rgba(255, 255, 255, 0.45);
+  --sm-signed-out-blur:        16px;
+  --sm-signed-out-ghost-bg:    rgba(255, 255, 255, 0.12);
+  --sm-signed-out-ghost-border: 1px solid rgba(255, 255, 255, 0.55);
+  --sm-signed-out-lead:        rgba(255, 255, 255, 0.88);
+  --sm-signed-out-link:        rgba(255, 255, 255, 0.85);
+  --sm-signed-out-shadow:      0 1px 6px rgba(0, 0, 0, 0.35);
+  --sm-signed-out-gutter:      clamp(20px, 5vw, 48px);
+  --sm-radius-card-lg:         32px;
+  --sm-fs-signed-out-title:    2rem;      // 32px
+  --sm-fs-signed-out-brand:    1.1875rem; // 19px
+  --sm-fs-lead:                1rem;      // 16px
 }
 
 // Tablet and up: the photo and bars span the window; the sheet content is

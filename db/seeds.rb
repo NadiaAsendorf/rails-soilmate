@@ -1,4 +1,10 @@
+require_relative "seeds/crops" # CROP_CATALOG
+require_relative "seeds/crop_guides" # CROP_GUIDES: watch out, ready to pick, care tip
+require_relative "seeds/crop_stories" # CROP_STORIES: about this crop
+
 puts "Cleaning database..."
+Message.destroy_all
+Chat.destroy_all
 GuideStep.destroy_all
 Task.destroy_all
 Harvest.destroy_all
@@ -8,30 +14,29 @@ Space.destroy_all
 Crop.destroy_all
 User.destroy_all
 
-puts "Creating users..."
-ana = User.create!(
-  email: "ana@soilmate.com",
-  password: "123456",
-  first_name: "Ana",
-  food_preferences: "herbs, tomatoes",
-  weekly_minutes: 60,
-  care_style: "weekend_batch",
-  household_adults: 2,
-  household_kids: 0
-)
+puts "Creating #{CROP_CATALOG.size} crops..."
+CROP_CATALOG.each do |attributes|
+  name = attributes[:name]
+  Crop.create!(attributes.merge(CROP_GUIDES.fetch(name, {}), story: CROP_STORIES[name]))
+end
+crop = ->(name) { Crop.find_by!(name: name) }
 
-bruno = User.create!(
-  email: "bruno@soilmate.com",
-  password: "123456",
-  first_name: "Bruno",
-  food_preferences: "leafy greens",
-  weekly_minutes: 120,
-  care_style: "daily_ritual",
-  household_adults: 2,
-  household_kids: 1
-)
+puts "Creating users and spaces..."
+# Three gardeners in three climates: Berlin (northern hemisphere, winter now),
+# São Paulo (southern hemisphere, seasons flipped) and Rio (tropical, no cold season)
+elena = User.create!(email: "elena@soilmate.com", password: "123456", first_name: "Elena",
+                     food_preferences: "tomatoes, basil, salads", weekly_minutes: 25,
+                     care_style: "daily_ritual", household_adults: 2, household_kids: 0)
+ana = User.create!(email: "ana@soilmate.com", password: "123456", first_name: "Ana",
+                   food_preferences: "herbs, tomatoes", weekly_minutes: 60,
+                   care_style: "weekend_batch", household_adults: 2, household_kids: 0)
+bruno = User.create!(email: "bruno@soilmate.com", password: "123456", first_name: "Bruno",
+                     food_preferences: "leafy greens, beans", weekly_minutes: 120,
+                     care_style: "daily_ritual", household_adults: 2, household_kids: 1)
 
-puts "Creating spaces..."
+elena_balcony = Space.create!(user: elena, name: "Berlin Balcony", kind: "balcony", city: "Berlin",
+                              latitude: 52.52, longitude: 13.40, area_m2: 6, sun_hours_per_day: 6.5,
+                              orientation: "south")
 ana_balcony = Space.create!(user: ana, name: "São Paulo Balcony", kind: "balcony", city: "São Paulo",
                             latitude: -23.55, longitude: -46.63, area_m2: 4, sun_hours_per_day: 5,
                             orientation: "north")
@@ -39,62 +44,66 @@ bruno_garden = Space.create!(user: bruno, name: "Rio Backyard", kind: "garden", 
                              latitude: -22.91, longitude: -43.17, area_m2: 12, sun_hours_per_day: 7,
                              orientation: "east")
 
-puts "Creating crops..."
-tomato = Crop.create!(name: "Tomato", category: "fruit", sun_hours_min: 6, sow_from_month: 8, sow_to_month: 11,
-                      days_to_harvest: 80, min_temp_c: 15, max_temp_c: 32, yield_g_per_m2: 4000,
-                      price_cents_per_kg: 900, co2_g_per_kg: 1400, plastic_g_per_kg: 30)
-lettuce = Crop.create!(name: "Lettuce", category: "leafy", sun_hours_min: 4, sow_from_month: 3, sow_to_month: 9,
-                       days_to_harvest: 45, min_temp_c: 7, max_temp_c: 24, yield_g_per_m2: 2000,
-                       price_cents_per_kg: 1200, co2_g_per_kg: 900, plastic_g_per_kg: 40)
-basil = Crop.create!(name: "Basil", category: "herb", sun_hours_min: 5, sow_from_month: 9, sow_to_month: 2,
-                     days_to_harvest: 60, min_temp_c: 12, max_temp_c: 35, yield_g_per_m2: 1000,
-                     price_cents_per_kg: 4000, co2_g_per_kg: 600, plastic_g_per_kg: 60)
+# A plan with plantings that started some time ago, so progress bars and
+# harvests have something to show. Estimates come from PlanEstimates, like real plans.
+def seed_plan(space, title:, summary:, plantings:)
+  plan = Plan.create!(space: space, title: title, summary: summary, starts_on: Date.today - 40)
+  plantings.each do |attributes|
+    days = attributes.delete(:days_ago)
+    crop = attributes[:crop]
+    plan.plantings.create!(attributes.merge(planted_on: Date.today - days,
+                                            expected_harvest_on: Date.today - days + crop.days_to_harvest))
+  end
+  plan.update!(PlanEstimates.new(plan).call)
+  plan
+end
 
 puts "Creating plans..."
-ana_plan = Plan.create!(space: ana_balcony, title: "Balcony garden", summary: "Herbs and tomatoes in pots",
-                        starts_on: Date.today, status: "active",
-                        estimated_harvest_g: 5000, estimated_co2_saved_g: 6200,
-                        estimated_money_saved_cents: 8500, estimated_plastic_saved_g: 210,
-                        estimated_veg_share_percent: 3)
-bruno_plan = Plan.create!(space: bruno_garden, title: "Backyard greens", summary: "Lettuce beds for salads",
-                          starts_on: Date.today, status: "active",
-                          estimated_harvest_g: 8000, estimated_co2_saved_g: 7200,
-                          estimated_money_saved_cents: 9600, estimated_plastic_saved_g: 320,
-                          estimated_veg_share_percent: 4)
-
-puts "Creating plantings..."
-ana_tomato = Planting.create!(plan: ana_plan, crop: tomato, variety: "Cherry", container: "pot",
-                              area_m2: 1, planted_on: Date.today - 30,
-                              expected_harvest_on: Date.today + 50, stage: "growing")
-ana_basil = Planting.create!(plan: ana_plan, crop: basil, variety: "Genovese", container: "pot",
-                             area_m2: 1, planted_on: Date.today - 60,
-                             expected_harvest_on: Date.today, stage: "harvesting")
-bruno_lettuce = Planting.create!(plan: bruno_plan, crop: lettuce, variety: "Romaine", container: "raised bed",
-                                 area_m2: 4, planted_on: Date.today - 10,
-                                 expected_harvest_on: Date.today + 35, stage: "seedling")
+elena_plan = seed_plan(elena_balcony, title: "Winter windowsill",
+                                      summary: "Quick greens on the windowsill while it's cold, and garlic for next summer.",
+                                      plantings: [
+                                        { crop: crop.("Microgreens"), container: "seed tray", area_m2: 0.5, days_ago: 8, stage: "growing" },
+                                        { crop: crop.("Pea Shoots"), container: "seed tray", area_m2: 0.5, days_ago: 15, stage: "growing" },
+                                        { crop: crop.("Garlic"), container: "railing planter", area_m2: 1, days_ago: 40, stage: "seedling" }
+                                      ])
+ana_plan = seed_plan(ana_balcony, title: "Balcony herbs and tomatoes",
+                                  summary: "Cherry tomatoes and herbs in pots, ready for summer salads and pesto.",
+                                  plantings: [
+                                    { crop: crop.("Cherry Tomato"), variety: "Sungold", container: "20L grow bag", area_m2: 1, days_ago: 30, stage: "growing" },
+                                    { crop: crop.("Basil"), variety: "Genovese", container: "pot", area_m2: 0.5, days_ago: 50, stage: "harvesting" },
+                                    { crop: crop.("Rocket"), container: "railing planter", area_m2: 1, days_ago: 20, stage: "growing" }
+                                  ])
+bruno_plan = seed_plan(bruno_garden, title: "Backyard greens and beans",
+                                     summary: "Salads and chard for the family, with climbing beans along the fence.",
+                                     plantings: [
+                                       { crop: crop.("Lettuce"), variety: "Romaine", container: "raised bed", area_m2: 3, days_ago: 10, stage: "seedling" },
+                                       { crop: crop.("Swiss Chard"), variety: "Rainbow", container: "raised bed", area_m2: 3, days_ago: 25, stage: "growing" },
+                                       { crop: crop.("Climbing Beans"), container: "raised bed", area_m2: 4, days_ago: 35, stage: "growing" }
+                                     ])
 
 puts "Creating tasks and guide steps..."
-water = Task.create!(plan: ana_plan, planting: ana_tomato, title: "Water the tomatoes",
-                     description: "Water at the base of the plant", tools_required: "watering can",
-                     kind: "watering", due_on: Date.today, time_of_day: "morning",
-                     priority: "important", duration_min: 10, status: "pending")
-GuideStep.create!(task: water, position: 1, title: "Check the soil",
-                  body: "Put your finger 2cm into the soil. If it's dry, it's time to water.")
-GuideStep.create!(task: water, position: 2, title: "Water slowly",
-                  body: "Pour water at the base, not on the leaves.",
-                  callout_kind: "tip", callout_text: "Watering in the morning helps avoid fungus.")
+# Three weeks of care with step-by-step guides, from the crops' own guidance.
+# use_ai: false keeps seeding fast, free and the same every time.
+[elena_plan, ana_plan, bruno_plan].each { |plan| CareTaskPlanner.new(plan, use_ai: false).call }
 
-thin = Task.create!(plan: bruno_plan, planting: bruno_lettuce, title: "Thin the seedlings",
-                    description: "Remove the weakest seedlings", tools_required: "scissors",
-                    kind: "maintenance", due_on: Date.today + 3, time_of_day: "afternoon",
-                    priority: "normal", duration_min: 20, status: "pending")
-GuideStep.create!(task: thin, position: 1, title: "Pick the weakest",
-                  body: "Leave about 20cm between each lettuce.",
-                  callout_kind: "warning", callout_text: "Cut, don't pull, to protect the roots.")
+check = ana_plan.tasks.create!(planting: ana_plan.plantings.find_by(crop: crop.("Cherry Tomato")),
+                               title: "Tie the tomato to its stake", due_on: Date.today, kind: "maintenance",
+                               description: "Loosely tie the main stem so it doesn't bend in the wind.",
+                               tools_required: "soft string", priority: "important", time_of_day: "evening",
+                               duration_min: 10)
+GuideStep.create!(task: check, position: 1, title: "Find the main stem",
+                  body: "Follow the thickest stem up from the soil.")
+GuideStep.create!(task: check, position: 2, title: "Tie a loose figure eight",
+                  body: "Loop the string around the stake and the stem in a figure eight, not tight.",
+                  callout_kind: "tip", callout_text: "Leave room for the stem to grow thicker.")
 
 puts "Creating harvests..."
-Harvest.create!(planting: ana_basil, harvested_on: Date.today - 2, weight_g: 80, note: "First basil harvest!")
-Harvest.create!(planting: ana_basil, harvested_on: Date.today, weight_g: 120, note: "Made pesto")
+ana_basil = ana_plan.plantings.find_by(crop: crop.("Basil"))
+Harvest.create!(planting: ana_basil, harvested_on: Date.today - 9, weight_g: 40, note: "First basil harvest!")
+Harvest.create!(planting: ana_basil, harvested_on: Date.today - 2, weight_g: 60, note: "Made pesto")
+elena_shoots = elena_plan.plantings.find_by(crop: crop.("Pea Shoots"))
+Harvest.create!(planting: elena_shoots, harvested_on: Date.today - 1, weight_g: 80, note: "On toast")
 
 puts "Done! #{User.count} users, #{Space.count} spaces, #{Crop.count} crops, #{Plan.count} plans, " \
      "#{Planting.count} plantings, #{Task.count} tasks, #{Harvest.count} harvests."
+puts "Log in as elena@, ana@ or bruno@soilmate.com with password 123456."

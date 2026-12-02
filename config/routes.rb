@@ -17,6 +17,9 @@ Rails.application.routes.draw do
   end
   root to: "pages#home"
 
+  # "You're signed out" page, where Devise sends users after logging out
+  get "signed_out", to: "pages#signed_out"
+
   # Living design-system reference (Forest Glass). Development only.
   get "styleguide", to: "pages#styleguide" if Rails.env.development?
 
@@ -27,6 +30,7 @@ Rails.application.routes.draw do
   resources :spaces do
     resources :plans, only: [:new, :create]           # quick plan (one click)
     resources :planning_chats, only: [:create]        # plan it together with Soilmate
+    resource :weather_check, only: [:create]          # "Check the weather now" (the daily job does it for everyone)
   end
   # Approve the plan Soilmate proposed in a planning chat message
   resources :messages, only: [] do
@@ -38,6 +42,9 @@ Rails.application.routes.draw do
 
   # Today screen ticks tasks done/skipped; show is the step-by-step guide
   resources :tasks, only: [:show, :update]
+
+  # One crop in a plan: growth, guidance, next tasks, harvests. update = change its stage
+  resources :plantings, only: [:show, :update]
 
   resources :harvests, only: [:new, :create]
   resource :impact, only: [:show]
