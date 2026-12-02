@@ -313,3 +313,9 @@
   color: var(--sm-text);
   .sm-logo-mark { width: 28px; height: 28px; }
 }
+
+// Navbar links scroll smoothly to their section (unless the visitor prefers less motion)
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.sm-landing) { scroll-behavior: smooth; }
+}
+.sm-landing__section { scroll-margin-top: var(--sm-gap); }
