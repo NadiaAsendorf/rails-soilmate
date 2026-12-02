@@ -45,6 +45,12 @@
 .sm-media-card__meta { font-size: 0.78125rem; color: var(--sm-muted); }
 .sm-media-card__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
 .sm-media-card__eta { font-size: 0.78125rem; font-weight: 600; color: var(--sm-accent-ink); }
+// Small action in the card foot, e.g. "Log harvest" on a crop that's ready to pick
+.sm-media-card__action {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: var(--sm-fs-sm);
+}
 
 .sm-list-row {
   display: flex;

@@ -2,6 +2,9 @@
     which opens your unused general chat or starts a new one (Chat.find_or_start).
     button_to wraps it in a form; .sm-fab is positioned against .sm-dock, so the
     form doesn't change where it sits. %>
-<%= button_to sm_ai_path, class: "sm-fab", aria: { label: "Ask Soilmate AI" } do %>
+<%# A page can give the chat context: content_for :ai_planting_id (e.g. the crop page) %>
+<% ai_params = content_for?(:ai_planting_id) ? { planting_id: content_for(:ai_planting_id) } : {} %>
+<%= button_to sm_ai_path, params: ai_params, class: "sm-fab",
+                          aria: { label: (content_for?(:ai_label) ? content_for(:ai_label) : "Ask Soilmate AI") } do %>
   <%= sm_icon :sparkles, size: 24 %>
 <% end %>

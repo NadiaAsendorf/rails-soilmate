@@ -13,7 +13,7 @@ class HarvestsController < ApplicationController
 
     if @harvest.save
       crop_name = @harvest.planting.crop.name.downcase
-      redirect_to impact_path, notice: "Logged #{@harvest.weight_g} g of #{crop_name}."
+      redirect_to space_path(@harvest.planting.plan.space), notice: "Logged #{@harvest.weight_g} g of #{crop_name}."
     else
       render :new, status: :unprocessable_entity
     end

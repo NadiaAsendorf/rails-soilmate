@@ -19,7 +19,7 @@ RSpec.describe "Layout", type: :request do
     it "offers New plan and My chats in the account menu" do
       get space_path(space)
 
-      expect(response.body).to include(new_plan_path, "New plan", chats_path, "My chats")
+      expect(response.body).to include(new_plan_path, "New plan", chats_path, "My chats", edit_profile_path, "Profile")
     end
   end
 

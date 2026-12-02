@@ -1,6 +1,14 @@
-<%# Add the question and Soilmate's answer to the conversation, then clear the form %>
+<%# Add the question and Soilmate's answer to the conversation, then clear the form.
+    In planning chats, the previous proposal is re-rendered folded ("Earlier version"),
+    so only the newest proposal has an Approve button. %>
+<% latest_id = @answer.proposal? ? @answer.id : @previous_proposal&.id %>
+<% if @previous_proposal && @answer.proposal? %>
+  <%= turbo_stream.replace dom_id(@previous_proposal),
+                           partial: "messages/message",
+                           locals: { message: @previous_proposal, latest_proposal_id: latest_id } %>
+<% end %>
 <%= turbo_stream.append "messages" do %>
-  <%= render @question %>
-  <%= render @answer %>
+  <%= render "messages/message", message: @question, latest_proposal_id: latest_id if @question %>
+  <%= render "messages/message", message: @answer, latest_proposal_id: latest_id %>
 <% end %>
 <%= turbo_stream.replace "message_form", partial: "messages/form", locals: { chat: @chat } %>

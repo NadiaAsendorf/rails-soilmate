@@ -1,9 +1,13 @@
 <% content_for :title, "Log a harvest · Soilmate" %>
 
 <main class="sm-page sm-page--under-topbar">
-  <%= render "components/topbar", subtitle: "Impact", location: nil %>
+  <%= render "components/topbar", subtitle: "Harvest", location: nil %>
 
-  <%= link_to "← Back to impact", impact_path, class: "sm-section-head__link" %>
+  <% if @harvest.planting %>
+    <%= link_to "← Back to #{@harvest.planting.crop.name}", planting_path(@harvest.planting), class: "sm-section-head__link" %>
+  <% elsif current_space %>
+    <%= link_to "← Back to My Space", space_path(current_space), class: "sm-section-head__link" %>
+  <% end %>
   <%= render "components/screen_header", title: "Log Fresh Harvest", subtitle: "Weigh what you picked today" %>
 
   <% if @plantings.any? %>

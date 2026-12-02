@@ -35,6 +35,15 @@ RSpec.describe SpaceOverview do
     expect(overview[:light_ok]).to be(false)
   end
 
+  it "lists the next pending tasks, soonest first" do
+    later = create(:task, plan: plan, title: "Feed", due_on: today + 3)
+    sooner = create(:task, plan: plan, title: "Water", due_on: today)
+    create(:task, plan: plan, title: "Done", due_on: today, status: "done")
+    create(:task, plan: plan, title: "Overdue", due_on: today - 2)
+
+    expect(overview[:upcoming_tasks]).to eq([sooner, later])
+  end
+
   it "works without a plan" do
     empty = described_class.new(space, nil, today: today).call
 
