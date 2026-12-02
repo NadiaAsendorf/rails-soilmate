@@ -24,6 +24,14 @@ RSpec.describe "Impact", type: :request do
       expect(response.body).to include("of 40 kg expected")
     end
 
+    it "calls the expected numbers estimates for this season and explains them" do
+      plan
+      get impact_path
+
+      expect(response.body).to include("expected this season", "How are these estimated?")
+      expect(response.body).not_to include("harvest a year")
+    end
+
     it "lists my recent harvests with what they saved" do
       create(:harvest, planting: create(:planting, plan: plan, crop: basil), weight_g: 120, note: "Made pesto")
 

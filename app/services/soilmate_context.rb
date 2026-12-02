@@ -13,7 +13,7 @@ class SoilmateContext
   end
 
   def to_prompt
-    [gardener_line, space_line, "Today is #{@today.strftime('%-d %B %Y')}."].join("\n")
+    [gardener_line, space_line, "Today is #{@today.strftime('%-d %B %Y')}.", climate_line].join("\n")
   end
 
   private
@@ -29,6 +29,11 @@ class SoilmateContext
     line = "Space: \"#{@space.name}\", a #{@space.kind} of #{number(@space.area_m2)} m² in #{@space.city}"
     line += ", facing #{@space.orientation}" if @space.orientation.present?
     "#{line}, with #{sun} of direct sun a day."
+  end
+
+  # "Climate: southern hemisphere, it is summer there now" (see GrowingSeason)
+  def climate_line
+    "Climate: #{GrowingSeason.new(latitude: @space.latitude, date: @today).description}."
   end
 
   def time_available
