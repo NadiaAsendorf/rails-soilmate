@@ -7,9 +7,10 @@ RSpec.describe "Plantings", type: :request do
     create(:crop, name: "Basil", category: "herb",
                   watch_out: "Cold nights turn leaves black.",
                   ready_sign: "Pick once it has 3–4 pairs of leaves.",
-                  care_tip: "Pinch off the top pair of leaves every week.")
+                  care_tip: "Pinch off the top pair of leaves every week.",
+                  story: "Basil comes from tropical Asia.", yield_g_per_m2: 1000)
   end
-  let(:planting) { create(:planting, plan: plan, crop: basil, variety: "Genovese", stage: "growing") }
+  let(:planting) { create(:planting, plan: plan, crop: basil, variety: "Genovese", stage: "growing", area_m2: 0.6) }
 
   it "sends visitors to the login page" do
     get planting_path(planting)
@@ -40,6 +41,29 @@ RSpec.describe "Plantings", type: :request do
         expect(response.body).to include("sm-sheet--narrow")
         header = response.body[%r{<div class="sm-screen-head">.*?</h1>.*?</a>}m]
         expect(header).to include("Genovese Basil", new_harvest_path(planting_id: planting.id), "sm-btn--pop")
+      end
+
+      it "tells the crop's story and tags how much it should give" do
+        get planting_path(planting)
+
+        expect(response.body).to include("About basil", "Basil comes from tropical Asia.")
+        expect(response.body).to include("≈ 600 g expected")
+      end
+
+      it "keeps the growth timeline compact" do
+        get planting_path(planting)
+
+        expect(response.body).to include("sm-timeline--compact")
+      end
+
+      it "puts next steps in an expandable section at the end" do
+        create(:task, plan: plan, planting: planting, title: "Water the basil", due_on: Date.today)
+
+        get planting_path(planting)
+
+        steps = response.body[%r{<details[^>]*>.*?</details>}m]
+        expect(steps).to include("Next steps", "1 task", "Water the basil")
+        expect(response.body.index("Next steps")).to be > response.body.index("What to watch out for")
       end
 
       it "lists next steps under day headings" do
