@@ -1,16 +1,10 @@
 require "rails_helper"
 
-# The "You're signed out" page shown right after logging out
+# The "You're signed out" page (/signed_out).
+# Note: logging out sends users to the "Welcome back" log in page instead
+# (ApplicationController#after_sign_out_path_for, tested in authentication_spec.rb).
 RSpec.describe "Signed out page", type: :request do
   let(:user) { create(:user) }
-
-  it "is where users land after signing out" do
-    sign_in user
-
-    delete destroy_user_session_path
-
-    expect(response).to redirect_to(signed_out_path)
-  end
 
   it "shows the goodbye message with links back in" do
     get signed_out_path

@@ -8,6 +8,7 @@ class SpacePolicy < ApplicationPolicy
     record.user == user
   end
 
+  # Only the owner may change their space (edit page, onboarding space and photo steps)
   def update?
     record.user == user
   end

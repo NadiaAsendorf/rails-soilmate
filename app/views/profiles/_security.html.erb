@@ -1,0 +1,20 @@
+<%# Security section of the Profile page: email and password.
+    Saved by Devise (PUT /users, Users::RegistrationsController), which asks for the current password.
+    locals: user (the user to show; after a failed save it carries Devise's error messages) %>
+<%= render "components/card", title: "Security", icon: :check do %>
+  <%= simple_form_for user, as: :user, url: user_registration_path, method: :put do |f| %>
+    <%# Shows a summary message when the form has errors %>
+    <%= f.error_notification %>
+
+    <%= f.input :email, required: true, input_html: { autocomplete: "email" } %>
+    <%# New password + confirmation with the secure password rules. Optional here: blank keeps the old one. %>
+    <%= render "components/password_fields", f: f, label: "New password", confirmation_label: "Confirm new password",
+                                             required: false, hint: "Leave it blank if you don't want to change it" %>
+    <%= f.input :current_password,
+                hint: "We need your current password to confirm these changes",
+                required: true,
+                input_html: { autocomplete: "current-password" } %>
+
+    <%= f.button :submit, "Update email or password", class: "sm-btn--block" %>
+  <% end %>
+<% end %>

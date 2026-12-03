@@ -91,6 +91,17 @@
                options: [ [ "Daily 3-Min Ritual", "daily" ], [ "Weekend Batch Care", "weekend" ] ] %>
   <% end %>
 
+  <%# ---------- Choice chips (used in the onboarding) ---------- %>
+  <%= render "components/section_header", title: "Choice chips" %>
+  <%= render "components/card" do %>
+    <p class="sg-note">Pick several (checkboxes):</p>
+    <%= render "components/choice_chips", name: "demo_food[]", label: "Food you like", multiple: true,
+               options: [["Tomatoes", "tomatoes"], ["Herbs", "herbs"], ["Salads", "salads"]], selected: ["herbs"] %>
+    <p class="sg-note mt-3">Pick one (radio buttons):</p>
+    <%= render "components/choice_chips", name: "demo_minutes", label: "Time per week",
+               options: [["15 min", 15], ["30 min", 30], ["1 hour", 60]], selected: 30 %>
+  <% end %>
+
   <%# ---------- Stats + chart ---------- %>
   <%= render "components/section_header", title: "Stats" %>
   <div class="sm-stat-grid">

@@ -1,37 +1,9 @@
-<h2>Edit <%= resource_name.to_s.humanize %></h2>
+<%# Devise's account page. Everything about the user lives on the Profile page, so this view
+    only appears when the Security form (email/password) fails: it shows the Profile page again
+    with Devise's errors. Visiting /users/edit directly redirects to /profile/edit
+    (Users::RegistrationsController#edit). %>
 
-<%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put }) do |f| %>
-  <%= f.error_notification %>
+<%# The Profile page builds its own padded page with the top bar, so the layout shouldn't add one %>
+<% content_for :full_screen, true %>
 
-  <div class="form-inputs">
-    <%= f.input :email, required: true, autofocus: true %>
-
-    <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
-      <p>Currently waiting confirmation for: <%= resource.unconfirmed_email %></p>
-    <% end %>
-
-    <%= f.input :password,
-                hint: "leave it blank if you don't want to change it",
-                required: false,
-                input_html: { autocomplete: "new-password" } %>
-    <%= f.input :password_confirmation,
-                required: false,
-                input_html: { autocomplete: "new-password" } %>
-    <%= f.input :current_password,
-                hint: "we need your current password to confirm your changes",
-                required: true,
-                input_html: { autocomplete: "current-password" } %>
-  </div>
-
-  <div class="form-actions">
-    <%= f.button :submit, "Update" %>
-  </div>
-<% end %>
-
-<h3>Cancel my account</h3>
-
-<div>Unhappy? <%= button_to "Cancel my account", registration_path(resource_name), data: { confirm: "Are you sure?", turbo_confirm: "Are you sure?" }, method: :delete %></div>
-
-<%= button_to "Log out", destroy_user_session_path, method: :delete, class: "sm-btn sm-btn--soft sm-btn--block" %>
-
-<%= link_to "Back", :back %>
+<%= render template: "profiles/edit", locals: { security_user: resource } %>

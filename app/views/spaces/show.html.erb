@@ -1,8 +1,9 @@
 <% content_for :title, "My Space · Soilmate" %>
 
-<%# My Space = your space + its active plan, in one place. Rings only on Today. %>
-<%= render "components/hero", subtitle: "My Space", location: space_location(@space),
-                              photo: "my-space.jpg", short: true %>
+<%# My Space = your space + its active plan, in one place. Rings only on Today.
+    The banner shows the space's own photo (uploaded in the onboarding), or the default one. %>
+<%= render "components/hero", subtitle: "My Space", location: space_location(@space), short: true,
+                              photo: (@space.photo.attached? ? @space.photo : "my-space.jpg") %>
 
 <%= render "components/sheet" do %>
   <%= render "components/screen_header", title: @space.name, subtitle: space_description(@space) do %>

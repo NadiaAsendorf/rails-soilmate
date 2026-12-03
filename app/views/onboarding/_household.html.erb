@@ -1,0 +1,16 @@
+<%# Step 3: how many people eat from the garden (household_adults and household_kids).
+    PlanEstimates uses this to work out how much food the household needs. %>
+<div class="sm-stack sm-stack--sm mb-3">
+  <h1 id="onboarding-title" class="sm-h1">Who are you growing for?</h1>
+  <p class="sm-lead">This helps us estimate how much of your food you can grow.</p>
+</div>
+
+<%# Two small number fields side by side %>
+<div class="row g-2">
+  <div class="col">
+    <%= f.input :household_adults, label: "Adults", input_html: { min: 0, inputmode: "numeric", placeholder: "1" } %>
+  </div>
+  <div class="col">
+    <%= f.input :household_kids, label: "Kids", input_html: { min: 0, inputmode: "numeric", placeholder: "0" } %>
+  </div>
+</div>

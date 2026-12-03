@@ -1,0 +1,9 @@
+<%# Step 1: food the user likes to eat. Saved in food_preferences through User#food_tags=. %>
+<div class="sm-stack sm-stack--sm mb-3">
+  <h1 id="onboarding-title" class="sm-h1">Hi <%= current_user.first_name %>! What do you love to eat?</h1>
+  <p class="sm-lead">Pick as many as you like. Soilmate will suggest crops you'll actually enjoy.</p>
+</div>
+
+<%= render "components/choice_chips", name: "user[food_tags][]", label: "Food you like", multiple: true,
+           options: User::FOOD_OPTIONS.map { |food| [food.capitalize, food] },
+           selected: current_user.food_tags %>

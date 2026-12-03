@@ -1,0 +1,15 @@
+<%# Step 2: how much time the user has (weekly_minutes) and how they like to garden (care_style). %>
+<div class="sm-stack sm-stack--sm mb-3">
+  <h1 id="onboarding-title" class="sm-h1">How much time do you have?</h1>
+  <p class="sm-lead">We'll plan tasks that fit your week.</p>
+</div>
+
+<p class="sm-strong mb-2">Time per week</p>
+<%= render "components/choice_chips", name: "user[weekly_minutes]", label: "Time per week",
+           options: [["15 min", 15], ["30 min", 30], ["1 hour", 60], ["2 hours or more", 120]],
+           selected: current_user.weekly_minutes %>
+
+<p class="sm-strong mt-4 mb-2">Your rhythm</p>
+<%= render "components/choice_chips", name: "user[care_style]", label: "Care style",
+           options: [["A little every day", "daily_ritual"], ["A bigger session at the weekend", "weekend_batch"]],
+           selected: current_user.care_style %>

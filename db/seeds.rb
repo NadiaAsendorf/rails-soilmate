@@ -24,13 +24,13 @@ crop = ->(name) { Crop.find_by!(name: name) }
 puts "Creating users and spaces..."
 # Three gardeners in three climates: Berlin (northern hemisphere, winter now),
 # São Paulo (southern hemisphere, seasons flipped) and Rio (tropical, no cold season)
-elena = User.create!(email: "elena@soilmate.com", password: "123456", first_name: "Elena",
+elena = User.create!(email: "elena@soilmate.com", password: "Soilmate123!", first_name: "Elena",
                      food_preferences: "tomatoes, basil, salads", weekly_minutes: 25,
                      care_style: "daily_ritual", household_adults: 2, household_kids: 0)
-ana = User.create!(email: "ana@soilmate.com", password: "123456", first_name: "Ana",
+ana = User.create!(email: "ana@soilmate.com", password: "Soilmate123!", first_name: "Ana",
                    food_preferences: "herbs, tomatoes", weekly_minutes: 60,
                    care_style: "weekend_batch", household_adults: 2, household_kids: 0)
-bruno = User.create!(email: "bruno@soilmate.com", password: "123456", first_name: "Bruno",
+bruno = User.create!(email: "bruno@soilmate.com", password: "Soilmate123!", first_name: "Bruno",
                      food_preferences: "leafy greens, beans", weekly_minutes: 120,
                      care_style: "daily_ritual", household_adults: 2, household_kids: 1)
 
@@ -106,4 +106,4 @@ Harvest.create!(planting: elena_shoots, harvested_on: Date.today - 1, weight_g: 
 
 puts "Done! #{User.count} users, #{Space.count} spaces, #{Crop.count} crops, #{Plan.count} plans, " \
      "#{Planting.count} plantings, #{Task.count} tasks, #{Harvest.count} harvests."
-puts "Log in as elena@, ana@ or bruno@soilmate.com with password 123456."
+puts "Log in as elena@, ana@ or bruno@soilmate.com with password Soilmate123!"

@@ -1,25 +1,40 @@
-<h2>Sign up</h2>
+<%# Sign up page: /users/sign_up %>
+<% content_for :title, "Create your account · Soilmate" %>
 
-<%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
-  <%= f.error_notification %>
+<%= render layout: "devise/shared/auth_screen",
+           locals: {
+             badge: "Your AI growing coach for small spaces",
+             headline: "Grow your own food.",
+             highlight: "Even on a balcony.",
+             title: "Create your account",
+             lead: "Start your first growing plan in a few minutes.",
+             switch_label: "Log in",
+             switch_path: new_session_path(resource_name)
+           } do %>
 
-  <div class="form-inputs">
-    <%= f.input :email,
+  <%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
+    <%# Shows a summary message when the form has errors %>
+    <%= f.error_notification %>
+
+    <%# first_name is allowed in ApplicationController#configure_permitted_parameters %>
+    <%= f.input :first_name,
                 required: true,
                 autofocus: true,
-                input_html: { autocomplete: "email" }%>
-    <%= f.input :password,
+                placeholder: "Ana",
+                input_html: { autocomplete: "given-name" } %>
+    <%= f.input :email,
                 required: true,
-                hint: ("#{@minimum_password_length} characters minimum" if @minimum_password_length),
-                input_html: { autocomplete: "new-password" } %>
-    <%= f.input :password_confirmation,
-                required: true,
-                input_html: { autocomplete: "new-password" } %>
-  </div>
+                placeholder: "you@example.com",
+                input_html: { autocomplete: "email" } %>
+    <%# Password + confirmation with the secure password rules (User::PASSWORD_RULES) %>
+    <%= render "components/password_fields", f: f %>
 
-  <div class="form-actions">
-    <%= f.button :submit, "Sign up" %>
-  </div>
+    <%# Lime button with an arrow, like "Start growing" on the landing page %>
+    <%= f.button :button, type: "submit", class: "sm-btn sm-btn--pop sm-btn--lg sm-btn--block" do %>
+      Create account <%= sm_icon :arrow_right, stroke: 2.4 %>
+    <% end %>
+  <% end %>
+
+  <%# For people who already have an account %>
+  <p class="sm-auth__alt">Already have an account? <%= link_to "Log in", new_session_path(resource_name) %></p>
 <% end %>
-
-<%= render "devise/shared/links" %>

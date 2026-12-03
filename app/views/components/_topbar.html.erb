@@ -8,6 +8,17 @@
     </span>
   <% end %>
   <div class="sm-topbar__actions">
+    <%# Main links (Today, My Space, Impact) for laptops and desktops.
+        Hidden on phones and tablets, where the bottom tab bar shows them instead. %>
+    <% if user_signed_in? %>
+      <nav class="sm-topnav" aria-label="Main">
+        <% sm_tab_items.each do |item| %>
+          <%= link_to item[:path], class: "sm-topnav__item", aria: { current: (current_page?(item[:path]) ? "page" : nil) } do %>
+            <%= sm_icon item[:icon], size: 16 %><%= item[:label] %>
+          <% end %>
+        <% end %>
+      </nav>
+    <% end %>
     <% if location.present? %>
       <span class="sm-glass-pill"><%= sm_icon :building, size: 13 %><%= location %></span>
     <% end %>
@@ -23,11 +34,9 @@
           <%= sm_avatar current_user.first_name %>
         </button>
         <ul class="dropdown-menu dropdown-menu-end sm-menu">
-          <li><%= link_to "New plan", new_plan_path, class: "dropdown-item" %></li>
           <li><%= link_to "My plans", plans_path, class: "dropdown-item" %></li>
           <li><%= link_to "My chats", chats_path, class: "dropdown-item" %></li>
           <li><%= link_to "Profile", edit_profile_path, class: "dropdown-item" %></li>
-          <li><%= link_to "Account", edit_user_registration_path, class: "dropdown-item" %></li>
           <li><%= button_to "Log out", destroy_user_session_path, method: :delete, class: "dropdown-item" %></li>
         </ul>
       </div>

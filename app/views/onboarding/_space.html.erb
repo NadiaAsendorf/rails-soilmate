@@ -1,0 +1,30 @@
+<%# Step 4: the user's space (balcony, terrace or garden). Creates their first Space,
+    or edits it if they come back. Size, sun and city decide what grows well. %>
+<div class="sm-stack sm-stack--sm mb-3">
+  <h1 id="onboarding-title" class="sm-h1">Tell us about your space</h1>
+  <p class="sm-lead">Size, sun and city decide what grows well.</p>
+</div>
+
+<%= f.input :name, label: "Give it a name", placeholder: "Sunny balcony" %>
+
+<p class="sm-strong mb-2">What kind of space is it?</p>
+<%= render "components/choice_chips", name: "space[kind]", label: "Type of space",
+           options: Space.kinds.keys.map { |kind| [kind.humanize, kind] },
+           selected: @record.kind %>
+
+<%# City with a drop list of cities from around the world (also saves latitude and longitude) %>
+<div class="mt-3">
+  <%= render "components/city_field", f: f %>
+</div>
+
+<%= f.input :area_m2, label: "Size (m²)", input_html: { min: 0.5, step: 0.5, inputmode: "decimal", placeholder: "4" } %>
+
+<p class="sm-strong mb-2">How much direct sun does it get?</p>
+<%= render "components/choice_chips", name: "space[sun_hours_per_day]", label: "Direct sun per day",
+           options: [["Less than 3 h", 2], ["3 to 6 h", 4.5], ["More than 6 h", 7]],
+           selected: @record.sun_hours_per_day&.to_s&.delete_suffix(".0") %>
+
+<p class="sm-strong mt-3 mb-2">Which way does it face?</p>
+<%= render "components/choice_chips", name: "space[orientation]", label: "Facing",
+           options: Space.orientations.keys.map { |side| [side.humanize, side] } + [["Not sure", ""]],
+           selected: @record.orientation.to_s %>

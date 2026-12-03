@@ -1,0 +1,166 @@
+// Devise pages (sign up, log in, forgot / new password): devise/shared/_auth_screen.html.erb.
+// Same look as the landing page (pages/_landing.scss): landing photo under a dark tint,
+// glass navigation, big headline with a lime highlight, white card for the form.
+
+// Full width at every size, like the landing and signed-out pages
+.sm-app:has(.sm-auth) { max-width: none; }
+
+.sm-auth {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  isolation: isolate; // keeps the photo and tint behind the content
+  display: flex;
+  flex-direction: column;
+  background: var(--sm-signed-out-ground); // while the photo loads
+  color: var(--sm-glass-text);
+
+  // Dark tint between the photo and the content, so white text reads well
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--sm-landing-tint);
+  }
+}
+
+.sm-auth__photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+
+// ---------- Navigation (same as the landing) ----------
+.sm-auth__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px var(--sm-landing-gutter);
+  background: rgba(12, 30, 18, 0.10);
+  backdrop-filter: blur(1.5px);
+  -webkit-backdrop-filter: blur(1.5px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+  text-shadow: var(--sm-signed-out-shadow);
+}
+.sm-auth__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--sm-glass-text);
+  text-decoration: none;
+  &:hover { color: var(--sm-glass-text); }
+  .sm-logo-mark { width: 40px; height: 40px; }
+  strong { font-size: var(--sm-fs-landing-brand); font-weight: var(--sm-heading-weight); }
+}
+
+// "Log in" / "Sign up" button on the right
+.sm-auth__switch {
+  min-height: 44px;
+  padding: 0 20px;
+  font-size: var(--sm-fs-landing-nav);
+  font-weight: var(--sm-heading-weight);
+  text-shadow: none;
+}
+.sm-auth__switch--ghost {
+  background: transparent;
+  border: var(--sm-glass-border-strong);
+  color: var(--sm-glass-text);
+  &:hover { color: var(--sm-glass-text); background: var(--sm-glass-bg-soft); filter: none; }
+}
+
+// ---------- Headline + card ----------
+// Phones: one column, the card fills the rest of the screen like the landing sheet
+.sm-auth__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: 100%;
+  max-width: var(--sm-landing-max);
+  margin: 0 auto;
+  padding-top: 28px;
+}
+
+.sm-auth__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-inline: var(--sm-landing-gutter);
+}
+.sm-auth__badge {
+  align-self: flex-start;
+  padding: 7px 14px;
+  border-radius: var(--sm-radius-pill);
+  font-size: var(--sm-fs-landing-pill);
+  font-weight: 700;
+}
+.sm-auth__headline {
+  margin: 0;
+  font-size: var(--sm-fs-landing-h2);
+  font-weight: var(--sm-heading-weight);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  em { font-style: normal; color: var(--sm-pop); }
+}
+
+.sm-auth__card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sm-gap);
+  padding: 32px var(--sm-landing-gutter) calc(40px + var(--sm-safe-bottom));
+  border-radius: var(--sm-radius-landing-sheet) var(--sm-radius-landing-sheet) 0 0;
+  background: var(--sm-bg);
+  color: var(--sm-text);
+  text-shadow: none;
+
+  a:not(.sm-btn) { color: var(--sm-accent); font-weight: 700; }
+}
+
+// Small line under the form, e.g. "Already have an account? Log in"
+.sm-auth__alt {
+  margin: 0;
+  text-align: center;
+  font-size: var(--sm-fs-body);
+  color: var(--sm-muted);
+}
+
+// Tablets: the card becomes a rounded card in the middle
+@media (min-width: $sm-bp-tablet) {
+  .sm-auth__body { align-items: center; padding-bottom: 56px; }
+  .sm-auth__copy { align-items: center; text-align: center; }
+  .sm-auth__badge { align-self: center; }
+  .sm-auth__card {
+    flex: none;
+    width: 100%;
+    max-width: 30rem;
+    padding: 36px;
+    border-radius: var(--sm-radius-banner);
+    box-shadow: var(--sm-shadow-float);
+  }
+}
+
+// Laptops: headline on the left, card on the right
+@media (min-width: $sm-bp-wide) {
+  .sm-auth__body {
+    flex-direction: row;
+    align-items: center;
+    gap: 64px;
+    padding: 56px var(--sm-landing-gutter) 80px;
+  }
+  .sm-auth__copy {
+    flex: 1;
+    align-items: flex-start;
+    text-align: left;
+    padding-inline: 0;
+  }
+  .sm-auth__badge { align-self: flex-start; }
+  .sm-auth__headline { font-size: var(--sm-fs-landing-hero); line-height: 1.02; }
+}

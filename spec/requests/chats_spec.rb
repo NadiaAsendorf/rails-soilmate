@@ -65,6 +65,18 @@ RSpec.describe "Chats", type: :request do
         expect(response.body).to include("Is it too cold for basil?")
       end
 
+      # Enter sends the message (submit_on_enter_controller.js), Shift+Enter adds a new line
+      it "sends the message with Enter" do
+        chat = create(:chat, user: user)
+
+        get chat_path(chat)
+
+        # In HTML the "->" of a Stimulus action is written as "-&gt;"
+        expect(response.body).to include('data-controller="submit-on-enter"',
+                                         "keydown.enter-&gt;submit-on-enter#submit",
+                                         'enterkeyhint="send"', "Shift + Enter")
+      end
+
       it "shows which crop a chat about a planting is about" do
         chat = create(:chat, user: user, planting: planting, title: "About your basil")
 

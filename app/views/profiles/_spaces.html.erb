@@ -1,0 +1,19 @@
+<%# Spaces section of the Profile page: every balcony, terrace or garden of the user.
+    locals: spaces (the user's spaces, oldest first) %>
+<%= render "components/card", title: "Spaces", icon: :home, aside: spaces.size.to_s do %>
+  <div class="sm-stack sm-stack--sm">
+    <% spaces.each do |space| %>
+      <div class="sm-row sm-row--between">
+        <div>
+          <p class="sm-strong sm-flush"><%= space.name %></p>
+          <p class="sm-text-sm sm-muted sm-flush"><%= space_summary(space) %></p>
+        </div>
+        <%= link_to "Open", space_path(space), class: "sm-btn sm-btn--soft" %>
+      </div>
+    <% end %>
+
+    <%= link_to new_space_path, class: "sm-btn sm-btn--block" do %>
+      <%= sm_icon :plus, size: 16 %> Add a space
+    <% end %>
+  </div>
+<% end %>

@@ -1,20 +1,40 @@
-<h2>Log in</h2>
+<%# Log in page ("Welcome back"): /users/sign_in. Users also land here after log out. %>
+<% content_for :title, "Log in · Soilmate" %>
 
-<%= simple_form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
-  <div class="form-inputs">
+<%= render layout: "devise/shared/auth_screen",
+           locals: {
+             badge: "Your AI growing coach for small spaces",
+             headline: "Your plants missed you.",
+             highlight: "Let's see how they grow.",
+             title: "Welcome back",
+             lead: "Log in to check on your garden.",
+             switch_label: "Sign up",
+             switch_path: new_registration_path(resource_name),
+             switch_pop: true
+           } do %>
+
+  <%= simple_form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
     <%= f.input :email,
                 required: false,
                 autofocus: true,
+                placeholder: "you@example.com",
                 input_html: { autocomplete: "email" } %>
     <%= f.input :password,
                 required: false,
                 input_html: { autocomplete: "current-password" } %>
-    <%= f.input :remember_me, as: :boolean if devise_mapping.rememberable? %>
-  </div>
 
-  <div class="form-actions">
-    <%= f.button :submit, "Log in" %>
-  </div>
+    <%# "Remember me" on the left, "Forgot password?" on the right %>
+    <div class="sm-row sm-row--between mb-3">
+      <%= f.input :remember_me, as: :boolean, wrapper_html: { class: "mb-0" } if devise_mapping.rememberable? %>
+      <%= link_to "Forgot password?", new_password_path(resource_name), class: "sm-text-sm" %>
+    </div>
+
+    <%# Lime button with an arrow, like "Start growing" on the landing page %>
+    <%= f.button :button, type: "submit", class: "sm-btn sm-btn--pop sm-btn--lg sm-btn--block" do %>
+      Log in <%= sm_icon :arrow_right, stroke: 2.4 %>
+    <% end %>
+  <% end %>
+
+  <%# For people who don't have an account yet %>
+  <p class="sm-auth__alt">New to Soilmate? <%= link_to "Create an account", new_registration_path(resource_name) %></p>
 <% end %>
-
-<%= render "devise/shared/links" %>

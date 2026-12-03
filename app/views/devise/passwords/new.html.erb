@@ -1,18 +1,32 @@
-<h2>Forgot your password?</h2>
+<%# Forgot password page: /users/password/new. Devise emails a link to reset the password. %>
+<% content_for :title, "Forgot your password? · Soilmate" %>
 
-<%= simple_form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :post }) do |f| %>
-  <%= f.error_notification %>
+<%= render layout: "devise/shared/auth_screen",
+           locals: {
+             badge: "Your AI growing coach for small spaces",
+             headline: "Locked out?",
+             highlight: "We'll help you back in.",
+             title: "Forgot your password?",
+             lead: "No worries! Enter your email and we'll send you a link to reset it.",
+             switch_label: "Log in",
+             switch_path: new_session_path(resource_name)
+           } do %>
 
-  <div class="form-inputs">
+  <%= simple_form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :post }) do |f| %>
+    <%# Shows a summary message when the form has errors %>
+    <%= f.error_notification %>
+
     <%= f.input :email,
                 required: true,
                 autofocus: true,
+                placeholder: "you@example.com",
                 input_html: { autocomplete: "email" } %>
-  </div>
 
-  <div class="form-actions">
-    <%= f.button :submit, "Send me password reset instructions" %>
-  </div>
+    <%# Lime button with an arrow, like "Start growing" on the landing page %>
+    <%= f.button :button, type: "submit", class: "sm-btn sm-btn--pop sm-btn--lg sm-btn--block" do %>
+      Send reset link <%= sm_icon :arrow_right, stroke: 2.4 %>
+    <% end %>
+  <% end %>
+
+  <p class="sm-auth__alt"><%= link_to "Back to log in", new_session_path(resource_name) %></p>
 <% end %>
-
-<%= render "devise/shared/links" %>
