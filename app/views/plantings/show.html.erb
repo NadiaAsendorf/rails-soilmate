@@ -116,7 +116,7 @@
       <h2 class="sm-card__title">Next steps</h2>
       <%= sm_pill (task_count.zero? ? "None" : pluralize(task_count, "task")), size: :md %>
     </summary>
-    <%# A simple list like "Coming up" on My Space: tap a row for its steps and "Mark as done" %>
+    <%# A simple list like the calendar on My Space: tap a row for its steps and "Mark as done" %>
     <div>
       <% @overview[:next_tasks].each do |task| %>
         <%= render "components/task_row", **task_row_locals(task) %>

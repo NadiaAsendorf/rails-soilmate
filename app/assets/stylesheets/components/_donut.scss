@@ -26,3 +26,10 @@
   line-height: 1;
 }
 .sm-donut__label { font-size: var(--sm-fs-2xs); color: var(--sm-muted); }
+
+// The donut with its numbers next to it (Impact's "This season", Today's tasks)
+.sm-donut-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--sm-gap);
+}

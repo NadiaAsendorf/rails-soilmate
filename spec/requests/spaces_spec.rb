@@ -269,13 +269,15 @@ RSpec.describe "My Space", type: :request do
       expect(details).not_to match(/>\s*(Edit space|Edit plan|Delete plan)\s*</)
     end
 
-    it "lists what's coming up as compact rows with the kind of task and the space" do
+    # The same calendar as under Today, from today on
+    it "shows the calendar of all spaces: tasks as compact rows with their kind and space" do
       create(:task, plan: rooftop_plan, kind: "watering", title: "Water the radish", due_on: Date.today)
 
       get space_path(space)
 
+      expect(response.body).to include("Calendar", "This week")
       row = response.body[%r{<details class="sm-task-row.*?</details>}m]
-      expect(row).to include("sm-task-row__icon--watering", "Water the radish", "Today", "Rooftop garden")
+      expect(row).to include("sm-task-row__icon--watering", "Water the radish", "Rooftop garden")
     end
 
     it "lets me choose the space when I start a new plan" do

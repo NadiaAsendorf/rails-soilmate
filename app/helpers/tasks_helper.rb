@@ -62,4 +62,43 @@ module TasksHelper
       { title: step.title, body: step.body, callout: step.callout_text, warning: step.warning? }
     end
   end
+
+  # Locals for components/week (one week of the calendar, from TaskCalendar)
+  def calendar_week_locals(week, today: Date.today)
+    tasks = week[:days].flat_map { |day| day[:tasks] }
+    {
+      title: week_title(week[:starts_on], today), dates: week_dates(week[:starts_on], week[:ends_on]),
+      kinds: tasks.map(&:kind).uniq.map { |kind| [kind, *TASK_KINDS.fetch(kind)] },
+      summary: (week_summary(week) if week[:task_count].positive?),
+      milestones: week[:milestones].map { |milestone| calendar_milestone(milestone) }
+    }
+  end
+
+  private
+
+  # "This week", "Next week", else "Week of 14 Dec"
+  def week_title(monday, today)
+    this_monday = today.beginning_of_week(:monday)
+    return "This week" if monday <= this_monday
+    return "Next week" if monday == this_monday + 7
+
+    "Week of #{monday.strftime('%-d %b')}"
+  end
+
+  def week_dates(monday, sunday)
+    "#{monday.strftime('%-d %b')} – #{sunday.strftime('%-d %b')}"
+  end
+
+  def week_summary(week)
+    [pluralize(week[:task_count], "task"), ("#{week[:minutes]} min" if week[:minutes].positive?)].compact.join(" · ")
+  end
+
+  # A crop expected to be ready that week, linking to its page
+  def calendar_milestone(milestone)
+    planting = milestone[:planting]
+    {
+      title: "#{planting_name(planting)} ready to pick", meta: "≈ #{milestone[:date].strftime('%a %-d %b')}",
+      path: planting_path(planting), photo: crop_photo(planting.crop), space: planting.plan.space.name
+    }
+  end
 end

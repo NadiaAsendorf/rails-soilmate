@@ -1,0 +1,34 @@
+<%# The calendar card under Today and on My Space: the next 3 months, week by week, then day
+    by day, then each task. Month names separate the weeks. The first week is open.
+    locals: calendar (TaskCalendar's result), show_space (boolean: name the space on each task)
+%>
+<% planned_until = calendar[:planned_until] %>
+<%= render "components/card", title: "Calendar", icon: :calendar, aside: "Next 3 months" do %>
+  <p class="sm-text-sm sm-muted sm-flush">
+    <% if planned_until %>
+      Daily care is planned until <%= planned_until.strftime("%-d %B") %>; harvest dates go further ahead.
+    <% else %>
+      No care tasks planned yet; harvest dates show up here.
+    <% end %>
+  </p>
+  <div>
+    <% month = nil %>
+    <% calendar[:weeks].each_with_index do |week, index| %>
+      <%# A month name when a new month starts (a week belongs to the month it ends in) %>
+      <% if week[:ends_on].month != month %>
+        <% month = week[:ends_on].month %>
+        <h3 class="sm-overline sm-week__month"><%= week[:ends_on].strftime("%B") %></h3>
+      <% end %>
+      <% empty_text = planned_until && week[:starts_on] > planned_until ? "Care not planned yet" : "Nothing planned" %>
+      <%= render "components/week", **calendar_week_locals(week), open: index.zero?, empty_text: empty_text do %>
+        <% week[:days].each do |day| %>
+          <%= render "components/day", **week_day_locals(day) do %>
+            <% day[:tasks].each do |task| %>
+              <%= render "components/task_row", **task_row_locals(task, show_space: show_space, show_day: false) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

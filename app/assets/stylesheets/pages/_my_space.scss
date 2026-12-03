@@ -5,10 +5,3 @@
   object-fit: cover;
   border-radius: var(--sm-radius-sm);
 }
-
-// Impact: the donut next to "x kg picked of y kg expected"
-.sm-impact-season {
-  display: flex;
-  align-items: center;
-  gap: var(--sm-gap);
-}

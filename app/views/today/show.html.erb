@@ -31,12 +31,25 @@
 
     <div class="sm-split">
     <div class="sm-split__side">
-    <%= render "components/card", title: "Daily Tasks", icon: :checklist,
-               aside: "#{@today[:done_count]} of #{@today[:total_count]} done" do %>
-      <%= sm_progress @today[:done_percent], label: "Daily tasks done" %>
-      <span class="sm-text-sm sm-muted">
-        Projected harvest: <strong class="sm-strong">≈ <%= grams_as_kg(@today[:estimated_harvest_g]) %></strong> this season
-      </span>
+    <%# Like Impact's "This season": a donut, then icon rows %>
+    <%= render "components/card", title: "Daily Tasks", icon: :checklist do %>
+      <div class="sm-donut-summary">
+        <%= render "components/donut", percent: @today[:done_percent], label: "done",
+                                       aria_label: "#{@today[:done_percent]}% of today's tasks done" %>
+        <div class="sm-stack sm-stack--sm">
+          <span class="sm-h2"><%= @today[:done_count] %> of <%= @today[:total_count] %> done</span>
+          <span class="sm-text-sm sm-muted">
+            <%= @today[:remaining_count].zero? ? "All done today" : "#{pluralize(@today[:remaining_count], 'task')} to go" %>
+          </span>
+        </div>
+      </div>
+      <%= render "components/fact_list", items: [
+            { icon: :clock, label: "Time left today", value: "#{@today[:minutes_left]} min" },
+            ({ icon: :checklist, label: "Missed", value: @today[:missed_tasks].size.to_s,
+               note: "see below", note_variant: :warn } if @today[:missed_tasks].any?),
+            { icon: :sprout, label: "Projected harvest", value: "≈ #{grams_as_kg(@today[:estimated_harvest_g])}",
+              note: "this season" }
+          ].compact %>
     <% end %>
 
     <%# Logging harvests makes the Impact numbers real, so remind about ripe crops %>
@@ -104,18 +117,8 @@
       </div>
     <% end %>
 
-    <%# The week ahead: what happens when, one row per day that opens to its tasks %>
-    <%= render "components/card", title: "This week", icon: :calendar do %>
-      <div>
-        <% @today[:week].each do |day| %>
-          <%= render "components/day", **week_day_locals(day) do %>
-            <% day[:tasks].each do |task| %>
-              <%= render "components/task_row", **task_row_locals(task, show_space: several_spaces, show_day: false) %>
-            <% end %>
-          <% end %>
-        <% end %>
-      </div>
-    <% end %>
+    <%# The next 3 months, week by week (the same calendar as on My Space) %>
+    <%= render "shared/calendar", calendar: @calendar, show_space: several_spaces %>
     </div>
     </div>
 

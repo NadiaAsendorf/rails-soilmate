@@ -26,7 +26,7 @@
     <%# This season: picked vs expected as a donut, then what it saved, as icon rows like on My Space %>
     <% picked = progress_percent(@actual[:harvest_g], @expected[:harvest_g]) %>
     <%= render "components/card", title: "This season", icon: :trending do %>
-      <div class="sm-impact-season">
+      <div class="sm-donut-summary">
         <%= render "components/donut", percent: picked, label: "picked",
                                        aria_label: "#{picked}% of the expected harvest picked" %>
         <div class="sm-stack sm-stack--sm">

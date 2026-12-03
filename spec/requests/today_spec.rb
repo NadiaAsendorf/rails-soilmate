@@ -22,7 +22,8 @@ RSpec.describe "Today", type: :request do
 
     get root_path
 
-    expect(response.body).not_to include("Ready to pick")
+    # (the calendar may still show its harvest date further ahead)
+    expect(response.body).not_to include(%(<h2 class="sm-card__title">Ready to pick</h2>))
   end
 
   # The guide opens right in the task card (like "How are these estimated?"), no extra page needed
@@ -72,17 +73,44 @@ RSpec.describe "Today", type: :request do
     end
   end
 
-  describe "the week ahead" do
-    it "shows the next 7 days below today's tasks, with what's planned when" do
+  # The calendar: 3 months ahead, week by week, with each day's tasks and harvest dates
+  describe "the calendar" do
+    it "shows the next 3 months below today's tasks, week by week" do
       create(:task, plan: plan, title: "Water the basil", due_on: Date.today)
       create(:task, plan: plan, title: "Thin the radishes", due_on: Date.tomorrow, duration_min: 5)
+      create(:task, plan: plan, title: "Feed the tomatoes", due_on: Date.today + 40)
+      create(:planting, plan: plan, crop: create(:crop, name: "Kale"), variety: nil,
+                        expected_harvest_on: Date.today + 60)
 
       get root_path
 
       body = response.body
-      expect(body).to include("This week", "Tomorrow", "Thin the radishes", "Nothing planned")
-      expect(body.index("Water the basil")).to be < body.index("This week")
+      expect(body).to include("Calendar", "Next 3 months", "This week", "Tomorrow", "Thin the radishes")
+      expect(body).to include("Feed the tomatoes", "Kale ready to pick", (Date.today + 60).strftime("%B"))
+      expect(body.index("Water the basil")).to be < body.index("Calendar")
     end
+
+    it "says until when the daily care is planned" do
+      create(:task, plan: plan, due_on: Date.today + 20)
+
+      get root_path
+
+      expect(response.body).to include("Daily care is planned until #{(Date.today + 20).strftime('%-d %B')}")
+    end
+  end
+
+  # The side card looks like Impact's: a donut, then icon rows
+  it "shows today's progress as a donut with icon rows" do
+    create(:task, plan: plan, due_on: Date.today, status: "done", duration_min: 5)
+    create(:task, plan: plan, due_on: Date.today, duration_min: 10)
+    plan.update!(estimated_harvest_g: 1400)
+
+    get root_path
+
+    body = response.body
+    expect(body).to include("sm-donut", "50% of today&#39;s tasks done", "1 of 2 done")
+    expect(body).to include("sm-facts", "Time left today", "10 min", "Projected harvest", "≈ 1.4 kg")
+    expect(body).not_to include("sm-progress")
   end
 
   # An old frost warning nobody ticked shouldn't keep the bell lit forever

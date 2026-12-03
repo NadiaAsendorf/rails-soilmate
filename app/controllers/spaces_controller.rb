@@ -7,6 +7,8 @@ class SpacesController < ApplicationController
     # Every space on one page, the one opened first
     other_spaces = policy_scope(Space).where.not(id: @space.id).order(:created_at)
     @my_spaces = MySpaceOverview.new([@space, *other_spaces]).call
+    # The same calendar as under Today, from today on, for every space with a plan
+    @calendar = TaskCalendar.new(@my_spaces[:spaces].filter_map { |summary| summary[:plan] }).call
   end
 
   def new

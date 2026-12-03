@@ -3,8 +3,8 @@
 #
 #   TodayOverview.new(current_user.plans.active).call
 #   # => { tasks: [...], groups: [{ space:, tasks:, remaining_count: }],
-#   #      done_count: 3, total_count: 5, remaining_count: 2, done_percent: 60,
-#   #      on_track: true, missed_tasks: [...], week: [{ date:, tasks: }] (next 7 days),
+#   #      done_count: 3, total_count: 5, remaining_count: 2, minutes_left: 15, done_percent: 60,
+#   #      on_track: true, missed_tasks: [...],
 #   #      ready_plantings: [...], estimated_harvest_g: 4200 }
 #
 # Skipped tasks are left out. "On track" means nothing missed (see Task.missed).
@@ -17,7 +17,7 @@ class TodayOverview
   def call
     tasks = todays_tasks.to_a
     missed = missed_tasks
-    task_counts(tasks).merge(groups: groups(tasks), on_track: missed.empty?, missed_tasks: missed, week: week,
+    task_counts(tasks).merge(groups: groups(tasks), on_track: missed.empty?, missed_tasks: missed,
                              ready_plantings: ready_plantings,
                              estimated_harvest_g: @plans.sum { |plan| plan.estimated_harvest_g.to_i })
   end
@@ -31,6 +31,7 @@ class TodayOverview
       done_count: done,
       total_count: tasks.size,
       remaining_count: tasks.size - done,
+      minutes_left: tasks.reject(&:done?).sum { |task| task.duration_min.to_i },
       done_percent: tasks.empty? ? 0 : done * 100 / tasks.size
     }
   end
@@ -48,14 +49,6 @@ class TodayOverview
   # Tasks from the last days that still matter (not waterings or weather alerts)
   def missed_tasks
     with_details(Task.where(plan: @plans).missed(@today)).to_a
-  end
-
-  # The next 7 days, each with its tasks (empty days too, so the week reads like a calendar)
-  def week
-    days = (@today + 1)..(@today + 7)
-    tasks = with_details(Task.where(plan: @plans, due_on: days).where.not(status: "skipped"))
-            .order(:due_on, :created_at).group_by(&:due_on)
-    days.map { |date| { date: date, tasks: tasks.fetch(date, []) } }
   end
 
   # Crops to harvest: marked "ready to pick", or past their expected first harvest

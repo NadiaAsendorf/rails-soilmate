@@ -9,6 +9,7 @@ class TodayController < ApplicationController
     return if active_plans.empty?
 
     @today = TodayOverview.new(active_plans).call
+    @calendar = TaskCalendar.new(active_plans, from: Date.tomorrow).call # today's tasks are above it
     @spaces_without_plan = current_user.spaces.where.not(id: active_plans.map(&:space_id)).order(:created_at)
   end
 end

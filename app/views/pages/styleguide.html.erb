@@ -30,7 +30,7 @@
                      { title: "Snip them off", body: "Cut close to the stem with clean scissors.",
                        callout: "Do it on a dry day", warning: false }] %>
 
-  <%= render "components/section_header", title: "Task rows", subtitle: "Coming up / Next steps" %>
+  <%= render "components/section_header", title: "Task rows", subtitle: "Calendar / Next steps / Missed" %>
   <%= render "components/card" do %>
     <%= render "components/task_row", title: "Water the lettuce", meta: "Today · 5 min · Second place",
                kind: "watering", kind_icon: :droplet, kind_label: "Watering",
@@ -42,15 +42,24 @@
                skip_params: { "task[status]" => "skipped" } %>
   <% end %>
 
-  <%= render "components/section_header", title: "Days", subtitle: "Today's week ahead" %>
-  <%= render "components/card", title: "This week", icon: :calendar do %>
+  <%= render "components/section_header", title: "Calendar: weeks and days", subtitle: "Today and My Space (shared/calendar)" %>
+  <%= render "components/card", title: "Calendar", icon: :calendar, aside: "Next 3 months" do %>
     <div>
-      <%= render "components/day", weekday: "Thu", day_number: 4, title: "Tomorrow", summary: "2 tasks · 15 min",
+      <h3 class="sm-overline sm-week__month">December</h3>
+      <%= render "components/week", title: "This week", dates: "30 Nov – 6 Dec", summary: "2 tasks · 15 min", open: true,
                  kinds: [["watering", :droplet, "Watering"], ["care", :sprout, "Care"]] do %>
-        <%= render "components/task_row", title: "Water the lettuce", meta: "5 min",
-                   kind: "watering", kind_icon: :droplet, kind_label: "Watering" %>
+        <%= render "components/day", weekday: "Fri", day_number: 4, title: "Tomorrow", summary: "2 tasks · 15 min",
+                   kinds: [["watering", :droplet, "Watering"], ["care", :sprout, "Care"]] do %>
+          <%= render "components/task_row", title: "Water the lettuce", meta: "5 min",
+                     kind: "watering", kind_icon: :droplet, kind_label: "Watering" %>
+        <% end %>
+        <%= render "components/day", weekday: "Sat", day_number: 5, title: "Saturday", kinds: [] %>
       <% end %>
-      <%= render "components/day", weekday: "Fri", day_number: 5, title: "Friday", kinds: [] %>
+      <%= render "components/week", title: "Next week", dates: "7 Dec – 13 Dec", kinds: [],
+                 milestones: [{ title: "Garden Cress ready to pick", meta: "≈ Sun 13 Dec", path: "#",
+                                photo: "crops/garden-cress.jpg" }] %>
+      <%= render "components/week", title: "Week of 4 Jan", dates: "4 Jan – 10 Jan", kinds: [],
+                 empty_text: "Care not planned yet" %>
     </div>
   <% end %>
 

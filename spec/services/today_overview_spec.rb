@@ -16,6 +16,14 @@ RSpec.describe TodayOverview do
     expect(overview[:tasks].size).to eq(2)
   end
 
+  it "adds up the minutes still to do today" do
+    create(:task, plan: plan, due_on: today, duration_min: 5, status: "done")
+    create(:task, plan: plan, due_on: today, duration_min: 10)
+    create(:task, plan: plan, due_on: today, duration_min: nil)
+
+    expect(overview[:minutes_left]).to eq(10)
+  end
+
   it "is on track when nothing from an earlier day is still pending" do
     create(:task, plan: plan, due_on: today - 1, status: "done")
 
@@ -39,21 +47,6 @@ RSpec.describe TodayOverview do
     create(:task, plan: plan, due_on: today - 1, kind: "watering")
 
     expect(overview[:missed_tasks]).to eq([sow])
-  end
-
-  # The week ahead at the bottom of Today: what happens when
-  it "gives the next 7 days with their tasks, empty days included" do
-    tomorrow = create(:task, plan: plan, due_on: today + 1)
-    create(:task, plan: plan, due_on: today + 1, status: "skipped")
-    in_a_week = create(:task, plan: plan, due_on: today + 7)
-    create(:task, plan: plan, due_on: today + 8)
-
-    week = overview[:week]
-
-    expect(week.map { |day| day[:date] }).to eq(((today + 1)..(today + 7)).to_a)
-    expect(week.first[:tasks]).to eq([tomorrow])
-    expect(week[1][:tasks]).to be_empty
-    expect(week.last[:tasks]).to eq([in_a_week])
   end
 
   # Every space's active plan on one screen, grouped by space, so nothing hides behind a switch

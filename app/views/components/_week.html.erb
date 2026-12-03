@@ -1,0 +1,53 @@
+<%# One week of the calendar: title, dates, kind icons and a summary; opens to show the crops
+    that should be ready that week and the week's days (the block, e.g. components/day rows).
+    locals: title ("This week", "Week of 14 Dec"), dates ("14 Dec – 20 Dec"),
+            kinds (array of [kind, icon, label], like components/day),
+            summary (optional: "12 tasks · 40 min"),
+            milestones (optional: array of { title:, meta:, path:, photo:, space: (optional) }),
+            empty_text (optional: shown when there is nothing that week, default "Nothing planned"),
+            open (optional: true = unfolded, e.g. the first week)
+    Easiest from TaskCalendar: render "components/week", **calendar_week_locals(week) do ... end (TasksHelper)
+%>
+<% milestones = local_assigns.fetch(:milestones, []) %>
+<% if local_assigns[:summary].present? || milestones.any? %>
+  <details class="sm-week" <%= "open" if local_assigns[:open] %>>
+    <summary class="sm-week__summary">
+      <span class="sm-week__head">
+        <span class="sm-week__title"><%= title %></span>
+        <span class="sm-week__dates"><%= dates %></span>
+      </span>
+      <span class="sm-day__kinds">
+        <% kinds.each do |kind, icon, label| %>
+          <span class="sm-task-row__icon sm-task-row__icon--<%= kind %> sm-day__kind" title="<%= label %>"><%= sm_icon icon, size: 14 %></span>
+        <% end %>
+        <% if milestones.any? %>
+          <span class="sm-task-row__icon sm-week__ready sm-day__kind" title="Ready to pick"><%= sm_icon :sprout, size: 14 %></span>
+        <% end %>
+      </span>
+      <span class="sm-day__meta">
+        <%= local_assigns[:summary] %>
+        <% if milestones.any? %><span class="d-block"><%= pluralize(milestones.size, "harvest") %></span><% end %>
+      </span>
+    </summary>
+    <div class="sm-week__body">
+      <% milestones.each do |milestone| %>
+        <%= link_to milestone[:path], class: "sm-week__milestone" do %>
+          <%= image_tag milestone[:photo], alt: "", class: "sm-week__photo" %>
+          <span class="sm-week__milestone-title"><%= milestone[:title] %></span>
+          <span class="sm-day__meta"><%= [milestone[:meta], milestone[:space]].compact.join(" · ") %></span>
+        <% end %>
+      <% end %>
+      <%= yield %>
+    </div>
+  </details>
+<% else %>
+  <div class="sm-week sm-week--empty">
+    <div class="sm-week__summary">
+      <span class="sm-week__head">
+        <span class="sm-week__title"><%= title %></span>
+        <span class="sm-week__dates"><%= dates %></span>
+      </span>
+      <span class="sm-day__meta"><%= local_assigns.fetch(:empty_text, "Nothing planned") %></span>
+    </div>
+  </div>
+<% end %>
