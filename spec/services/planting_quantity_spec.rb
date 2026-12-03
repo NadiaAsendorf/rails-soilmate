@@ -25,7 +25,8 @@ RSpec.describe PlantingQuantity do
     cress = quantity_for(area_m2: 0.25, name: "Cress", spacing_cm: 1, start_with: "seeds", seeds_per_packet: 2000)
 
     expect(cress).to include(seeds: 2500, packets: 2)
-    expect(cress[:text]).to eq("Sow thickly over the whole surface: about 2,500 seeds, so 2 packets.")
+    expect(cress[:text]).to eq("Sow thickly in 2 seed trays (about 30 × 40 cm each): about 2,500 seeds, " \
+                               "so 2 packets.")
   end
 
   it "counts young plants to buy" do

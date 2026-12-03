@@ -31,6 +31,8 @@
 #   an allotment, or a raised bed / ground bed).
 # - Oyster Mushrooms come as a grow kit (a box of straw with mushroom spawn): no sun,
 #   any month, indoors. yield_g_per_m2 is per kit footprint (about 1 kg from a 30 × 40 cm box).
+# - max_area_m2: the most area a plan gives the crop (tray crops and mushroom kits: 0.25 m²,
+#   about two seed trays or kits). Crop#fit_area applies it when a plan is built.
 # - plastic_g_per_kg: typical shop packaging per kg (estimate): herbs in sleeves and
 #   salad bags use a lot, loose roots almost none.
 CROP_CATALOG = [
@@ -67,11 +69,11 @@ CROP_CATALOG = [
     min_temp_c: -10, max_temp_c: 28, yield_g_per_m2: 2500, price_cents_per_kg: 600, co2_g_per_kg: 500, plastic_g_per_kg: 40 },
   { name: "Pak Choi", category: "leafy", min_depth_cm: 20, spacing_cm: 20, start_with: "seeds", seeds_per_packet: 300, sun_hours_min: 3, sow_from_month: 4, sow_to_month: 9, days_to_harvest: 45,
     min_temp_c: 0, max_temp_c: 27, yield_g_per_m2: 2500, price_cents_per_kg: 600, co2_g_per_kg: 500, plastic_g_per_kg: 20 },
-  { name: "Microgreens", category: "leafy", min_depth_cm: 5, spacing_cm: 1, start_with: "seeds", seeds_per_packet: 5000, sun_hours_min: 2, sow_from_month: nil, sow_to_month: nil, days_to_harvest: 12,
+  { name: "Microgreens", category: "leafy", max_area_m2: 0.25, min_depth_cm: 5, spacing_cm: 1, start_with: "seeds", seeds_per_packet: 5000, sun_hours_min: 2, sow_from_month: nil, sow_to_month: nil, days_to_harvest: 12,
     min_temp_c: 10, max_temp_c: 30, yield_g_per_m2: 1000, price_cents_per_kg: 6000, co2_g_per_kg: 500, plastic_g_per_kg: 200 },
-  { name: "Garden Cress", category: "leafy", min_depth_cm: 5, spacing_cm: 1, start_with: "seeds", seeds_per_packet: 3000, sun_hours_min: 2, sow_from_month: nil, sow_to_month: nil, days_to_harvest: 10,
+  { name: "Garden Cress", category: "leafy", max_area_m2: 0.25, min_depth_cm: 5, spacing_cm: 1, start_with: "seeds", seeds_per_packet: 3000, sun_hours_min: 2, sow_from_month: nil, sow_to_month: nil, days_to_harvest: 10,
     min_temp_c: 5, max_temp_c: 28, yield_g_per_m2: 800, price_cents_per_kg: 4000, co2_g_per_kg: 500, plastic_g_per_kg: 100 },
-  { name: "Pea Shoots", category: "leafy", min_depth_cm: 5, spacing_cm: 2, start_with: "seeds", seeds_per_packet: 400, sun_hours_min: 2, sow_from_month: nil, sow_to_month: nil, days_to_harvest: 21,
+  { name: "Pea Shoots", category: "leafy", max_area_m2: 0.25, min_depth_cm: 5, spacing_cm: 2, start_with: "seeds", seeds_per_packet: 400, sun_hours_min: 2, sow_from_month: nil, sow_to_month: nil, days_to_harvest: 21,
     min_temp_c: 5, max_temp_c: 26, yield_g_per_m2: 1000, price_cents_per_kg: 4000, co2_g_per_kg: 1000, plastic_g_per_kg: 150 },
 
   # --- Roots, onions and pods ---
@@ -120,6 +122,6 @@ CROP_CATALOG = [
     min_temp_c: -20, max_temp_c: 30, yield_g_per_m2: 4000, price_cents_per_kg: 400, co2_g_per_kg: 500, plastic_g_per_kg: 20 },
   { name: "Sweetcorn", category: "veg", garden_only: true, min_depth_cm: 40, spacing_cm: 35, start_with: "seeds", seeds_per_packet: 30, sun_hours_min: 7, sow_from_month: 5, sow_to_month: 6, days_to_harvest: 90,
     min_temp_c: 10, max_temp_c: 35, yield_g_per_m2: 1500, price_cents_per_kg: 300, co2_g_per_kg: 500, plastic_g_per_kg: 30 },
-  { name: "Oyster Mushrooms", category: "veg", min_depth_cm: 5, spacing_cm: 30, start_with: "grow_kit", sun_hours_min: 0, sow_from_month: nil, sow_to_month: nil, days_to_harvest: 21,
+  { name: "Oyster Mushrooms", category: "veg", max_area_m2: 0.25, min_depth_cm: 5, spacing_cm: 30, start_with: "grow_kit", sun_hours_min: 0, sow_from_month: nil, sow_to_month: nil, days_to_harvest: 21,
     min_temp_c: 10, max_temp_c: 25, yield_g_per_m2: 8000, price_cents_per_kg: 1500, co2_g_per_kg: 1000, plastic_g_per_kg: 60 }
 ].freeze

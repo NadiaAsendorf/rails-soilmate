@@ -16,6 +16,12 @@ class Crop < ApplicationRecord
 
   PHOTO_EXTENSIONS = %w[jpg jpeg png webp].freeze
 
+  # The area to plant: the wished area, but never more than max_area_m2
+  # (tray crops like pea shoots fit in a couple of seed trays)
+  def fit_area(area_m2)
+    max_area_m2 ? [area_m2.to_f, max_area_m2.to_f].min : area_m2
+  end
+
   # The crop's photo lives at app/assets/images/crops/<name>.<ext>,
   # e.g. "Cherry Tomato" -> "crops/cherry-tomato.jpg". See the README in that folder.
   def photo_filenames

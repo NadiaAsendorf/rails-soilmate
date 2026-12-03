@@ -11,6 +11,7 @@ class PlantingQuantity
   THICK_SOWING_CM = 2     # microgreens and cress: sown thickly, not one by one
   THIN_SOWING_CM = 10     # below this, sow one seed per spot (radishes, carrots)
   SEEDS_PER_SPOT = 2      # bigger crops: sow 2 and keep the strongest
+  TRAY_M2 = 0.12          # a standard seed tray, about 30 × 40 cm
 
   def initialize(planting)
     @planting = planting
@@ -58,7 +59,9 @@ class PlantingQuantity
 
   def seeds_text
     if spacing <= THICK_SOWING_CM
-      "Sow thickly over the whole surface: about #{seeds.to_fs(:delimited)} seeds, #{packets_text}."
+      trays = [(@planting.area_m2.to_f / TRAY_M2).round, 1].max
+      "Sow thickly in #{trays} seed #{'tray'.pluralize(trays)} (about 30 × 40 cm each): " \
+        "about #{seeds.to_fs(:delimited)} seeds, #{packets_text}."
     elsif spacing < THIN_SOWING_CM
       "About #{plants} plants. Sow 1 seed every #{spacing} cm: #{seeds} seeds, #{packets_text}."
     else

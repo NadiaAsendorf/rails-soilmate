@@ -104,7 +104,7 @@ class PlanProposer
   def areas_for(crops_with_areas)
     areas = crops_with_areas.map { |_crop, area| area.to_f }
     fits = areas.all?(&:positive?) && areas.sum <= @space.area_m2.to_f
-    return crops_with_areas.map { |crop, area| { crop: crop, area_m2: area.to_f } } if fits
+    return crops_with_areas.map { |crop, area| { crop: crop, area_m2: crop.fit_area(area.to_f) } } if fits
 
     PlanBuilder.even_split(@space, crops_with_areas.map(&:first))
   end

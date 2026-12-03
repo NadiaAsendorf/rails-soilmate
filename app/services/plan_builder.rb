@@ -11,7 +11,7 @@ class PlanBuilder
   # [{ crop: tomato, area_m2: 3.0 }, { crop: basil, area_m2: 3.0 }]
   def self.even_split(space, crops)
     area = (space.area_m2.to_f / crops.size).round(2)
-    crops.map { |crop| { crop: crop, area_m2: area } }
+    crops.map { |crop| { crop: crop, area_m2: crop.fit_area(area) } }
   end
 
   def initialize(space, today: Date.today)
@@ -40,7 +40,7 @@ class PlanBuilder
   def build_planting(plan, crop, area_m2)
     plan.plantings.build(
       crop: crop,
-      area_m2: area_m2,
+      area_m2: crop.fit_area(area_m2), # e.g. pea shoots: a couple of trays, not 2 m²
       planted_on: @today,
       expected_harvest_on: @today + crop.days_to_harvest.to_i
     )

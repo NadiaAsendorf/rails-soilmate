@@ -80,10 +80,16 @@ module ScreensHelper
     "#{pluralize(days_left, 'day')} to first harvest"
   end
 
-  # The banner photo of the three main screens (Today, My Space, Impact).
-  # To use another photo, put it in app/assets/images and change the name here.
-  def banner_photo
-    "my-space.jpg"
+  # The banner photo of each main screen. To use another photo, put it in
+  # app/assets/images (or app/assets/images/crops) and change the name here.
+  BANNER_PHOTOS = {
+    today: "crops/garden-cress.jpg",
+    my_space: "my-space.jpg",
+    impact: "crops/microgreens.jpg"
+  }.freeze
+
+  def banner_photo(screen)
+    BANNER_PHOTOS.fetch(screen)
   end
 
   # "2 adults and 1 kid", or "Not set"

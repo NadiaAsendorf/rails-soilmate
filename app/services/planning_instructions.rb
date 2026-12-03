@@ -17,6 +17,7 @@ class PlanningInstructions
       change it to match their feedback. Rules for the plan:
       - Use ONLY these crops, spelled exactly like this: #{@candidates.map(&:name).join(', ')}.
       #{perennials_line}
+      #{max_area_line}
       - Choose 1 to #{@max_crops} crops. The areas together must not exceed #{area} m².
       - The title is short; the summary is 2 sentences written to the gardener ("you").
       - The reply is plain text (no Markdown), 2 to 4 sentences, and ends by asking
@@ -35,6 +36,14 @@ class PlanningInstructions
 
     "- Perennials (they come back and give a harvest every year): #{names.join(', ')}. " \
       "Suggest one when the gardener has a garden or wants something that lasts."
+  end
+
+  # Tray crops (pea shoots, cress...) only need a couple of seed trays
+  def max_area_line
+    limited = @candidates.select(&:max_area_m2).map { |crop| "#{crop.name} at most #{crop.max_area_m2.to_f} m²" }
+    return "" if limited.empty?
+
+    "- These grow in seed trays or kits, so keep them small: #{limited.join(', ')}."
   end
 
   # 6.0 => "6", 6.5 => "6.5"

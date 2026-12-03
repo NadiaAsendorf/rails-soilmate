@@ -10,7 +10,7 @@
     My Space and Impact (banner_photo); each space's own photo is in its card. %>
 <%= render "components/hero", subtitle: "My Space", short: true,
                               location: (several ? "#{summaries.size} spaces" : space_location(@space)),
-                              photo: banner_photo %>
+                              photo: banner_photo(:my_space) %>
 
 <%= render "components/sheet" do %>
   <%= render "components/screen_header", title: (several ? "My spaces" : @space.name),

@@ -24,4 +24,10 @@ RSpec.describe PlanningInstructions do
 
     expect(text).to include("Perennials (they come back and give a harvest every year): Raspberries")
   end
+
+  it "keeps tray crops small" do
+    candidates << build(:crop, name: "Pea Shoots", max_area_m2: 0.25)
+
+    expect(text).to include("Pea Shoots at most 0.25 m²")
+  end
 end

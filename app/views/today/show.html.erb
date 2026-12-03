@@ -3,7 +3,7 @@
     tasks are grouped under each space's name and ripe crops say which space they're in. %>
 <% several_spaces = @today && active_plans.size > 1 %>
 
-<%= render "components/hero", subtitle: "Today Plan", photo: banner_photo, location: (several_spaces ? "#{active_plans.size} spaces" : (space_location(@space) if @space)) do %>
+<%= render "components/hero", subtitle: "Today Plan", photo: banner_photo(:today), location: (several_spaces ? "#{active_plans.size} spaces" : (space_location(@space) if @space)) do %>
   <% if @today %>
     <%= render "components/ring", value: "#{@today[:done_count]}/#{@today[:total_count]}", label: "Daily Tasks done" %>
     <%= render "components/hero_caption", text: season_caption(@space) %>

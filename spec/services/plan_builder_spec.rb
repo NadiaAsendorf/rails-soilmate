@@ -30,6 +30,16 @@ RSpec.describe PlanBuilder do
     expect(plan.tasks.first.guide_steps).not_to be_empty
   end
 
+  # Pea shoots, cress and microgreens grow in a couple of seed trays, never on 2 m²
+  it "keeps tray crops to their largest sensible area" do
+    pea_shoots = create(:crop, name: "Pea Shoots", max_area_m2: 0.25)
+
+    plan = described_class.new(space, today: april).call(title: "Trays", summary: "",
+                                                         plantings: [{ crop: pea_shoots, area_m2: 2 }])
+
+    expect(plan.plantings.first.area_m2).to eq(0.25)
+  end
+
   it "fills in the impact estimates" do
     # 4 m² × 4000 g + 2 m² × 1000 g
     expect(plan.estimated_harvest_g).to eq(18_000)

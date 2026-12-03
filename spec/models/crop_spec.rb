@@ -40,6 +40,17 @@ RSpec.describe Crop, type: :model do
     expect(crop.errors.full_messages).to include("Cannot delete record because dependent plantings exist")
   end
 
+  describe "#fit_area" do
+    it "caps the area at the crop's largest sensible area" do
+      expect(build(:crop, max_area_m2: 0.25).fit_area(2)).to eq(0.25)
+      expect(build(:crop, max_area_m2: 0.25).fit_area(0.1)).to eq(0.1)
+    end
+
+    it "keeps any area when the crop has no limit" do
+      expect(build(:crop, max_area_m2: nil).fit_area(3)).to eq(3)
+    end
+  end
+
   describe "#photo_filenames" do
     it "lists the photo names to look for in app/assets/images/crops/, .jpg first" do
       expect(build(:crop, name: "Cherry Tomato").photo_filenames)

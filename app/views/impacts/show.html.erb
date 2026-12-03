@@ -3,7 +3,7 @@
 <%# Rings only on Today: here the numbers live in the sheet, in one place.
     The numbers cover the active plans of all spaces (ImpactCalculator). %>
 <% several = active_plans.size > 1 %>
-<%= render "components/hero", subtitle: "Impact", short: true, photo: banner_photo,
+<%= render "components/hero", subtitle: "Impact", short: true, photo: banner_photo(:impact),
                               location: (several ? "#{active_plans.size} spaces" : (space_location(@space) if @space)) %>
 
 <%= render "components/sheet" do %>
