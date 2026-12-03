@@ -50,7 +50,7 @@ RSpec.describe TodayOverview do
 
     week = overview[:week]
 
-    expect(week.map { |day| day[:date] }).to eq((today + 1..today + 7).to_a)
+    expect(week.map { |day| day[:date] }).to eq(((today + 1)..(today + 7)).to_a)
     expect(week.first[:tasks]).to eq([tomorrow])
     expect(week[1][:tasks]).to be_empty
     expect(week.last[:tasks]).to eq([in_a_week])

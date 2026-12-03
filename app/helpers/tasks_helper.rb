@@ -47,10 +47,11 @@ module TasksHelper
   def week_day_locals(day)
     tasks = day[:tasks]
     minutes = tasks.sum { |task| task.duration_min.to_i }
+    summary = [pluralize(tasks.size, "task"), ("#{minutes} min" if minutes.positive?)].compact.join(" · ")
     {
       weekday: day[:date].strftime("%a"), day_number: day[:date].day, title: relative_day(day[:date]),
       kinds: tasks.map(&:kind).uniq.map { |kind| [kind, *TASK_KINDS.fetch(kind)] },
-      summary: ([pluralize(tasks.size, "task"), ("#{minutes} min" if minutes.positive?)].compact.join(" · ") if tasks.any?)
+      summary: (summary if tasks.any?)
     }
   end
 
