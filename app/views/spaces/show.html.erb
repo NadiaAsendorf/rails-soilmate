@@ -6,11 +6,11 @@
 
 <%# My Space = all your spaces on one page: each space's plants under its name, and its details
     (set-up, plan, estimates, Edit space / Edit plan) folded in a card on the side.
-    The space opened first comes first. Rings only on Today. The banner shows the space's own
-    photo (uploaded in the onboarding or the space form), or the default one. %>
+    The space opened first comes first. Rings only on Today. The banner is the same on Today,
+    My Space and Impact (banner_photo); each space's own photo is in its card. %>
 <%= render "components/hero", subtitle: "My Space", short: true,
                               location: (several ? "#{summaries.size} spaces" : space_location(@space)),
-                              photo: (@space.photo.attached? ? @space.photo : "my-space.jpg") %>
+                              photo: banner_photo %>
 
 <%= render "components/sheet" do %>
   <%= render "components/screen_header", title: (several ? "My spaces" : @space.name),

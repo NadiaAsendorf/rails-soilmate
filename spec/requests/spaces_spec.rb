@@ -240,6 +240,15 @@ RSpec.describe "My Space", type: :request do
     end
 
     # Size, sun and what the plants grow in as a compact fact list, instead of "x m² planted of y"
+    it "shows the space's own photo in its card (the banner is the same on every main screen)" do
+      space.photo.attach(fixture_file_upload("space.jpg", "image/jpeg"))
+
+      get space_path(space)
+
+      details = response.body[%r{<details class="sm-card sm-expand sm-space-details".*?</details>}m]
+      expect(details).to include("sm-space-details__photo")
+    end
+
     it "shows the space's size, sun and container as facts" do
       space.update!(area_m2: 6, sun_hours_per_day: 6.5, growing_method: "raised_bed", soil_depth: "deep")
 

@@ -24,6 +24,16 @@ RSpec.describe "Impact", type: :request do
       expect(response.body).to include("of 40 kg expected")
     end
 
+    # A donut for picked vs expected, and the savings as icon rows like on My Space
+    it "shows the share picked as a donut chart and the savings with icons" do
+      create(:harvest, planting: create(:planting, plan: plan, crop: basil), weight_g: 4000)
+
+      get impact_path
+
+      expect(response.body).to include("sm-donut", "10%", 'aria-label="10% of the expected harvest picked"')
+      expect(response.body).to include("sm-facts", "CO₂ saved", "Saved on groceries", "Plastic avoided")
+    end
+
     it "calls the expected numbers estimates for this season and explains them" do
       plan
       get impact_path

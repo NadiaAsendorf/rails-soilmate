@@ -100,4 +100,15 @@ RSpec.describe "Today", type: :request do
     expect(response.body[%r{<div class="sm-screen-head">.*?</div>\s*</div>}m]).to include(new_harvest_path,
                                                                                           "Log harvest")
   end
+
+  # One banner photo on Today, My Space and Impact (change it in ScreensHelper#banner_photo)
+  it "uses the same banner photo as My Space and Impact" do
+    create(:task, plan: plan, due_on: Date.today)
+    banner = %r{<img (?=[^>]*class="sm-hero__photo")(?=[^>]*src="/assets/my-space-[0-9a-f]+\.jpg")}
+
+    [root_path, space_path(plan.space), impact_path].each do |path|
+      get path
+      expect(response.body).to match(banner), "expected the shared banner on #{path}"
+    end
+  end
 end

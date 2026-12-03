@@ -1,0 +1,28 @@
+// Donut chart (components/_donut): one share, percentage in the middle.
+
+.sm-donut {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  flex-shrink: 0;
+}
+.sm-donut__chart { width: 100%; height: 100%; display: block; }
+.sm-donut__track,
+.sm-donut__value { fill: none; stroke-width: 12; }
+.sm-donut__track { stroke: var(--sm-track); }
+.sm-donut__value { stroke: var(--sm-accent); stroke-linecap: round; }
+.sm-donut__center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.sm-donut__percent {
+  font-size: var(--sm-fs-h2);
+  font-weight: var(--sm-heading-weight);
+  color: var(--sm-accent-ink);
+  line-height: 1;
+}
+.sm-donut__label { font-size: var(--sm-fs-2xs); color: var(--sm-muted); }

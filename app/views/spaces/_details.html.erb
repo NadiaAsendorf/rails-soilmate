@@ -15,6 +15,10 @@
   </summary>
 
   <div class="sm-stack sm-stack--sm">
+    <%# The space's own photo (onboarding or space form), when there is one %>
+    <% if space.photo.attached? && space.photo.persisted? %>
+      <%= image_tag space.photo, alt: "Photo of #{space.name}", class: "sm-space-details__photo" %>
+    <% end %>
     <div class="sm-row sm-row--between">
       <span class="sm-text-sm sm-muted"><%= space_description(space) %></span>
       <%= link_to edit_space_path(space), class: "sm-btn sm-btn--soft sm-btn--icon", title: "Edit space",

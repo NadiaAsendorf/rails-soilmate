@@ -147,7 +147,8 @@
 </div>
 
 <%= render "components/sheet" do %>
-  <%= render "components/section_header", title: "Fact list", subtitle: "Narrow cards" %>
+  <%= render "components/section_header", title: "Donut + fact list", subtitle: "Narrow cards" %>
+  <%= render "components/donut", percent: 35, label: "picked", aria_label: "35% of the expected harvest picked" %>
   <%= render "components/card" do %>
     <%= render "components/fact_list", items: [
           { icon: :ruler, label: "Size", value: "6 m²" },

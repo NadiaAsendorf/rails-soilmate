@@ -80,6 +80,12 @@ module ScreensHelper
     "#{pluralize(days_left, 'day')} to first harvest"
   end
 
+  # The banner photo of the three main screens (Today, My Space, Impact).
+  # To use another photo, put it in app/assets/images and change the name here.
+  def banner_photo
+    "my-space.jpg"
+  end
+
   # "2 adults and 1 kid", or "Not set"
   def household_text(user)
     adults = user.household_adults.to_i

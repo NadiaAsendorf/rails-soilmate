@@ -1,0 +1,20 @@
+<%# Donut chart for one share, e.g. how much of the expected harvest is picked.
+    locals: percent (0-100), label (small text under the percentage, e.g. "picked"),
+            aria_label (what the chart says, for screen readers)
+    usage (ERB):
+      render "components/donut", percent: 10, label: "picked", aria_label: "10% of the expected harvest picked"
+%>
+<% radius = 52 %>
+<% circumference = (2 * Math::PI * radius).round(1) %>
+<% filled = (circumference * percent.to_i.clamp(0, 100) / 100.0).round(1) %>
+<div class="sm-donut" role="img" aria-label="<%= aria_label %>">
+  <svg class="sm-donut__chart" viewBox="0 0 120 120" aria-hidden="true">
+    <circle class="sm-donut__track" cx="60" cy="60" r="<%= radius %>"/>
+    <circle class="sm-donut__value" cx="60" cy="60" r="<%= radius %>"
+            stroke-dasharray="<%= filled %> <%= circumference %>" transform="rotate(-90 60 60)"/>
+  </svg>
+  <span class="sm-donut__center">
+    <span class="sm-donut__percent"><%= percent.to_i.clamp(0, 100) %>%</span>
+    <span class="sm-donut__label"><%= label %></span>
+  </span>
+</div>

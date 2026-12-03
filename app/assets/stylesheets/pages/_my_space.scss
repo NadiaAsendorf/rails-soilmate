@@ -1,0 +1,14 @@
+// My Space (spaces/show): the space's own photo at the top of its details card.
+.sm-space-details__photo {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--sm-radius-sm);
+}
+
+// Impact: the donut next to "x kg picked of y kg expected"
+.sm-impact-season {
+  display: flex;
+  align-items: center;
+  gap: var(--sm-gap);
+}
