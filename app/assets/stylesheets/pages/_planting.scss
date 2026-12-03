@@ -62,21 +62,3 @@
   .sm-timeline__date { font-size: var(--sm-fs-xs); }
 }
 
-// Expandable card (next steps): the summary row looks like a card head
-.sm-expand__summary {
-  display: flex;
-  align-items: center;
-  gap: var(--sm-gap-sm);
-  min-height: 44px;
-  cursor: pointer;
-  list-style: none;
-  &::-webkit-details-marker { display: none; }
-  .sm-pill { margin-left: auto; }
-  &::after {
-    content: "+";
-    font-size: var(--sm-fs-h3);
-    font-weight: 700;
-    color: var(--sm-accent-ink);
-  }
-}
-.sm-expand[open] > .sm-expand__summary::after { content: "–"; }

@@ -1,0 +1,57 @@
+<%# One space's details, folded in a card on My Space: the space, its set-up, the active plan
+    and its estimates, with Edit space and Edit plan. The space opened first starts unfolded.
+    locals: summary (one of MySpaceOverview's spaces: { space:, plan:, overview:, planning_chat: }),
+            open (true to start unfolded) %>
+<% space = summary[:space] %>
+<% plan = summary[:plan] %>
+<% overview = summary[:overview] %>
+
+<details class="sm-card sm-expand sm-space-details"<%= " open" if open %>>
+  <summary class="sm-expand__summary">
+    <span class="sm-icon-tile"><%= sm_icon :home %></span>
+    <h2 class="sm-card__title"><%= space.name %></h2>
+    <%= sm_pill (plan ? "Active plan" : "No plan yet"), variant: (plan ? :pop : :outline) %>
+  </summary>
+
+  <div class="sm-stack sm-stack--sm">
+    <span class="sm-text-sm sm-muted"><%= space_description(space) %><%= " · #{space_set_up(space)}" if space_set_up(space).present? %></span>
+
+    <%# How much is planted and how much sun it gets %>
+    <div class="sm-row sm-row--between">
+      <span class="sm-text-sm sm-strong">
+        <%= square_metres(overview[:planted_m2]) %> planted
+        <% if space.area_m2 %><span class="sm-muted">of <%= square_metres(space.area_m2) %></span><% end %>
+      </span>
+      <%= sm_pill [("#{number_with_precision(space.sun_hours_per_day, precision: 1, strip_insignificant_zeros: true)} h sun" if space.sun_hours_per_day),
+                   (overview[:light_ok] ? "good for your crops" : "low for some crops")].compact.join(" · "),
+                  variant: (overview[:light_ok] ? nil : :warn) %>
+    </div>
+    <%= sm_progress overview[:planted_percent], label: "Share of #{space.name} planted" %>
+
+    <% if plan %>
+      <div class="sm-stack sm-stack--sm mt-2">
+        <h3 class="sm-h3"><%= plan.title %></h3>
+        <% if plan.summary.present? %><p class="sm-text-sm sm-muted sm-flush"><%= plan.summary %></p><% end %>
+      </div>
+      <div class="sm-stat-grid">
+        <%= render "components/stat", value: "≈ #{grams_as_kg(plan.estimated_harvest_g)}", label: "harvest", sub: "this season" %>
+        <%= render "components/stat", value: "≈ #{grams_as_kg(plan.estimated_co2_saved_g)}", label: "CO₂ saved", sub: "this season" %>
+        <%= render "components/stat", value: "≈ #{cents_as_euros(plan.estimated_money_saved_cents)}", label: "saved", sub: "this season" %>
+        <%= render "components/stat", value: "≈ #{plan.estimated_veg_share_percent.to_i}%", label: "of a year's veg", sub: "for your household" %>
+      </div>
+    <% end %>
+
+    <div class="sm-row sm-row--wrap">
+      <%= link_to "Edit space", edit_space_path(space), class: "sm-btn sm-btn--soft" %>
+      <% if plan %>
+        <%# Edit plan reopens the chat the plan was approved in; a quick plan has no chat, so its form %>
+        <%= link_to "Edit plan", (summary[:planning_chat] ? chat_path(summary[:planning_chat]) : edit_plan_path(plan)),
+                    class: "sm-btn sm-btn--soft" %>
+        <%= button_to "Delete plan", plan_path(plan), method: :delete, class: "sm-btn sm-btn--soft",
+                      form: { data: { turbo_confirm: "Delete this plan and all its tasks?" } } %>
+      <% else %>
+        <%= link_to "Make a plan", new_space_plan_path(space), class: "sm-btn sm-btn--pop" %>
+      <% end %>
+    </div>
+  </div>
+</details>

@@ -60,6 +60,7 @@ h1, h2, h3, .sm-h1, .sm-h2, .sm-h3 {
 .sm-stack--sm { gap: var(--sm-gap-sm); }
 .sm-row { display: flex; align-items: center; gap: var(--sm-gap-sm); }
 .sm-row--between { justify-content: space-between; }
+.sm-row--wrap { flex-wrap: wrap; } // buttons that may not fit on one line on a phone
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }

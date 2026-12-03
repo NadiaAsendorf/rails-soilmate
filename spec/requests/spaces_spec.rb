@@ -53,7 +53,7 @@ RSpec.describe "My Space", type: :request do
     get space_path(space)
 
     expect(response.body).to include("Balcony herbs", "Herbs for pasta.", "≈ 6 kg", "How are these estimated?")
-    expect(response.body).to include("Water the basil", edit_plan_path(plan), "New plan", new_space_plan_path(space))
+    expect(response.body).to include("Water the basil", edit_plan_path(plan), "New plan", new_plan_path)
   end
 
   it "invites me to make a plan when there is none" do
@@ -72,10 +72,12 @@ RSpec.describe "My Space", type: :request do
     expect(header.index("Log harvest")).to be < header.index("New plan")
   end
 
-  it "has a button to check the weather now" do
+  # At the top, next to Log harvest and New plan; it checks every space
+  it "has a button to check the weather now in the top actions" do
     get space_path(space)
 
-    expect(response.body).to include(%(action="#{space_weather_check_path(space)}"), "Check the weather now")
+    header = response.body[%r{<div class="sm-screen-head">.*?</div>\s*<div class="sm-split">}m]
+    expect(header).to include(%(action="#{weather_check_path}"), "Check the weather")
   end
 
   describe "editing a space" do
@@ -130,7 +132,7 @@ RSpec.describe "My Space", type: :request do
     it "lists my other spaces on My Space, and lets me add one" do
       get space_path(space)
 
-      expect(response.body).to include(space_path(allotment), "Allotment", new_space_path, "Add a space")
+      expect(response.body).to include("Allotment", new_space_path, "Add a space")
     end
 
     it "remembers the space I opened, for Today and the tab bar" do
@@ -192,17 +194,59 @@ RSpec.describe "My Space", type: :request do
     end
   end
 
-  # All plants on one page, grouped by space, so the user sees everything at once
-  describe "plants in my other spaces" do
-    it "lists them under each space's name, linking to their crop pages" do
+  # Every space on one page: its plants under its name, its details folded in a card on the side
+  describe "several spaces on one page" do
+    let(:rooftop) { create(:space, user: user, name: "Rooftop garden") }
+    let(:rooftop_plan) { create(:plan, space: rooftop, title: "Rooftop salads") }
+
+    before do
+      space.update!(name: "Berlin Balcony")
       create(:planting, plan: plan, crop: create(:crop, name: "Basil"))
-      rooftop = create(:space, user: user, name: "Rooftop garden")
-      radish = create(:planting, plan: create(:plan, space: rooftop), crop: create(:crop, name: "Radish"))
+    end
+
+    it "titles each group of plants with its space's name" do
+      radish = create(:planting, plan: rooftop_plan, crop: create(:crop, name: "Radish"))
 
       get space_path(space)
 
-      expect(response.body).to include("Growing now", "Basil", "In Rooftop garden", "Radish",
-                                       planting_path(radish))
+      body = response.body
+      expect(body).not_to include("Growing now", "In Rooftop garden")
+      expect(body).to include("Basil", "Radish", planting_path(radish))
+      heading = ->(name) { %(sm-section-head__title">#{name}<) }
+      expect(body).to match(/#{heading['Berlin Balcony']}.*Basil.*#{heading['Rooftop garden']}.*Radish/m)
+    end
+
+    it "folds each space's details, plan and estimates into its own expandable card, this space open" do
+      rooftop_plan
+
+      get space_path(space)
+
+      details = response.body.scan(%r{<details class="sm-card sm-expand sm-space-details".*?</details>}m)
+      expect(details.size).to eq(2)
+      expect(details.first).to include("Berlin Balcony", "6.5 h sun", plan.title, "≈")
+      expect(details.last).to include("Rooftop garden", "Rooftop salads")
+      expect(details.first[/<details[^>]*>/]).to include("open")
+      expect(details.last[/<details[^>]*>/]).not_to include("open")
+    end
+
+    it "has Edit space and Edit plan in each space's card" do
+      chat = create(:chat, user: user, kind: "planning", space: rooftop, plan: rooftop_plan)
+
+      get space_path(space)
+
+      expect(response.body).to include(edit_space_path(space), edit_space_path(rooftop))
+      # Edit plan reopens the planning chat the plan was approved in, or the plan form for a quick plan
+      expect(response.body).to include(chat_path(chat), edit_plan_path(plan))
+    end
+
+    it "lets me choose the space when I start a new plan" do
+      rooftop
+
+      get space_path(space)
+      expect(response.body).to include(%(href="#{new_plan_path}"))
+
+      get new_plan_path
+      expect(response.body).to include("Which space do you want to plan?", "Berlin Balcony", "Rooftop garden")
     end
   end
 end

@@ -4,10 +4,9 @@ class SpacesController < ApplicationController
     @space = Space.find(params[:id])
     authorize @space
     session[:space_id] = @space.id # Today and the tab bar now follow this space
-    @other_spaces = policy_scope(Space).where.not(id: @space.id).order(:name)
-    @plan = @space.plans.active.order(created_at: :desc).first
-    @overview = SpaceOverview.new(@space, @plan).call
-    @other_crop_groups = SpaceCropGroups.new(@other_spaces).call # their plants, shown below
+    # Every space on one page, the one opened first
+    other_spaces = policy_scope(Space).where.not(id: @space.id).order(:created_at)
+    @my_spaces = MySpaceOverview.new([@space, *other_spaces]).call
   end
 
   def new

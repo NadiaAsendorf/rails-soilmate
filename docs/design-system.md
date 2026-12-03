@@ -112,6 +112,7 @@ All locals are plain values (strings, numbers, booleans), not models, so the sam
 | Card | `render "components/card", title: (opt), icon: (opt), aside: (opt) do ... end` |
 | Section header | `render "components/section_header", title:, subtitle: (opt)` or `link_text:, link_path:`; `caption:` (line under the title) and `badge:` (pill on the right) |
 | Task card | From a task: `render "components/task_card", **task_card_locals(task)`. By hand: `render "components/task_card", title:, description:, tag:, minutes:, done:, badge:, badge_variant: :warn, toggle_url:, toggle_params:, path:, steps:, kind:, kind_icon:, kind_label:, tag_path:` (kind = `task_kind(task)`: droplet watering, scissors maintenance, cloud weather, sprout care; steps = guide folded inside the card, from `task_steps(task)`; Today uses it) |
+| Expandable card | `<details class="sm-card sm-expand"><summary class="sm-expand__summary">icon tile + title + pill</summary>…</details>` (crop page Next steps, My Space space details) |
 | Crop tile (small crop card) | `render "components/crop_tile", title:, path:, percent:, eta:, badge:, badge_variant:, photo:, action_text:, action_path:` inside `<div class="sm-tile-grid">`; My Space uses it for every space's crops (`spaces/_crop_tiles`) |
 | Media card (crop) | `render "components/media_card", title:, meta:, percent:, eta:, where:, badge:, photo:, path:` inside `<div class="sm-scroller">` |
 | List row (harvest) | `render "components/list_row", title:, value:, tag:, meta:, photo:` |

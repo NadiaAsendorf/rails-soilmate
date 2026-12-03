@@ -32,6 +32,8 @@ Rails.application.routes.draw do
     resources :planning_chats, only: [:create]        # plan it together with Soilmate
     resource :weather_check, only: [:create]          # "Check the weather now" (the daily job does it for everyone)
   end
+  # "Check the weather" at the top of My Space: checks every space with a plan
+  resource :weather_check, only: [:create]
   # Approve the plan Soilmate proposed in a planning chat message
   resources :messages, only: [] do
     resource :approval, only: [:create]

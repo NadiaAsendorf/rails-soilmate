@@ -19,6 +19,14 @@ module SpacesHelper
     not_sure ? choices + [["Not sure", ""]] : choices
   end
 
+  # The set-up in a few words: "Raised bed · Deep soil · Very windy" (only what the user told us)
+  def space_set_up(space)
+    [space_choice_label(:growing_method, space.growing_method),
+     ("#{space.soil_depth.humanize} soil" if space.soil_depth),
+     ("Covered from rain" if space.covered),
+     (space_choice_label(:wind, space.wind) if space.windy?)].compact.join(" · ")
+  end
+
   # "Raised bed", for showing a saved choice
   def space_choice_label(attribute, value)
     SPACE_CHOICE_LABELS.fetch(attribute)[value]
