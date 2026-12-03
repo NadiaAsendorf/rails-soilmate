@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "Plantings", type: :request do
+  include ActiveSupport::Testing::TimeHelpers
+
   let(:user) { create(:user) }
   let(:plan) { create(:plan, space: create(:space, user: user), title: "Balcony herbs") }
   let(:basil) do
@@ -206,5 +208,16 @@ RSpec.describe "Plantings", type: :request do
         expect(other.reload).to be_growing
       end
     end
+  end
+
+  # Cress on a Berlin balcony in December: tell the beginner to keep it inside
+  it "says when the crop has to grow indoors for now" do
+    sign_in user
+    cress = create(:crop, name: "Garden Cress", sow_from_month: nil, sow_to_month: nil)
+    tray = create(:planting, plan: plan, crop: cress, stage: "seedling")
+
+    travel_to(Date.new(2026, 12, 3)) { get planting_path(tray) }
+
+    expect(response.body).to include("Grow it indoors for now", "Indoors for now", "bright windowsill")
   end
 end

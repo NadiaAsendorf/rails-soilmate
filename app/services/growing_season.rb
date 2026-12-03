@@ -36,6 +36,14 @@ class GrowingSeason
     in_window?(northern_month, from, to)
   end
 
+  # Nights are too cold outside for tender crops: November to March in the north (six months later
+  # in the south), never in the tropics. Used for the "grow it indoors for now" hint (IndoorAdvice).
+  COLD_MONTHS = [11, 12, 1, 2, 3].freeze
+
+  def cold?
+    !tropical? && northern_month.in?(COLD_MONTHS)
+  end
+
   # When the crop can be planted where the gardener lives, e.g. "Mar–Jun" (southern hemisphere:
   # six months later). nil for any-time crops.
   def window_text(crop)

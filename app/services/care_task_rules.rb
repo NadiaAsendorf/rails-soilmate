@@ -1,17 +1,19 @@
 # Care tasks for the next three weeks, from simple rules and the crop's own
 # guidance (care_tip, watch_out, ready_sign). Used when the AI isn't available.
+# Sowing and buying supplies are StartTasks.
 #
 #   CareTaskRules.new(planting, today: Date.today).call
-#   # => [{ title: "Sow the basil", due_on:, kind:, ..., steps: [{ title:, body: }, ...] }, ...]
+#   # => [{ title: "Water the basil", due_on:, kind:, ..., steps: [{ title:, body: }, ...] }, ...]
 #
 # Only builds the list; CareTaskPlanner saves it.
 class CareTaskRules
+  include CareTaskHelpers
+
   HORIZON_DAYS = 21
   WATERING_DAYS = [2, 4, 6, 10, 14, 18].freeze         # after sowing today (sowing includes a first watering)
   GROWING_WATERING_DAYS = [0, 3, 6, 10, 14, 18].freeze # for a crop that is already growing
   TIP_DAY = 5
   CHECK_DAY = 8
-  DEFAULTS = { kind: "care", priority: "normal", time_of_day: "morning", duration_min: 10 }.freeze
 
   def initialize(planting, today: Date.today)
     @planting = planting
@@ -21,7 +23,7 @@ class CareTaskRules
   end
 
   def call
-    [sowing, tip, problem_check, ready_check].compact + watering
+    [tip, problem_check, ready_check].compact + watering
   end
 
   private
@@ -29,45 +31,6 @@ class CareTaskRules
   # Planted today (or not yet): this plan sows it
   def sowing_now?
     @planting.planted_on.nil? || @planting.planted_on >= @today
-  end
-
-  # Sow the seeds, or plant young plants, with the amounts from PlantingQuantity
-  def sowing
-    return nil unless sowing_now?
-    return planting_out if @crop.start_with_young_plants?
-
-    task("Sow the #{@name}", 0, with_amount("Sow the seeds and water gently."),
-         priority: "important", duration_min: 15, steps: [
-           step("Prepare the pot", "Fill the pot with moist potting soil, up to about 2 cm below the rim."),
-           step("Sow", "Sow the seeds as deep as two or three times their size#{spacing_hint}. " \
-                       "Very fine seeds just go on top."),
-           step("Water gently", "Water with a fine spray so the seeds don't wash away.",
-                tip: "Keep the soil moist, never soaking, until the seedlings appear.")
-         ])
-  end
-
-  def planting_out
-    task("Plant the #{@name}", 0, with_amount("Plant the young plants and water them well."),
-         priority: "important", duration_min: 20, steps: [
-           step("Prepare the pot", "Fill the pot with moist potting soil, up to about 3 cm below the rim."),
-           step("Plant at the same depth", "Dig a hole as big as the root ball#{spacing_hint}, put the plant in " \
-                                           "as deep as it was in its pot and press the soil down gently."),
-           step("Water well", "Water slowly until it runs out of the bottom.",
-                tip: "Plant in the evening or on a cloudy day, so the plants settle in before strong sun.")
-         ])
-  end
-
-  def quantity
-    @quantity ||= PlantingQuantity.new(@planting).call
-  end
-
-  # "About 9 plants, 20 cm apart. Sow 2 seeds per spot... Sow the seeds and water gently."
-  def with_amount(text)
-    [quantity&.dig(:text), text].compact.join(" ")
-  end
-
-  def spacing_hint
-    quantity ? ", #{quantity[:spacing_cm]} cm apart" : ""
   end
 
   def watering
@@ -113,16 +76,7 @@ class CareTaskRules
          ])
   end
 
-  # options: kind, priority, duration_min (see DEFAULTS)
-  def task(title, day, description, steps:, **options)
-    DEFAULTS.merge(options).merge(planting: @planting, title: title, description: description,
-                                  due_on: @today + day, steps: steps)
-  end
-
-  def step(title, body, tip: nil, warning: nil)
-    callout_kind = if tip then "tip"
-                   elsif warning then "warning"
-                   end
-    { title: title, body: body, callout_kind: callout_kind, callout_text: tip || warning }
+  def task(title, day, description, steps:, **)
+    task_for(@planting, title, @today + day, description, steps: steps, **)
   end
 end

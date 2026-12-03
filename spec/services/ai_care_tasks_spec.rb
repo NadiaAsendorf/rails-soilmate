@@ -101,7 +101,8 @@ RSpec.describe AiCareTasks do
   it "is saved by CareTaskPlanner instead of the rules when it answers" do
     CareTaskPlanner.new(plan, today: today).call
 
-    expect(plan.tasks.pluck(:title)).to eq(["Pinch out the basil tips"])
-    expect(plan.tasks.first.guide_steps.pluck(:title)).to eq(["Find the top pair", "Pinch"])
+    pinch = plan.tasks.find_by(title: "Pinch out the basil tips")
+    expect(plan.tasks.pluck(:title)).not_to include("Water the basil") # no rule-based care
+    expect(pinch.guide_steps.pluck(:title)).to eq(["Find the top pair", "Pinch"])
   end
 end

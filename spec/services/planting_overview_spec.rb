@@ -84,4 +84,15 @@ RSpec.describe PlantingOverview do
     space.update!(sun_hours_per_day: 4)
     expect(described_class.new(planting.reload, today: today).call[:sun][:ok]).to be(false)
   end
+
+  # Tray crops on a balcony in winter belong on a windowsill (IndoorAdvice)
+  it "says when the crop should grow indoors for now" do
+    cress = create(:crop, name: "Garden Cress", sow_from_month: nil, sow_to_month: nil)
+    december = create(:planting, plan: plan, crop: cress, planted_on: Date.new(2026, 12, 3))
+
+    overview = described_class.new(december, today: Date.new(2026, 12, 3)).call
+
+    expect(overview[:indoors]).to include(short: "Indoors for now")
+    expect(described_class.new(planting, today: today).call[:indoors]).to be_nil
+  end
 end

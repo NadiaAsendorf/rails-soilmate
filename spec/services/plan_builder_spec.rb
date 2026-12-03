@@ -25,7 +25,8 @@ RSpec.describe PlanBuilder do
   end
 
   it "plans the first weeks of care, with step-by-step guides (CareTaskPlanner)" do
-    expect(plan.tasks.where(due_on: april).pluck(:title)).to contain_exactly("Sow the tomato", "Sow the basil")
+    first_day = plan.tasks.where(due_on: april).pluck(:title)
+    expect(first_day).to contain_exactly("Get your seeds and supplies", "Sow the tomato", "Sow the basil")
     expect(plan.tasks.watering.count).to eq(2 * CareTaskRules::WATERING_DAYS.size)
     expect(plan.tasks.first.guide_steps).not_to be_empty
   end

@@ -23,6 +23,7 @@
   <div class="sm-pill-group">
     <%= stage_pill @planting.stage, size: :md %>
     <% if crop.perennial? %><%= sm_pill "Comes back every year", size: :md, variant: :pop %><% end %>
+    <% if @overview[:indoors] %><%= sm_pill @overview[:indoors][:short], size: :md, variant: :warn %><% end %>
   </div>
 
   <div class="sm-split">
@@ -31,6 +32,13 @@
     <% sun = @overview[:sun] %>
     <% planted_note = [("planted #{l(@planting.planted_on, format: '%-d %b')}" if @planting.planted_on),
                        @planting.container.presence].compact.join(" · ") %>
+    <%# Too cold outside for this crop now: where to grow it instead (IndoorAdvice) %>
+    <% if (indoors = @overview[:indoors]) %>
+      <%= render "components/card", title: "Grow it indoors for now", icon: :home do %>
+        <p class="sm-text-sm sm-flush"><%= indoors[:text] %></p>
+      <% end %>
+    <% end %>
+
     <%= render "components/card", title: "About #{crop.name.downcase}", icon: :leaf do %>
       <% if crop.origin.present? %>
         <p class="sm-text-sm sm-flush"><span class="sm-overline">Comes from</span><strong class="sm-strong"><%= crop.origin %></strong></p>
