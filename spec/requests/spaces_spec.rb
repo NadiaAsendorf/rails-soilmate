@@ -270,4 +270,11 @@ RSpec.describe "My Space", type: :request do
       expect(response.body).to include("Which space do you want to plan?", "Berlin Balcony", "Rooftop garden")
     end
   end
+
+  # A clearly new screen (photo banner + sheet), not the profile page scrolled up
+  it "opens Add a space as its own screen with a photo banner and a way back" do
+    get new_space_path
+
+    expect(response.body).to include("sm-hero", "sm-sheet", "Add a space", "← Back")
+  end
 end

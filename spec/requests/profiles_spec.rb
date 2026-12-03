@@ -5,6 +5,28 @@ RSpec.describe "Profile", type: :request do
 
   before { sign_in user }
 
+  # The profile opens read-only; the pencil leads to the form
+  describe "GET /profile" do
+    it "shows what Soilmate knows about me, without form fields, and a way to edit it" do
+      user.update!(food_preferences: "tomatoes, basil", household_adults: 2)
+
+      get profile_path
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("What Soilmate knows about you", "Elena", "tomatoes, basil", "25 min a week",
+                                       "Daily ritual", user.email, edit_profile_path)
+      expect(response.body).not_to include("user[weekly_minutes]", "user[current_password]")
+    end
+
+    it "has the Spaces and Account sections" do
+      space = create(:space, user: user, name: "Sunny balcony")
+
+      get profile_path
+
+      expect(response.body).to include("Sunny balcony", space_path(space), new_space_path, "Log out", "Delete account")
+    end
+  end
+
   describe "GET /profile/edit" do
     it "shows everything Soilmate uses to plan for me" do
       get edit_profile_path
@@ -15,19 +37,11 @@ RSpec.describe "Profile", type: :request do
                                        "user[household_adults]", "user[household_kids]")
     end
 
-    # Everything about the user lives on this one page (there is no separate Account page)
-    it "also has the Security, Spaces and Account sections" do
+    # Email and password are changed here too (there is no separate Account page)
+    it "also has the Security section and a way back to the profile" do
       get edit_profile_path
 
-      expect(response.body).to include("Security", "user[current_password]", "Spaces", "Log out", "Delete account")
-    end
-
-    it "lists my spaces with a link to add a new one" do
-      space = create(:space, user: user, name: "Sunny balcony")
-
-      get edit_profile_path
-
-      expect(response.body).to include("Sunny balcony", space_path(space), new_space_path)
+      expect(response.body).to include("Security", "user[current_password]", "Back to profile", profile_path)
     end
   end
 
@@ -36,7 +50,7 @@ RSpec.describe "Profile", type: :request do
     it "sends me to the profile page" do
       get edit_user_registration_path
 
-      expect(response).to redirect_to(edit_profile_path)
+      expect(response).to redirect_to(profile_path)
     end
   end
 
@@ -45,7 +59,7 @@ RSpec.describe "Profile", type: :request do
       put user_registration_path, params: { user: { email: "new@example.com", current_password: "Soilmate123!" } }
 
       expect(user.reload.email).to eq("new@example.com")
-      expect(response).to redirect_to(edit_profile_path)
+      expect(response).to redirect_to(profile_path)
     end
 
     it "shows the error on the profile page when the current password is wrong" do
@@ -63,7 +77,7 @@ RSpec.describe "Profile", type: :request do
       patch profile_path, params: { user: { weekly_minutes: 45, care_style: "weekend_batch", first_name: "Lena" } }
 
       expect(user.reload).to have_attributes(weekly_minutes: 45, care_style: "weekend_batch", first_name: "Lena")
-      expect(response).to redirect_to(edit_profile_path)
+      expect(response).to redirect_to(profile_path)
     end
 
     it "shows what's wrong when a value isn't valid" do

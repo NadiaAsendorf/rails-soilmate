@@ -116,7 +116,7 @@ All locals are plain values (strings, numbers, booleans), not models, so the sam
 | Expandable card | `<details class="sm-card sm-expand"><summary class="sm-expand__summary">icon tile + title + pill</summary>…</details>` (crop page Next steps, My Space space details) |
 | Crop tile (small crop card) | `render "components/crop_tile", title:, path:, percent:, eta:, badge:, badge_variant:, photo:, action_text:, action_path:` inside `<div class="sm-tile-grid">`; My Space uses it for every space's crops (`spaces/_crop_tiles`) |
 | Media card (crop) | `render "components/media_card", title:, meta:, percent:, eta:, where:, badge:, photo:, path:` inside `<div class="sm-scroller">` |
-| List row (harvest) | `render "components/list_row", title:, value:, tag:, meta:, photo:` |
+| List row (harvest) | `render "components/list_row", title:, value:, tag:, meta:, photo:, edit_path:, delete_path:, item_name:` (pencil and bin icon buttons when the paths are given) |
 | Stat tile | `render "components/stat", value:, label:, sub:` inside `<div class="sm-stat-grid">` |
 | Bar chart | `render "components/bar_chart", bars: [{ label:, value:, height: 0-100, current: }]` |
 | Segmented toggle | `render "components/segmented", name:, label:, options: [[label, value]], selected:, submit: (opt)` (works inside forms; `submit: true` saves on click) |

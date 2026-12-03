@@ -91,4 +91,13 @@ RSpec.describe "Today", type: :request do
 
     expect(response.body).to match(/<a [^>]*href="#{planting_path(planting)}"[^>]*>.*?Pea Shoots/m)
   end
+
+  it "has Log harvest at the top" do
+    create(:task, plan: plan, due_on: Date.today)
+
+    get root_path
+
+    expect(response.body[%r{<div class="sm-screen-head">.*?</div>\s*</div>}m]).to include(new_harvest_path,
+                                                                                          "Log harvest")
+  end
 end

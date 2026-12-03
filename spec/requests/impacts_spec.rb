@@ -41,6 +41,25 @@ RSpec.describe "Impact", type: :request do
       expect(response.body).to include("€4.80")
     end
 
+    it "shows each harvest with its crop's photo and buttons to edit or delete it" do
+      harvest = create(:harvest, planting: create(:planting, plan: plan, crop: basil), weight_g: 120)
+
+      get impact_path
+
+      expect(response.body).to match(%r{<img [^>]*src="/assets/crops/basil-[0-9a-f]+\.jpg"})
+      expect(response.body).to include(edit_harvest_path(harvest), %(action="#{harvest_path(harvest)}"),
+                                       'aria-label="Edit harvest"', 'aria-label="Delete harvest"')
+    end
+
+    it "has Log harvest at the top" do
+      create(:planting, plan: plan)
+
+      get impact_path
+
+      header = response.body[/<div class="sm-screen-head">.*?<div class="sm-stack/m]
+      expect(header).to include(new_harvest_path, "sm-btn--pop", "Log harvest")
+    end
+
     it "does not count other people's harvests" do
       create(:harvest, weight_g: 99_000)
 

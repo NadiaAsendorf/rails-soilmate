@@ -3,6 +3,7 @@
 <main class="sm-page sm-page--under-topbar">
   <%= render "components/topbar", subtitle: "Profile", location: nil %>
 
+  <%= link_to "← Back to profile", profile_path, class: "sm-section-head__link" %>
   <%= render "components/screen_header", title: "What Soilmate knows about you",
              subtitle: "Soilmate uses this to propose plans and answer your questions" %>
 
@@ -36,7 +37,5 @@
       (devise/registrations/edit passes them in as security_user). %>
   <%= render "profiles/security", user: local_assigns.fetch(:security_user, @user) %>
 
-  <%= render "profiles/spaces", spaces: @spaces %>
-
-  <%= render "profiles/account" %>
+  <%# Spaces and Account are on the read-only profile (profiles/show) %>
 </main>

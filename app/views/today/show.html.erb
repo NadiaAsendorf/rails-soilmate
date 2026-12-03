@@ -12,9 +12,15 @@
 
 <%= render "components/sheet" do %>
   <% if @today %>
-    <%= render "components/screen_header", title: greeting(current_user.first_name),
-               badge: (@today[:on_track] ? "On Track" : "Catch up"),
-               badge_variant: (@today[:on_track] ? :pop : :warn) %>
+    <%# Status pill and Log harvest at the top, like on My Space and Impact %>
+    <%= render "components/screen_header", title: greeting(current_user.first_name) do %>
+      <div class="sm-row sm-row--wrap">
+        <%= sm_pill (@today[:on_track] ? "On Track" : "Catch up"), variant: (@today[:on_track] ? :pop : :warn), size: :md %>
+        <%= link_to new_harvest_path, class: "sm-btn sm-btn--pop" do %>
+          <%= sm_icon :plus %>Log harvest
+        <% end %>
+      </div>
+    <% end %>
 
     <div class="sm-split">
     <div class="sm-split__side">

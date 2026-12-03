@@ -23,8 +23,8 @@ Rails.application.routes.draw do
   # Living design-system reference (Forest Glass). Development only.
   get "styleguide", to: "pages#styleguide" if Rails.env.development?
 
-  # Personal AI context (food preferences, time, household)
-  resource :profile, only: [:edit, :update]
+  # Personal AI context (food preferences, time, household): show is read-only, edit has the forms
+  resource :profile, only: [:show, :edit, :update]
 
   # A plan is always created for one space, so new/create are nested
   resources :spaces do
@@ -48,7 +48,8 @@ Rails.application.routes.draw do
   # One crop in a plan: growth, guidance, next tasks, harvests. update = change its stage
   resources :plantings, only: [:show, :update]
 
-  resources :harvests, only: [:new, :create]
+  # Log a harvest; edit/delete one from Impact's recent harvests
+  resources :harvests, only: [:new, :create, :edit, :update, :destroy]
   resource :impact, only: [:show]
 
   # AI chat (set up with ruby_llm)

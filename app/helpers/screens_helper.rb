@@ -80,6 +80,15 @@ module ScreensHelper
     "#{pluralize(days_left, 'day')} to first harvest"
   end
 
+  # "2 adults and 1 kid", or "Not set"
+  def household_text(user)
+    adults = user.household_adults.to_i
+    kids = user.household_kids.to_i
+    return "Not set" if adults.zero? && kids.zero?
+
+    [pluralize(adults, "adult"), (pluralize(kids, "kid") if kids.positive?)].compact.join(" and ")
+  end
+
   # The crop's own photo, or the forest photo until someone adds the file
   def crop_photo(crop)
     crop.photo_filenames.find { |name| File.exist?(Rails.root.join("app/assets/images", name)) } || "forest.jpg"

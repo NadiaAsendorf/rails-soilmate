@@ -1,11 +1,12 @@
 <% content_for :title, "Edit your space · Soilmate" %>
 
-<main class="sm-page sm-page--under-topbar">
-  <%= render "components/topbar", subtitle: "My Space", location: nil %>
+<%= render "components/hero", subtitle: "Edit space", location: space_location(@space), short: true,
+                              photo: (@space.photo.attached? && @space.photo.persisted? ? @space.photo : "my-space.jpg") %>
 
+<%= render "components/sheet", narrow: true do %>
   <%= link_to "← Back to #{@space.name_was || @space.name}", space_path(@space), class: "sm-section-head__link" %>
   <%= render "components/screen_header", title: "Edit your space",
              subtitle: "Size, sun and how you grow decide what fits" %>
 
   <%= render "spaces/form", space: @space, submit_label: "Save changes" %>
-</main>
+<% end %>

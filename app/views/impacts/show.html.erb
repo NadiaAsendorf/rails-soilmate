@@ -4,8 +4,15 @@
 <%= render "components/hero", subtitle: "Impact", location: (space_location(@space) if @space), short: true %>
 
 <%= render "components/sheet" do %>
+  <%# Log harvest at the top, like on My Space and Today %>
+  <%= render "components/screen_header", title: "See your tangible impact." do %>
+    <% if @plan %>
+      <%= link_to new_harvest_path, class: "sm-btn sm-btn--pop" do %>
+        <%= sm_icon :plus %>Log harvest
+      <% end %>
+    <% end %>
+  <% end %>
   <div class="sm-stack sm-stack--sm">
-    <h1 class="sm-h1">See your tangible impact.</h1>
     <% if @plan %>
       <p class="sm-lead">
         Real harvest, food miles averted, and budget saved from your
@@ -43,14 +50,6 @@
       <% end %>
     <% end %>
 
-    <div class="sm-row">
-      <%= link_to new_harvest_path, class: "sm-btn sm-btn--pop sm-btn--lg", style: "flex: 1" do %>
-        <%= sm_icon :plus, size: 20 %>Log Fresh Harvest Today
-      <% end %>
-      <%= link_to new_harvest_path, class: "sm-btn sm-btn--soft sm-btn--icon sm-btn--lg", aria: { label: "Log harvest with a photo" } do %>
-        <%= sm_icon :camera, size: 22 %>
-      <% end %>
-    </div>
     </div>
 
     <div class="sm-split__main">
@@ -74,7 +73,9 @@
                  title: planting_name(harvest.planting),
                  tag: "+#{cents_as_euros(harvest.money_saved_cents)}",
                  meta: [relative_day(harvest.harvested_on), harvest.note].compact_blank.join(" · "),
-                 value: grams_short(harvest.weight_g) %>
+                 value: grams_short(harvest.weight_g),
+                 photo: crop_photo(harvest.planting.crop),
+                 edit_path: edit_harvest_path(harvest), delete_path: harvest_path(harvest), item_name: "harvest" %>
     <% end %>
     <% if @recent_harvests.empty? %>
       <%= render "components/card" do %>

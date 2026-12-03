@@ -1,10 +1,12 @@
-<% content_for :title, "Add your space · Soilmate" %>
+<% content_for :title, "Add a space · Soilmate" %>
 
-<main class="sm-page sm-page--under-topbar">
-  <%= render "components/topbar", subtitle: "My Space", location: nil %>
+<%# Its own screen (photo banner + sheet), so it doesn't look like the page you came from %>
+<%= render "components/hero", subtitle: "New space", location: nil, short: true, photo: "my-space.jpg" %>
 
-  <%= render "components/screen_header", title: "Tell us about your space",
+<%= render "components/sheet", narrow: true do %>
+  <%= link_to "← Back", (current_space ? space_path(current_space) : today_path), class: "sm-section-head__link" %>
+  <%= render "components/screen_header", title: "Add a space",
              subtitle: "Size, sun and how you grow decide what fits" %>
 
   <%= render "spaces/form", space: @space, submit_label: "Save my space" %>
-</main>
+<% end %>

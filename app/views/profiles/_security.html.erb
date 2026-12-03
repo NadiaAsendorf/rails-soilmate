@@ -1,6 +1,7 @@
 <%# Security section of the Profile page: email and password.
     Saved by Devise (PUT /users, Users::RegistrationsController), which asks for the current password.
     locals: user (the user to show; after a failed save it carries Devise's error messages) %>
+<div id="security"><%# the read-only profile links here: "Change email or password" %>
 <%= render "components/card", title: "Security", icon: :check do %>
   <%= simple_form_for user, as: :user, url: user_registration_path, method: :put do |f| %>
     <%# Shows a summary message when the form has errors %>
@@ -18,3 +19,4 @@
     <%= f.button :submit, "Update email or password", class: "sm-btn--block" %>
   <% end %>
 <% end %>
+</div>

@@ -1,22 +1,26 @@
 # The Profile page: everything about the user in one place.
-# - About you + weekly dedication (saved here, no password needed). Also used by the
-#   care-style toggle on My Space.
-# - Security, Spaces and Account sections (email/password and delete are saved by Devise,
-#   see Users::RegistrationsController).
+# - show: read-only (about you, weekly dedication, email, spaces, account) with a pencil to edit
+# - edit: the forms for about you + weekly dedication (saved here, no password needed) and
+#   Security (email/password, saved by Devise, see Users::RegistrationsController)
 class ProfilesController < ApplicationController
   before_action :set_profile_page
 
-  # GET /profile/edit: shows the Profile page
+  # GET /profile: read-only
+  def show
+    authorize @user
+  end
+
+  # GET /profile/edit: the forms
   def edit
     authorize @user
   end
 
-  # PATCH /profile: saves the name and preferences, then goes back to the page the user came from
+  # PATCH /profile: saves the name and preferences, then shows the read-only profile
   def update
     authorize @user
 
     if @user.update(profile_params)
-      redirect_back_or_to edit_profile_path, notice: "Profile saved.", status: :see_other
+      redirect_to profile_path, notice: "Profile saved.", status: :see_other
     else
       render :edit, status: :unprocessable_entity
     end

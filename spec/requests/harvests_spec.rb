@@ -74,5 +74,45 @@ RSpec.describe "Harvests", type: :request do
         expect(response).to redirect_to(root_path)
       end
     end
+
+    # Fix or remove a harvest from Impact's "Recent Basket Pickings"
+    describe "editing and deleting a harvest" do
+      let!(:harvest) { create(:harvest, planting: planting, weight_g: 120, harvested_on: Date.today) }
+
+      it "shows the form with the current values" do
+        get edit_harvest_path(harvest)
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("Edit harvest", 'value="120"', impact_path)
+      end
+
+      it "saves the change and goes back to Impact" do
+        patch harvest_path(harvest), params: { harvest: { weight_g: 150 } }
+
+        expect(harvest.reload.weight_g).to eq(150)
+        expect(response).to redirect_to(impact_path)
+      end
+
+      it "shows what's wrong" do
+        patch harvest_path(harvest), params: { harvest: { weight_g: 0 } }
+
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
+
+      it "deletes it and goes back to Impact" do
+        expect { delete harvest_path(harvest) }.to change(Harvest, :count).by(-1)
+        expect(response).to redirect_to(impact_path)
+      end
+
+      it "doesn't let me change or delete someone else's harvest" do
+        other = create(:harvest, weight_g: 99)
+
+        patch harvest_path(other), params: { harvest: { weight_g: 1 } }
+        expect(other.reload.weight_g).to eq(99)
+
+        expect { delete harvest_path(other) }.not_to change(Harvest, :count)
+        expect(response).to redirect_to(root_path)
+      end
+    end
   end
 end

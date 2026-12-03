@@ -20,4 +20,14 @@ RSpec.describe HarvestPolicy, type: :policy do
       expect(subject).to permit(owner, Harvest.new)
     end
   end
+
+  permissions :edit?, :update?, :destroy? do
+    it "allows changing my own harvest" do
+      expect(subject).to permit(owner, create(:harvest, planting: planting))
+    end
+
+    it "denies changing someone else's harvest" do
+      expect(subject).not_to permit(stranger, create(:harvest, planting: planting))
+    end
+  end
 end
