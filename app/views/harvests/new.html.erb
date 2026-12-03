@@ -4,9 +4,9 @@
   <%= render "components/topbar", subtitle: "Harvest", location: nil %>
 
   <% if @harvest.planting %>
-    <%= link_to "← Back to #{@harvest.planting.crop.name}", planting_path(@harvest.planting), class: "sm-section-head__link" %>
+    <%= render "components/back_link", path: planting_path(@harvest.planting), label: "Back to #{@harvest.planting.crop.name}" %>
   <% elsif current_space %>
-    <%= link_to "← Back to My Space", space_path(current_space), class: "sm-section-head__link" %>
+    <%= render "components/back_link", path: space_path(current_space), label: "Back to My Space" %>
   <% end %>
   <%= render "components/screen_header", title: "Log Fresh Harvest", subtitle: "Weigh what you picked today" %>
 

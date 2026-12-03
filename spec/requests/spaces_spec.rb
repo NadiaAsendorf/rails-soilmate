@@ -310,6 +310,6 @@ RSpec.describe "My Space", type: :request do
   it "opens Add a space as its own screen with a photo banner and a way back" do
     get new_space_path
 
-    expect(response.body).to include("sm-hero", "sm-sheet", "Add a space", "← Back")
+    expect(response.body).to include("sm-hero", "sm-sheet", "Add a space", "sm-back")
   end
 end

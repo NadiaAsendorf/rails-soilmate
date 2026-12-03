@@ -3,7 +3,7 @@
 <main class="sm-page sm-page--under-topbar">
   <%= render "components/topbar", subtitle: "Profile", location: nil %>
 
-  <%= link_to "← Back to profile", profile_path, class: "sm-section-head__link" %>
+  <%= render "components/back_link", path: profile_path, label: "Back to profile" %>
   <%= render "components/screen_header", title: "What Soilmate knows about you",
              subtitle: "Soilmate uses this to propose plans and answer your questions" %>
 

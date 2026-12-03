@@ -2,6 +2,7 @@
 
 <main class="sm-page sm-page--under-topbar">
   <%= render "components/topbar", subtitle: "My plans", location: nil %>
+  <%= render "components/back_link", path: (current_space ? space_path(current_space) : today_path), label: "My Space" %>
 
   <%= render "components/screen_header", title: "My plans" do %>
     <%= link_to new_plan_path, class: "sm-btn" do %>

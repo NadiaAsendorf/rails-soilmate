@@ -35,6 +35,7 @@ CI also runs `RAILS_ENV=test bin/rails db:seed:replant`, so `db/seeds.rb` must b
   - **Reuse components first**: partials in `app/views/components/` and helpers in `app/helpers/ui_helper.rb` (`sm_icon`, `sm_pill`, `sm_progress`, `sm_avatar`). Don't re-create a card, pill, button, hero or task row with new markup.
   - **Tokens only**: no hard-coded hex colours, radii, shadows or font sizes in SCSS or inline styles. Use the CSS variables in `app/assets/stylesheets/config/_tokens.scss`, and add a token there if one is missing.
   - **New pattern used 3+ times = new component**: SCSS in `components/` (BEM with `sm-` prefix, imported in `components/_index.scss`), a partial whose header comment lists its locals, and a demo on `app/views/pages/styleguide.html.erb`.
+  - Every page that isn't a tab (Today, My Space, Impact) starts with `components/back_link` (arrow, top left) to where the user came from (e.g. a new plan → My Space, a crop question → the crop).
   - Partials take plain values, not models, and do no queries or calculations. Bootstrap stays loaded and its variables are mapped to the palette, so forms (simple_form) and Bootstrap layout utilities are fine. New visual UI uses `sm-` components.
 - **JavaScript: Stimulus only** (controllers in `app/javascript/controllers/`, loaded via importmap). No inline `<script>` tags or jQuery. Add npm packages with `bin/importmap pin`.
 

@@ -18,6 +18,7 @@ module UiHelper
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     arrow: '<path d="M7 17L17 7M9 7h8v8"/>',
     arrow_right: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    arrow_left: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
     sparkles:
       '<path d="M11 3l1.8 4.7 4.7 1.8-4.7 1.8L11 16l-1.8-4.7L4.5 9.5l4.7-1.8z"/>' \
       '<path d="M18.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',

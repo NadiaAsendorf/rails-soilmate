@@ -11,7 +11,7 @@
 <%= render "components/hero", subtitle: "My crop", location: space_location(plan.space), photo: crop_photo(crop) %>
 
 <%= render "components/sheet", narrow: true do %>
-  <%= link_to "← All my crops", space_path(plan.space), class: "sm-section-head__link" %>
+  <%= render "components/back_link", path: space_path(plan.space), label: "All my crops" %>
 
   <%# Log harvest sits top right, like on My Space: logging harvests makes Impact real %>
   <%= render "components/screen_header", title: planting_name(@planting), subtitle: "in #{plan.title}" do %>

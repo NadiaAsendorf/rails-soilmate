@@ -3,7 +3,7 @@
 <main class="sm-page sm-page--under-topbar">
   <%= render "components/topbar", subtitle: "Harvest", location: nil %>
 
-  <%= link_to "← Back to Impact", impact_path, class: "sm-section-head__link" %>
+  <%= render "components/back_link", path: impact_path, label: "Back to Impact" %>
   <%= render "components/screen_header", title: "Edit harvest", subtitle: "Fix the crop, weight or date" %>
 
   <%= render "components/card" do %>

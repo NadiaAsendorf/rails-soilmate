@@ -4,7 +4,7 @@
 <%= render "components/hero", subtitle: "New space", location: nil, short: true, photo: "my-space.jpg" %>
 
 <%= render "components/sheet", narrow: true do %>
-  <%= link_to "← Back", (current_space ? space_path(current_space) : today_path), class: "sm-section-head__link" %>
+  <%= render "components/back_link", path: (current_space ? space_path(current_space) : today_path), label: "Back" %>
   <%= render "components/screen_header", title: "Add a space",
              subtitle: "Size, sun and how you grow decide what fits" %>
 

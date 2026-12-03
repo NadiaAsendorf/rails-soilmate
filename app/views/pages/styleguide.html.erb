@@ -190,6 +190,9 @@
         ] %>
   <% end %>
 
+  <%= render "components/section_header", title: "Back link", subtitle: "Top left of every page that isn't a tab" %>
+  <%= render "components/back_link", path: "#", label: "My Space" %>
+
   <%= render "components/section_header", title: "Guide list", subtitle: "Crop page: Growing guide" %>
   <%= render "components/card", title: "Growing guide", icon: :leaf do %>
     <%= render "components/guide_list", items: [
