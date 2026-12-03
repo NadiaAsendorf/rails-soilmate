@@ -89,6 +89,13 @@ module ScreensHelper
     [nil, nil]
   end
 
+  # A task's guide steps as plain values for components/task_card (already in position order)
+  def task_steps(task)
+    task.guide_steps.map do |step|
+      { title: step.title, body: step.body, callout: step.callout_text, warning: step.warning? }
+    end
+  end
+
   # The crop's own photo, or the forest photo until someone adds the file
   def crop_photo(crop)
     crop.photo_filenames.find { |name| File.exist?(Rails.root.join("app/assets/images", name)) } || "forest.jpg"

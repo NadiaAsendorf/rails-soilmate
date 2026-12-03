@@ -25,7 +25,10 @@
              tag: "Cherry Belle", minutes: 10, badge: "Important", badge_variant: :warn, path: "#" %>
   <%= render "components/task_card", title: "Airflow Pruning on Lower Vines",
              description: "Snip bottom yellowing leaves touching compost to prevent fungal issues.",
-             tag: "San Marzano", minutes: 15, badge: "Evening", path: "#" %>
+             tag: "San Marzano", minutes: 15, badge: "Evening",
+             steps: [{ title: "Find the low leaves", body: "Look for yellow leaves touching the soil." },
+                     { title: "Snip them off", body: "Cut close to the stem with clean scissors.",
+                       callout: "Do it on a dry day", warning: false }] %>
 
   <hr class="sg-divider">
   <h1 class="sm-h1">Component catalogue</h1>

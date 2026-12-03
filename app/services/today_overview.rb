@@ -41,6 +41,6 @@ class TodayOverview
 
   def todays_tasks
     @plan.tasks.where(due_on: @today).where.not(status: "skipped")
-         .includes(planting: :crop).order(:created_at)
+         .includes(:guide_steps, planting: :crop).order(:created_at)
   end
 end

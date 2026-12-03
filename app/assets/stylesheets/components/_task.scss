@@ -43,6 +43,34 @@
 .sm-task__time { display: inline-flex; align-items: center; gap: 4px; font-size: 0.78125rem; color: var(--sm-muted); }
 .sm-task__go { margin-left: auto; }
 
+// Step-by-step guide folded inside the card (<details>), opened with "+"
+.sm-task__guide { margin-top: var(--sm-gap-xs); border-top: var(--sm-border); }
+.sm-task__guide-summary {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px; // big enough to tap
+  font-size: var(--sm-fs-sm);
+  font-weight: 700;
+  color: var(--sm-accent-ink);
+  cursor: pointer;
+  list-style: none;
+  &::-webkit-details-marker { display: none; }
+  &::after { content: "+"; margin-left: auto; font-size: var(--sm-fs-h3); }
+}
+.sm-task__guide[open] > .sm-task__guide-summary::after { content: "–"; }
+.sm-task__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sm-gap-sm);
+  margin: 0;
+  padding-left: 1.2em;
+  font-size: var(--sm-fs-sm);
+  line-height: 1.45;
+  li > * { display: block; }
+  .sm-task__callout { margin-top: 4px; }
+}
+
 .sm-task--done {
   .sm-task__box { background: var(--sm-accent); border-color: var(--sm-accent); svg { opacity: 1; } }
   .sm-task__title { color: var(--sm-muted); text-decoration: line-through; }

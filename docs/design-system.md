@@ -111,7 +111,7 @@ All locals are plain values (strings, numbers, booleans), not models, so the sam
 | Screen header | `render "components/screen_header", title:, subtitle: (opt), badge: (opt), badge_variant: (opt, default :pop)`. Pass a block to put a button on the right |
 | Card | `render "components/card", title: (opt), icon: (opt), aside: (opt) do ... end` |
 | Section header | `render "components/section_header", title:, subtitle: (opt)` or `link_text:, link_path:`; `caption:` (line under the title) and `badge:` (pill on the right) |
-| Task card | `render "components/task_card", title:, description:, tag:, minutes:, done:, badge:, badge_variant: :warn, toggle_url:, toggle_params:, path:` |
+| Task card | `render "components/task_card", title:, description:, tag:, minutes:, done:, badge:, badge_variant: :warn, toggle_url:, toggle_params:, path:, steps:` (steps = guide folded inside the card, from `task_steps(task)`; Today uses it) |
 | Media card (crop) | `render "components/media_card", title:, meta:, percent:, eta:, where:, badge:, photo:, path:` inside `<div class="sm-scroller">` |
 | List row (harvest) | `render "components/list_row", title:, value:, tag:, meta:, photo:` |
 | Stat tile | `render "components/stat", value:, label:, sub:` inside `<div class="sm-stat-grid">` |

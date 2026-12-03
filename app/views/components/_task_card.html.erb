@@ -3,7 +3,9 @@
             done (boolean), badge (optional: "Important", "Evening"...),
             badge_variant (optional: :warn), toggle_url (PATCH target for the check),
             toggle_params (optional hash sent with the PATCH, e.g. { "task[status]" => "done" }),
-            path (optional: link to the step-by-step guide)
+            path (optional: link to the step-by-step guide page),
+            steps (optional: the guide shown in an expandable section inside the card, a list of
+                   { title:, body:, callout:, warning: } hashes; see ScreensHelper#task_steps)
 %>
 <% done = local_assigns[:done] %>
 <article class="sm-task<%= ' sm-task--done' if done %>">
@@ -36,5 +38,25 @@
         <% end %>
       <% end %>
     </div>
+
+    <%# The step-by-step guide, folded until the user opens it (no JavaScript: <details>) %>
+    <% if local_assigns[:steps].present? %>
+      <details class="sm-task__guide">
+        <summary class="sm-task__guide-summary">
+          Step-by-step guide <span class="sm-muted">· <%= pluralize(steps.size, "step") %></span>
+        </summary>
+        <ol class="sm-task__steps">
+          <% steps.each do |step| %>
+            <li>
+              <strong class="sm-strong"><%= step[:title] %></strong>
+              <% if step[:body].present? %><span class="sm-muted"><%= step[:body] %></span><% end %>
+              <% if step[:callout].present? %>
+                <span class="sm-task__callout"><%= sm_pill step[:callout], variant: (step[:warning] ? :warn : nil) %></span>
+              <% end %>
+            </li>
+          <% end %>
+        </ol>
+      </details>
+    <% end %>
   </div>
 </article>

@@ -52,7 +52,7 @@
                  badge: badge, badge_variant: badge_variant,
                  toggle_url: task_path(task),
                  toggle_params: { "task[status]" => (task.done? ? "pending" : "done") },
-                 path: task_path(task) %>
+                 steps: task_steps(task) %>
     <% end %>
 
     <% if @today[:tasks].empty? %>
