@@ -191,4 +191,18 @@ RSpec.describe "My Space", type: :request do
       expect(response.body).to match(/value="grow_bags"[^>]*checked/)
     end
   end
+
+  # All plants on one page, grouped by space, so the user sees everything at once
+  describe "plants in my other spaces" do
+    it "lists them under each space's name, linking to their crop pages" do
+      create(:planting, plan: plan, crop: create(:crop, name: "Basil"))
+      rooftop = create(:space, user: user, name: "Rooftop garden")
+      radish = create(:planting, plan: create(:plan, space: rooftop), crop: create(:crop, name: "Radish"))
+
+      get space_path(space)
+
+      expect(response.body).to include("Growing now", "Basil", "In Rooftop garden", "Radish",
+                                       planting_path(radish))
+    end
+  end
 end

@@ -42,6 +42,19 @@
 .sm-task__meta { display: flex; align-items: center; gap: var(--sm-gap-sm); }
 .sm-task__time { display: inline-flex; align-items: center; gap: 4px; font-size: 0.78125rem; color: var(--sm-muted); }
 .sm-task__go { margin-left: auto; }
+.sm-task__meta { flex-wrap: wrap; }
+// Kind of task (watering, care...): small icon + word, so tasks are easy to tell apart
+.sm-task__kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: var(--sm-radius-pill);
+  background: var(--sm-accent-soft);
+  color: var(--sm-accent-ink);
+  font-size: var(--sm-fs-2xs);
+  font-weight: 700;
+}
 
 // Step-by-step guide folded inside the card (<details>), opened with "+"
 .sm-task__guide { margin-top: var(--sm-gap-xs); border-top: var(--sm-border); }

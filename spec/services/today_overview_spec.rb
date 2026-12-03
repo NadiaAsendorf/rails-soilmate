@@ -27,4 +27,38 @@ RSpec.describe TodayOverview do
 
     expect(overview[:on_track]).to be(false)
   end
+
+  # Every space's active plan on one screen, grouped by space, so nothing hides behind a switch
+  describe "several spaces" do
+    let(:balcony) { create(:space, name: "Balcony") }
+    let(:rooftop) { create(:space, user: balcony.user, name: "Rooftop") }
+    let(:balcony_plan) { create(:plan, space: balcony) }
+    let(:rooftop_plan) { create(:plan, space: rooftop) }
+
+    subject(:overview) { described_class.new([balcony_plan, rooftop_plan], today: today).call }
+
+    it "groups today's tasks by space and counts them all together" do
+      water = create(:task, plan: balcony_plan, due_on: today, status: "done")
+      sow = create(:task, plan: rooftop_plan, due_on: today)
+      create(:task, plan: rooftop_plan, due_on: today, status: "pending")
+
+      expect(overview).to include(done_count: 1, total_count: 3, remaining_count: 2)
+      expect(overview[:groups].map { |group| group[:space] }).to eq([balcony, rooftop])
+      expect(overview[:groups].first).to include(tasks: [water], remaining_count: 0)
+      expect(overview[:groups].last[:tasks]).to include(sow)
+    end
+
+    it "leaves out a space with nothing to do today" do
+      create(:task, plan: rooftop_plan, due_on: today)
+
+      expect(overview[:groups].map { |group| group[:space] }).to eq([rooftop])
+    end
+
+    it "adds up the projected harvest of all plans" do
+      balcony_plan.update!(estimated_harvest_g: 1000)
+      rooftop_plan.update!(estimated_harvest_g: 500)
+
+      expect(overview[:estimated_harvest_g]).to eq(1500)
+    end
+  end
 end

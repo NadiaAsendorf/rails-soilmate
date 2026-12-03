@@ -1,6 +1,9 @@
 <% content_for :title, "Today · Soilmate" %>
+<%# Today covers the active plans of ALL the user's spaces (TodayOverview). With more than one,
+    tasks are grouped under each space's name and ripe crops say which space they're in. %>
+<% several_spaces = @today && active_plans.size > 1 %>
 
-<%= render "components/hero", subtitle: "Today Plan", location: (space_location(@space) if @space) do %>
+<%= render "components/hero", subtitle: "Today Plan", location: (several_spaces ? "#{active_plans.size} spaces" : (space_location(@space) if @space)) do %>
   <% if @today %>
     <%= render "components/ring", value: "#{@today[:done_count]}/#{@today[:total_count]}", label: "Daily Tasks done" %>
     <%= render "components/hero_caption", text: season_caption(@space) %>
@@ -19,7 +22,7 @@
                aside: "#{@today[:done_count]} of #{@today[:total_count]} done" do %>
       <%= sm_progress @today[:done_percent], label: "Daily tasks done" %>
       <span class="sm-text-sm sm-muted">
-        Projected harvest: <strong class="sm-strong"><%= grams_as_kg(@plan.estimated_harvest_g) %></strong> <%= @space.kind %> greens
+        Projected harvest: <strong class="sm-strong">≈ <%= grams_as_kg(@today[:estimated_harvest_g]) %></strong> this season
       </span>
     <% end %>
 
@@ -29,10 +32,20 @@
                  aside: pluralize(@today[:ready_plantings].size, "crop") do %>
         <% @today[:ready_plantings].each do |planting| %>
           <div class="sm-row sm-row--between">
-            <%= link_to planting_name(planting), planting_path(planting), class: "sm-chat-link__title text-reset text-decoration-none" %>
+            <span class="d-flex flex-column">
+              <%= link_to planting_name(planting), planting_path(planting), class: "sm-chat-link__title text-reset text-decoration-none" %>
+              <% if several_spaces %><span class="sm-text-sm sm-muted"><%= planting.plan.space.name %></span><% end %>
+            </span>
             <%= link_to "Log harvest", new_harvest_path(planting_id: planting.id), class: "sm-btn sm-btn--pop" %>
           </div>
         <% end %>
+      <% end %>
+    <% end %>
+
+    <%# Spaces that have no plan yet: one tap to make one %>
+    <% @spaces_without_plan.each do |space| %>
+      <%= render "components/card", title: space.name, icon: :home, aside: "No plan yet" do %>
+        <%= link_to "Make a plan", new_space_plan_path(space), class: "sm-btn sm-btn--soft sm-btn--block" %>
       <% end %>
     <% end %>
     </div>
@@ -41,18 +54,31 @@
     <%= render "components/section_header", title: "Today's Plant Care",
                subtitle: (@today[:remaining_count].zero? ? "All done today" : pluralize(@today[:remaining_count], "task") + " remaining") %>
 
-    <% @today[:tasks].each do |task| %>
-      <% badge, badge_variant = task_badge(task) %>
-      <%= render "components/task_card",
-                 title: task.title,
-                 description: task.description,
-                 tag: (planting_name(task.planting) if task.planting),
-                 minutes: task.duration_min,
-                 done: task.done?,
-                 badge: badge, badge_variant: badge_variant,
-                 toggle_url: task_path(task),
-                 toggle_params: { "task[status]" => (task.done? ? "pending" : "done") },
-                 steps: task_steps(task) %>
+    <% @today[:groups].each do |group| %>
+      <%# Which space these tasks are for (only needed with several spaces) %>
+      <% if several_spaces %>
+        <div class="sm-row sm-row--between mt-2">
+          <%= link_to group[:space].name, space_path(group[:space]), class: "sm-overline text-decoration-none" %>
+          <%= sm_pill (group[:remaining_count].zero? ? "All done" : "#{group[:remaining_count]} left"),
+                      variant: (group[:remaining_count].zero? ? :pop : nil) %>
+        </div>
+      <% end %>
+
+      <% group[:tasks].each do |task| %>
+        <% badge, badge_variant = task_badge(task) %>
+        <% kind_icon, kind_label = task_kind(task) %>
+        <%= render "components/task_card",
+                   title: task.title,
+                   description: task.description,
+                   tag: (planting_name(task.planting) if task.planting),
+                   minutes: task.duration_min,
+                   done: task.done?,
+                   badge: badge, badge_variant: badge_variant,
+                   kind_icon: kind_icon, kind_label: kind_label,
+                   toggle_url: task_path(task),
+                   toggle_params: { "task[status]" => (task.done? ? "pending" : "done") },
+                   steps: task_steps(task) %>
+      <% end %>
     <% end %>
 
     <% if @today[:tasks].empty? %>

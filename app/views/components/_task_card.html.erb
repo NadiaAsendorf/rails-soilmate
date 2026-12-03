@@ -3,6 +3,7 @@
             done (boolean), badge (optional: "Important", "Evening"...),
             badge_variant (optional: :warn), toggle_url (PATCH target for the check),
             toggle_params (optional hash sent with the PATCH, e.g. { "task[status]" => "done" }),
+            kind_icon + kind_label (optional: the kind of task, e.g. :droplet + "Watering"; see ScreensHelper#task_kind),
             path (optional: link to the step-by-step guide page),
             steps (optional: the guide shown in an expandable section inside the card, a list of
                    { title:, body:, callout:, warning: } hashes; see ScreensHelper#task_steps)
@@ -28,6 +29,9 @@
     </div>
     <% if local_assigns[:description].present? %><p class="sm-task__desc"><%= description %></p><% end %>
     <div class="sm-task__meta">
+      <% if local_assigns[:kind_icon] %>
+        <span class="sm-task__kind"><%= sm_icon kind_icon, size: 14 %><%= local_assigns[:kind_label] %></span>
+      <% end %>
       <% if local_assigns[:tag].present? %><%= sm_pill tag %><% end %>
       <% if local_assigns[:minutes] %>
         <span class="sm-task__time"><%= sm_icon :clock, size: 14 %><%= pluralize(minutes, "min") %></span>

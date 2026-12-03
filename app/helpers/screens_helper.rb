@@ -89,6 +89,16 @@ module ScreensHelper
     [nil, nil]
   end
 
+  # Icon and label for the kind of task, shown on its card: [:droplet, "Watering"]
+  TASK_KINDS = {
+    "watering" => [:droplet, "Watering"], "maintenance" => [:scissors, "Maintenance"],
+    "weather_alert" => [:cloud, "Weather"], "care" => [:sprout, "Care"]
+  }.freeze
+
+  def task_kind(task)
+    TASK_KINDS.fetch(task.kind, TASK_KINDS["care"])
+  end
+
   # A task's guide steps as plain values for components/task_card (already in position order)
   def task_steps(task)
     task.guide_steps.map do |step|

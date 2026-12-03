@@ -7,6 +7,7 @@ class SpacesController < ApplicationController
     @other_spaces = policy_scope(Space).where.not(id: @space.id).order(:name)
     @plan = @space.plans.active.order(created_at: :desc).first
     @overview = SpaceOverview.new(@space, @plan).call
+    @other_crop_groups = SpaceCropGroups.new(@other_spaces).call # their plants, shown below
   end
 
   def new

@@ -1,6 +1,7 @@
 <% content_for :title, "My Space · Soilmate" %>
 
-<%# My Space = your space + its active plan, in one place. Rings only on Today.
+<%# My Space = your space + its active plan, in one place, plus the plants of your other spaces
+    (grouped by space, small tiles). Rings only on Today.
     The banner shows the space's own photo (uploaded in the onboarding), or the default one. %>
 <%= render "components/hero", subtitle: "My Space", location: space_location(@space), short: true,
                               photo: (@space.photo.attached? ? @space.photo : "my-space.jpg") %>
@@ -89,24 +90,22 @@
                caption: "#{pluralize(@overview[:crops].size, 'crop')} · tap one for details",
                badge: ("#{@overview[:ready_count]} ready to pick" if @overview[:ready_count].positive?) %>
 
-    <div class="sm-scroller">
-      <% @overview[:crops].each do |crop| %>
-        <% planting = crop[:planting] %>
-        <% ready = planting.harvesting? || crop[:days_left]&.zero? %>
-        <%= render "components/media_card",
-                   title: planting_name(planting),
-                   meta: planting_meta(planting),
-                   percent: crop[:percent],
-                   eta: harvest_eta(crop[:days_left]),
-                   where: planting.container&.capitalize,
-                   badge: stage_label(planting.stage), badge_variant: stage_variant(planting.stage),
-                   action_text: ("Log harvest" if ready),
-                   action_path: (new_harvest_path(planting_id: planting.id) if ready),
-                   photo: crop_photo(planting.crop),
-                   path: planting_path(planting) %>
-      <% end %>
-    </div>
+    <%= render "spaces/crop_tiles", crops: @overview[:crops] %>
+  <% else %>
+    <%= render "components/card", title: "No plan yet", icon: :sprout do %>
+      <p class="sm-text-sm sm-muted sm-flush">Make a plan with Soilmate to see which crops fit this space.</p>
+      <%= link_to "Make my plan", new_space_plan_path(@space), class: "sm-btn sm-btn--pop sm-btn--block" %>
+    <% end %>
+  <% end %>
 
+  <%# The plants in the user's other spaces, so every plant is on one page %>
+  <% @other_crop_groups.each do |group| %>
+    <%= render "components/section_header", title: "In #{group[:space].name}",
+               link_text: "Open space", link_path: space_path(group[:space]) %>
+    <%= render "spaces/crop_tiles", crops: group[:crops] %>
+  <% end %>
+
+  <% if @plan %>
     <%= render "components/section_header", title: "Coming up", link_text: "Today's plan", link_path: today_path %>
     <%= render "components/card" do %>
       <% if @overview[:upcoming_tasks].any? %>
@@ -119,11 +118,6 @@
       <% else %>
         <p class="sm-text-sm sm-muted sm-flush">Nothing planned for the next days.</p>
       <% end %>
-    <% end %>
-  <% else %>
-    <%= render "components/card", title: "No plan yet", icon: :sprout do %>
-      <p class="sm-text-sm sm-muted sm-flush">Make a plan with Soilmate to see which crops fit this space.</p>
-      <%= link_to "Make my plan", new_space_plan_path(@space), class: "sm-btn sm-btn--pop sm-btn--block" %>
     <% end %>
   <% end %>
   </div>

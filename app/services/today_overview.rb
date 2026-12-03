@@ -1,18 +1,22 @@
-# Everything the Today screen shows about a plan's tasks for one day.
+# Everything the Today screen shows about today's tasks, for one plan or the active
+# plans of all the user's spaces (grouped by space, so nothing hides behind a switch).
 #
-#   TodayOverview.new(plan).call
-#   # => { tasks: [...], done_count: 3, total_count: 5, remaining_count: 2,
-#   #      done_percent: 60, on_track: true, ready_plantings: [...] }
+#   TodayOverview.new(current_user.plans.active).call
+#   # => { tasks: [...], groups: [{ space:, tasks:, remaining_count: }],
+#   #      done_count: 3, total_count: 5, remaining_count: 2, done_percent: 60,
+#   #      on_track: true, ready_plantings: [...], estimated_harvest_g: 4200 }
 #
 # Skipped tasks are left out. "On track" means no pending task from an earlier day.
 class TodayOverview
-  def initialize(plan, today: Date.today)
-    @plan = plan
+  def initialize(plans, today: Date.today)
+    @plans = Array(plans) # one plan works too
     @today = today
   end
 
   def call
-    task_counts(todays_tasks.to_a).merge(on_track: on_track?, ready_plantings: ready_plantings)
+    tasks = todays_tasks.to_a
+    task_counts(tasks).merge(groups: groups(tasks), on_track: on_track?, ready_plantings: ready_plantings,
+                             estimated_harvest_g: @plans.sum { |plan| plan.estimated_harvest_g.to_i })
   end
 
   private
@@ -28,19 +32,29 @@ class TodayOverview
     }
   end
 
+  # One group per space that has something to do today, in the order of the plans
+  def groups(tasks)
+    @plans.filter_map do |plan|
+      plan_tasks = tasks.select { |task| task.plan_id == plan.id }
+      next if plan_tasks.empty?
+
+      { space: plan.space, tasks: plan_tasks, remaining_count: plan_tasks.count { |task| !task.done? } }
+    end
+  end
+
   # No pending task left over from an earlier day
   def on_track?
-    !@plan.tasks.pending.where(due_on: ...@today).exists?
+    !Task.where(plan: @plans).pending.where(due_on: ...@today).exists?
   end
 
   # Crops to harvest: marked "ready to pick", or past their expected first harvest
   def ready_plantings
-    plantings = @plan.plantings.includes(:crop).where.not(stage: "done")
+    plantings = Planting.where(plan: @plans).includes(:crop, plan: :space).where.not(stage: "done")
     plantings.where(stage: "harvesting").or(plantings.where(expected_harvest_on: ..@today)).to_a
   end
 
   def todays_tasks
-    @plan.tasks.where(due_on: @today).where.not(status: "skipped")
-         .includes(:guide_steps, planting: :crop).order(:created_at)
+    Task.where(plan: @plans, due_on: @today).where.not(status: "skipped")
+        .includes(:guide_steps, planting: :crop).order(:created_at)
   end
 end

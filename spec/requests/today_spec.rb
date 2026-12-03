@@ -46,4 +46,39 @@ RSpec.describe "Today", type: :request do
 
     expect(response.body).not_to include("Step-by-step guide")
   end
+
+  describe "with two spaces" do
+    let(:rooftop) { create(:space, user: user, name: "Rooftop garden") }
+    let(:rooftop_plan) { create(:plan, space: rooftop) }
+
+    it "shows every space's tasks, each under its space's name" do
+      plan.space.update!(name: "Berlin Balcony")
+      create(:task, plan: plan, title: "Water the basil", due_on: Date.today)
+      create(:task, plan: rooftop_plan, title: "Sow the radishes", due_on: Date.today)
+
+      get root_path
+
+      body = response.body
+      expect(body).to include("Berlin Balcony", "Rooftop garden", "Water the basil", "Sow the radishes")
+      expect(body.index("Berlin Balcony")).to be < body.index("Water the basil")
+      expect(body.rindex("Rooftop garden")).to be < body.index("Sow the radishes")
+    end
+
+    it "says which space a ripe crop is in" do
+      create(:planting, plan: rooftop_plan, crop: create(:crop, name: "Radish"), stage: "harvesting")
+      create(:task, plan: plan, due_on: Date.today)
+
+      get root_path
+
+      expect(response.body).to match(/Radish.*Rooftop garden/m)
+    end
+  end
+
+  it "shows an icon for the kind of task (e.g. watering)" do
+    create(:task, plan: plan, kind: "watering", due_on: Date.today)
+
+    get root_path
+
+    expect(response.body).to include('class="sm-task__kind"', "Watering")
+  end
 end

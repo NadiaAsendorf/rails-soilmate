@@ -25,7 +25,7 @@
              tag: "Cherry Belle", minutes: 10, badge: "Important", badge_variant: :warn, path: "#" %>
   <%= render "components/task_card", title: "Airflow Pruning on Lower Vines",
              description: "Snip bottom yellowing leaves touching compost to prevent fungal issues.",
-             tag: "San Marzano", minutes: 15, badge: "Evening",
+             tag: "San Marzano", minutes: 15, badge: "Evening", kind_icon: :scissors, kind_label: "Maintenance",
              steps: [{ title: "Find the low leaves", body: "Look for yellow leaves touching the soil." },
                      { title: "Snip them off", body: "Cut close to the stem with clean scissors.",
                        callout: "Do it on a dry day", warning: false }] %>
@@ -145,6 +145,16 @@
              percent: 100, eta: "Ready", where: "Railing Planter", badge: "Ready to pick", path: "#",
              action_text: "Log harvest", action_path: "#" %>
 </div>
+
+<%= render "components/sheet" do %>
+  <%= render "components/section_header", title: "Crop tiles (My Space)", subtitle: "Small, grouped by space" %>
+  <div class="sm-tile-grid">
+    <%= render "components/crop_tile", title: "Basil", path: "#", percent: 40, eta: "30 days to first harvest",
+               badge: "Growing", badge_variant: nil %>
+    <%= render "components/crop_tile", title: "Cherry Belle Radish", path: "#", percent: 100, eta: "Ready to pick",
+               badge: "Ready", badge_variant: :pop, action_text: "Log harvest", action_path: "#" %>
+  </div>
+<% end %>
 
 <%= render "components/sheet" do %>
   <%= render "components/section_header", title: "Split layout",
