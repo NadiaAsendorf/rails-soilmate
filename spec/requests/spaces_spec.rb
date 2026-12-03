@@ -12,7 +12,7 @@ RSpec.describe "My Space", type: :request do
 
     get space_path(space)
 
-    expect(response.body).to include(planting_path(planting), "Ready to pick", "sm-pill--pop")
+    expect(response.body).to include(planting_path(planting), "Ready to pick", "sm-pill--spark")
   end
 
   it "uses its own banner photo" do

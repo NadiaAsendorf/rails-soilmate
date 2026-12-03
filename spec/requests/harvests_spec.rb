@@ -87,7 +87,7 @@ RSpec.describe "Harvests", type: :request do
         follow_redirect!
 
         body = response.body
-        expect(body).to include('data-controller="celebration"', "Thank you!", "320 g of basil", "Seedling")
+        expect(body).to include('data-controller="celebration"', "Well done!", "320 g of basil", "Seedling")
         expect(body).to include("Saved on groceries", "CO₂ avoided", "Plastic avoided", "First harvest")
 
         get space_path(plan.space)

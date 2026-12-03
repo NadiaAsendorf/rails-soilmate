@@ -8,7 +8,7 @@
                    kind picks the colour; see ScreensHelper#task_kind),
     Easiest from a task: render "components/task_card", **task_card_locals(task) (ScreensHelper)
             path (optional: link to the step-by-step guide page),
-            photo (optional: the crop's photo, a small thumb on the right),
+            photo (optional: the crop's photo, a small thumb; links to tag_path when given),
             steps (optional: the guide shown in an expandable section inside the card, a list of
                    { title:, body:, callout:, warning: } hashes; see ScreensHelper#task_steps)
 %>
@@ -27,7 +27,14 @@
   <% steps = local_assigns[:steps] %>
   <div class="sm-task__body">
     <div class="sm-task__top">
-      <% if local_assigns[:photo] %><%= image_tag photo, alt: "", class: "sm-task__photo" %><% end %>
+      <%# The photo opens the crop's page too, like the crop tag %>
+      <% if local_assigns[:photo] && local_assigns[:tag_path] %>
+        <%= link_to tag_path, class: "sm-task__photo-link", aria: { label: "Open #{tag}" } do %>
+          <%= image_tag photo, alt: "", class: "sm-task__photo" %>
+        <% end %>
+      <% elsif local_assigns[:photo] %>
+        <%= image_tag photo, alt: "", class: "sm-task__photo" %>
+      <% end %>
       <div class="sm-task__heading">
         <h3 class="sm-task__title"><%= title %></h3>
         <% if local_assigns[:minutes] %>

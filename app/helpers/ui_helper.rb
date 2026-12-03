@@ -64,7 +64,7 @@ module UiHelper
   end
 
   # <%= sm_pill "Important", variant: :warn %>
-  # variants: nil (soft green), :pop (lime), :warn (amber), :solid (dark green), :outline
+  # variants: nil (soft green), :pop (lime), :spark (coral, for moments), :warn (amber), :solid (dark green), :outline
   # sizes: nil, :sm, :md
   def sm_pill(text, variant: nil, size: nil, tag: :span)
     classes = ["sm-pill"]

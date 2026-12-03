@@ -63,13 +63,12 @@ module TasksHelper
     end
   end
 
-  # Locals for components/week (one week of the calendar, from TaskCalendar)
+  # Locals for one week of the calendar (from TaskCalendar): the chip (components/week_chip:
+  # title + task count) and the panel (components/week: dates, summary, ready crops)
   def calendar_week_locals(week, today: Date.today)
-    monday = week[:starts_on]
-    sunday = week[:ends_on]
     {
-      title: week_title(monday, today), days: "#{monday.day}–#{sunday.day}",
-      month: [monday, sunday].map { |date| date.strftime("%b") }.uniq.join("–"),
+      title: week_title(week[:starts_on], week[:ends_on], today), dates: week_dates(week[:starts_on], week[:ends_on]),
+      task_count: (pluralize(week[:task_count], "task") if week[:task_count].positive?),
       summary: (week_summary(week) if week[:task_count].positive?),
       milestones: week[:milestones].map { |milestone| calendar_milestone(milestone) }
     }
@@ -85,13 +84,19 @@ module TasksHelper
     date.strftime("%A")
   end
 
-  # "This week", "Next week", then "In 3 weeks" (the tile shows the dates)
-  def week_title(monday, today)
+  # "This week", "Next week", then the dates, short enough for a chip ("21–27 Dec", "28 Dec–3 Jan")
+  def week_title(monday, sunday, today)
     weeks_away = (monday - today.beginning_of_week(:monday)).to_i / 7
     return "This week" if weeks_away <= 0
     return "Next week" if weeks_away == 1
+    return "#{monday.day}–#{sunday.strftime('%-d %b')}" if monday.month == sunday.month
 
-    "In #{weeks_away} weeks"
+    "#{monday.strftime('%-d %b')}–#{sunday.strftime('%-d %b')}"
+  end
+
+  # "30 Nov – 6 Dec"
+  def week_dates(monday, sunday)
+    "#{monday.strftime('%-d %b')} – #{sunday.strftime('%-d %b')}"
   end
 
   def week_summary(week)

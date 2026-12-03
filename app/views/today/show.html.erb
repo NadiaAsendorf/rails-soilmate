@@ -54,7 +54,7 @@
 
     <%# Logging harvests makes the Impact numbers real, so remind about ripe crops %>
     <% if @today[:ready_plantings].any? %>
-      <%= render "components/card", title: "Ready to pick", icon: :sprout, aside_variant: :pop,
+      <%= render "components/card", title: "Ready to pick", icon: :sprout, aside_variant: :spark,
                  aside: pluralize(@today[:ready_plantings].size, "crop") do %>
         <% @today[:ready_plantings].each do |planting| %>
           <div class="sm-row sm-row--between">

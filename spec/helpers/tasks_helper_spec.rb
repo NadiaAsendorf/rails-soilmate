@@ -69,7 +69,7 @@ RSpec.describe TasksHelper, type: :helper do
     expect(helper.task_row_locals(task, show_day: false)[:meta]).not_to include("Yesterday")
   end
 
-  # One week of the calendar: a date tile like the days, a short title, no crowded icons
+  # One week of the calendar: a chip in the week strip, and its panel with the days
   describe "#calendar_week_locals" do
     let(:today) { Date.new(2026, 12, 3) } # Thursday
 
@@ -78,30 +78,32 @@ RSpec.describe TasksHelper, type: :helper do
         task_count: task_count, minutes: minutes }
     end
 
-    it "names weeks by how far away they are" do
-      titles = [Date.new(2026, 11, 30), Date.new(2026, 12, 7), Date.new(2026, 12, 21)].map do |monday|
-        helper.calendar_week_locals(week(monday), today: today)[:title]
-      end
+    it "calls the first two weeks by name, later ones by their dates" do
+      titles = [Date.new(2026, 11, 30), Date.new(2026, 12, 7), Date.new(2026, 12, 21), Date.new(2026, 12, 28)]
+               .map { |monday| helper.calendar_week_locals(week(monday), today: today)[:title] }
 
-      expect(titles).to eq(["This week", "Next week", "In 3 weeks"])
+      expect(titles).to eq(["This week", "Next week", "21–27 Dec", "28 Dec–3 Jan"])
     end
 
-    it "puts the days and the month on a tile" do
-      expect(helper.calendar_week_locals(week(Date.new(2026, 12, 14)), today: today))
-        .to include(days: "14–20", month: "Dec")
-      expect(helper.calendar_week_locals(week(Date.new(2026, 12, 28)), today: today))
-        .to include(days: "28–3", month: "Dec–Jan")
+    it "gives the full dates for the panel" do
+      expect(helper.calendar_week_locals(week(Date.new(2026, 11, 30)), today: today))
+        .to include(dates: "30 Nov – 6 Dec")
     end
 
-    it "sums up the tasks and counts the harvests" do
+    it "counts the tasks for the chip and sums them up for the panel" do
       planting = create(:planting)
       locals = helper.calendar_week_locals(
         week(Date.new(2026, 12, 7), task_count: 3, minutes: 12,
                                     milestones: [{ date: Date.new(2026, 12, 9), planting: planting }]), today: today
       )
 
-      expect(locals).to include(summary: "3 tasks · 12 min")
+      expect(locals).to include(task_count: "3 tasks", summary: "3 tasks · 12 min")
       expect(locals[:milestones].size).to eq(1)
+    end
+
+    it "has no task count for a week without tasks" do
+      expect(helper.calendar_week_locals(week(Date.new(2026, 12, 7)), today: today))
+        .to include(task_count: nil, summary: nil)
     end
   end
 end

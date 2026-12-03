@@ -87,6 +87,13 @@
 .sm-task__kind--weather_alert { background: var(--sm-warn-soft); color: var(--sm-warn-ink); }
 // The crop tag opens the crop's page
 .sm-task__tag-link { text-decoration: none; }
+.sm-task__photo-link {
+  flex-shrink: 0;
+  display: inline-flex;
+  border-radius: var(--sm-radius-sm);
+  transition: transform var(--sm-duration) var(--sm-ease-out);
+  &:hover { transform: scale(1.06); }
+}
 .sm-task__tag-link:hover .sm-pill { text-decoration: underline; }
 
 // Step-by-step guide folded inside the card (<details>), opened with "+"

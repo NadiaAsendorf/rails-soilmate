@@ -22,8 +22,8 @@
       <path class="sm-celebration__leaf" d="M60 20c0-10 8-16 18-16 0 10-8 16-18 16zM60 20v-6"/>
     </svg>
 
-    <% if local_assigns[:badge] %><%= sm_pill badge, variant: :pop, size: :md %><% end %>
-    <h2 id="celebration-title" class="sm-h2 sm-flush">Thank you!</h2>
+    <% if local_assigns[:badge] %><%= sm_pill badge, variant: :spark, size: :md %><% end %>
+    <h2 id="celebration-title" class="sm-h2 sm-flush">Well done!</h2>
     <p class="sm-text-sm sm-muted sm-flush"><%= message %> Your planet says thanks:</p>
 
     <div class="sm-celebration__facts"><%= render "components/fact_list", items: items %></div>

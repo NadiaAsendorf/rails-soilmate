@@ -86,8 +86,20 @@ RSpec.describe "Today", type: :request do
 
       body = response.body
       expect(body).to include("Calendar", "Next 3 months", "This week", "Tomorrow", "Thin the radishes")
-      expect(body).to include("Feed the tomatoes", "Kale ready to pick", (Date.today + 60).strftime("%B"))
+      expect(body).to include("Feed the tomatoes", "Kale ready to pick", "sm-week-chip--harvest")
       expect(body.index("Water the basil")).to be < body.index("Calendar")
+    end
+
+    # Week chips on top: tap one to see that week's days (only the first is shown at first)
+    it "has a chip per week, with only the current week's days shown" do
+      create(:task, plan: plan, title: "Feed the tomatoes", due_on: Date.today + 40)
+
+      get root_path
+
+      body = response.body
+      expect(body).to include('role="tablist"', 'aria-selected="true"', "Next week")
+      later_panel = body[/<div [^>]*role="tabpanel"[^>]*hidden.*?Feed the tomatoes/m]
+      expect(later_panel).to be_present
     end
 
     it "says until when the daily care is planned" do
@@ -174,6 +186,16 @@ RSpec.describe "Today", type: :request do
 
     expect(response.body).to match(%r{<img [^>]*class="sm-task__photo"[^>]*src="/assets/crops/basil-}m)
       .or match(%r{<img [^>]*src="/assets/crops/basil-[^"]*"[^>]*class="sm-task__photo"}m)
+  end
+
+  it "links the crop's photo on a task to the crop's page" do
+    planting = create(:planting, plan: plan, crop: create(:crop, name: "Basil"))
+    create(:task, plan: plan, planting: planting, due_on: Date.today)
+
+    get root_path
+
+    expect(response.body).to match(/<a [^>]*class="sm-task__photo-link"[^>]*href="#{planting_path(planting)}"/m)
+      .or match(/<a [^>]*href="#{planting_path(planting)}"[^>]*class="sm-task__photo-link"/m)
   end
 
   it "links the crop name on a task to the crop's page" do

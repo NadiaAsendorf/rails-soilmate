@@ -42,26 +42,34 @@
                skip_params: { "task[status]" => "skipped" } %>
   <% end %>
 
-  <%= render "components/section_header", title: "Calendar: weeks and days", subtitle: "Today and My Space (shared/calendar)" %>
+  <%= render "components/section_header", title: "Calendar: week chips and days", subtitle: "Today and My Space (shared/calendar)" %>
   <%= render "components/card", title: "Calendar", icon: :calendar, aside: "Next 3 months" do %>
-    <div>
-      <h3 class="sm-overline sm-calendar__month">December</h3>
-      <%= render "components/week", title: "This week", days: "30–6", month: "Nov–Dec", summary: "2 tasks · 15 min",
-                 open: true do %>
+    <div class="sm-calendar" data-controller="tabs">
+      <div class="sm-calendar__weeks" role="tablist" aria-label="Weeks">
+        <%= render "components/week_chip", title: "This week", task_count: "2 tasks", panel_id: "sg-week-0", selected: true %>
+        <%= render "components/week_chip", title: "Next week", task_count: "4 tasks", panel_id: "sg-week-1", selected: false, harvest: true %>
+        <%= render "components/week_chip", title: "4–10 Jan", panel_id: "sg-week-2", selected: false, quiet: true %>
+      </div>
+      <%= render "components/week", id: "sg-week-0", dates: "30 Nov – 6 Dec", summary: "2 tasks · 15 min" do %>
         <%= render "components/day", weekday: "Fri", day_number: 4, title: "Tomorrow", summary: "2 tasks · 15 min",
                    kinds: [["watering", :droplet, "Watering"], ["care", :sprout, "Care"]] do %>
           <%= render "components/task_row", title: "Water the lettuce", meta: "5 min",
                      kind: "watering", kind_icon: :droplet, kind_label: "Watering" %>
         <% end %>
-        <%= render "components/day", weekday: "Sat", day_number: 5, title: "Saturday", kinds: [] %>
       <% end %>
-      <%= render "components/week", title: "Next week", days: "7–13", month: "Dec", summary: "4 tasks · 12 min",
+      <%= render "components/week", id: "sg-week-1", dates: "7 Dec – 13 Dec", summary: "4 tasks · 12 min", hidden: true,
                  milestones: [{ title: "Garden Cress ready to pick", meta: "≈ Sun 13 Dec", path: "#",
                                 photo: "crops/garden-cress.jpg" }] %>
-      <%= render "components/week", title: "In 5 weeks", days: "4–10", month: "Jan",
-                 empty_text: "Care not planned yet" %>
+      <%= render "components/week", id: "sg-week-2", dates: "4 Jan – 10 Jan", hidden: true, empty_text: "Care not planned yet" %>
     </div>
   <% end %>
+
+  <%= render "components/section_header", title: "Spark: neon coral for moments", subtitle: "AI button, ready to pick, celebrations" %>
+  <div class="sm-pill-group">
+    <%= sm_pill "Ready to pick", variant: :spark %>
+    <%= sm_pill "First harvest!", variant: :spark, size: :md %>
+    <%= sm_pill "Lime stays for progress", variant: :pop %>
+  </div>
 
   <hr class="sg-divider">
   <h1 class="sm-h1">Component catalogue</h1>
@@ -70,7 +78,7 @@
   <%# ---------- Colour tokens ---------- %>
   <%= render "components/section_header", title: "Colour" %>
   <div class="sg-swatches">
-    <% %w[bg surface text muted accent accent-soft pop warn-soft warn-ink track bar-soft nav-solid].each do |token| %>
+    <% %w[bg surface text muted accent accent-soft pop spark spark-soft warn-soft warn-ink track bar-soft nav-solid].each do |token| %>
       <div class="sg-swatch">
         <span class="sg-swatch__chip" style="background: var(--sm-<%= token %>)"></span>
         <span><%= token %></span>
@@ -209,7 +217,7 @@
     <%= render "components/crop_tile", title: "Basil", path: "#", percent: 40, eta: "30 days to first harvest",
                badge: "Growing", badge_variant: nil %>
     <%= render "components/crop_tile", title: "Cherry Belle Radish", path: "#", percent: 100, eta: "Ready to pick",
-               badge: "Ready", badge_variant: :pop, action_text: "Log harvest", action_path: "#" %>
+               badge: "Ready", badge_variant: :spark, action_text: "Log harvest", action_path: "#" %>
   </div>
 <% end %>
 

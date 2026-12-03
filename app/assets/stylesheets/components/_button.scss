@@ -55,9 +55,9 @@
   height: 56px;
   border-radius: 50%;
   border: 0;
-  background: var(--sm-pop);
-  color: var(--sm-on-pop);
-  box-shadow: var(--sm-shadow-nav);
+  background: var(--sm-spark); // the AI is a "moment" colour
+  color: var(--sm-on-spark);
+  box-shadow: var(--sm-spark-glow);
   display: inline-flex;
   align-items: center;
   justify-content: center;
