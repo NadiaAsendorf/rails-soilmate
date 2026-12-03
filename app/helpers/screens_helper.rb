@@ -80,32 +80,6 @@ module ScreensHelper
     "#{pluralize(days_left, 'day')} to first harvest"
   end
 
-  # Task badge: "Important" (amber) or the time of day ("Evening")
-  def task_badge(task)
-    return ["Weather alert", :warn] if task.weather_alert?
-    return ["Important", :warn] if task.important?
-    return [task.time_of_day.humanize, nil] if task.time_of_day.present? && !task.anytime?
-
-    [nil, nil]
-  end
-
-  # Icon and label for the kind of task, shown on its card: [:droplet, "Watering"]
-  TASK_KINDS = {
-    "watering" => [:droplet, "Watering"], "maintenance" => [:scissors, "Maintenance"],
-    "weather_alert" => [:cloud, "Weather"], "care" => [:sprout, "Care"]
-  }.freeze
-
-  def task_kind(task)
-    TASK_KINDS.fetch(task.kind, TASK_KINDS["care"])
-  end
-
-  # A task's guide steps as plain values for components/task_card (already in position order)
-  def task_steps(task)
-    task.guide_steps.map do |step|
-      { title: step.title, body: step.body, callout: step.callout_text, warning: step.warning? }
-    end
-  end
-
   # The crop's own photo, or the forest photo until someone adds the file
   def crop_photo(crop)
     crop.photo_filenames.find { |name| File.exist?(Rails.root.join("app/assets/images", name)) } || "forest.jpg"

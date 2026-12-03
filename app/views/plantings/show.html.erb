@@ -38,6 +38,18 @@
     <% unless @overview[:sun][:ok] %>Your space gets less sun than it likes, so it may grow more slowly.<% end %>
   </p>
 
+  <%# How much to plant (seeds, spacing, packets), from the crop's spacing and the planting's area %>
+  <% if (quantity = @overview[:quantity]) %>
+    <%= render "components/card", title: "How much to plant", icon: :sprout do %>
+      <div class="sm-pill-group">
+        <%= sm_pill "≈ #{pluralize(quantity[:plants], 'plant')}", variant: :pop %>
+        <% if quantity[:spacing_cm] > PlantingQuantity::THICK_SOWING_CM %><%= sm_pill "#{quantity[:spacing_cm]} cm apart", variant: :outline %><% end %>
+        <% if quantity[:packets] %><%= sm_pill pluralize(quantity[:packets], @planting.crop.start_with_cloves? ? "bulb" : "packet"), variant: :outline %><% end %>
+      </div>
+      <p class="sm-text-sm sm-flush"><%= quantity[:text] %></p>
+    <% end %>
+  <% end %>
+
   <%# Growth, compact: tap a step when the plant gets there %>
   <%= render "components/card" do %>
     <div class="sm-row sm-row--between">
@@ -107,14 +119,8 @@
       <% @overview[:next_tasks_by_day].each do |day, tasks| %>
         <span class="sm-overline"><%= relative_day(day) %></span>
         <% tasks.each do |task| %>
-          <% badge, badge_variant = task_badge(task) %>
-          <%= render "components/task_card",
-                     title: task.title, description: task.description,
-                     minutes: task.duration_min, done: task.done?,
-                     badge: badge, badge_variant: badge_variant,
-                     toggle_url: task_path(task),
-                     toggle_params: { "task[status]" => (task.done? ? "pending" : "done") },
-                     path: task_path(task) %>
+          <%# Same cards as on Today, without the crop tag (this page is that crop) %>
+          <%= render "components/task_card", **task_card_locals(task).except(:tag, :tag_path) %>
         <% end %>
       <% end %>
       <% if task_count.zero? %>

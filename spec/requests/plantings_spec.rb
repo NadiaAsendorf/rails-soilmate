@@ -66,6 +66,25 @@ RSpec.describe "Plantings", type: :request do
         expect(response.body.index("Next steps")).to be > response.body.index("What to watch out for")
       end
 
+      # Same task cards as on Today: kind of task, and the guide folded inside the card
+      it "shows next steps like the Today screen" do
+        task = create(:task, plan: plan, planting: planting, kind: "watering", title: "Water the basil",
+                             due_on: Date.today)
+        create(:guide_step, task: task, title: "Feel the soil")
+
+        get planting_path(planting)
+
+        expect(response.body).to include("sm-task__kind--watering", "Step-by-step guide", "Feel the soil")
+      end
+
+      it "says how much to plant: plants, spacing and packets" do
+        basil.update!(spacing_cm: 20, start_with: "seeds", seeds_per_packet: 300)
+
+        get planting_path(planting)
+
+        expect(response.body).to include("How much to plant", "About 15 plants, 20 cm apart", "1 packet")
+      end
+
       it "lists next steps under day headings" do
         create(:task, plan: plan, planting: planting, title: "Water the basil", due_on: Date.today)
         create(:task, plan: plan, planting: planting, title: "Feed the basil", due_on: Date.today + 1)

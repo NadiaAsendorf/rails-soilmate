@@ -17,6 +17,18 @@ RSpec.describe Crop, type: :model do
     it { should validate_inclusion_of(:category).in_array(Crop::CATEGORIES).allow_nil }
     it { should validate_numericality_of(:sow_from_month).is_in(1..12).allow_nil }
     it { should validate_numericality_of(:sow_to_month).is_in(1..12).allow_nil }
+    it { should validate_numericality_of(:spacing_cm).only_integer.is_greater_than(0).allow_nil }
+    it { should validate_numericality_of(:seeds_per_packet).only_integer.is_greater_than(0).allow_nil }
+  end
+
+  describe "enums" do
+    it do
+      should define_enum_for(:start_with)
+        .with_values(seeds: "seeds", young_plants: "young_plants", cloves: "cloves", seed_potatoes: "seed_potatoes")
+        .backed_by_column_of_type(:string)
+        .with_prefix
+        .validating(allowing_nil: true)
+    end
   end
 
   it "cannot be deleted while someone is growing it" do

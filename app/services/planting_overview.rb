@@ -5,7 +5,8 @@
 #   #      timeline: [{ stage: "seedling", date:, state: :done }, ...],
 #   #      next_tasks: [...], next_tasks_by_day: [[date, [tasks]], ...],
 #   #      harvested_g: 500, expected_g: 4000, money_saved_cents: 350,
-#   #      sun: { needed: 6, available: 6.5, ok: true } }
+#   #      sun: { needed: 6, available: 6.5, ok: true },
+#   #      quantity: { plants: 9, spacing_cm: 20, text: "About 9 plants..." } (see PlantingQuantity) }
 class PlantingOverview
   # When each stage roughly starts, as a share of the days from planting to first harvest
   STAGE_STARTS = { "seedling" => 0.0, "growing" => 0.25, "fruiting" => 0.6, "harvesting" => 1.0 }.freeze
@@ -20,7 +21,7 @@ class PlantingOverview
   def call
     {
       percent: percent, days_left: days_left, timeline: timeline, sun: sun,
-      next_tasks: next_tasks,
+      next_tasks: next_tasks, quantity: PlantingQuantity.new(@planting).call,
       next_tasks_by_day: next_tasks.group_by(&:due_on).to_a,
       harvested_g: harvests.sum(&:weight_g),
       expected_g: PlanEstimates.harvest_g(@planting),
@@ -67,7 +68,8 @@ class PlantingOverview
   end
 
   def next_tasks
-    @next_tasks ||= @planting.tasks.pending.where(due_on: @today..).order(:due_on, :id).limit(NEXT_TASKS_SHOWN).to_a
+    @next_tasks ||= @planting.tasks.pending.where(due_on: @today..).includes(:guide_steps)
+                             .order(:due_on, :id).limit(NEXT_TASKS_SHOWN).to_a
   end
 
   def harvests

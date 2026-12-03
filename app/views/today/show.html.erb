@@ -65,19 +65,7 @@
       <% end %>
 
       <% group[:tasks].each do |task| %>
-        <% badge, badge_variant = task_badge(task) %>
-        <% kind_icon, kind_label = task_kind(task) %>
-        <%= render "components/task_card",
-                   title: task.title,
-                   description: task.description,
-                   tag: (planting_name(task.planting) if task.planting),
-                   minutes: task.duration_min,
-                   done: task.done?,
-                   badge: badge, badge_variant: badge_variant,
-                   kind_icon: kind_icon, kind_label: kind_label,
-                   toggle_url: task_path(task),
-                   toggle_params: { "task[status]" => (task.done? ? "pending" : "done") },
-                   steps: task_steps(task) %>
+        <%= render "components/task_card", **task_card_locals(task) %>
       <% end %>
     <% end %>
 

@@ -79,6 +79,16 @@ RSpec.describe "Today", type: :request do
 
     get root_path
 
-    expect(response.body).to include('class="sm-task__kind"', "Watering")
+    expect(response.body).to include("sm-task__kind--watering", "Watering")
+  end
+
+  # Tapping the crop on a task opens that crop's page (growth, guide, next steps)
+  it "links the crop name on a task to the crop's page" do
+    planting = create(:planting, plan: plan, crop: create(:crop, name: "Pea Shoots"))
+    create(:task, plan: plan, planting: planting, due_on: Date.today)
+
+    get root_path
+
+    expect(response.body).to match(/<a [^>]*href="#{planting_path(planting)}"[^>]*>.*?Pea Shoots/m)
   end
 end

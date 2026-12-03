@@ -29,6 +29,8 @@ $sm-bp-wide:   1024px;
   --sm-on-pop:       #{$forest-900};
   --sm-warn-soft:    #{$amber-100};
   --sm-warn-ink:     #{$amber-800};
+  --sm-water-soft:   #{$water-100};  // watering task label
+  --sm-water-ink:    #{$water-800};
   --sm-track:        #{$forest-100}; // progress track, segmented ground
   --sm-bar-soft:     #{$forest-150};
   --sm-danger:       #{$red};
