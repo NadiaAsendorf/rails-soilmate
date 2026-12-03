@@ -16,6 +16,7 @@ class PlanningInstructions
       You are making a growing plan together with the gardener: propose a plan, then
       change it to match their feedback. Rules for the plan:
       - Use ONLY these crops, spelled exactly like this: #{@candidates.map(&:name).join(', ')}.
+      #{perennials_line}
       - Choose 1 to #{@max_crops} crops. The areas together must not exceed #{area} m².
       - The title is short; the summary is 2 sentences written to the gardener ("you").
       - The reply is plain text (no Markdown), 2 to 4 sentences, and ends by asking
@@ -26,6 +27,15 @@ class PlanningInstructions
   end
 
   private
+
+  # Lets the AI suggest crops that give a harvest every year (good for gardens and allotments)
+  def perennials_line
+    names = @candidates.select(&:perennial?).map(&:name)
+    return "" if names.empty?
+
+    "- Perennials (they come back and give a harvest every year): #{names.join(', ')}. " \
+      "Suggest one when the gardener has a garden or wants something that lasts."
+  end
 
   # 6.0 => "6", 6.5 => "6.5"
   def area

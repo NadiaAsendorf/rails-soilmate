@@ -27,6 +27,7 @@
       <%= sm_pill "Needs #{number_with_precision(@overview[:sun][:needed], precision: 1, strip_insignificant_zeros: true)} h sun",
                   size: :md, variant: (@overview[:sun][:ok] ? :outline : :warn) %>
     <% end %>
+    <% if crop.perennial? %><%= sm_pill "Comes back every year", size: :md, variant: :pop %><% end %>
     <% if crop.min_temp_c && crop.max_temp_c %>
       <%= sm_pill "Happy at #{crop.min_temp_c}–#{crop.max_temp_c} °C", size: :md, variant: :outline %>
     <% end %>

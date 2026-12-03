@@ -3,9 +3,11 @@ class Crop < ApplicationRecord
 
   has_many :plantings, dependent: :restrict_with_error
 
-  # What you put in the soil: seeds, young plants from a garden centre, garlic cloves or seed potatoes
+  # What you put in the soil: seeds, young plants from a garden centre, garlic cloves,
+  # seed potatoes, or a ready-made grow kit (mushrooms)
   enum :start_with, { seeds: "seeds", young_plants: "young_plants", cloves: "cloves",
-                      seed_potatoes: "seed_potatoes" }, prefix: true, validate: { allow_nil: true }
+                      seed_potatoes: "seed_potatoes", grow_kit: "grow_kit" },
+       prefix: true, validate: { allow_nil: true }
 
   validates :name, presence: true, uniqueness: true
   validates :category, inclusion: { in: CATEGORIES }, allow_nil: true

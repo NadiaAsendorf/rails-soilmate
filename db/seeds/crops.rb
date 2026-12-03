@@ -25,6 +25,12 @@
 #   seed, e.g. tomatoes, peppers, rosemary), cloves (garlic) or seed_potatoes.
 # - seeds_per_packet: typical number of seeds in a small packet (cloves per bulb for
 #   garlic). PlantingQuantity uses these three to say how much to buy and sow.
+# - perennial: comes back and gives a harvest every year (berries, rhubarb, most herbs).
+#   Rhubarb is not picked in its first year, hence the 365 days to harvest.
+# - garden_only: needs real ground or a big bed (CropFinder offers it only in a garden,
+#   an allotment, or a raised bed / ground bed).
+# - Oyster Mushrooms come as a grow kit (a box of straw with mushroom spawn): no sun,
+#   any month, indoors. yield_g_per_m2 is per kit footprint (about 1 kg from a 30 × 40 cm box).
 # - plastic_g_per_kg: typical shop packaging per kg (estimate): herbs in sleeves and
 #   salad bags use a lot, loose roots almost none.
 CROP_CATALOG = [
@@ -33,19 +39,19 @@ CROP_CATALOG = [
     min_temp_c: 10, max_temp_c: 35, yield_g_per_m2: 1000, price_cents_per_kg: 4000, co2_g_per_kg: 500, plastic_g_per_kg: 150 },
   { name: "Parsley", category: "herb", min_depth_cm: 20, spacing_cm: 15, start_with: "seeds", seeds_per_packet: 400, sun_hours_min: 3, sow_from_month: 3, sow_to_month: 8, days_to_harvest: 70,
     min_temp_c: -5, max_temp_c: 30, yield_g_per_m2: 1200, price_cents_per_kg: 2000, co2_g_per_kg: 500, plastic_g_per_kg: 150 },
-  { name: "Chives", category: "herb", min_depth_cm: 15, spacing_cm: 10, start_with: "seeds", seeds_per_packet: 400, sun_hours_min: 3, sow_from_month: 3, sow_to_month: 9, days_to_harvest: 60,
+  { name: "Chives", category: "herb", perennial: true, min_depth_cm: 15, spacing_cm: 10, start_with: "seeds", seeds_per_packet: 400, sun_hours_min: 3, sow_from_month: 3, sow_to_month: 9, days_to_harvest: 60,
     min_temp_c: -10, max_temp_c: 30, yield_g_per_m2: 1000, price_cents_per_kg: 4000, co2_g_per_kg: 500, plastic_g_per_kg: 150 },
-  { name: "Mint", category: "herb", min_depth_cm: 15, spacing_cm: 30, start_with: "young_plants", sun_hours_min: 3, sow_from_month: 3, sow_to_month: 9, days_to_harvest: 60,
+  { name: "Mint", category: "herb", perennial: true, min_depth_cm: 15, spacing_cm: 30, start_with: "young_plants", sun_hours_min: 3, sow_from_month: 3, sow_to_month: 9, days_to_harvest: 60,
     min_temp_c: -10, max_temp_c: 32, yield_g_per_m2: 1500, price_cents_per_kg: 4000, co2_g_per_kg: 500, plastic_g_per_kg: 150 },
   { name: "Coriander", category: "herb", min_depth_cm: 20, spacing_cm: 10, start_with: "seeds", seeds_per_packet: 200, sun_hours_min: 3, sow_from_month: 4, sow_to_month: 9, days_to_harvest: 45,
     min_temp_c: 0, max_temp_c: 28, yield_g_per_m2: 700, price_cents_per_kg: 4000, co2_g_per_kg: 500, plastic_g_per_kg: 150 },
   { name: "Dill", category: "herb", min_depth_cm: 25, spacing_cm: 15, start_with: "seeds", seeds_per_packet: 300, sun_hours_min: 4, sow_from_month: 4, sow_to_month: 8, days_to_harvest: 50,
     min_temp_c: 0, max_temp_c: 30, yield_g_per_m2: 700, price_cents_per_kg: 3000, co2_g_per_kg: 500, plastic_g_per_kg: 150 },
-  { name: "Thyme", category: "herb", min_depth_cm: 15, spacing_cm: 20, start_with: "young_plants", sun_hours_min: 6, sow_from_month: 4, sow_to_month: 9, days_to_harvest: 90,
+  { name: "Thyme", category: "herb", perennial: true, min_depth_cm: 15, spacing_cm: 20, start_with: "young_plants", sun_hours_min: 6, sow_from_month: 4, sow_to_month: 9, days_to_harvest: 90,
     min_temp_c: -10, max_temp_c: 35, yield_g_per_m2: 300, price_cents_per_kg: 6000, co2_g_per_kg: 500, plastic_g_per_kg: 150 },
-  { name: "Rosemary", category: "herb", min_depth_cm: 30, spacing_cm: 40, start_with: "young_plants", sun_hours_min: 6, sow_from_month: 4, sow_to_month: 9, days_to_harvest: 120,
+  { name: "Rosemary", category: "herb", perennial: true, min_depth_cm: 30, spacing_cm: 40, start_with: "young_plants", sun_hours_min: 6, sow_from_month: 4, sow_to_month: 9, days_to_harvest: 120,
     min_temp_c: -5, max_temp_c: 35, yield_g_per_m2: 400, price_cents_per_kg: 5000, co2_g_per_kg: 500, plastic_g_per_kg: 150 },
-  { name: "Oregano", category: "herb", min_depth_cm: 15, spacing_cm: 25, start_with: "young_plants", sun_hours_min: 6, sow_from_month: 4, sow_to_month: 9, days_to_harvest: 80,
+  { name: "Oregano", category: "herb", perennial: true, min_depth_cm: 15, spacing_cm: 25, start_with: "young_plants", sun_hours_min: 6, sow_from_month: 4, sow_to_month: 9, days_to_harvest: 80,
     min_temp_c: -10, max_temp_c: 35, yield_g_per_m2: 400, price_cents_per_kg: 6000, co2_g_per_kg: 500, plastic_g_per_kg: 150 },
 
   # --- Salads and leafy greens ---
@@ -103,6 +109,17 @@ CROP_CATALOG = [
     min_temp_c: 12, max_temp_c: 35, yield_g_per_m2: 4000, price_cents_per_kg: 600, co2_g_per_kg: 500, plastic_g_per_kg: 10 },
   { name: "Aubergine", category: "fruit", min_depth_cm: 30, spacing_cm: 50, start_with: "young_plants", sun_hours_min: 6, sow_from_month: 4, sow_to_month: 6, days_to_harvest: 100,
     min_temp_c: 12, max_temp_c: 35, yield_g_per_m2: 2500, price_cents_per_kg: 400, co2_g_per_kg: 500, plastic_g_per_kg: 5 },
-  { name: "Strawberries", category: "fruit", min_depth_cm: 15, spacing_cm: 30, start_with: "young_plants", sun_hours_min: 5, sow_from_month: 4, sow_to_month: 9, days_to_harvest: 90,
-    min_temp_c: -10, max_temp_c: 32, yield_g_per_m2: 800, price_cents_per_kg: 800, co2_g_per_kg: 1500, plastic_g_per_kg: 40 }
+  { name: "Strawberries", category: "fruit", perennial: true, min_depth_cm: 15, spacing_cm: 30, start_with: "young_plants", sun_hours_min: 5, sow_from_month: 4, sow_to_month: 9, days_to_harvest: 90,
+    min_temp_c: -10, max_temp_c: 32, yield_g_per_m2: 800, price_cents_per_kg: 800, co2_g_per_kg: 1500, plastic_g_per_kg: 40 },
+  # --- Grow once, harvest for years (perennials) and garden crops ---
+  { name: "Blueberries", category: "fruit", perennial: true, min_depth_cm: 40, spacing_cm: 60, start_with: "young_plants", sun_hours_min: 6, sow_from_month: 10, sow_to_month: 4, days_to_harvest: 150,
+    min_temp_c: -20, max_temp_c: 32, yield_g_per_m2: 2500, price_cents_per_kg: 1500, co2_g_per_kg: 1500, plastic_g_per_kg: 60 },
+  { name: "Raspberries", category: "fruit", perennial: true, garden_only: true, min_depth_cm: 40, spacing_cm: 40, start_with: "young_plants", sun_hours_min: 5, sow_from_month: 10, sow_to_month: 3, days_to_harvest: 150,
+    min_temp_c: -20, max_temp_c: 30, yield_g_per_m2: 3000, price_cents_per_kg: 2000, co2_g_per_kg: 1500, plastic_g_per_kg: 60 },
+  { name: "Rhubarb", category: "veg", perennial: true, garden_only: true, min_depth_cm: 50, spacing_cm: 90, start_with: "young_plants", sun_hours_min: 4, sow_from_month: 10, sow_to_month: 3, days_to_harvest: 365,
+    min_temp_c: -20, max_temp_c: 30, yield_g_per_m2: 4000, price_cents_per_kg: 400, co2_g_per_kg: 500, plastic_g_per_kg: 20 },
+  { name: "Sweetcorn", category: "veg", garden_only: true, min_depth_cm: 40, spacing_cm: 35, start_with: "seeds", seeds_per_packet: 30, sun_hours_min: 7, sow_from_month: 5, sow_to_month: 6, days_to_harvest: 90,
+    min_temp_c: 10, max_temp_c: 35, yield_g_per_m2: 1500, price_cents_per_kg: 300, co2_g_per_kg: 500, plastic_g_per_kg: 30 },
+  { name: "Oyster Mushrooms", category: "veg", min_depth_cm: 5, spacing_cm: 30, start_with: "grow_kit", sun_hours_min: 0, sow_from_month: nil, sow_to_month: nil, days_to_harvest: 21,
+    min_temp_c: 10, max_temp_c: 25, yield_g_per_m2: 8000, price_cents_per_kg: 1500, co2_g_per_kg: 1000, plastic_g_per_kg: 60 }
 ].freeze

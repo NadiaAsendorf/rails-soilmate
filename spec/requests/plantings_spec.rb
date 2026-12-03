@@ -85,6 +85,15 @@ RSpec.describe "Plantings", type: :request do
         expect(response.body).to include("How much to plant", "About 15 plants, 20 cm apart", "1 packet")
       end
 
+      # Perennials (berries, rhubarb, most herbs) give a harvest every year
+      it "says when a crop comes back every year" do
+        basil.update!(perennial: true)
+
+        get planting_path(planting)
+
+        expect(response.body).to include("Comes back every year")
+      end
+
       it "lists next steps under day headings" do
         create(:task, plan: plan, planting: planting, title: "Water the basil", due_on: Date.today)
         create(:task, plan: plan, planting: planting, title: "Feed the basil", due_on: Date.today + 1)

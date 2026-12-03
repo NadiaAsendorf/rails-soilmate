@@ -24,7 +24,8 @@ RSpec.describe Crop, type: :model do
   describe "enums" do
     it do
       should define_enum_for(:start_with)
-        .with_values(seeds: "seeds", young_plants: "young_plants", cloves: "cloves", seed_potatoes: "seed_potatoes")
+        .with_values(seeds: "seeds", young_plants: "young_plants", cloves: "cloves", seed_potatoes: "seed_potatoes",
+                     grow_kit: "grow_kit")
         .backed_by_column_of_type(:string)
         .with_prefix
         .validating(allowing_nil: true)

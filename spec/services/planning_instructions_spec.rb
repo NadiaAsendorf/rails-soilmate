@@ -17,4 +17,11 @@ RSpec.describe PlanningInstructions do
   it "includes the gardener's context" do
     expect(text).to include("Berlin Balcony")
   end
+
+  # So the AI can suggest berries or rhubarb for a garden that wants a harvest every year
+  it "says which crops come back every year" do
+    candidates << build(:crop, name: "Raspberries", perennial: true)
+
+    expect(text).to include("Perennials (they come back and give a harvest every year): Raspberries")
+  end
 end

@@ -49,6 +49,7 @@ class PlantingQuantity
   def text
     case @crop.start_with
     when "young_plants" then "Buy #{plants} young #{'plant'.pluralize(plants)} and plant them #{spacing} cm apart."
+    when "grow_kit" then "Buy #{plants} grow #{'kit'.pluralize(plants)} and keep them somewhere shady and humid."
     when "seed_potatoes" then "Plant #{plants} seed #{plants == 1 ? 'potato' : 'potatoes'}, #{spacing} cm apart."
     when "cloves" then "Plant #{plants} cloves, pointy end up, #{spacing} cm apart: about #{bulbs_text}."
     else seeds_text

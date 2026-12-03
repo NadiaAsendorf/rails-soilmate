@@ -73,5 +73,15 @@ CROP_STORIES = {
   "Aubergine" => "Aubergines come from South Asia, and some early varieties were small, white and egg-shaped, which is why Americans call them eggplants. " \
                  "They're cousins of tomatoes and potatoes and love heat just as much.",
   "Strawberries" => "Garden strawberries are a cross between a North American and a Chilean wild strawberry, first bred in France in the 18th century. " \
-                    "Each berry carries about 200 tiny seeds on the outside. Ever-bearing varieties fruit all summer long."
+                    "Each berry carries about 200 tiny seeds on the outside. Ever-bearing varieties fruit all summer long.",
+  "Blueberries" => "Blueberries are native to North America, where people have picked wild ones for thousands of years. " \
+                   "The big garden kind was only bred about a hundred years ago. A bush can give berries for 20 years or more.",
+  "Raspberries" => "Wild raspberries grow across Europe and Asia, and the Romans already spread them around their empire. " \
+                   "Each raspberry is really a cluster of tiny fruits, each with its own seed.",
+  "Rhubarb" => "Rhubarb came from China, where its root was used as medicine long before anyone baked a pie with it. " \
+               "It is a vegetable, not a fruit, and one plant keeps giving stalks for ten years or more.",
+  "Sweetcorn" => "Corn was bred from a wild grass called teosinte in Mexico about 9,000 years ago. " \
+                 "Sweetcorn is a variety that keeps more sugar in its kernels; each strand of silk leads to one kernel.",
+  "Oyster Mushrooms" => "Oyster mushrooms grow wild on dead trees in forests around the world. " \
+                        "Mushrooms are not plants at all: they are fungi, closer to animals than to vegetables, and need no sunlight."
 }.freeze

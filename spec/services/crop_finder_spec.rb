@@ -66,4 +66,31 @@ RSpec.describe CropFinder do
       expect(find(today: Date.new(2027, 12, 10))).to eq([basil])
     end
   end
+
+  # Sweetcorn, raspberries and rhubarb need real ground or a big bed
+  describe "garden-only crops" do
+    let!(:corn) { create(:crop, name: "Sweetcorn", sun_hours_min: 4, garden_only: true) }
+
+    it "leaves them out on a balcony with pots" do
+      space.update!(kind: "balcony", growing_method: "pots")
+
+      expect(find).not_to include(corn)
+    end
+
+    it "offers them in a garden, an allotment, or a raised bed or ground bed anywhere" do
+      space.update!(kind: "garden")
+      expect(find).to include(corn)
+
+      space.update!(kind: "terrace", growing_method: "raised_bed")
+      expect(find).to include(corn)
+    end
+  end
+
+  it "offers mushroom kits on a windowsill: they need no sun and grow any time" do
+    space.update!(kind: "windowsill", sun_hours_per_day: 1)
+    mushrooms = create(:crop, name: "Oyster Mushrooms", category: "veg", sun_hours_min: 0,
+                              sow_from_month: nil, sow_to_month: nil)
+
+    expect(find).to include(mushrooms)
+  end
 end

@@ -47,6 +47,12 @@ RSpec.describe PlantingQuantity do
     expect(potato[:text]).to eq("Plant 5 seed potatoes, 30 cm apart.")
   end
 
+  it "counts mushroom grow kits" do
+    mushrooms = quantity_for(area_m2: 0.2, name: "Oyster Mushrooms", spacing_cm: 30, start_with: "grow_kit")
+
+    expect(mushrooms[:text]).to eq("Buy 2 grow kits and keep them somewhere shady and humid.")
+  end
+
   it "always plants at least one" do
     expect(quantity_for(area_m2: 0.1, name: "Courgette", spacing_cm: 80, start_with: "seeds",
                         seeds_per_packet: 10)[:plants]).to eq(1)
