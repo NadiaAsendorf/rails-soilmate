@@ -48,40 +48,58 @@
           ].compact %>
     <% end %>
 
-    <%# Progress, compact: a growth donut, the stages (tap one when the plant gets there), the harvest %>
-    <%= render "components/card", title: "Progress", icon: :trending do %>
+    <%# Progress: the donut counts down the days to the first harvest; changing the stage is folded away %>
+    <% days_left = @overview[:days_left] %>
+    <% total_days = @overview[:total_days] %>
+    <%= render "components/card", title: "Progress", icon: :calendar do %>
       <div class="sm-donut-summary">
-        <%= render "components/donut", percent: @overview[:percent], label: "grown",
-                                       aria_label: "#{@overview[:percent]}% of the way to the first harvest" %>
+        <% if days_left&.positive? %>
+          <%= render "components/donut", percent: @overview[:percent], value: days_left, label: "days to go",
+                                         aria_label: "#{pluralize(days_left, 'day')} to the first harvest, of #{total_days} days" %>
+        <% else %>
+          <%= render "components/donut", percent: 100, value: "Ready", label: "to pick", aria_label: "Ready to pick" %>
+        <% end %>
         <div class="sm-stack sm-stack--sm">
           <span class="sm-h3"><%= stage_label(@planting.stage) %></span>
-          <span class="sm-text-sm sm-muted">
-            <%= @overview[:days_left]&.positive? ? "≈ #{pluralize(@overview[:days_left], 'day')} to the first harvest" : "Ready to pick" %>
-          </span>
+          <% if @planting.expected_harvest_on %>
+            <span class="sm-text-sm sm-muted">
+              First harvest ≈ <%= l(@planting.expected_harvest_on, format: "%-d %b") %><%= " · of #{total_days} days" if total_days&.positive? %>
+            </span>
+          <% end %>
         </div>
       </div>
-      <ol class="sm-timeline sm-timeline--compact" aria-label="Growth stages: tap one when your plant gets there">
-        <% @overview[:timeline].each do |step| %>
-          <li class="sm-timeline__step sm-timeline__step--<%= step[:state] %>">
-            <%= button_to planting_path(@planting), method: :patch, params: { "planting[stage]" => step[:stage] },
-                                                    class: "sm-timeline__button", disabled: step[:state] == :current,
-                                                    aria: { label: "Set stage to #{stage_label(step[:stage])}" } do %>
-              <span class="sm-timeline__dot"><% if step[:state] == :done %><%= sm_icon :check, size: 12, stroke: 3 %><% end %></span>
-              <span class="sm-timeline__name"><%= stage_label(step[:stage]) %></span>
-              <span class="sm-timeline__date"><%= step[:date] ? "≈ #{l(step[:date], format: '%-d %b')}" : "" %></span>
-            <% end %>
-          </li>
-        <% end %>
-      </ol>
-      <p class="sm-text-sm sm-muted sm-flush">Tap a stage when your plant gets there.</p>
-      <div class="sm-row sm-row--between">
-        <span class="sm-text-sm sm-strong">Harvested</span>
-        <span class="sm-text-sm sm-muted"><%= grams_short(@overview[:harvested_g]) %> of ≈ <%= grams_as_kg(@overview[:expected_g]) %></span>
-      </div>
-      <%= sm_progress progress_percent(@overview[:harvested_g], @overview[:expected_g]), label: "Harvested so far", thin: true %>
-      <% if @overview[:harvested_g].positive? %>
-        <span class="sm-text-sm sm-muted">You've saved about <strong class="sm-strong"><%= cents_as_euros(@overview[:money_saved_cents]) %></strong> with it so far.</span>
-      <% end %>
+      <details class="sm-stage-menu">
+        <summary class="sm-stage-menu__summary">Update the stage</summary>
+        <ol class="sm-timeline sm-timeline--compact" aria-label="Growth stages: tap one when your plant gets there">
+          <% @overview[:timeline].each do |step| %>
+            <li class="sm-timeline__step sm-timeline__step--<%= step[:state] %>">
+              <%= button_to planting_path(@planting), method: :patch, params: { "planting[stage]" => step[:stage] },
+                                                      class: "sm-timeline__button", disabled: step[:state] == :current,
+                                                      aria: { label: "Set stage to #{stage_label(step[:stage])}" } do %>
+                <span class="sm-timeline__dot"><% if step[:state] == :done %><%= sm_icon :check, size: 12, stroke: 3 %><% end %></span>
+                <span class="sm-timeline__name"><%= stage_label(step[:stage]) %></span>
+                <span class="sm-timeline__date"><%= step[:date] ? "≈ #{l(step[:date], format: '%-d %b')}" : "" %></span>
+              <% end %>
+            </li>
+          <% end %>
+        </ol>
+      </details>
+    <% end %>
+
+    <%# This season, for this crop only: the same rows as Impact's "This season" %>
+    <% actual = @overview[:impact][:actual] %>
+    <% expected = @overview[:impact][:expected] %>
+    <%= render "components/card", title: "This season", icon: :trending do %>
+      <%= render "components/fact_list", items: [
+            { icon: :sprout, label: "Picked", value: grams_short(actual[:harvest_g]),
+              note: "of ≈ #{grams_as_kg(expected[:harvest_g])} expected" },
+            { icon: :coin, label: "Saved on groceries", value: cents_as_euros(actual[:money_saved_cents]),
+              note: "of ≈ #{cents_as_euros(expected[:money_saved_cents])} expected" },
+            { icon: :leaf, label: "CO₂ saved", value: grams_short(actual[:co2_saved_g]),
+              note: "of ≈ #{grams_as_kg(expected[:co2_saved_g])} expected" },
+            { icon: :bag, label: "Plastic avoided", value: grams_short(actual[:plastic_saved_g]),
+              note: "of ≈ #{grams_short(expected[:plastic_saved_g])} expected" }
+          ] %>
     <% end %>
   </div>
 

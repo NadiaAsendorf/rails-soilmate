@@ -46,12 +46,13 @@
   &:hover { text-decoration: underline; text-underline-offset: 3px; }
 }
 
-// Back arrow at the top left (components/_back_link). Big enough to tap.
+// Back arrow at the top left (components/_back_link), lined up with the headings below it
+// (it takes the same centred column as the rest of the sheet). Big enough to tap.
+.sm-back-row { display: block; }
 .sm-back {
   display: inline-flex;
   align-items: center;
   gap: var(--sm-gap-xs);
-  align-self: flex-start;
   min-height: 44px;
   font-size: var(--sm-fs-sm);
   font-weight: 700;

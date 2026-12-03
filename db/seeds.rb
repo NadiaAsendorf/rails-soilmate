@@ -1,7 +1,7 @@
 require_relative "seeds/crops" # CROP_CATALOG
 require_relative "seeds/crop_guides" # CROP_GUIDES: watch out, ready to pick, care tip
 require_relative "seeds/crop_stories" # CROP_STORIES: about this crop
-require_relative "seeds/crop_lessons" # CROP_LESSONS: origin, how to sow, watering, neighbours, kitchen
+require_relative "seeds/crop_lessons" # CROP_LESSONS: origin, sowing, watering, problems, neighbours, kitchen, keeping
 
 puts "Cleaning database..."
 Message.destroy_all

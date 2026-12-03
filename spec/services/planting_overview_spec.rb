@@ -19,6 +19,7 @@ RSpec.describe PlantingOverview do
   it "shows how far it is from planting to the first harvest" do
     expect(overview[:percent]).to eq(50)
     expect(overview[:days_left]).to eq(40)
+    expect(overview[:total_days]).to eq(80)
   end
 
   describe "timeline" do
@@ -64,6 +65,17 @@ RSpec.describe PlantingOverview do
     expect(overview[:harvested_g]).to eq(500)
     expect(overview[:expected_g]).to eq(4000) # 1 m² × 4000 g
     expect(overview[:money_saved_cents]).to eq(350) # 0.5 kg × €7
+  end
+
+  # Like Impact's "This season", for this one crop: picked, money, CO₂ and plastic vs expected
+  it "sums up this crop's impact against what it should give" do
+    create(:harvest, planting: planting, weight_g: 500)
+
+    impact = overview[:impact]
+
+    expect(impact[:actual]).to eq(harvest_g: 500, money_saved_cents: 350, co2_saved_g: 700, plastic_saved_g: 15)
+    expect(impact[:expected]).to eq(harvest_g: 4000, money_saved_cents: 2800, co2_saved_g: 5600,
+                                    plastic_saved_g: 120)
   end
 
   it "checks the crop gets enough sun in this space" do

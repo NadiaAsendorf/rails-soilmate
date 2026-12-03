@@ -62,3 +62,19 @@
   .sm-timeline__date { font-size: var(--sm-fs-xs); }
 }
 
+
+// "Update the stage", folded under the Progress donut
+.sm-stage-menu { border-top: var(--sm-border); }
+.sm-stage-menu__summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--sm-fs-sm);
+  font-weight: 700;
+  color: var(--sm-accent-ink);
+  cursor: pointer;
+  list-style: none;
+  &::-webkit-details-marker { display: none; }
+  &::after { content: "+"; margin-left: auto; font-size: var(--sm-fs-h3); }
+}
+.sm-stage-menu[open] > .sm-stage-menu__summary::after { content: "–"; }

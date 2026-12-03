@@ -12,7 +12,8 @@ RSpec.describe "CROP_LESSONS" do
 
   it "fills in every lesson" do
     CROP_LESSONS.each do |name, lesson|
-      expect(lesson.keys).to match_array(%i[origin how_to_sow watering companions in_the_kitchen]), name
+      expected_keys = %i[origin how_to_sow watering problems companions in_the_kitchen preserving]
+      expect(lesson.keys).to match_array(expected_keys), name
       expect(lesson.values).to all(be_present), name
     end
   end

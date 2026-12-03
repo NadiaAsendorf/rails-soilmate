@@ -19,6 +19,7 @@ module UiHelper
     arrow: '<path d="M7 17L17 7M9 7h8v8"/>',
     arrow_right: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     arrow_left: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    snowflake: '<path d="M12 2v20M4 7l16 10M20 7L4 17"/><path d="M9 4l3 2 3-2M9 20l3-2 3 2"/>',
     bowl: '<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/>',
     sparkles:
       '<path d="M11 3l1.8 4.7 4.7 1.8-4.7 1.8L11 16l-1.8-4.7L4.5 9.5l4.7-1.8z"/>' \

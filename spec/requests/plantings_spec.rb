@@ -11,7 +11,9 @@ RSpec.describe "Plantings", type: :request do
                   story: "Basil comes from tropical Asia.", yield_g_per_m2: 1000,
                   origin: "Tropical Asia and India", how_to_sow: "Sow on the surface: it needs light.",
                   watering: "Water in the morning at the base.", companions: "Loves tomatoes.",
-                  in_the_kitchen: "Tear the leaves, don't chop them.")
+                  in_the_kitchen: "Tear the leaves, don't chop them.",
+                  problems: "Black leaves after cold nights: bring it in below 10 °C.",
+                  preserving: "Freeze it as pesto in an ice cube tray.")
   end
   let(:planting) { create(:planting, plan: plan, crop: basil, variety: "Genovese", stage: "growing", area_m2: 0.6) }
 
@@ -32,8 +34,7 @@ RSpec.describe "Plantings", type: :request do
 
         expect(response).to have_http_status(:ok)
         expect(response.body).to include("Genovese Basil", "Balcony herbs", "Growing")
-        expect(response.body).to include("Cold nights turn leaves black.", "Pick once it has 3–4 pairs of leaves.",
-                                         "Pinch off the top pair of leaves every week.")
+        expect(response.body).to include("Black leaves after cold nights", "Pick once it has 3–4 pairs of leaves.")
         expect(response.body).to include("Water the basil", "Log harvest")
       end
 
@@ -53,7 +54,7 @@ RSpec.describe "Plantings", type: :request do
 
         side = response.body[/<div class="sm-split__side">.*?<div class="sm-split__main">/m]
         main = response.body[/<div class="sm-split__main">.*/m]
-        expect(side).to include("About basil", "Progress")
+        expect(side).to include("About basil", "Progress", "This season")
         expect(main).to include("Next steps", "How much to plant", "Growing guide")
         expect(main.index("Next steps")).to be < main.index("Growing guide")
       end
@@ -66,11 +67,25 @@ RSpec.describe "Plantings", type: :request do
                                  "First harvest", "Expected harvest", "≈ 600 g", "Sun")
       end
 
-      it "shows progress compactly: a growth donut, the stages and the harvest so far" do
+      # Planted 30 days ago, first harvest in 50 days (factory): the donut counts the days
+      it "counts the days to the first harvest in the donut, with the stage update folded away" do
         get planting_path(planting)
 
         progress = response.body[%r{Progress</h2>.*?</section>}m]
-        expect(progress).to include("sm-donut", "sm-timeline--compact", "Harvested", "0 g of ≈ 0.6 kg")
+        expect(progress).to include("sm-donut", ">50<", "days to go", "of 80 days", "Growing")
+        expect(progress).to match(%r{<details[^>]*>\s*<summary[^>]*>Update the stage</summary>.*sm-timeline--compact}m)
+      end
+
+      # Like Impact's "This season", for this one crop
+      it "sums up this crop's impact: picked, money, CO₂ and plastic against what it should give" do
+        create(:harvest, planting: planting, weight_g: 200)
+
+        get planting_path(planting)
+
+        season = response.body[%r{This season</h2>.*?</section>}m]
+        expect(season).to include("sm-facts", "Picked", "200 g", "of ≈ 0.6 kg expected", "Saved on groceries",
+                                  "CO₂ saved", "Plastic avoided")
+        expect(response.body.index("This season")).to be > response.body.index("Progress")
       end
 
       # A page to really learn the crop: each kind of advice with its own icon and label
@@ -80,11 +95,13 @@ RSpec.describe "Plantings", type: :request do
         guide = response.body[%r{Growing guide</h2>.*?</section>}m]
         expect(guide).to include("sm-guide", "How to sow", "Sow on the surface: it needs light.",
                                  "Watering", "Water in the morning at the base.",
-                                 "Watch out for", "Cold nights turn leaves black.",
+                                 "Watch out for", "Black leaves after cold nights: bring it in below 10 °C.",
                                  "Ready to pick when", "Pick once it has 3–4 pairs of leaves.",
                                  "Good neighbours", "Loves tomatoes.",
                                  "In the kitchen", "Tear the leaves, don&#39;t chop them.",
-                                 "Soilmate&#39;s tip", "Pinch off the top pair of leaves every week.")
+                                 "How to keep it", "Freeze it as pesto in an ice cube tray.")
+        # The tip lives inside the sections now, not as a separate row
+        expect(guide).not_to include("Soilmate&#39;s tip")
       end
 
       it "keeps the growth timeline compact" do
