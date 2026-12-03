@@ -81,4 +81,25 @@ RSpec.describe WeatherAlerts do
     expect(alerts_for(forecast(min: -5))).to be_empty
     expect(described_class.new(space, nil, today: today).call).to be_empty
   end
+
+  describe "the space's set-up" do
+    it "creates nothing for a windowsill: the plants are indoors" do
+      space.update!(kind: "windowsill")
+
+      expect(alerts_for(forecast(min: -2, wind: 70, rain: 30))).to be_empty
+    end
+
+    it "skips the heavy rain alert when the rain doesn't reach the plants" do
+      space.update!(covered: true)
+
+      expect(alerts_for(forecast(rain: 30))).to be_empty
+    end
+
+    it "warns about wind sooner on a very windy spot (high floor, rooftop)" do
+      expect(alerts_for(forecast(wind: 40))).to be_empty
+
+      space.update!(wind: "windy")
+      expect(alerts_for(forecast(wind: 40)).map(&:title)).to include(a_string_starting_with("Strong wind"))
+    end
+  end
 end

@@ -6,8 +6,11 @@
 # strong wind and heavy rain. Each alert is a task (kind "weather_alert") with
 # steps; the bell in the top bar shows a dot while one is pending.
 # Running it twice on the same day doesn't add the same alert again.
+# The set-up counts too: nothing for a windowsill (indoors), no rain alert when the
+# space is covered, and wind alerts start earlier on a very windy spot.
 class WeatherAlerts
   STRONG_WIND_KMH = 50
+  STRONG_WIND_KMH_WINDY_SPOT = 35 # high floors and rooftops get gusts the forecast doesn't show
   HEAVY_RAIN_MM = 15
 
   def initialize(space, forecast, today: Date.today)
@@ -18,7 +21,7 @@ class WeatherAlerts
   end
 
   def call
-    return [] if @plan.nil? || @forecast.nil?
+    return [] if @plan.nil? || @forecast.nil? || @space.indoors?
 
     [cold_night, hot_day, strong_wind, heavy_rain].compact.filter_map { |alert| save(alert) }
   end
@@ -67,7 +70,7 @@ class WeatherAlerts
   end
 
   def strong_wind
-    return nil if @forecast[:wind_kmh].to_f < STRONG_WIND_KMH
+    return nil if @forecast[:wind_kmh].to_f < (@space.windy? ? STRONG_WIND_KMH_WINDY_SPOT : STRONG_WIND_KMH)
 
     alert("Strong wind tomorrow", "(#{@forecast[:wind_kmh].round} km/h): secure your plants",
           due_on: @today, time_of_day: "evening", steps: [
@@ -77,7 +80,7 @@ class WeatherAlerts
   end
 
   def heavy_rain
-    return nil if @forecast[:rain_mm].to_f < HEAVY_RAIN_MM
+    return nil if @space.covered? || @forecast[:rain_mm].to_f < HEAVY_RAIN_MM
 
     alert("Heavy rain tomorrow", "(#{@forecast[:rain_mm].round} mm): you may not need to water",
           due_on: @forecast[:date], time_of_day: "morning", steps: [

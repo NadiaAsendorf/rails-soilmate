@@ -65,6 +65,15 @@ RSpec.describe "Onboarding", type: :request do
         expect(response).to redirect_to(onboarding_path("photo"))
       end
 
+      it "asks what the plants grow in and saves it" do
+        get onboarding_path("space")
+        expect(response.body).to include("space[growing_method]", "Raised bed", "Windowsill (indoors)")
+
+        patch onboarding_path("space"), params: { space: space_params.merge(growing_method: "raised_bed") }
+
+        expect(user.spaces.last.growing_method).to eq("raised_bed")
+      end
+
       # A second visit edits the same space instead of creating another one
       it "updates the space when the user already has one" do
         space = create(:space, user: user, name: "Old name")

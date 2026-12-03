@@ -38,4 +38,32 @@ RSpec.describe CropFinder do
 
     expect(find(today: Date.new(2027, 1, 15))).to eq([basil])
   end
+
+  describe "soil depth" do
+    it "leaves out crops whose roots need more soil than the space has" do
+      space.update!(soil_depth: "shallow")
+      lettuce = create(:crop, name: "Lettuce", sun_hours_min: 4, min_depth_cm: 15)
+      create(:crop, name: "Carrot", sun_hours_min: 4, min_depth_cm: 30)
+
+      expect(find).to eq([lettuce])
+    end
+
+    it "doesn't filter when the depth is unknown" do
+      carrot = create(:crop, name: "Carrot", sun_hours_min: 4, min_depth_cm: 30)
+
+      expect(find).to eq([carrot])
+    end
+  end
+
+  # Indoors it is warm all year, but only small herbs and greens fit on a windowsill
+  describe "a windowsill" do
+    before { space.update!(kind: "windowsill") }
+
+    it "offers herbs and leafy greens in any month" do
+      basil = create(:crop, name: "Basil", category: "herb", sun_hours_min: 4, sow_from_month: 4, sow_to_month: 7)
+      create(:crop, name: "Tomato", category: "fruit", sun_hours_min: 4, sow_from_month: 3, sow_to_month: 5)
+
+      expect(find(today: Date.new(2027, 12, 10))).to eq([basil])
+    end
+  end
 end

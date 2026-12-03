@@ -1,5 +1,6 @@
-# Finds the crops that CAN grow in a space right now: enough sun and in their
+# Finds the crops that CAN grow in a space right now: enough sun, enough soil depth and in their
 # planting season where the space is (see GrowingSeason). Crops the gardener likes to eat come first.
+# On a windowsill (indoors) only herbs and leafy greens fit, and it is warm enough in any month.
 #
 #   CropFinder.new(space).call # => [tomato, lettuce, ...]
 #
@@ -11,7 +12,9 @@ class CropFinder
   end
 
   def call
-    crops = Crop.all.select { |crop| enough_sun?(crop) && sowing_season?(crop) }
+    crops = Crop.all.select do |crop|
+      enough_sun?(crop) && deep_enough?(crop) && fits_indoors?(crop) && sowing_season?(crop)
+    end
     crops.sort_by { |crop| [liked?(crop) ? 0 : 1, crop.name] }
   end
 
@@ -23,8 +26,20 @@ class CropFinder
     crop.sun_hours_min <= @space.sun_hours_per_day
   end
 
-  # Hemisphere and tropics are handled by GrowingSeason
+  def deep_enough?(crop)
+    return true if @space.soil_depth_cm.nil? || crop.min_depth_cm.nil?
+
+    crop.min_depth_cm <= @space.soil_depth_cm
+  end
+
+  def fits_indoors?(crop)
+    !@space.indoors? || crop.category.in?(%w[herb leafy])
+  end
+
+  # Hemisphere and tropics are handled by GrowingSeason. Indoors any month works.
   def sowing_season?(crop)
+    return true if @space.indoors?
+
     @season ||= GrowingSeason.new(latitude: @space.latitude, date: @today)
     @season.plantable?(crop)
   end

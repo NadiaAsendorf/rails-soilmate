@@ -44,4 +44,25 @@ RSpec.describe SoilmateContext do
     expect(prompt).to include("Likes to eat: unknown")
     expect(prompt).not_to include("facing")
   end
+
+  describe "the set-up" do
+    it "describes how the gardener grows, so the AI can fit the crops to it" do
+      space.update!(growing_method: "raised_bed", soil_depth: "deep", covered: true,
+                    wind: "windy", water_access: "carry_water")
+
+      expect(prompt).to include("Set-up: grows in a raised bed, deep soil (more than 40 cm), " \
+                                "covered (rain doesn't reach the plants), a very windy spot, " \
+                                "water has to be carried there.")
+    end
+
+    it "says the plants are indoors on a windowsill" do
+      space.update!(kind: "windowsill")
+
+      expect(prompt).to include("windowsill (indoors)")
+    end
+
+    it "leaves the set-up out when nothing is known" do
+      expect(prompt).not_to include("Set-up:")
+    end
+  end
 end

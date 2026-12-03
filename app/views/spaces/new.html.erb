@@ -4,9 +4,7 @@
   <%= render "components/topbar", subtitle: "My Space", location: nil %>
 
   <%= render "components/screen_header", title: "Tell us about your space",
-             subtitle: "Size, sun and city decide what grows well" %>
+             subtitle: "Size, sun and how you grow decide what fits" %>
 
-  <%= render "components/card" do %>
-    <%= render "spaces/form", space: @space, submit_label: "Save my space" %>
-  <% end %>
+  <%= render "spaces/form", space: @space, submit_label: "Save my space" %>
 </main>
