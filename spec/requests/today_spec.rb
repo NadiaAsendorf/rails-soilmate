@@ -83,6 +83,16 @@ RSpec.describe "Today", type: :request do
   end
 
   # Tapping the crop on a task opens that crop's page (growth, guide, next steps)
+  it "shows the crop's photo on its task card" do
+    planting = create(:planting, plan: plan, crop: create(:crop, name: "Basil"))
+    create(:task, plan: plan, planting: planting, due_on: Date.today)
+
+    get root_path
+
+    expect(response.body).to match(%r{<img [^>]*class="sm-task__photo"[^>]*src="/assets/crops/basil-}m)
+      .or match(%r{<img [^>]*src="/assets/crops/basil-[^"]*"[^>]*class="sm-task__photo"}m)
+  end
+
   it "links the crop name on a task to the crop's page" do
     planting = create(:planting, plan: plan, crop: create(:crop, name: "Pea Shoots"))
     create(:task, plan: plan, planting: planting, due_on: Date.today)
@@ -102,12 +112,12 @@ RSpec.describe "Today", type: :request do
   end
 
   # Each main screen has its own banner photo (ScreensHelper::BANNER_PHOTOS)
-  it "gives Today, My Space and Impact their own banner photos" do
+  it "uses the microgreens banner on Today and Impact and the balcony on My Space" do
     create(:task, plan: plan, due_on: Date.today)
     banner = ->(name) { %r{<img (?=[^>]*class="sm-hero__photo")(?=[^>]*src="/assets/#{name}-[0-9a-f]+\.jpg")} }
 
     get root_path
-    expect(response.body).to match(banner["crops/garden-cress"])
+    expect(response.body).to match(banner["crops/microgreens"])
     get space_path(plan.space)
     expect(response.body).to match(banner["my-space"])
     get impact_path

@@ -30,6 +30,15 @@
                      { title: "Snip them off", body: "Cut close to the stem with clean scissors.",
                        callout: "Do it on a dry day", warning: false }] %>
 
+  <%= render "components/section_header", title: "Task rows", subtitle: "Coming up / Next steps" %>
+  <%= render "components/card" do %>
+    <%= render "components/task_row", title: "Water the lettuce", meta: "Today · 5 min · Second place",
+               kind: "watering", kind_icon: :droplet, kind_label: "Watering",
+               steps: [{ title: "Feel the soil", body: "Dry 2 cm down? Water." }] %>
+    <%= render "components/task_row", title: "Check the pea shoots", meta: "Tomorrow · 4 min",
+               kind: "care", kind_icon: :sprout, kind_label: "Care" %>
+  <% end %>
+
   <hr class="sg-divider">
   <h1 class="sm-h1">Component catalogue</h1>
   <p class="sg-note">Tokens live in <code>config/_tokens.scss</code>, styles in <code>components/</code>, markup in <code>app/views/components/</code> and <code>UiHelper</code>.</p>

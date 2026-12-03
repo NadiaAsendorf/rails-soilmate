@@ -115,6 +115,7 @@ All locals are plain values (strings, numbers, booleans), not models, so the sam
 | Donut chart | `render "components/donut", percent:, label:, aria_label:` (one share, e.g. harvest picked vs expected on Impact) |
 | Fact list | `render "components/fact_list", items: [{ icon:, label:, value:, note:, note_variant: }]` (compact rows for narrow cards, e.g. a space's size, sun, container). Compact stats: `<div class="sm-stat-grid sm-stat-grid--compact">` (flat 2×2) |
 | Expandable card | `<details class="sm-card sm-expand"><summary class="sm-expand__summary">icon tile + title + pill</summary>…</details>` (crop page Next steps, My Space space details) |
+| Task row (compact list) | From a task: `render "components/task_row", **task_row_locals(task, show_space:)`. Kind icon · title · when; opens to show steps and "Mark as done" (My Space Coming up, crop page Next steps). Task cards also take `photo:` (crop thumb) |
 | Crop tile (small crop card) | `render "components/crop_tile", title:, path:, percent:, eta:, badge:, badge_variant:, photo:, action_text:, action_path:` inside `<div class="sm-tile-grid">`; My Space uses it for every space's crops (`spaces/_crop_tiles`) |
 | Media card (crop) | `render "components/media_card", title:, meta:, percent:, eta:, where:, badge:, photo:, path:` inside `<div class="sm-scroller">` |
 | List row (harvest) | `render "components/list_row", title:, value:, tag:, meta:, photo:, edit_path:, delete_path:, item_name:` (pencil and bin icon buttons when the paths are given) |

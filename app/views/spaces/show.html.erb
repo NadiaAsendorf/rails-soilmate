@@ -74,10 +74,7 @@
       <%= render "components/card" do %>
         <% if @my_spaces[:upcoming_tasks].any? %>
           <% @my_spaces[:upcoming_tasks].each do |task| %>
-            <%= link_to task_path(task), class: "sm-chat-link" do %>
-              <span class="sm-chat-link__title"><%= task.title %></span>
-              <span class="sm-text-sm sm-muted"><%= [relative_day(task.due_on), (task.plan.space.name if several)].compact.join(" · ") %></span>
-            <% end %>
+            <%= render "components/task_row", **task_row_locals(task, show_space: several) %>
           <% end %>
         <% else %>
           <p class="sm-text-sm sm-muted sm-flush">Nothing planned for the next days.</p>

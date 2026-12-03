@@ -29,8 +29,16 @@ module TasksHelper
       badge: badge, badge_variant: badge_variant, kind: task.kind, kind_icon: kind_icon, kind_label: kind_label,
       tag: (planting_name(task.planting) if task.planting), tag_path: (planting_path(task.planting) if task.planting),
       toggle_url: task_path(task), toggle_params: { "task[status]" => (task.done? ? "pending" : "done") },
-      steps: task_steps(task)
+      steps: task_steps(task), photo: (crop_photo(task.planting.crop) if task.planting)
     }
+  end
+
+  # Locals for components/task_row (compact lists): "Today · 5 min", plus the space when asked
+  def task_row_locals(task, show_space: false)
+    meta = [relative_day(task.due_on), (pluralize(task.duration_min, "min") if task.duration_min),
+            (task.plan.space.name if show_space)].compact.join(" · ")
+    task_card_locals(task).slice(:title, :description, :done, :kind, :kind_icon, :kind_label, :steps,
+                                 :toggle_url, :toggle_params).merge(meta: meta)
   end
 
   # A task's guide steps as plain values for components/task_card (already in position order)

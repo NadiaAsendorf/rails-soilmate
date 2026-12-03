@@ -83,7 +83,7 @@ module ScreensHelper
   # The banner photo of each main screen. To use another photo, put it in
   # app/assets/images (or app/assets/images/crops) and change the name here.
   BANNER_PHOTOS = {
-    today: "crops/garden-cress.jpg",
+    today: "crops/microgreens.jpg",
     my_space: "my-space.jpg",
     impact: "crops/microgreens.jpg"
   }.freeze

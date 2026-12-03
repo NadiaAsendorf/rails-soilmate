@@ -108,7 +108,7 @@
     </span>
   <% end %>
 
-  <%# Next steps at the end, folded: the same tasks as on Today, grouped by day %>
+  <%# Next steps at the end, folded: the next tasks for this crop as compact rows %>
   <% task_count = @overview[:next_tasks].size %>
   <details class="sm-card sm-expand"<%= " open" if task_count.positive? && @overview[:next_tasks_by_day].first&.first == Date.today %>>
     <summary class="sm-expand__summary">
@@ -116,13 +116,10 @@
       <h2 class="sm-card__title">Next steps</h2>
       <%= sm_pill (task_count.zero? ? "None" : pluralize(task_count, "task")), size: :md %>
     </summary>
-    <div class="sm-stack sm-stack--sm">
-      <% @overview[:next_tasks_by_day].each do |day, tasks| %>
-        <span class="sm-overline"><%= relative_day(day) %></span>
-        <% tasks.each do |task| %>
-          <%# Same cards as on Today, without the crop tag (this page is that crop) %>
-          <%= render "components/task_card", **task_card_locals(task).except(:tag, :tag_path) %>
-        <% end %>
+    <%# A simple list like "Coming up" on My Space: tap a row for its steps and "Mark as done" %>
+    <div>
+      <% @overview[:next_tasks].each do |task| %>
+        <%= render "components/task_row", **task_row_locals(task) %>
       <% end %>
       <% if task_count.zero? %>
         <p class="sm-text-sm sm-muted sm-flush">Nothing to do for this crop in the next days. Enjoy watching it grow!</p>

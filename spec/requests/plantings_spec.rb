@@ -67,14 +67,17 @@ RSpec.describe "Plantings", type: :request do
       end
 
       # Same task cards as on Today: kind of task, and the guide folded inside the card
-      it "shows next steps like the Today screen" do
+      # A simple list like "Coming up" on My Space; each row opens to show the steps
+      it "shows next steps as compact rows with the kind of task, that open to show the steps" do
         task = create(:task, plan: plan, planting: planting, kind: "watering", title: "Water the basil",
                              due_on: Date.today)
         create(:guide_step, task: task, title: "Feel the soil")
 
         get planting_path(planting)
 
-        expect(response.body).to include("sm-task__kind--watering", "Step-by-step guide", "Feel the soil")
+        row = response.body[%r{<details class="sm-task-row.*?</details>}m]
+        expect(row).to include("sm-task-row__icon--watering", "Water the basil", "Today", "Feel the soil",
+                               "Mark as done", %(action="#{task_path(task)}"))
       end
 
       it "says how much to plant: plants, spacing and packets" do
@@ -94,13 +97,13 @@ RSpec.describe "Plantings", type: :request do
         expect(response.body).to include("Comes back every year")
       end
 
-      it "lists next steps under day headings" do
+      it "says when each next step is due" do
         create(:task, plan: plan, planting: planting, title: "Water the basil", due_on: Date.today)
         create(:task, plan: plan, planting: planting, title: "Feed the basil", due_on: Date.today + 1)
 
         get planting_path(planting)
 
-        expect(response.body).to match(/Today.*Water the basil.*Tomorrow.*Feed the basil/m)
+        expect(response.body).to match(/Water the basil.*Today.*Feed the basil.*Tomorrow/m)
       end
 
       it "has a way back to all my crops and a neon Log harvest button" do
