@@ -80,7 +80,7 @@
                  tag: "+#{cents_as_euros(harvest.money_saved_cents)}",
                  meta: [relative_day(harvest.harvested_on), harvest.note].compact_blank.join(" · "),
                  value: grams_short(harvest.weight_g),
-                 photo: crop_photo(harvest.planting.crop),
+                 photo: crop_photo(harvest.planting.crop), path: planting_path(harvest.planting),
                  edit_path: edit_harvest_path(harvest), delete_path: harvest_path(harvest), item_name: "harvest" %>
     <% end %>
     <% if @recent_harvests.empty? %>

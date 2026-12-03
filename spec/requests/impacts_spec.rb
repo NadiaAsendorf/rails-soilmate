@@ -61,6 +61,15 @@ RSpec.describe "Impact", type: :request do
                                        'aria-label="Edit harvest"', 'aria-label="Delete harvest"')
     end
 
+    it "opens the crop's page from a harvest's name" do
+      basil_planting = create(:planting, plan: plan, crop: basil, variety: nil)
+      create(:harvest, planting: basil_planting, weight_g: 120)
+
+      get impact_path
+
+      expect(response.body).to match(%r{<a [^>]*href="#{planting_path(basil_planting)}"[^>]*>Basil</a>})
+    end
+
     it "has Log harvest at the top" do
       create(:planting, plan: plan)
 

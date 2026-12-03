@@ -41,6 +41,27 @@ RSpec.describe "Harvests", type: :request do
         expect(response.body).to include(planting_path(planting), "Back to Basil")
       end
 
+      # With several spaces the same crop can grow in two places, so the list says which space
+      it "groups the crops by space when I have several spaces" do
+        plan.space.update!(name: "Berlin Balcony")
+        planting
+        rooftop_plan = create(:plan, space: create(:space, user: user, name: "Rooftop garden"))
+        create(:planting, plan: rooftop_plan, crop: create(:crop, name: "Radish"))
+
+        get new_harvest_path
+
+        expect(response.body)
+          .to match(/<optgroup label="Berlin Balcony">.*Basil.*<optgroup label="Rooftop garden">.*Radish/m)
+      end
+
+      it "keeps a simple list with one space" do
+        planting
+
+        get new_harvest_path
+
+        expect(response.body).not_to include("<optgroup")
+      end
+
       it "preselects the planting when coming from a crop card" do
         get new_harvest_path(planting_id: planting.id)
 

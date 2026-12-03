@@ -51,7 +51,7 @@ class HarvestsController < ApplicationController
 
   # The crops the user can choose from: plantings in their active plans
   def set_plantings
-    @plantings = Planting.where(plan: policy_scope(Plan).active).includes(:crop, :plan)
+    @plantings = Planting.where(plan: policy_scope(Plan).active).includes(:crop, plan: :space)
   end
 
   def harvest_params
