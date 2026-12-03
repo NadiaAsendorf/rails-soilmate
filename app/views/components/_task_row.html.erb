@@ -3,7 +3,8 @@
     locals: title, meta (e.g. "Today · 5 min · Berlin Balcony"),
             kind + kind_icon + kind_label (the kind of task; kind picks the colour),
             description (optional), steps (optional, like components/task_card),
-            toggle_url + toggle_params (optional: the "Mark as done" button), done (boolean)
+            toggle_url + toggle_params (optional: the "Mark as done" button), done (boolean),
+            skip_params (optional, with toggle_url: adds a "Skip" button, e.g. for missed tasks)
     Easiest from a task: render "components/task_row", **task_row_locals(task) (TasksHelper)
 %>
 <% done = local_assigns[:done] %>
@@ -32,8 +33,13 @@
       </ol>
     <% end %>
     <% if local_assigns[:toggle_url] %>
-      <%= button_to (done ? "Mark as not done" : "Mark as done"), toggle_url, method: :patch,
-                    params: local_assigns.fetch(:toggle_params, {}), class: "sm-btn sm-btn--soft" %>
+      <div class="sm-row sm-row--wrap">
+        <%= button_to (done ? "Mark as not done" : "Mark as done"), toggle_url, method: :patch,
+                      params: local_assigns.fetch(:toggle_params, {}), class: "sm-btn sm-btn--soft" %>
+        <% if local_assigns[:skip_params] %>
+          <%= button_to "Skip", toggle_url, method: :patch, params: skip_params, class: "sm-btn sm-btn--ghost" %>
+        <% end %>
+      </div>
     <% end %>
   </div>
 </details>

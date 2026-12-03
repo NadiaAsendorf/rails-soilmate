@@ -42,9 +42,10 @@ class ApplicationController < ActionController::Base
                                   .sort_by { |plan| plan.space_id == current_space&.id ? 0 : 1 }
   end
 
-  # Weather alerts are tasks; the bell shows a dot while one is still pending in any space
+  # Weather alerts are tasks; the bell shows a dot while one for today or later is still
+  # pending in any space (an old alert is out of date, so it doesn't count)
   def pending_alerts?
-    active_plans.any? && Task.where(plan: active_plans).weather_alert.pending.exists?
+    active_plans.any? && Task.where(plan: active_plans, due_on: Date.today..).weather_alert.pending.exists?
   end
 
   # Devise pages (sign up, log in) and static pages need no authorization

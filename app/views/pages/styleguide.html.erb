@@ -37,6 +37,21 @@
                steps: [{ title: "Feel the soil", body: "Dry 2 cm down? Water." }] %>
     <%= render "components/task_row", title: "Check the pea shoots", meta: "Tomorrow · 4 min",
                kind: "care", kind_icon: :sprout, kind_label: "Care" %>
+    <%= render "components/task_row", title: "Sow the radishes", meta: "Yesterday · 10 min",
+               kind: "care", kind_icon: :sprout, kind_label: "Care", toggle_url: "#",
+               skip_params: { "task[status]" => "skipped" } %>
+  <% end %>
+
+  <%= render "components/section_header", title: "Days", subtitle: "Today's week ahead" %>
+  <%= render "components/card", title: "This week", icon: :calendar do %>
+    <div>
+      <%= render "components/day", weekday: "Thu", day_number: 4, title: "Tomorrow", summary: "2 tasks · 15 min",
+                 kinds: [["watering", :droplet, "Watering"], ["care", :sprout, "Care"]] do %>
+        <%= render "components/task_row", title: "Water the lettuce", meta: "5 min",
+                   kind: "watering", kind_icon: :droplet, kind_label: "Watering" %>
+      <% end %>
+      <%= render "components/day", weekday: "Fri", day_number: 5, title: "Friday", kinds: [] %>
+    </div>
   <% end %>
 
   <hr class="sg-divider">

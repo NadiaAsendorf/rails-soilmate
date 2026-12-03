@@ -33,12 +33,25 @@ module TasksHelper
     }
   end
 
-  # Locals for components/task_row (compact lists): "Today · 5 min", plus the space when asked
-  def task_row_locals(task, show_space: false)
-    meta = [relative_day(task.due_on), (pluralize(task.duration_min, "min") if task.duration_min),
+  # Locals for components/task_row (compact lists): "Today · 5 min", plus the space when asked.
+  # show_day: false when the list is already grouped by day; skippable: adds a "Skip" button.
+  def task_row_locals(task, show_space: false, show_day: true, skippable: false)
+    meta = [(relative_day(task.due_on) if show_day), (pluralize(task.duration_min, "min") if task.duration_min),
             (task.plan.space.name if show_space)].compact.join(" · ")
     task_card_locals(task).slice(:title, :description, :done, :kind, :kind_icon, :kind_label, :steps,
-                                 :toggle_url, :toggle_params).merge(meta: meta)
+                                 :toggle_url, :toggle_params)
+                          .merge(meta: meta, skip_params: ({ "task[status]" => "skipped" } if skippable))
+  end
+
+  # Locals for components/day (one day of Today's week ahead): { date:, tasks: } from TodayOverview
+  def week_day_locals(day)
+    tasks = day[:tasks]
+    minutes = tasks.sum { |task| task.duration_min.to_i }
+    {
+      weekday: day[:date].strftime("%a"), day_number: day[:date].day, title: relative_day(day[:date]),
+      kinds: tasks.map(&:kind).uniq.map { |kind| [kind, *TASK_KINDS.fetch(kind)] },
+      summary: ([pluralize(tasks.size, "task"), ("#{minutes} min" if minutes.positive?)].compact.join(" · ") if tasks.any?)
+    }
   end
 
   # A task's guide steps as plain values for components/task_card (already in position order)

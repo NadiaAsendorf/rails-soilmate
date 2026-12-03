@@ -15,7 +15,14 @@
     <%# Status pill and Log harvest at the top, like on My Space and Impact %>
     <%= render "components/screen_header", title: greeting(current_user.first_name) do %>
       <div class="sm-row sm-row--wrap">
-        <%= sm_pill (@today[:on_track] ? "On Track" : "Catch up"), variant: (@today[:on_track] ? :pop : :warn), size: :md %>
+        <% if @today[:on_track] %>
+          <%= sm_pill "On Track", variant: :pop, size: :md %>
+        <% else %>
+          <%# Jumps to the missed tasks at the bottom %>
+          <%= link_to "#missed", class: "text-decoration-none", aria: { label: "Catch up: see missed tasks" } do %>
+            <%= sm_pill "Catch up", variant: :warn, size: :md %>
+          <% end %>
+        <% end %>
         <%= link_to new_harvest_path, class: "sm-btn sm-btn--pop" do %>
           <%= sm_icon :plus %>Log harvest
         <% end %>
@@ -79,6 +86,35 @@
       <%= render "components/card" do %>
         <p class="sm-text-sm sm-muted sm-flush">No care tasks today. Enjoy your plants!</p>
       <% end %>
+    <% end %>
+
+    <%# Missed tasks come after today's, so today stays the focus; "Catch up" links here.
+        Waterings and weather alerts are never missed: they only matter on their day. %>
+    <% if @today[:missed_tasks].any? %>
+      <div id="missed" class="sm-anchor">
+        <%= render "components/card", title: "Missed", icon: :clock, aside_variant: :warn,
+                   aside: pluralize(@today[:missed_tasks].size, "task") do %>
+          <p class="sm-text-sm sm-muted sm-flush">Still worth doing. Already done it, or no longer needed? Tick it or skip it.</p>
+          <div>
+            <% @today[:missed_tasks].each do |task| %>
+              <%= render "components/task_row", **task_row_locals(task, show_space: several_spaces, skippable: true) %>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <%# The week ahead: what happens when, one row per day that opens to its tasks %>
+    <%= render "components/card", title: "This week", icon: :calendar do %>
+      <div>
+        <% @today[:week].each do |day| %>
+          <%= render "components/day", **week_day_locals(day) do %>
+            <% day[:tasks].each do |task| %>
+              <%= render "components/task_row", **task_row_locals(task, show_space: several_spaces, show_day: false) %>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
     <% end %>
     </div>
     </div>

@@ -4,9 +4,10 @@
 #   TodayOverview.new(current_user.plans.active).call
 #   # => { tasks: [...], groups: [{ space:, tasks:, remaining_count: }],
 #   #      done_count: 3, total_count: 5, remaining_count: 2, done_percent: 60,
-#   #      on_track: true, ready_plantings: [...], estimated_harvest_g: 4200 }
+#   #      on_track: true, missed_tasks: [...], week: [{ date:, tasks: }] (next 7 days),
+#   #      ready_plantings: [...], estimated_harvest_g: 4200 }
 #
-# Skipped tasks are left out. "On track" means no pending task from an earlier day.
+# Skipped tasks are left out. "On track" means nothing missed (see Task.missed).
 class TodayOverview
   def initialize(plans, today: Date.today)
     @plans = Array(plans) # one plan works too
@@ -15,7 +16,9 @@ class TodayOverview
 
   def call
     tasks = todays_tasks.to_a
-    task_counts(tasks).merge(groups: groups(tasks), on_track: on_track?, ready_plantings: ready_plantings,
+    missed = missed_tasks
+    task_counts(tasks).merge(groups: groups(tasks), on_track: missed.empty?, missed_tasks: missed, week: week,
+                             ready_plantings: ready_plantings,
                              estimated_harvest_g: @plans.sum { |plan| plan.estimated_harvest_g.to_i })
   end
 
@@ -42,9 +45,17 @@ class TodayOverview
     end
   end
 
-  # No pending task left over from an earlier day
-  def on_track?
-    !Task.where(plan: @plans).pending.where(due_on: ...@today).exists?
+  # Tasks from the last days that still matter (not waterings or weather alerts)
+  def missed_tasks
+    with_details(Task.where(plan: @plans).missed(@today)).to_a
+  end
+
+  # The next 7 days, each with its tasks (empty days too, so the week reads like a calendar)
+  def week
+    days = (@today + 1)..(@today + 7)
+    tasks = with_details(Task.where(plan: @plans, due_on: days).where.not(status: "skipped"))
+            .order(:due_on, :created_at).group_by(&:due_on)
+    days.map { |date| { date: date, tasks: tasks.fetch(date, []) } }
   end
 
   # Crops to harvest: marked "ready to pick", or past their expected first harvest
@@ -54,7 +65,11 @@ class TodayOverview
   end
 
   def todays_tasks
-    Task.where(plan: @plans, due_on: @today).where.not(status: "skipped")
-        .includes(:guide_steps, planting: :crop).order(:created_at)
+    with_details(Task.where(plan: @plans, due_on: @today).where.not(status: "skipped")).order(:created_at)
+  end
+
+  # What the task cards and rows show: steps, crop and space
+  def with_details(tasks)
+    tasks.includes(:guide_steps, planting: :crop, plan: :space)
   end
 end

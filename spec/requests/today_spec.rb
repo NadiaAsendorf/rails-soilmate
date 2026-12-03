@@ -47,6 +47,61 @@ RSpec.describe "Today", type: :request do
     expect(response.body).not_to include("Step-by-step guide")
   end
 
+  # Missed tasks come after today's tasks, so today stays the focus; the "Catch up" pill jumps there
+  describe "missed tasks" do
+    it "lists them below today's tasks with Done and Skip, and the pill links to them" do
+      create(:task, plan: plan, title: "Water the basil", due_on: Date.today)
+      missed = create(:task, plan: plan, title: "Sow the radishes", due_on: Date.yesterday)
+
+      get root_path
+
+      body = response.body
+      expect(body).to include('id="missed"', "Missed", "Sow the radishes", "Mark as done", "Skip")
+      expect(body.index("Water the basil")).to be < body.index('id="missed"')
+      expect(body).to match(/<a [^>]*href="#missed"[^>]*>.*Catch up/m)
+      expect(body).to include(%(name="task[status]" value="skipped"))
+      expect(body).to include(task_path(missed))
+    end
+
+    it "has no missed section when everything is done" do
+      create(:task, plan: plan, due_on: Date.yesterday, status: "done")
+
+      get root_path
+
+      expect(response.body).not_to include('id="missed"')
+    end
+  end
+
+  describe "the week ahead" do
+    it "shows the next 7 days below today's tasks, with what's planned when" do
+      create(:task, plan: plan, title: "Water the basil", due_on: Date.today)
+      create(:task, plan: plan, title: "Thin the radishes", due_on: Date.tomorrow, duration_min: 5)
+
+      get root_path
+
+      body = response.body
+      expect(body).to include("This week", "Tomorrow", "Thin the radishes", "Nothing planned")
+      expect(body.index("Water the basil")).to be < body.index("This week")
+    end
+  end
+
+  # An old frost warning nobody ticked shouldn't keep the bell lit forever
+  it "doesn't light the bell for a weather alert from an earlier day" do
+    create(:task, plan: plan, kind: "weather_alert", due_on: Date.yesterday)
+
+    get root_path
+
+    expect(response.body).not_to include("data-unread")
+  end
+
+  it "lights the bell for today's weather alert" do
+    create(:task, plan: plan, kind: "weather_alert", due_on: Date.today)
+
+    get root_path
+
+    expect(response.body).to include("data-unread")
+  end
+
   describe "with two spaces" do
     let(:rooftop) { create(:space, user: user, name: "Rooftop garden") }
     let(:rooftop_plan) { create(:plan, space: rooftop) }

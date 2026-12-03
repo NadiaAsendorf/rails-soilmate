@@ -29,4 +29,31 @@ RSpec.describe TasksHelper, type: :helper do
       end
     end
   end
+
+  # One day of Today's week ahead (components/day)
+  describe "#week_day_locals" do
+    let(:date) { Date.today + 2 }
+
+    it "sums up a day's tasks with their kinds and minutes" do
+      tasks = [build(:task, kind: "watering", duration_min: 5), build(:task, kind: "watering", duration_min: 10),
+               build(:task, kind: "care", duration_min: nil)]
+
+      locals = helper.week_day_locals({ date: date, tasks: tasks })
+
+      expect(locals).to include(weekday: date.strftime("%a"), day_number: date.day, title: date.strftime("%A"),
+                                summary: "3 tasks · 15 min")
+      expect(locals[:kinds]).to eq([["watering", :droplet, "Watering"], ["care", :sprout, "Care"]])
+    end
+
+    it "has no summary for a day without tasks" do
+      expect(helper.week_day_locals({ date: date, tasks: [] })[:summary]).to be_nil
+    end
+  end
+
+  it "adds a Skip button to a missed task's row" do
+    task = create(:task, due_on: Date.yesterday)
+
+    expect(helper.task_row_locals(task, skippable: true)[:skip_params]).to eq({ "task[status]" => "skipped" })
+    expect(helper.task_row_locals(task, show_day: false)[:meta]).not_to include("Yesterday")
+  end
 end
