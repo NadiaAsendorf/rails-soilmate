@@ -127,33 +127,7 @@
 
 .sm-task--done {
   .sm-task__box { background: var(--sm-accent); border-color: var(--sm-accent); svg { opacity: 1; } }
-  // The crop's photo, small, before the title
-.sm-task__photo {
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  object-fit: cover;
-  border-radius: var(--sm-radius-sm);
-}
-// Title with the time right next to it
-.sm-task__heading {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: var(--sm-gap-sm);
-  row-gap: 2px;
-}
-// Crop on top, importance below, on the right
-.sm-task__side {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
-  flex-shrink: 0;
-}
-.sm-task__title { color: var(--sm-muted); text-decoration: line-through; }
+  .sm-task__title { color: var(--sm-muted); text-decoration: line-through; }
   .sm-task__go { display: none; }
 }
 
