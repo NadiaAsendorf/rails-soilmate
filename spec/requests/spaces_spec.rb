@@ -256,8 +256,21 @@ RSpec.describe "My Space", type: :request do
 
       details = response.body[%r{<details class="sm-card sm-expand sm-space-details".*?</details>}m]
       expect(details).to include("sm-facts", "Size", "6 m²", "Sun", "6.5 h a day", "Growing in", "Raised bed",
-                                 "Deep soil", "sm-stat-grid--compact")
+                                 "Deep soil")
       expect(details).not_to include("planted")
+    end
+
+    # Same look as Impact's "This season": icon rows, not stat tiles
+    it "shows the plan's estimates as icon rows, like on Impact" do
+      plan.update!(estimated_harvest_g: 700, estimated_co2_saved_g: 500, estimated_money_saved_cents: 3300,
+                   estimated_veg_share_percent: 0)
+
+      get space_path(space)
+
+      details = response.body[%r{<details class="sm-card sm-expand sm-space-details".*?</details>}m]
+      expect(details).to include("Expected harvest", "≈ 0.7 kg", "CO₂ saved", "≈ 0.5 kg", "Saved on groceries",
+                                 "≈ €33", "Of a year&#39;s veg", "under 1%", "this season")
+      expect(details).not_to include("sm-stat-grid")
     end
 
     it "uses icon buttons, with labels for screen readers, for editing and deleting" do

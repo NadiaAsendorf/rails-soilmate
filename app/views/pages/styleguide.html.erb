@@ -188,10 +188,15 @@
           { icon: :sun, label: "Sun", value: "6.5 h a day", note: "good for your crops" },
           { icon: :sprout, label: "Growing in", value: "Pots & planters", note: "Medium soil" }
         ] %>
-    <div class="sm-stat-grid sm-stat-grid--compact">
-      <%= render "components/stat", value: "≈ 5.2 kg", label: "harvest", sub: "this season" %>
-      <%= render "components/stat", value: "≈ €248", label: "saved", sub: "this season" %>
-    </div>
+  <% end %>
+
+  <%= render "components/section_header", title: "Guide list", subtitle: "Crop page: Growing guide" %>
+  <%= render "components/card", title: "Growing guide", icon: :leaf do %>
+    <%= render "components/guide_list", items: [
+          { icon: :alert, title: "Watch out for", text: "Slugs and snails at night.", variant: :warn },
+          { icon: :check, title: "Ready to pick when", text: "Outer leaves are as long as your hand.", variant: :pop },
+          { icon: :sparkles, title: "Soilmate's tip", text: "Pick outer leaves only and it keeps producing for weeks." }
+        ] %>
   <% end %>
 <% end %>
 

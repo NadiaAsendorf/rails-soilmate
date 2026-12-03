@@ -45,7 +45,9 @@ module UiHelper
     # Task kinds (TasksHelper#task_kind): watering, maintenance, weather
     droplet: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
     scissors: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1L20 20M8.1 15.9L20 4"/>',
-    cloud: '<path d="M7 19a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 10a4.5 4.5 0 0 1 0 9z"/>'
+    cloud: '<path d="M7 19a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 10a4.5 4.5 0 0 1 0 9z"/>',
+    alert: '<path d="M12 3L2 20h20z"/><path d="M12 10v4M12 17.5v.01"/>',
+    thermometer: '<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 9v7"/>'
   }.freeze
 
   # <%= sm_icon :bell %>  /  <%= sm_icon :check, size: 15, stroke: 3 %>

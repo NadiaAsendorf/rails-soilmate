@@ -1,5 +1,5 @@
 <%# One space's details, folded in a card on My Space: size, sun and container as a fact list, the active
-    plan and its estimates, with icon buttons to edit the space, edit the plan (its planning chat)
+    plan and its estimates (icon rows, like Impact), with icon buttons to edit the space, edit the plan (its planning chat)
     and delete the plan. The space opened first starts unfolded.
     locals: summary (one of MySpaceOverview's spaces: { space:, plan:, overview:, planning_chat: }),
             open (true to start unfolded) %>
@@ -53,12 +53,16 @@
         </div>
       </div>
       <% if plan.summary.present? %><p class="sm-text-sm sm-muted sm-flush"><%= plan.summary %></p><% end %>
-      <div class="sm-stat-grid sm-stat-grid--compact">
-        <%= render "components/stat", value: "≈ #{grams_as_kg(plan.estimated_harvest_g)}", label: "harvest", sub: "this season" %>
-        <%= render "components/stat", value: "≈ #{grams_as_kg(plan.estimated_co2_saved_g)}", label: "CO₂ saved", sub: "this season" %>
-        <%= render "components/stat", value: "≈ #{cents_as_euros(plan.estimated_money_saved_cents)}", label: "saved", sub: "this season" %>
-        <%= render "components/stat", value: "≈ #{plan.estimated_veg_share_percent.to_i}%", label: "of a year's veg", sub: "for your household" %>
-      </div>
+      <%# The estimates as icon rows, the same look as Impact's "This season" %>
+      <% veg_share = plan.estimated_veg_share_percent.to_i %>
+      <%= render "components/fact_list", items: [
+            { icon: :sprout, label: "Expected harvest", value: "≈ #{grams_as_kg(plan.estimated_harvest_g)}", note: "this season" },
+            { icon: :leaf, label: "CO₂ saved", value: "≈ #{grams_as_kg(plan.estimated_co2_saved_g)}", note: "this season" },
+            { icon: :coin, label: "Saved on groceries", value: "≈ #{cents_as_euros(plan.estimated_money_saved_cents)}",
+              note: "this season" },
+            { icon: :home, label: "Of a year's veg", value: (veg_share.zero? ? "under 1%" : "≈ #{veg_share}%"),
+              note: "for your household" }
+          ] %>
     <% else %>
       <%= link_to "Make a plan", new_space_plan_path(space), class: "sm-btn sm-btn--pop sm-btn--block" %>
     <% end %>

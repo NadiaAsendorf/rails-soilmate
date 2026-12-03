@@ -1,0 +1,20 @@
+<%# Advice rows, each kind with its own icon and heading, the text below it.
+    For a crop's guide: what can go wrong, when it's ready, a care tip.
+    locals: items (array of { icon:, title:, text:, variant: (optional :warn = amber icon, :pop = lime icon) })
+    usage (ERB):
+      render "components/guide_list", items: [
+        { icon: :alert, title: "Watch out for", text: "Slugs at night.", variant: :warn },
+        { icon: :check, title: "Ready to pick when", text: "Leaves are as long as your hand.", variant: :pop }
+      ]
+%>
+<ul class="sm-guide">
+  <% items.each do |item| %>
+    <li class="sm-guide__item">
+      <span class="sm-guide__icon<%= " sm-guide__icon--#{item[:variant]}" if item[:variant] %>"><%= sm_icon item[:icon], size: 16 %></span>
+      <div class="sm-guide__text">
+        <h3 class="sm-guide__title"><%= item[:title] %></h3>
+        <p class="sm-guide__body"><%= item[:text] %></p>
+      </div>
+    </li>
+  <% end %>
+</ul>

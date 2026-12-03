@@ -47,7 +47,51 @@ RSpec.describe "Plantings", type: :request do
         get planting_path(planting)
 
         expect(response.body).to include("About basil", "Basil comes from tropical Asia.")
-        expect(response.body).to include("≈ 600 g expected")
+        expect(response.body).to include("Expected harvest", "≈ 600 g")
+      end
+
+      # One clear order: what to do, how it's going, the facts, how much to plant, the guide, the story
+      it "reads top to bottom as: next steps, progress, at a glance, growing guide, about" do
+        create(:task, plan: plan, planting: planting, title: "Water the basil", due_on: Date.today)
+
+        get planting_path(planting)
+
+        body = response.body
+        order = ["Next steps", "Progress", "At a glance", "Growing guide", "About basil"].map do |text|
+          body.index(text)
+        end
+        expect(order).to eq(order.compact.sort)
+        expect(order).to all(be_present)
+      end
+
+      it "gathers the facts in one list with icons, like My Space and Impact" do
+        get planting_path(planting)
+
+        glance = response.body[%r{At a glance.*?</dl>}m]
+        expect(glance).to include("sm-facts", "First harvest", "Expected harvest", "Sun")
+      end
+
+      it "puts growth and harvest together in one Progress card" do
+        get planting_path(planting)
+
+        progress = response.body[%r{Progress</h2>.*?</section>}m]
+        expect(progress).to include("sm-timeline--compact", "Harvested", "0 g of ≈ 0.6 kg")
+      end
+
+      # What to watch out for, when it's ready and the tip are different kinds of advice: say so
+      it "explains the guide in one card, each kind of advice with its own icon and label" do
+        get planting_path(planting)
+
+        guide = response.body[%r{Growing guide</h2>.*?</section>}m]
+        expect(guide).to include("sm-guide", "Watch out for", "Cold nights turn leaves black.",
+                                 "Ready to pick when", "Pick once it has 3–4 pairs of leaves.",
+                                 "Soilmate&#39;s tip", "Pinch off the top pair of leaves every week.")
+      end
+
+      it "folds the story at the end, as something nice to know" do
+        get planting_path(planting)
+
+        expect(response.body).to match(/<details class="sm-card sm-expand"[^>]*>\s*<summary[^>]*>.*?About basil/m)
       end
 
       it "keeps the growth timeline compact" do
@@ -56,14 +100,13 @@ RSpec.describe "Plantings", type: :request do
         expect(response.body).to include("sm-timeline--compact")
       end
 
-      it "puts next steps in an expandable section at the end" do
+      it "starts with what to do next, open" do
         create(:task, plan: plan, planting: planting, title: "Water the basil", due_on: Date.today)
 
         get planting_path(planting)
 
-        steps = response.body[%r{<details[^>]*>.*?</details>}m]
-        expect(steps).to include("Next steps", "1 task", "Water the basil")
-        expect(response.body.index("Next steps")).to be > response.body.index("What to watch out for")
+        steps = response.body[%r{Next steps</h2>.*?</section>}m]
+        expect(steps).to include("1 task", "Water the basil")
       end
 
       # Same task cards as on Today: kind of task, and the guide folded inside the card
