@@ -5,7 +5,8 @@
 #   # => { plants: 9, spacing_cm: 20, seeds: 18, packets: 1,
 #   #      text: "About 9 plants, 20 cm apart. Sow 2 seeds per spot and keep the strongest: ..." }
 #
-# Plants = area ÷ (spacing × spacing), the usual square spacing for pots and beds.
+# Plants = area ÷ (spacing × spacing), the usual square spacing for pots and beds,
+# rounded to the nearest whole plant.
 # Returns nil when the area or the crop's spacing is unknown.
 class PlantingQuantity
   THICK_SOWING_CM = 2     # microgreens and cress: sown thickly, not one by one
@@ -29,7 +30,7 @@ class PlantingQuantity
   def spacing = @crop.spacing_cm
 
   def plants
-    @plants ||= [(@planting.area_m2.to_f * 10_000 / (spacing * spacing)).floor, 1].max
+    @plants ||= [(@planting.area_m2.to_f * 10_000 / (spacing * spacing)).round, 1].max
   end
 
   # Seeds to sow (nil for young plants and seed potatoes, which are counted as plants)

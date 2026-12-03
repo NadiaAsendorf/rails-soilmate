@@ -45,6 +45,13 @@ RSpec.describe TasksHelper, type: :helper do
       expect(locals[:kinds]).to eq([["watering", :droplet, "Watering"], ["care", :sprout, "Care"]])
     end
 
+    # A week ahead reads as weekdays, never "10 Dec"
+    it "names the day a week from now by its weekday" do
+      in_a_week = Date.today + 7
+
+      expect(helper.week_day_locals({ date: in_a_week, tasks: [] })[:title]).to eq(in_a_week.strftime("%A"))
+    end
+
     it "has no summary for a day without tasks" do
       expect(helper.week_day_locals({ date: date, tasks: [] })[:summary]).to be_nil
     end

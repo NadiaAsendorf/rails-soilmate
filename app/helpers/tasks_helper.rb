@@ -49,7 +49,8 @@ module TasksHelper
     minutes = tasks.sum { |task| task.duration_min.to_i }
     summary = [pluralize(tasks.size, "task"), ("#{minutes} min" if minutes.positive?)].compact.join(" · ")
     {
-      weekday: day[:date].strftime("%a"), day_number: day[:date].day, title: relative_day(day[:date]),
+      weekday: day[:date].strftime("%a"), day_number: day[:date].day,
+      title: (day[:date] == Date.tomorrow ? "Tomorrow" : day[:date].strftime("%A")),
       kinds: tasks.map(&:kind).uniq.map { |kind| [kind, *TASK_KINDS.fetch(kind)] },
       summary: (summary if tasks.any?)
     }
