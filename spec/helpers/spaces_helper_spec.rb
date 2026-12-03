@@ -16,16 +16,4 @@ RSpec.describe SpacesHelper, type: :helper do
   it "labels a saved choice" do
     expect(helper.space_choice_label(:growing_method, "raised_bed")).to eq("Raised bed")
   end
-
-  describe "#space_set_up" do
-    it "sums up the set-up in a few words" do
-      space = build(:space, growing_method: "raised_bed", soil_depth: "deep", covered: true, wind: "windy")
-
-      expect(helper.space_set_up(space)).to eq("Raised bed · Deep soil · Covered from rain · Very windy")
-    end
-
-    it "is empty when nothing is known" do
-      expect(helper.space_set_up(build(:space))).to eq("")
-    end
-  end
 end

@@ -25,7 +25,7 @@ RSpec.describe "My Space", type: :request do
   it "shows the sun hours in the page instead of in the photo banner" do
     get space_path(space)
 
-    expect(response.body).to include("6.5 h sun")
+    expect(response.body).to include("6.5 h", "sun a day")
     expect(response.body).not_to include("sm-ring")
   end
 
@@ -223,7 +223,7 @@ RSpec.describe "My Space", type: :request do
 
       details = response.body.scan(%r{<details class="sm-card sm-expand sm-space-details".*?</details>}m)
       expect(details.size).to eq(2)
-      expect(details.first).to include("Berlin Balcony", "6.5 h sun", plan.title, "≈")
+      expect(details.first).to include("Berlin Balcony", "6.5 h", plan.title, "≈")
       expect(details.last).to include("Rooftop garden", "Rooftop salads")
       expect(details.first[/<details[^>]*>/]).to include("open")
       expect(details.last[/<details[^>]*>/]).not_to include("open")
@@ -237,6 +237,26 @@ RSpec.describe "My Space", type: :request do
       expect(response.body).to include(edit_space_path(space), edit_space_path(rooftop))
       # Edit plan reopens the planning chat the plan was approved in, or the plan form for a quick plan
       expect(response.body).to include(chat_path(chat), edit_plan_path(plan))
+    end
+
+    # Size, sun and what the plants grow in as stat tiles, instead of "x m² planted of y"
+    it "shows the space's size, sun and container as stats" do
+      space.update!(area_m2: 6, sun_hours_per_day: 6.5, growing_method: "raised_bed", soil_depth: "deep")
+
+      get space_path(space)
+
+      details = response.body[%r{<details class="sm-card sm-expand sm-space-details".*?</details>}m]
+      expect(details).to include("6 m²", "size", "6.5 h", "sun a day", "Raised bed", "growing in", "Deep soil")
+      expect(details).not_to include("planted")
+    end
+
+    it "uses icon buttons, with labels for screen readers, for editing and deleting" do
+      get space_path(space)
+
+      details = response.body[%r{<details class="sm-card sm-expand sm-space-details".*?</details>}m]
+      expect(details).to include('aria-label="Edit Berlin Balcony"', 'aria-label="Edit plan"',
+                                 'aria-label="Delete plan"', "sm-btn--icon")
+      expect(details).not_to match(/>\s*(Edit space|Edit plan|Delete plan)\s*</)
     end
 
     it "lets me choose the space when I start a new plan" do

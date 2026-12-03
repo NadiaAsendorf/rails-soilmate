@@ -29,7 +29,11 @@ module UiHelper
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
     # Cloud with an arrow going up (photo upload)
     upload: '<path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9a4 4 0 0 1 .5 7.97"/><path d="M12 12v8M9 15l3-3 3 3"/>',
-    # Task kinds (ScreensHelper#task_kind): watering, maintenance, weather
+    # Icon buttons: edit, delete, open the chat
+    pencil: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+    trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/>',
+    chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+    # Task kinds (TasksHelper#task_kind): watering, maintenance, weather
     droplet: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
     scissors: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1L20 20M8.1 15.9L20 4"/>',
     cloud: '<path d="M7 19a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 10a4.5 4.5 0 0 1 0 9z"/>'
