@@ -63,7 +63,8 @@
           <span class="sm-h3"><%= stage_label(@planting.stage) %></span>
           <% if @planting.expected_harvest_on %>
             <span class="sm-text-sm sm-muted">
-              First harvest ≈ <%= l(@planting.expected_harvest_on, format: "%-d %b") %><%= " · of #{total_days} days" if total_days&.positive? %>
+              <% if total_days&.positive? && days_left %>Day <%= total_days - days_left %> of <%= total_days %> days ·<% end %>
+              first harvest ≈ <%= l(@planting.expected_harvest_on, format: "%-d %b") %>
             </span>
           <% end %>
         </div>
