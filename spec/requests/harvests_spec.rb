@@ -78,7 +78,20 @@ RSpec.describe "Harvests", type: :request do
         expect { post harvests_path, params: valid_params }.to change(Harvest, :count).by(1)
 
         expect(response).to redirect_to(space_path(plan.space))
-        expect(flash[:notice]).to eq("Logged 320 g of basil.")
+        expect(flash[:celebrate_harvest]).to eq(Harvest.last.id) # My Space shows the thank-you
+      end
+
+      # A little party on My Space: the planet says thank you, with what the harvest saved
+      it "celebrates the harvest once, with what it saved and my level" do
+        post harvests_path, params: valid_params
+        follow_redirect!
+
+        body = response.body
+        expect(body).to include('data-controller="celebration"', "Thank you!", "320 g of basil", "Seedling")
+        expect(body).to include("Saved on groceries", "CO₂ avoided", "Plastic avoided", "First harvest")
+
+        get space_path(plan.space)
+        expect(response.body).not_to include('data-controller="celebration"')
       end
 
       it "shows the form again when the weight is missing" do

@@ -9,6 +9,7 @@ class SpacesController < ApplicationController
     @my_spaces = MySpaceOverview.new([@space, *other_spaces]).call
     # The same calendar as under Today, from today on, for every space with a plan
     @calendar = TaskCalendar.new(@my_spaces[:spaces].filter_map { |summary| summary[:plan] }).call
+    @celebration = harvest_celebration
   end
 
   def new
@@ -46,6 +47,12 @@ class SpacesController < ApplicationController
   end
 
   private
+
+  # Right after logging a harvest (HarvestsController#create): the thank-you, shown once
+  def harvest_celebration
+    harvest = Harvest.for_plans(current_user.plans).find_by(id: flash[:celebrate_harvest])
+    harvest && HarvestCelebration.new(harvest).call
+  end
 
   def space_params
     # latitude and longitude are filled in by the city drop list (components/city_field)

@@ -14,8 +14,9 @@ class HarvestsController < ApplicationController
     authorize @harvest
 
     if @harvest.save
-      crop_name = @harvest.planting.crop.name.downcase
-      redirect_to space_path(@harvest.planting.plan.space), notice: "Logged #{@harvest.weight_g} g of #{crop_name}."
+      # My Space then shows the thank-you (HarvestCelebration) once, instead of a plain notice
+      flash[:celebrate_harvest] = @harvest.id
+      redirect_to space_path(@harvest.planting.plan.space)
     else
       render :new, status: :unprocessable_entity
     end

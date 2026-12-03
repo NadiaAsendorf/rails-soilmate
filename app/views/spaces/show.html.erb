@@ -68,3 +68,6 @@
   </div>
   </div>
 <% end %>
+
+<%# Right after logging a harvest: the planet says thank you (once) %>
+<% if @celebration %><%= render "components/celebration", **celebration_locals(@celebration) %><% end %>
