@@ -1,35 +1,48 @@
 <% content_for :title, "Impact · Soilmate" %>
 
-<%# Rings only on Today: here the numbers live in the sheet, in one place %>
-<%= render "components/hero", subtitle: "Impact", location: (space_location(@space) if @space), short: true %>
+<%# Rings only on Today: here the numbers live in the sheet, in one place.
+    The numbers cover the active plans of all spaces (ImpactCalculator). %>
+<% several = active_plans.size > 1 %>
+<%= render "components/hero", subtitle: "Impact", short: true, photo: banner_photo(:impact),
+                              location: (several ? "#{active_plans.size} spaces" : (space_location(@space) if @space)) %>
 
 <%= render "components/sheet" do %>
-  <div class="sm-stack sm-stack--sm">
-    <h1 class="sm-h1">See your tangible impact.</h1>
+  <%# Log harvest at the top, like on My Space and Today %>
+  <%= render "components/screen_header", title: "See your tangible impact." do %>
     <% if @plan %>
-      <p class="sm-lead">
-        Real harvest, food miles averted, and budget saved from your
-        <strong><%= space_summary(@space) %></strong>.
-      </p>
-      <%= render "components/card", title: "#{grams_as_kg(@actual[:harvest_g])} picked so far", icon: :sprout,
-                 aside: "#{progress_percent(@actual[:harvest_g], @expected[:harvest_g])}%" do %>
-        <%= sm_progress progress_percent(@actual[:harvest_g], @expected[:harvest_g]), label: "Harvested so far" %>
-        <span class="sm-text-sm sm-muted">of <%= grams_as_kg(@expected[:harvest_g]) %> expected this season</span>
+      <%= link_to new_harvest_path, class: "sm-btn sm-btn--pop" do %>
+        <%= sm_icon :plus %>Log harvest
       <% end %>
     <% end %>
-  </div>
-
+  <% end %>
   <% if @plan %>
+    <p class="sm-lead">
+      Real harvest, food miles averted, and budget saved from
+      <strong><%= several ? "your #{active_plans.size} spaces" : "your #{space_summary(@space)}" %></strong>.
+    </p>
+
     <div class="sm-split">
     <div class="sm-split__side">
-    <div class="sm-stat-grid">
-      <%= render "components/stat", value: grams_as_kg(@actual[:co2_saved_g]), label: "CO₂ saved",
-                 sub: "of #{grams_as_kg(@expected[:co2_saved_g])} expected" %>
-      <%= render "components/stat", value: cents_as_euros(@actual[:money_saved_cents]), label: "saved on groceries",
-                 sub: "of #{cents_as_euros(@expected[:money_saved_cents])} expected" %>
-      <%= render "components/stat", value: grams_as_kg(@actual[:plastic_saved_g]), label: "plastic avoided",
-                 sub: "of #{grams_as_kg(@expected[:plastic_saved_g])} expected" %>
-    </div>
+    <%# This season: picked vs expected as a donut, then what it saved, as icon rows like on My Space %>
+    <% picked = progress_percent(@actual[:harvest_g], @expected[:harvest_g]) %>
+    <%= render "components/card", title: "This season", icon: :trending do %>
+      <div class="sm-donut-summary">
+        <%= render "components/donut", percent: picked, label: "picked",
+                                       aria_label: "#{picked}% of the expected harvest picked" %>
+        <div class="sm-stack sm-stack--sm">
+          <span class="sm-h2"><%= grams_as_kg(@actual[:harvest_g]) %> picked</span>
+          <span class="sm-text-sm sm-muted">of <%= grams_as_kg(@expected[:harvest_g]) %> expected this season</span>
+        </div>
+      </div>
+      <%= render "components/fact_list", items: [
+            { icon: :leaf, label: "CO₂ saved", value: grams_as_kg(@actual[:co2_saved_g]),
+              note: "of #{grams_as_kg(@expected[:co2_saved_g])} expected" },
+            { icon: :coin, label: "Saved on groceries", value: cents_as_euros(@actual[:money_saved_cents]),
+              note: "of #{cents_as_euros(@expected[:money_saved_cents])} expected" },
+            { icon: :bag, label: "Plastic avoided", value: grams_as_kg(@actual[:plastic_saved_g]),
+              note: "of #{grams_as_kg(@expected[:plastic_saved_g])} expected" }
+          ] %>
+    <% end %>
 
     <%= render "plans/estimates_note" %>
 
@@ -43,14 +56,6 @@
       <% end %>
     <% end %>
 
-    <div class="sm-row">
-      <%= link_to new_harvest_path, class: "sm-btn sm-btn--pop sm-btn--lg", style: "flex: 1" do %>
-        <%= sm_icon :plus, size: 20 %>Log Fresh Harvest Today
-      <% end %>
-      <%= link_to new_harvest_path, class: "sm-btn sm-btn--soft sm-btn--icon sm-btn--lg", aria: { label: "Log harvest with a photo" } do %>
-        <%= sm_icon :camera, size: 22 %>
-      <% end %>
-    </div>
     </div>
 
     <div class="sm-split__main">
@@ -74,7 +79,9 @@
                  title: planting_name(harvest.planting),
                  tag: "+#{cents_as_euros(harvest.money_saved_cents)}",
                  meta: [relative_day(harvest.harvested_on), harvest.note].compact_blank.join(" · "),
-                 value: grams_short(harvest.weight_g) %>
+                 value: grams_short(harvest.weight_g),
+                 photo: crop_photo(harvest.planting.crop), path: planting_path(harvest.planting),
+                 edit_path: edit_harvest_path(harvest), delete_path: harvest_path(harvest), item_name: "harvest" %>
     <% end %>
     <% if @recent_harvests.empty? %>
       <%= render "components/card" do %>

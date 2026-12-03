@@ -1,15 +1,31 @@
 <%# Compact row with a photo thumb (e.g. recent harvests).
     locals: title, value (right, e.g. "640 g"), tag (optional pill), meta (optional text),
-            photo (optional asset/url)
+            photo (optional asset/url), path (optional: makes the title a link, e.g. to the crop page),
+            edit_path + delete_path (optional: small pencil and bin buttons, e.g. to fix a harvest),
+            item_name (optional: what the buttons change, for screen readers; default "item")
 %>
 <article class="sm-list-row">
   <div class="sm-list-row__thumb"><%= image_tag local_assigns.fetch(:photo, "forest.jpg"), alt: "" %></div>
   <div class="sm-list-row__body">
-    <h3 class="sm-list-row__title"><%= title %></h3>
+    <h3 class="sm-list-row__title">
+      <% if local_assigns[:path] %><%= link_to title, path, class: "sm-list-row__link" %><% else %><%= title %><% end %>
+    </h3>
     <div class="sm-list-row__meta">
       <% if local_assigns[:tag].present? %><%= sm_pill tag, size: :sm %><% end %>
       <% if local_assigns[:meta].present? %><span><%= meta %></span><% end %>
     </div>
   </div>
   <span class="sm-list-row__value"><%= value %></span>
+  <% item_name = local_assigns.fetch(:item_name, "item") %>
+  <% if local_assigns[:edit_path] %>
+    <%= link_to edit_path, class: "sm-btn sm-btn--soft sm-btn--icon", title: "Edit #{item_name}",
+                           aria: { label: "Edit #{item_name}" } do %><%= sm_icon :pencil, size: 16 %><% end %>
+  <% end %>
+  <% if local_assigns[:delete_path] %>
+    <%= button_to delete_path, method: :delete, class: "sm-btn sm-btn--soft sm-btn--icon", title: "Delete #{item_name}",
+                               aria: { label: "Delete #{item_name}" },
+                               form: { class: "sm-list-row__form", data: { turbo_confirm: "Delete this #{item_name}?" } } do %>
+      <%= sm_icon :trash, size: 16 %>
+    <% end %>
+  <% end %>
 </article>

@@ -1,0 +1,42 @@
+// One day of a short calendar (components/_day): date tile · name · kind icons · summary.
+// Opens (<details>) to show that day's task rows.
+
+.sm-day + .sm-day { border-top: var(--sm-border); }
+.sm-day__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--sm-gap-sm);
+  min-height: 52px;
+  padding: var(--sm-gap-xs) 0;
+  list-style: none;
+  &::-webkit-details-marker { display: none; }
+}
+details.sm-day > .sm-day__summary {
+  cursor: pointer;
+  &::after { content: "+"; font-size: var(--sm-fs-h3); font-weight: 700; color: var(--sm-accent-ink); }
+}
+details.sm-day[open] > .sm-day__summary::after { content: "–"; }
+// Small calendar-sheet tile: weekday over the date
+.sm-day__date {
+  width: 40px;
+  flex-shrink: 0;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 0;
+  border-radius: var(--sm-radius-sm);
+  background: var(--sm-accent-soft);
+  color: var(--sm-accent-ink);
+  font-size: var(--sm-fs-item);
+  font-weight: 800;
+  line-height: 1.1;
+}
+.sm-day__weekday { font-size: var(--sm-fs-2xs); font-weight: 700; text-transform: uppercase; }
+.sm-day__title { flex: 1; min-width: 0; font-size: var(--sm-fs-sm); font-weight: 700; }
+.sm-day__kinds { display: inline-flex; gap: 4px; }
+.sm-day__kind { width: 24px; height: 24px; }
+.sm-day__meta { font-size: var(--sm-fs-2xs); color: var(--sm-muted); text-align: right; }
+.sm-day__body { padding-left: calc(40px + var(--sm-gap-sm)); } // lines up with the title
+// Empty days stay quiet
+.sm-day--empty .sm-day__date { background: var(--sm-track); color: var(--sm-muted); }
+.sm-day--empty .sm-day__title { color: var(--sm-muted); font-weight: 600; }

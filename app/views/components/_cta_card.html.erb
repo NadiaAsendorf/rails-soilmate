@@ -1,0 +1,14 @@
+<%# A bright (neon lime) call-to-action card for the one next step that matters, e.g. "Plan Terrace
+    Berlin with Soilmate" when a space has no plan yet. The button (or link) goes in the block.
+    locals: title, text (optional: one or two sentences below the title), icon (optional, default :sparkles)
+    usage (ERB):
+      render "components/cta_card", title: "Plan Terrace Berlin with Soilmate", text: "We'll pick..." do
+        button_to "Start planning", space_planning_chats_path(space), class: "sm-btn sm-btn--block"
+      end
+%>
+<section class="sm-cta">
+  <span class="sm-cta__icon"><%= sm_icon local_assigns.fetch(:icon, :sparkles), size: 22 %></span>
+  <h2 class="sm-cta__title"><%= title %></h2>
+  <% if local_assigns[:text].present? %><p class="sm-cta__text"><%= text %></p><% end %>
+  <%= yield %>
+</section>

@@ -1,0 +1,41 @@
+<% content_for :title, "Profile · Soilmate" %>
+
+<%# Read-only profile: what Soilmate knows about the user. The pencil opens the forms (profiles/edit). %>
+<main class="sm-page sm-page--under-topbar">
+  <%= render "components/topbar", subtitle: "Profile", location: nil %>
+  <%= render "components/back_link", path: today_path, label: "Today" %>
+
+  <%= render "components/screen_header", title: "What Soilmate knows about you",
+             subtitle: "Soilmate uses this to propose plans and answer your questions" do %>
+    <%= link_to edit_profile_path, class: "sm-btn sm-btn--soft" do %>
+      <%= sm_icon :pencil, size: 16 %>Edit
+    <% end %>
+  <% end %>
+
+  <%= render "components/card", title: "About you", icon: :sprout do %>
+    <%= render "components/fact_list", items: [
+          { icon: :sprout, label: "Name", value: @user.first_name.presence || "Not set" },
+          { icon: :sparkles, label: "Likes to eat", value: @user.food_preferences.presence || "Not set" },
+          { icon: :home, label: "At home", value: household_text(@user) }
+        ] %>
+  <% end %>
+
+  <%= render "components/card", title: "Your weekly dedication", icon: :clock do %>
+    <%= render "components/fact_list", items: [
+          { icon: :clock, label: "Time for your plants", value: (@user.weekly_minutes ? "#{@user.weekly_minutes} min a week" : "Not set") },
+          { icon: :calendar, label: "Care style", value: @user.care_style&.humanize || "Not set" }
+        ] %>
+  <% end %>
+
+  <%= render "components/card", title: "Security", icon: :check do %>
+    <%= render "components/fact_list", items: [
+          { icon: :check, label: "Email", value: @user.email },
+          { icon: :check, label: "Password", value: "••••••••" }
+        ] %>
+    <%= link_to "Change email or password", edit_profile_path(anchor: "security"), class: "sm-section-head__link" %>
+  <% end %>
+
+  <%= render "profiles/spaces", spaces: @spaces %>
+
+  <%= render "profiles/account" %>
+</main>

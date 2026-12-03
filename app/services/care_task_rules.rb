@@ -31,16 +31,43 @@ class CareTaskRules
     @planting.planted_on.nil? || @planting.planted_on >= @today
   end
 
+  # Sow the seeds, or plant young plants, with the amounts from PlantingQuantity
   def sowing
     return nil unless sowing_now?
+    return planting_out if @crop.start_with_young_plants?
 
-    task("Sow the #{@name}", 0, "Sow the seeds following the depth on the seed packet and water gently.",
+    task("Sow the #{@name}", 0, with_amount("Sow the seeds and water gently."),
          priority: "important", duration_min: 15, steps: [
            step("Prepare the pot", "Fill the pot with moist potting soil, up to about 2 cm below the rim."),
-           step("Sow", "Sow the seeds as deep as two or three times their size. Very fine seeds just go on top."),
+           step("Sow", "Sow the seeds as deep as two or three times their size#{spacing_hint}. " \
+                       "Very fine seeds just go on top."),
            step("Water gently", "Water with a fine spray so the seeds don't wash away.",
                 tip: "Keep the soil moist, never soaking, until the seedlings appear.")
          ])
+  end
+
+  def planting_out
+    task("Plant the #{@name}", 0, with_amount("Plant the young plants and water them well."),
+         priority: "important", duration_min: 20, steps: [
+           step("Prepare the pot", "Fill the pot with moist potting soil, up to about 3 cm below the rim."),
+           step("Plant at the same depth", "Dig a hole as big as the root ball#{spacing_hint}, put the plant in " \
+                                           "as deep as it was in its pot and press the soil down gently."),
+           step("Water well", "Water slowly until it runs out of the bottom.",
+                tip: "Plant in the evening or on a cloudy day, so the plants settle in before strong sun.")
+         ])
+  end
+
+  def quantity
+    @quantity ||= PlantingQuantity.new(@planting).call
+  end
+
+  # "About 9 plants, 20 cm apart. Sow 2 seeds per spot... Sow the seeds and water gently."
+  def with_amount(text)
+    [quantity&.dig(:text), text].compact.join(" ")
+  end
+
+  def spacing_hint
+    quantity ? ", #{quantity[:spacing_cm]} cm apart" : ""
   end
 
   def watering

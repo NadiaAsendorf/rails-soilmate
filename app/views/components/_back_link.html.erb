@@ -1,0 +1,6 @@
+<%# Back arrow at the top left of every page that isn't a tab (Today, My Space, Impact).
+    locals: path (where back goes), label ("My Space", "Back to profile"...)
+    usage (ERB): render "components/back_link", path: space_path(space), label: "My Space"
+%>
+<%# The wrapper takes the page's content column, so the arrow lines up with the headings %>
+<div class="sm-back-row"><%= link_to path, class: "sm-back" do %><%= sm_icon :arrow_left, size: 18, stroke: 2.2 %><span><%= label %></span><% end %></div>

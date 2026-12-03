@@ -64,4 +64,33 @@ RSpec.describe Task, type: :model do
 
     expect(task.guide_steps).to eq([step_one, step_two])
   end
+
+  # Missed = still pending from the last week. Waterings and weather alerts only matter on their
+  # own day (today's watering replaces yesterday's), so they never count as missed.
+  describe ".missed" do
+    let(:today) { Date.new(2026, 5, 20) }
+
+    it "has the pending tasks of the last 7 days, newest first" do
+      older = create(:task, due_on: today - 7)
+      yesterday = create(:task, due_on: today - 1)
+
+      expect(described_class.missed(today)).to eq([yesterday, older])
+    end
+
+    it "leaves out done, skipped, today's and very old tasks" do
+      create(:task, due_on: today - 1, status: "done")
+      create(:task, due_on: today - 1, status: "skipped")
+      create(:task, due_on: today)
+      create(:task, due_on: today - 8)
+
+      expect(described_class.missed(today)).to be_empty
+    end
+
+    it "leaves out waterings and weather alerts, which only matter on their day" do
+      create(:task, due_on: today - 1, kind: "watering")
+      create(:task, due_on: today - 1, kind: "weather_alert")
+
+      expect(described_class.missed(today)).to be_empty
+    end
+  end
 end

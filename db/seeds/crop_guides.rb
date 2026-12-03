@@ -175,5 +175,30 @@ CROP_GUIDES = {
     watch_out: "Slugs, birds and grey mould on fruit that touches wet soil.",
     ready_sign: "When berries are red all over, including the shoulders near the stalk.",
     care_tip: "Grow them in a hanging basket or tall pot so the fruit stays clean and away from slugs."
+  },
+  "Blueberries" => {
+    watch_out: "They need acidic soil: in normal potting soil the leaves turn yellow. Birds love the berries.",
+    ready_sign: "When the berries are deep blue all over and come off with a gentle touch, about a week after turning blue.",
+    care_tip: "Plant in ericaceous (acidic) compost and water with rainwater; two different varieties give more berries."
+  },
+  "Raspberries" => {
+    watch_out: "Canes spread and can take over a bed. Grey mould in wet summers; birds take the ripe fruit.",
+    ready_sign: "When the berries are fully coloured and slip off the white core easily.",
+    care_tip: "Autumn-fruiting varieties are easiest: cut all canes to the ground in late winter and they fruit again that year."
+  },
+  "Rhubarb" => {
+    watch_out: "The leaves are poisonous: eat only the stalks. Don't pick in the first year so the roots get strong.",
+    ready_sign: "From the second spring, when the stalks are 30 cm long and red or pink.",
+    care_tip: "Pull (don't cut) the stalks with a twist, and always leave at least a third of them on the plant."
+  },
+  "Sweetcorn" => {
+    watch_out: "Plant in a block, not a single row: the wind has to carry pollen from plant to plant. Birds eat young seeds.",
+    ready_sign: "When the tassels at the tip of the cob turn brown and a pressed kernel gives a milky juice.",
+    care_tip: "Cook it straight after picking: the sugar turns to starch within hours."
+  },
+  "Oyster Mushrooms" => {
+    watch_out: "Dry air stops them growing: mist the kit once or twice a day. Keep it out of direct sun.",
+    ready_sign: "When the caps are flat and the edges just start to curl up.",
+    care_tip: "Twist off the whole cluster at once; after a rest of two weeks most kits give a second flush."
   }
 }.freeze

@@ -1,6 +1,9 @@
 <% content_for :title, "Today · Soilmate" %>
+<%# Today covers the active plans of ALL the user's spaces (TodayOverview). With more than one,
+    tasks are grouped under each space's name and ripe crops say which space they're in. %>
+<% several_spaces = @today && active_plans.size > 1 %>
 
-<%= render "components/hero", subtitle: "Today Plan", location: (space_location(@space) if @space) do %>
+<%= render "components/hero", subtitle: "Today Plan", photo: banner_photo(:today), location: (several_spaces ? "#{active_plans.size} spaces" : (space_location(@space) if @space)) do %>
   <% if @today %>
     <%= render "components/ring", value: "#{@today[:done_count]}/#{@today[:total_count]}", label: "Daily Tasks done" %>
     <%= render "components/hero_caption", text: season_caption(@space) %>
@@ -9,30 +12,67 @@
 
 <%= render "components/sheet" do %>
   <% if @today %>
-    <%= render "components/screen_header", title: greeting(current_user.first_name),
-               badge: (@today[:on_track] ? "On Track" : "Catch up"),
-               badge_variant: (@today[:on_track] ? :pop : :warn) %>
+    <%# Status pill and Log harvest at the top, like on My Space and Impact %>
+    <%= render "components/screen_header", title: greeting(current_user.first_name) do %>
+      <div class="sm-row sm-row--wrap">
+        <% if @today[:on_track] %>
+          <%= sm_pill "On Track", variant: :pop, size: :md %>
+        <% else %>
+          <%# Jumps to the missed tasks at the bottom %>
+          <%= link_to "#missed", class: "text-decoration-none", aria: { label: "Catch up: see missed tasks" } do %>
+            <%= sm_pill "Catch up", variant: :warn, size: :md %>
+          <% end %>
+        <% end %>
+        <%= link_to new_harvest_path, class: "sm-btn sm-btn--pop" do %>
+          <%= sm_icon :plus %>Log harvest
+        <% end %>
+      </div>
+    <% end %>
 
     <div class="sm-split">
     <div class="sm-split__side">
-    <%= render "components/card", title: "Daily Tasks", icon: :checklist,
-               aside: "#{@today[:done_count]} of #{@today[:total_count]} done" do %>
-      <%= sm_progress @today[:done_percent], label: "Daily tasks done" %>
-      <span class="sm-text-sm sm-muted">
-        Projected harvest: <strong class="sm-strong"><%= grams_as_kg(@plan.estimated_harvest_g) %></strong> <%= @space.kind %> greens
-      </span>
+    <%# Like Impact's "This season": a donut, then icon rows %>
+    <%= render "components/card", title: "Daily Tasks", icon: :checklist do %>
+      <div class="sm-donut-summary">
+        <%= render "components/donut", percent: @today[:done_percent], label: "done",
+                                       aria_label: "#{@today[:done_percent]}% of today's tasks done" %>
+        <div class="sm-stack sm-stack--sm">
+          <span class="sm-h2"><%= @today[:done_count] %> of <%= @today[:total_count] %> done</span>
+          <span class="sm-text-sm sm-muted">
+            <%= @today[:remaining_count].zero? ? "All done today" : "#{pluralize(@today[:remaining_count], 'task')} to go" %>
+          </span>
+        </div>
+      </div>
+      <%= render "components/fact_list", items: [
+            { icon: :clock, label: "Time left today", value: "#{@today[:minutes_left]} min" },
+            ({ icon: :checklist, label: "Missed", value: @today[:missed_tasks].size.to_s,
+               note: "see below", note_variant: :warn } if @today[:missed_tasks].any?),
+            { icon: :sprout, label: "Projected harvest", value: "≈ #{grams_as_kg(@today[:estimated_harvest_g])}",
+              note: "this season" }
+          ].compact %>
     <% end %>
 
     <%# Logging harvests makes the Impact numbers real, so remind about ripe crops %>
     <% if @today[:ready_plantings].any? %>
-      <%= render "components/card", title: "Ready to pick", icon: :sprout, aside_variant: :pop,
+      <%= render "components/card", title: "Ready to pick", icon: :sprout, aside_variant: :spark,
                  aside: pluralize(@today[:ready_plantings].size, "crop") do %>
         <% @today[:ready_plantings].each do |planting| %>
           <div class="sm-row sm-row--between">
-            <%= link_to planting_name(planting), planting_path(planting), class: "sm-chat-link__title text-reset text-decoration-none" %>
+            <span class="d-flex flex-column">
+              <%= link_to planting_name(planting), planting_path(planting), class: "sm-chat-link__title text-reset text-decoration-none" %>
+              <% if several_spaces %><span class="sm-text-sm sm-muted"><%= planting.plan.space.name %></span><% end %>
+            </span>
             <%= link_to "Log harvest", new_harvest_path(planting_id: planting.id), class: "sm-btn sm-btn--pop" %>
           </div>
         <% end %>
+      <% end %>
+    <% end %>
+
+    <%# Spaces that have no plan yet: one tap to make one %>
+    <% @spaces_without_plan.each do |space| %>
+      <%= render "components/card", title: space.name, icon: :home, aside: "No plan yet" do %>
+        <%= button_to "Plan it with Soilmate", space_planning_chats_path(space), class: "sm-btn sm-btn--soft sm-btn--block",
+                                                                                 data: { turbo_submits_with: "Soilmate is planning…" } %>
       <% end %>
     <% end %>
     </div>
@@ -41,18 +81,19 @@
     <%= render "components/section_header", title: "Today's Plant Care",
                subtitle: (@today[:remaining_count].zero? ? "All done today" : pluralize(@today[:remaining_count], "task") + " remaining") %>
 
-    <% @today[:tasks].each do |task| %>
-      <% badge, badge_variant = task_badge(task) %>
-      <%= render "components/task_card",
-                 title: task.title,
-                 description: task.description,
-                 tag: (planting_name(task.planting) if task.planting),
-                 minutes: task.duration_min,
-                 done: task.done?,
-                 badge: badge, badge_variant: badge_variant,
-                 toggle_url: task_path(task),
-                 toggle_params: { "task[status]" => (task.done? ? "pending" : "done") },
-                 path: task_path(task) %>
+    <% @today[:groups].each do |group| %>
+      <%# Which space these tasks are for (only needed with several spaces) %>
+      <% if several_spaces %>
+        <div class="sm-row sm-row--between mt-2">
+          <%= link_to group[:space].name, space_path(group[:space]), class: "sm-overline text-decoration-none" %>
+          <%= sm_pill (group[:remaining_count].zero? ? "All done" : "#{group[:remaining_count]} left"),
+                      variant: (group[:remaining_count].zero? ? :pop : nil) %>
+        </div>
+      <% end %>
+
+      <% group[:tasks].each do |task| %>
+        <%= render "components/task_card", **task_card_locals(task) %>
+      <% end %>
     <% end %>
 
     <% if @today[:tasks].empty? %>
@@ -60,14 +101,38 @@
         <p class="sm-text-sm sm-muted sm-flush">No care tasks today. Enjoy your plants!</p>
       <% end %>
     <% end %>
+
+    <%# Missed tasks come after today's, so today stays the focus; "Catch up" links here.
+        Waterings and weather alerts are never missed: they only matter on their day. %>
+    <% if @today[:missed_tasks].any? %>
+      <div id="missed" class="sm-anchor">
+        <%= render "components/card", title: "Missed", icon: :clock, aside_variant: :warn,
+                   aside: pluralize(@today[:missed_tasks].size, "task") do %>
+          <p class="sm-text-sm sm-muted sm-flush">Still worth doing. Already done it, or no longer needed? Tick it or skip it.</p>
+          <div>
+            <% @today[:missed_tasks].each do |task| %>
+              <%= render "components/task_row", **task_row_locals(task, show_space: several_spaces, skippable: true) %>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <%# The next 3 months, week by week (the same calendar as on My Space) %>
+    <%= render "shared/calendar", calendar: @calendar, show_space: several_spaces %>
     </div>
     </div>
 
   <% elsif @space %>
     <%= render "components/screen_header", title: greeting(current_user.first_name) %>
-    <%= render "components/card", title: "Get your growing plan", icon: :sprout do %>
-      <p class="sm-text-sm sm-muted sm-flush">We'll pick crops that fit <%= @space.name %> and plan your daily care.</p>
-      <%= link_to "Generate my plan", new_space_plan_path(@space), class: "sm-btn sm-btn--block" %>
+    <%# Straight into the planning chat for this space (no extra "which kind of plan" page) %>
+    <%= render "components/cta_card", title: "Plan #{@space.name} with Soilmate",
+                                      text: "Soilmate picks crops that fit your #{space_description(@space).downcase_first} and this season, " \
+                                            "then plans your daily care. Tell it what you'd like to change before you approve." do %>
+      <%= button_to space_planning_chats_path(@space), class: "sm-btn sm-btn--block",
+                                                      data: { turbo_submits_with: "Soilmate is planning…" } do %>
+        <%= sm_icon :sparkles %>Start planning
+      <% end %>
     <% end %>
 
   <% else %>

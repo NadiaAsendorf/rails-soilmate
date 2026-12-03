@@ -1,0 +1,27 @@
+// Advice rows (components/_guide_list): icon tile · heading with the text below. Like fact rows,
+// but for sentences (a crop's "Watch out for", "Ready to pick when", tip).
+
+.sm-guide { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.sm-guide__item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sm-gap-sm);
+  padding: var(--sm-gap-sm) 0;
+  & + & { border-top: var(--sm-border); }
+}
+.sm-guide__icon {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--sm-radius-sm);
+  background: var(--sm-accent-soft);
+  color: var(--sm-accent-ink);
+}
+.sm-guide__icon--warn { background: var(--sm-warn-soft); color: var(--sm-warn-ink); }
+.sm-guide__icon--pop { background: var(--sm-pop); color: var(--sm-on-pop); }
+.sm-guide__text { flex: 1; min-width: 0; }
+.sm-guide__title { margin: 0 0 2px; font-size: var(--sm-fs-sm); font-weight: 700; color: var(--sm-text); }
+.sm-guide__body { margin: 0; font-size: var(--sm-fs-sm); line-height: 1.45; color: var(--sm-muted); }

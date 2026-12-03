@@ -24,6 +24,16 @@ RSpec.describe "Impact", type: :request do
       expect(response.body).to include("of 40 kg expected")
     end
 
+    # A donut for picked vs expected, and the savings as icon rows like on My Space
+    it "shows the share picked as a donut chart and the savings with icons" do
+      create(:harvest, planting: create(:planting, plan: plan, crop: basil), weight_g: 4000)
+
+      get impact_path
+
+      expect(response.body).to include("sm-donut", "10%", 'aria-label="10% of the expected harvest picked"')
+      expect(response.body).to include("sm-facts", "CO₂ saved", "Saved on groceries", "Plastic avoided")
+    end
+
     it "calls the expected numbers estimates for this season and explains them" do
       plan
       get impact_path
@@ -39,6 +49,34 @@ RSpec.describe "Impact", type: :request do
 
       expect(response.body).to include("Made pesto")
       expect(response.body).to include("€4.80")
+    end
+
+    it "shows each harvest with its crop's photo and buttons to edit or delete it" do
+      harvest = create(:harvest, planting: create(:planting, plan: plan, crop: basil), weight_g: 120)
+
+      get impact_path
+
+      expect(response.body).to match(%r{<img [^>]*src="/assets/crops/basil-[0-9a-f]+\.jpg"})
+      expect(response.body).to include(edit_harvest_path(harvest), %(action="#{harvest_path(harvest)}"),
+                                       'aria-label="Edit harvest"', 'aria-label="Delete harvest"')
+    end
+
+    it "opens the crop's page from a harvest's name" do
+      basil_planting = create(:planting, plan: plan, crop: basil, variety: nil)
+      create(:harvest, planting: basil_planting, weight_g: 120)
+
+      get impact_path
+
+      expect(response.body).to match(%r{<a [^>]*href="#{planting_path(basil_planting)}"[^>]*>Basil</a>})
+    end
+
+    it "has Log harvest at the top" do
+      create(:planting, plan: plan)
+
+      get impact_path
+
+      header = response.body[/<div class="sm-screen-head">.*?<div class="sm-stack/m]
+      expect(header).to include(new_harvest_path, "sm-btn--pop", "Log harvest")
     end
 
     it "does not count other people's harvests" do

@@ -25,7 +25,62 @@
              tag: "Cherry Belle", minutes: 10, badge: "Important", badge_variant: :warn, path: "#" %>
   <%= render "components/task_card", title: "Airflow Pruning on Lower Vines",
              description: "Snip bottom yellowing leaves touching compost to prevent fungal issues.",
-             tag: "San Marzano", minutes: 15, badge: "Evening", path: "#" %>
+             tag: "San Marzano", minutes: 15, badge: "Evening", kind_icon: :scissors, kind_label: "Maintenance",
+             steps: [{ title: "Find the low leaves", body: "Look for yellow leaves touching the soil." },
+                     { title: "Snip them off", body: "Cut close to the stem with clean scissors.",
+                       callout: "Do it on a dry day", warning: false }] %>
+
+  <%= render "components/section_header", title: "Task rows", subtitle: "Calendar / Next steps / Missed" %>
+  <%= render "components/card" do %>
+    <%= render "components/task_row", title: "Water the lettuce", meta: "Today · 5 min · Second place",
+               kind: "watering", kind_icon: :droplet, kind_label: "Watering",
+               steps: [{ title: "Feel the soil", body: "Dry 2 cm down? Water." }] %>
+    <%= render "components/task_row", title: "Check the pea shoots", meta: "Tomorrow · 4 min",
+               kind: "care", kind_icon: :sprout, kind_label: "Care" %>
+    <%= render "components/task_row", title: "Sow the radishes", meta: "Yesterday · 10 min",
+               kind: "care", kind_icon: :sprout, kind_label: "Care", toggle_url: "#",
+               skip_params: { "task[status]" => "skipped" } %>
+  <% end %>
+
+  <%= render "components/section_header", title: "Calendar: week chips and days", subtitle: "Today and My Space (shared/calendar)" %>
+  <%= render "components/card", title: "Calendar", icon: :calendar, aside: "Next 3 months" do %>
+    <div class="sm-calendar" data-controller="tabs">
+      <div class="sm-calendar__weeks" role="tablist" aria-label="Weeks">
+        <%= render "components/week_chip", title: "This week", task_count: "2 tasks", panel_id: "sg-week-0", selected: true %>
+        <%= render "components/week_chip", title: "Next week", task_count: "4 tasks", panel_id: "sg-week-1", selected: false, harvest: true %>
+        <%= render "components/week_chip", title: "4–10 Jan", panel_id: "sg-week-2", selected: false, quiet: true %>
+      </div>
+      <%= render "components/week", id: "sg-week-0", dates: "30 Nov – 6 Dec", summary: "2 tasks · 15 min" do %>
+        <%= render "components/day", weekday: "Fri", day_number: 4, title: "Tomorrow", summary: "2 tasks · 15 min",
+                   kinds: [["watering", :droplet, "Watering"], ["care", :sprout, "Care"]] do %>
+          <%= render "components/task_row", title: "Water the lettuce", meta: "5 min",
+                     kind: "watering", kind_icon: :droplet, kind_label: "Watering" %>
+        <% end %>
+      <% end %>
+      <%= render "components/week", id: "sg-week-1", dates: "7 Dec – 13 Dec", summary: "4 tasks · 12 min", hidden: true,
+                 milestones: [{ title: "Garden Cress ready to pick", meta: "≈ Sun 13 Dec", path: "#",
+                                photo: "crops/garden-cress.jpg" }] %>
+      <%= render "components/week", id: "sg-week-2", dates: "4 Jan – 10 Jan", hidden: true, empty_text: "Care not planned yet" %>
+    </div>
+  <% end %>
+
+  <%= render "components/section_header", title: "Call to action and crop picker", subtitle: "Today without a plan, planning chats" %>
+  <%= render "components/cta_card", title: "Plan Terrace Berlin with Soilmate",
+                                    text: "Soilmate picks crops that fit your south-facing terrace in Berlin and this season." do %>
+    <button type="button" class="sm-btn sm-btn--block"><%= sm_icon :sparkles %>Start planning</button>
+  <% end %>
+  <%= render "components/crop_picker", url: "#", open: true, groups: [
+        { label: "Salads & leaves", crops: [{ id: 1, name: "Lettuce", reason: nil, liked: true },
+                                            { id: 2, name: "Kale", reason: "plant Mar–Aug", liked: false }] },
+        { label: "Tomatoes, peppers & co", crops: [{ id: 3, name: "Cherry Tomato", reason: "plant Mar–Jun", liked: true }] }
+      ] %>
+
+  <%= render "components/section_header", title: "Spark: neon coral for moments", subtitle: "AI button, ready to pick, celebrations" %>
+  <div class="sm-pill-group">
+    <%= sm_pill "Ready to pick", variant: :spark %>
+    <%= sm_pill "First harvest!", variant: :spark, size: :md %>
+    <%= sm_pill "Lime stays for progress", variant: :pop %>
+  </div>
 
   <hr class="sg-divider">
   <h1 class="sm-h1">Component catalogue</h1>
@@ -34,7 +89,7 @@
   <%# ---------- Colour tokens ---------- %>
   <%= render "components/section_header", title: "Colour" %>
   <div class="sg-swatches">
-    <% %w[bg surface text muted accent accent-soft pop warn-soft warn-ink track bar-soft nav-solid].each do |token| %>
+    <% %w[bg surface text muted accent accent-soft pop spark spark-soft warn-soft warn-ink track bar-soft nav-solid].each do |token| %>
       <div class="sg-swatch">
         <span class="sg-swatch__chip" style="background: var(--sm-<%= token %>)"></span>
         <span><%= token %></span>
@@ -142,6 +197,40 @@
              percent: 100, eta: "Ready", where: "Railing Planter", badge: "Ready to pick", path: "#",
              action_text: "Log harvest", action_path: "#" %>
 </div>
+
+<%= render "components/sheet" do %>
+  <%= render "components/section_header", title: "Donut + fact list", subtitle: "Narrow cards" %>
+  <%= render "components/donut", percent: 35, label: "picked", aria_label: "35% of the expected harvest picked" %>
+  <%= render "components/card" do %>
+    <%= render "components/fact_list", items: [
+          { icon: :ruler, label: "Size", value: "6 m²" },
+          { icon: :sun, label: "Sun", value: "6.5 h a day", note: "good for your crops" },
+          { icon: :sprout, label: "Growing in", value: "Pots & planters", note: "Medium soil" }
+        ] %>
+  <% end %>
+
+  <%= render "components/section_header", title: "Back link", subtitle: "Top left of every page that isn't a tab" %>
+  <%= render "components/back_link", path: "#", label: "My Space" %>
+
+  <%= render "components/section_header", title: "Guide list", subtitle: "Crop page: Growing guide" %>
+  <%= render "components/card", title: "Growing guide", icon: :leaf do %>
+    <%= render "components/guide_list", items: [
+          { icon: :alert, title: "Watch out for", text: "Slugs and snails at night.", variant: :warn },
+          { icon: :check, title: "Ready to pick when", text: "Outer leaves are as long as your hand.", variant: :pop },
+          { icon: :sparkles, title: "Soilmate's tip", text: "Pick outer leaves only and it keeps producing for weeks." }
+        ] %>
+  <% end %>
+<% end %>
+
+<%= render "components/sheet" do %>
+  <%= render "components/section_header", title: "Crop tiles (My Space)", subtitle: "Small, grouped by space" %>
+  <div class="sm-tile-grid">
+    <%= render "components/crop_tile", title: "Basil", path: "#", percent: 40, eta: "30 days to first harvest",
+               badge: "Growing", badge_variant: nil %>
+    <%= render "components/crop_tile", title: "Cherry Belle Radish", path: "#", percent: 100, eta: "Ready to pick",
+               badge: "Ready", badge_variant: :spark, action_text: "Log harvest", action_path: "#" %>
+  </div>
+<% end %>
 
 <%= render "components/sheet" do %>
   <%= render "components/section_header", title: "Split layout",

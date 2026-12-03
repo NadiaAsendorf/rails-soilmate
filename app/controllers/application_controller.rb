@@ -17,7 +17,7 @@ class ApplicationController < ActionController::Base
 
   # The space and active plan the tab-bar screens show: the space the user last
   # opened (remembered in the session), or else their first space.
-  helper_method :current_space, :current_plan, :pending_alerts?
+  helper_method :current_space, :current_plan, :active_plans, :pending_alerts?
 
   private
 
@@ -34,9 +34,18 @@ class ApplicationController < ActionController::Base
     @current_plan ||= current_space.plans.active.order(created_at: :desc).first
   end
 
-  # Weather alerts are tasks; the bell shows a dot while one is still pending
+  # The active plan of each of the user's spaces (one per space), the current space first
+  def active_plans
+    return [] unless user_signed_in?
+
+    @active_plans ||= current_user.plans.active.includes(:space).order("spaces.created_at")
+                                  .sort_by { |plan| plan.space_id == current_space&.id ? 0 : 1 }
+  end
+
+  # Weather alerts are tasks; the bell shows a dot while one for today or later is still
+  # pending in any space (an old alert is out of date, so it doesn't count)
   def pending_alerts?
-    current_plan.present? && current_plan.tasks.weather_alert.pending.exists?
+    active_plans.any? && Task.where(plan: active_plans, due_on: Date.today..).weather_alert.pending.exists?
   end
 
   # Devise pages (sign up, log in) and static pages need no authorization

@@ -4,9 +4,12 @@ class SpacesController < ApplicationController
     @space = Space.find(params[:id])
     authorize @space
     session[:space_id] = @space.id # Today and the tab bar now follow this space
-    @other_spaces = policy_scope(Space).where.not(id: @space.id).order(:name)
-    @plan = @space.plans.active.order(created_at: :desc).first
-    @overview = SpaceOverview.new(@space, @plan).call
+    # Every space on one page, the one opened first
+    other_spaces = policy_scope(Space).where.not(id: @space.id).order(:created_at)
+    @my_spaces = MySpaceOverview.new([@space, *other_spaces]).call
+    # The same calendar as under Today, from today on, for every space with a plan
+    @calendar = TaskCalendar.new(@my_spaces[:spaces].filter_map { |summary| summary[:plan] }).call
+    @celebration = harvest_celebration
   end
 
   def new
@@ -44,6 +47,12 @@ class SpacesController < ApplicationController
   end
 
   private
+
+  # Right after logging a harvest (HarvestsController#create): the thank-you, shown once
+  def harvest_celebration
+    harvest = Harvest.for_plans(current_user.plans).find_by(id: flash[:celebrate_harvest])
+    harvest && HarvestCelebration.new(harvest).call
+  end
 
   def space_params
     # latitude and longitude are filled in by the city drop list (components/city_field)

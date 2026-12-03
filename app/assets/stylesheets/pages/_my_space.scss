@@ -1,0 +1,10 @@
+// My Space (spaces/show): the space's own photo at the top of its details card.
+.sm-space-details__photo {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--sm-radius-sm);
+}
+
+// Add a space + New plan, side by side under the title
+.sm-space-actions { display: flex; flex-wrap: wrap; gap: var(--sm-gap-sm); }

@@ -88,4 +88,42 @@ RSpec.describe User, type: :model do
       expect(user.plans).to contain_exactly(balcony_plan, garden_plan)
     end
   end
+
+  # Onboarding tags ("tomatoes", "salads", "herbs") matched to catalog crops
+  describe "#likes?" do
+    it "matches a food tag to the crops it means" do
+      user = build(:user, food_preferences: "tomatoes, salads, herbs")
+
+      expect(user.likes?(build(:crop, name: "Cherry Tomato"))).to be(true)
+      expect(user.likes?(build(:crop, name: "Rocket", category: "leafy"))).to be(true)
+      expect(user.likes?(build(:crop, name: "Basil", category: "herb"))).to be(true)
+      expect(user.likes?(build(:crop, name: "Carrot", category: "veg"))).to be(false)
+    end
+
+    it "also understands free text, e.g. from an older profile" do
+      expect(build(:user, food_preferences: "kale").likes?(build(:crop, name: "Kale"))).to be(true)
+    end
+  end
+
+  # Profile: food is picked from the crop catalog, plus anything else in a text field
+  describe "liked crops and other food" do
+    it "means exactly the crop that was picked" do
+      user = build(:user, food_preferences: "Sweet Pepper")
+
+      expect(user.likes?(build(:crop, name: "Sweet Pepper"))).to be(true)
+      expect(user.likes?(build(:crop, name: "Chilli Pepper"))).to be(false)
+    end
+
+    it "saves the picked crops and the other food together" do
+      user = create(:user)
+
+      user.update!(liked_crops: ["Basil", "Cherry Tomato", ""], other_food: " pumpkins ")
+
+      expect(user.food_preferences).to eq("Basil, Cherry Tomato, pumpkins")
+    end
+
+    it "keeps what isn't a crop or an onboarding tag as other food" do
+      expect(build(:user, food_preferences: "tomatoes, Basil, pumpkins").other_food).to eq("pumpkins")
+    end
+  end
 end

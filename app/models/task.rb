@@ -1,4 +1,9 @@
 class Task < ApplicationRecord
+  # Waterings and weather alerts only matter on their own day: today's watering replaces
+  # yesterday's, and an old frost warning is out of date. They never count as missed.
+  SAME_DAY_KINDS = %w[watering weather_alert].freeze
+  MISSED_DAYS = 7 # how far back Today looks for missed tasks
+
   belongs_to :plan
   belongs_to :planting, optional: true
   has_many :guide_steps, -> { order(:position) }, dependent: :destroy
@@ -13,4 +18,9 @@ class Task < ApplicationRecord
 
   validates :title, :due_on, presence: true
   validates :duration_min, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
+
+  # Still pending from the last week (sowing, planting out, checks...), newest first
+  scope :missed, lambda { |today = Date.today|
+    pending.where(due_on: (today - MISSED_DAYS)...today).where.not(kind: SAME_DAY_KINDS).order(due_on: :desc, id: :asc)
+  }
 end

@@ -3,7 +3,7 @@
 <main class="sm-page sm-page--under-topbar">
   <%= render "components/topbar", subtitle: "Step-by-step", location: nil %>
 
-  <%= link_to "← Back to today", today_path, class: "sm-section-head__link" %>
+  <%= render "components/back_link", path: today_path, label: "Back to today" %>
   <%= render "components/screen_header", title: @task.title,
              subtitle: [(planting_name(@task.planting) if @task.planting), (pluralize(@task.duration_min, "min") if @task.duration_min)].compact.join(" · ") %>
 

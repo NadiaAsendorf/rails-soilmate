@@ -3,6 +3,7 @@
 <main class="sm-page sm-page--under-topbar">
   <%= render "components/topbar", subtitle: "Profile", location: nil %>
 
+  <%= render "components/back_link", path: profile_path, label: "Back to profile" %>
   <%= render "components/screen_header", title: "What Soilmate knows about you",
              subtitle: "Soilmate uses this to propose plans and answer your questions" %>
 
@@ -11,9 +12,19 @@
 
     <%= render "components/card", title: "About you", icon: :sprout do %>
       <%= f.input :first_name, label: "First name" %>
-      <%= f.input :food_preferences, as: :text, label: "What do you like to eat?",
-                                     placeholder: "e.g. tomatoes, herbs for pasta, salads",
-                                     input_html: { rows: 2 } %>
+      <%# Like onboarding, but with every crop Soilmate knows, by group; liked ones are ticked %>
+      <fieldset class="sm-stack sm-stack--sm mb-3">
+        <legend class="form-label fw-bold fs-6">What do you like to eat?</legend>
+        <p class="sm-text-sm sm-muted sm-flush">Pick as many as you like. Soilmate suggests these first when they fit.</p>
+        <% @crop_groups.each do |label, crops| %>
+          <h3 class="sm-overline sm-flush"><%= label %></h3>
+          <%= render "components/choice_chips", name: "user[liked_crops][]", label: label, multiple: true,
+                     options: crops.map { |crop| [crop.name, crop.name] },
+                     selected: crops.select { |crop| @user.likes?(crop) }.map(&:name) %>
+        <% end %>
+      </fieldset>
+      <%= f.input :other_food, label: "Anything else?", placeholder: "e.g. pumpkins, herbs for pasta",
+                               hint: "Food that isn't in the list. Soilmate keeps it in mind." %>
       <div class="row g-2">
         <div class="col"><%= f.input :household_adults, label: "Adults at home", input_html: { min: 0 } %></div>
         <div class="col"><%= f.input :household_kids, label: "Kids at home", input_html: { min: 0 } %></div>
@@ -36,7 +47,5 @@
       (devise/registrations/edit passes them in as security_user). %>
   <%= render "profiles/security", user: local_assigns.fetch(:security_user, @user) %>
 
-  <%= render "profiles/spaces", spaces: @spaces %>
-
-  <%= render "profiles/account" %>
+  <%# Spaces and Account are on the read-only profile (profiles/show) %>
 </main>

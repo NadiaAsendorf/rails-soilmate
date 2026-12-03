@@ -63,8 +63,15 @@ class AiCropPicker
       #{SoilmateContext.new(@space, today: @today).to_prompt}
 
       Crops you can choose from (all of them fit the sun and the sowing season): #{@candidates.map(&:name).join(', ')}.
+      #{perennials_line}
       Choose up to #{PlanGenerator::MAX_CROPS} crops for this gardener and summarise the plan for them.
     TEXT
+  end
+
+  # Crops that give a harvest every year, so the AI can suggest one for a garden
+  def perennials_line
+    names = @candidates.select(&:perennial?).map(&:name)
+    "Of these, perennials (a harvest every year): #{names.join(', ')}." if names.any?
   end
 
   # Only keep names that match a candidate, so the AI cannot invent crops

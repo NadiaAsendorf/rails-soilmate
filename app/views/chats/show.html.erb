@@ -9,8 +9,21 @@
 <main class="sm-page sm-page--under-topbar">
   <%= render "components/topbar", subtitle: (@chat.planning? ? "Plan with Soilmate" : "Ask Soilmate"), location: nil %>
 
-  <%= link_to "← My chats", chats_path, class: "sm-section-head__link" %>
+  <%# Back to where the chat belongs: a plan's space, the crop asked about, else all chats %>
+  <% if @chat.planning? && @chat.space %>
+    <%= render "components/back_link", path: space_path(@chat.space), label: "My Space" %>
+  <% elsif @chat.planting %>
+    <%= render "components/back_link", path: planting_path(@chat.planting), label: planting_name(@chat.planting) %>
+  <% else %>
+    <%= render "components/back_link", path: chats_path, label: "My chats" %>
+  <% end %>
   <%= render "components/screen_header", title: @chat.title, subtitle: subtitle %>
+
+  <%# Planning: the whole catalog to tick crops from (what can't go in now says why). Folded at the top,
+      so new answers still appear right above the message box. %>
+  <% if @crop_choices %>
+    <%= render "components/crop_picker", url: chat_messages_path(@chat), groups: crop_picker_groups(@crop_choices) %>
+  <% end %>
 
   <div id="messages" class="sm-chat">
     <% if @messages.empty? %>

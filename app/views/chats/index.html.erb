@@ -2,6 +2,7 @@
 
 <main class="sm-page sm-page--under-topbar">
   <%= render "components/topbar", subtitle: "Ask Soilmate", location: nil %>
+  <%= render "components/back_link", path: today_path, label: "Today" %>
 
   <%= render "components/screen_header", title: "My chats", subtitle: "Questions and plans with Soilmate" do %>
     <%= button_to chats_path, class: "sm-btn sm-btn--pop" do %>

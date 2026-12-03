@@ -14,5 +14,8 @@ FactoryBot.define do
     co2_g_per_kg { 1400 }
     plastic_g_per_kg { 30 }
     min_depth_cm { 30 }
+    spacing_cm { 50 }
+    start_with { "seeds" }
+    seeds_per_packet { 20 }
   end
 end

@@ -41,6 +41,27 @@ RSpec.describe "Harvests", type: :request do
         expect(response.body).to include(planting_path(planting), "Back to Basil")
       end
 
+      # With several spaces the same crop can grow in two places, so the list says which space
+      it "groups the crops by space when I have several spaces" do
+        plan.space.update!(name: "Berlin Balcony")
+        planting
+        rooftop_plan = create(:plan, space: create(:space, user: user, name: "Rooftop garden"))
+        create(:planting, plan: rooftop_plan, crop: create(:crop, name: "Radish"))
+
+        get new_harvest_path
+
+        expect(response.body)
+          .to match(/<optgroup label="Berlin Balcony">.*Basil.*<optgroup label="Rooftop garden">.*Radish/m)
+      end
+
+      it "keeps a simple list with one space" do
+        planting
+
+        get new_harvest_path
+
+        expect(response.body).not_to include("<optgroup")
+      end
+
       it "preselects the planting when coming from a crop card" do
         get new_harvest_path(planting_id: planting.id)
 
@@ -57,7 +78,20 @@ RSpec.describe "Harvests", type: :request do
         expect { post harvests_path, params: valid_params }.to change(Harvest, :count).by(1)
 
         expect(response).to redirect_to(space_path(plan.space))
-        expect(flash[:notice]).to eq("Logged 320 g of basil.")
+        expect(flash[:celebrate_harvest]).to eq(Harvest.last.id) # My Space shows the thank-you
+      end
+
+      # A little party on My Space: the planet says thank you, with what the harvest saved
+      it "celebrates the harvest once, with what it saved and my level" do
+        post harvests_path, params: valid_params
+        follow_redirect!
+
+        body = response.body
+        expect(body).to include('data-controller="celebration"', "Well done!", "320 g of basil", "Seedling")
+        expect(body).to include("Saved on groceries", "CO₂ avoided", "Plastic avoided", "First harvest")
+
+        get space_path(plan.space)
+        expect(response.body).not_to include('data-controller="celebration"')
       end
 
       it "shows the form again when the weight is missing" do
@@ -71,6 +105,46 @@ RSpec.describe "Harvests", type: :request do
         valid_params[:harvest][:planting_id] = someone_elses_planting.id
 
         expect { post harvests_path, params: valid_params }.not_to change(Harvest, :count)
+        expect(response).to redirect_to(root_path)
+      end
+    end
+
+    # Fix or remove a harvest from Impact's "Recent Basket Pickings"
+    describe "editing and deleting a harvest" do
+      let!(:harvest) { create(:harvest, planting: planting, weight_g: 120, harvested_on: Date.today) }
+
+      it "shows the form with the current values" do
+        get edit_harvest_path(harvest)
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("Edit harvest", 'value="120"', impact_path)
+      end
+
+      it "saves the change and goes back to Impact" do
+        patch harvest_path(harvest), params: { harvest: { weight_g: 150 } }
+
+        expect(harvest.reload.weight_g).to eq(150)
+        expect(response).to redirect_to(impact_path)
+      end
+
+      it "shows what's wrong" do
+        patch harvest_path(harvest), params: { harvest: { weight_g: 0 } }
+
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
+
+      it "deletes it and goes back to Impact" do
+        expect { delete harvest_path(harvest) }.to change(Harvest, :count).by(-1)
+        expect(response).to redirect_to(impact_path)
+      end
+
+      it "doesn't let me change or delete someone else's harvest" do
+        other = create(:harvest, weight_g: 99)
+
+        patch harvest_path(other), params: { harvest: { weight_g: 1 } }
+        expect(other.reload.weight_g).to eq(99)
+
+        expect { delete harvest_path(other) }.not_to change(Harvest, :count)
         expect(response).to redirect_to(root_path)
       end
     end

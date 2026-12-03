@@ -1,0 +1,68 @@
+// Thank-you dialog after logging a harvest (components/_celebration): planet, confetti, facts, level.
+
+.sm-celebration {
+  width: 92vw;
+  max-width: 400px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  &::backdrop { background: var(--sm-photo-tint); }
+}
+.sm-celebration__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sm-gap-sm);
+  padding: var(--sm-card-pad);
+  border-radius: var(--sm-radius);
+  background: var(--sm-surface);
+  box-shadow: var(--sm-shadow);
+  text-align: center;
+  animation: sm-celebration-pop var(--sm-duration) var(--sm-ease-out);
+}
+.sm-celebration__facts, .sm-celebration__level { width: 100%; text-align: left; }
+.sm-celebration__level { display: flex; flex-direction: column; gap: 4px; }
+
+// The planet
+.sm-celebration__planet { width: 104px; height: 104px; animation: sm-celebration-bob 2.4s ease-in-out infinite; }
+.sm-celebration__sea { fill: var(--sm-water-soft); stroke: var(--sm-water-ink); stroke-width: 2; }
+.sm-celebration__land { fill: var(--sm-pop); }
+.sm-celebration__face { fill: var(--sm-text); }
+.sm-celebration__smile { fill: none; stroke: var(--sm-text); stroke-width: 3; stroke-linecap: round; }
+.sm-celebration__leaf { fill: var(--sm-accent); stroke: var(--sm-accent); stroke-width: 2; stroke-linecap: round; }
+
+// Confetti falling behind the card
+.sm-celebration__confetti { position: absolute; inset: -40px 0 auto; height: 0; pointer-events: none; }
+.sm-celebration__bit {
+  position: absolute;
+  top: 0;
+  left: calc(4% + var(--i) * 7%);
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: sm-celebration-fall 1.6s var(--sm-ease-out) calc(var(--i) * 60ms) 1 forwards;
+}
+.sm-celebration__bit--0 { background: var(--sm-pop); }
+.sm-celebration__bit--1 { background: var(--sm-accent); }
+.sm-celebration__bit--2 { background: var(--sm-water-ink); }
+.sm-celebration__bit--3 { background: var(--sm-spark); }
+
+@keyframes sm-celebration-fall {
+  0% { opacity: 1; transform: translateY(0) rotate(0); }
+  100% { opacity: 0; transform: translateY(260px) rotate(320deg); }
+}
+@keyframes sm-celebration-pop {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+@keyframes sm-celebration-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-celebration__card, .sm-celebration__planet, .sm-celebration__bit { animation: none; }
+  .sm-celebration__confetti { display: none; }
+}

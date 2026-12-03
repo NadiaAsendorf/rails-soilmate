@@ -3,7 +3,7 @@
 <main class="sm-page sm-page--under-topbar">
   <%= render "components/topbar", subtitle: "My plans", location: nil %>
 
-  <%= link_to "← Back to the plan", plan_path(@plan), class: "sm-section-head__link" %>
+  <%= render "components/back_link", path: plan_path(@plan), label: "Back to the plan" %>
   <%= render "components/screen_header", title: "Edit plan", subtitle: @plan.space.name %>
 
   <%= render "components/card" do %>

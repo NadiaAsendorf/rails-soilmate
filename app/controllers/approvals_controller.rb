@@ -8,6 +8,6 @@ class ApprovalsController < ApplicationController
     return redirect_to(chat.plan, notice: "This plan was already approved.") if chat.plan
 
     plan = ProposalApproval.new(message).call
-    redirect_to plan, notice: "Your plan is ready! Here are your first tasks."
+    redirect_to plan, notice: "Your plan is ready! Your shopping list is on My Space."
   end
 end

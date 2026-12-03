@@ -1,0 +1,24 @@
+<%# Small crop card: photo thumb, name, stage, growth. The whole tile opens the crop's page.
+    Wrap several in <div class="sm-tile-grid">...</div> (1 column on phones, more on bigger screens).
+    locals: title, path (crop page), percent (0-100), eta (e.g. "12 days to first harvest"),
+            photo (optional asset/url), badge + badge_variant (optional stage pill),
+            action_text + action_path (optional: small lime button, e.g. "Log harvest")
+    usage (ERB):
+      render "components/crop_tile", title: "Basil", path: "#", percent: 40, eta: "30 days to first harvest",
+             badge: "Growing", badge_variant: nil
+%>
+<article class="sm-crop-tile">
+  <div class="sm-crop-tile__thumb"><%= image_tag local_assigns.fetch(:photo, "forest.jpg"), alt: "" %></div>
+  <div class="sm-crop-tile__body">
+    <div class="sm-crop-tile__top">
+      <%# The link covers the whole tile (see .sm-crop-tile__link::after) %>
+      <%= link_to title, path, class: "sm-crop-tile__link" %>
+      <% if local_assigns[:badge].present? %><%= sm_pill badge, variant: local_assigns[:badge_variant] %><% end %>
+    </div>
+    <span class="sm-crop-tile__eta"><%= eta %> · <%= percent %>%</span>
+    <%= sm_progress percent, label: "#{title} growth", thin: true %>
+  </div>
+  <% if local_assigns[:action_path] %>
+    <%= link_to action_text, action_path, class: "sm-btn sm-btn--pop sm-crop-tile__action" %>
+  <% end %>
+</article>

@@ -93,4 +93,50 @@ RSpec.describe "Planning chats", type: :request do
       expect(response).to redirect_to(root_path)
     end
   end
+
+  # Every "Make a plan" button posts here, so it must not pile up empty chats
+  it "reopens the space's unfinished planning chat instead of starting another" do
+    post space_planning_chats_path(space)
+    chat = Chat.last
+
+    expect { post space_planning_chats_path(space) }.not_to change(Chat, :count)
+    expect(response).to redirect_to(chat_path(chat))
+  end
+
+  describe "the crop picker" do
+    before { user.update!(food_preferences: "tomatoes") }
+
+    it "shows the whole catalog by group, with why a crop doesn't fit now" do
+      create(:crop, name: "Cherry Tomato", sun_hours_min: 4, sow_from_month: 2, sow_to_month: 2)
+      post space_planning_chats_path(space)
+
+      get chat_path(Chat.last)
+
+      body = response.body
+      expect(body).to include("Pick your crops", "Herbs", "Tomatoes, peppers &amp; co", "plant Feb–Feb")
+      expect(body).to match(/<input[^>]*type="checkbox"[^>]*disabled/) # the tomato can't be ticked now
+    end
+
+    it "plans with the ticked crops" do
+      post space_planning_chats_path(space)
+      chat = Chat.last
+      basil = Crop.find_by(name: "Basil")
+
+      post chat_messages_path(chat), params: { crop_ids: [basil.id] },
+                                     headers: { "Accept" => "text/vnd.turbo-stream.html" }
+
+      expect(response.body).to include("Please make my plan with: Basil.")
+      expect(chat.latest_proposal_message.proposal["crops"].map { |crop| crop["name"] }).to eq(["Basil"])
+    end
+  end
+
+  # After approving, My Space has the shopping list for the new plan
+  it "shows the shopping list on My Space once the plan is approved" do
+    post space_planning_chats_path(space)
+    post message_approval_path(Chat.last.latest_proposal_message)
+
+    get space_path(space)
+
+    expect(response.body).to include("Shopping list", "Basil", "of seeds", "Watering can")
+  end
 end

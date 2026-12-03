@@ -18,6 +18,10 @@ module UiHelper
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     arrow: '<path d="M7 17L17 7M9 7h8v8"/>',
     arrow_right: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    arrow_left: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    snowflake: '<path d="M12 2v20M4 7l16 10M20 7L4 17"/><path d="M9 4l3 2 3-2M9 20l3-2 3 2"/>',
+    heart: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+    bowl: '<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/>',
     sparkles:
       '<path d="M11 3l1.8 4.7 4.7 1.8-4.7 1.8L11 16l-1.8-4.7L4.5 9.5l4.7-1.8z"/>' \
       '<path d="M18.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
@@ -28,7 +32,26 @@ module UiHelper
     plus: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
     # Cloud with an arrow going up (photo upload)
-    upload: '<path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9a4 4 0 0 1 .5 7.97"/><path d="M12 12v8M9 15l3-3 3 3"/>'
+    upload: '<path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9a4 4 0 0 1 .5 7.97"/><path d="M12 12v8M9 15l3-3 3 3"/>',
+    # Space facts: size and sun
+    ruler: '<rect x="3" y="8" width="18" height="8" rx="1"/><path d="M7 8v3M11 8v4M15 8v3M19 8v4"/>',
+    sun:
+      '<circle cx="12" cy="12" r="4"/>' \
+      '<path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    # Impact savings: CO₂ (leaf), money (coin), plastic (bag)
+    leaf: '<path d="M5 19c0-8 6-14 15-14 0 9-6 15-14 15"/><path d="M5 19l7-7"/>',
+    coin: '<circle cx="12" cy="12" r="9"/><path d="M15 9.5a3 3 0 1 0 0 5M8 11h5M8 13h5"/>',
+    bag: '<path d="M6 8h12l-1 12H7z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+    # Icon buttons: edit, delete, open the chat
+    pencil: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+    trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/>',
+    chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+    # Task kinds (TasksHelper#task_kind): watering, maintenance, weather
+    droplet: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+    scissors: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1L20 20M8.1 15.9L20 4"/>',
+    cloud: '<path d="M7 19a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 10a4.5 4.5 0 0 1 0 9z"/>',
+    alert: '<path d="M12 3L2 20h20z"/><path d="M12 10v4M12 17.5v.01"/>',
+    thermometer: '<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 9v7"/>'
   }.freeze
 
   # <%= sm_icon :bell %>  /  <%= sm_icon :check, size: 15, stroke: 3 %>
@@ -42,7 +65,7 @@ module UiHelper
   end
 
   # <%= sm_pill "Important", variant: :warn %>
-  # variants: nil (soft green), :pop (lime), :warn (amber), :solid (dark green), :outline
+  # variants: nil (soft green), :pop (lime), :spark (coral, for moments), :warn (amber), :solid (dark green), :outline
   # sizes: nil, :sm, :md
   def sm_pill(text, variant: nil, size: nil, tag: :span)
     classes = ["sm-pill"]

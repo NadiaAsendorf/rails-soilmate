@@ -1,0 +1,56 @@
+// Small crop card (components/_crop_tile): thumb + name + stage + growth.
+// Used on My Space for the crops of every space, so several spaces fit on one screen.
+
+.sm-tile-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--sm-gap-sm);
+}
+
+.sm-crop-tile {
+  position: relative; // the title link covers the whole tile
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 10px;
+  border-radius: var(--sm-radius);
+  background: var(--sm-surface);
+  border: var(--sm-border);
+  box-shadow: var(--sm-shadow);
+}
+.sm-crop-tile__thumb {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: var(--sm-radius-sm);
+  background: var(--sm-photo-fallback);
+  img { width: 100%; height: 100%; object-fit: cover; display: block; }
+}
+.sm-crop-tile__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.sm-crop-tile__top { display: flex; align-items: center; justify-content: space-between; gap: var(--sm-gap-xs); }
+.sm-crop-tile__link {
+  font-size: var(--sm-fs-item);
+  font-weight: 700;
+  color: inherit;
+  text-decoration: none;
+  &::after { content: ""; position: absolute; inset: 0; border-radius: var(--sm-radius); }
+  &:focus-visible::after { outline: 2px solid var(--sm-accent); outline-offset: 2px; }
+}
+.sm-crop-tile__eta { font-size: var(--sm-fs-2xs); font-weight: 600; color: var(--sm-accent-ink); }
+// Sits above the covering link so it stays clickable
+.sm-crop-tile__action {
+  position: relative;
+  z-index: 1;
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: var(--sm-fs-sm);
+  flex-shrink: 0;
+}
+
+@media (min-width: $sm-bp-tablet) {
+  .sm-tile-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: $sm-bp-wide) {
+  .sm-tile-grid { grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
+}

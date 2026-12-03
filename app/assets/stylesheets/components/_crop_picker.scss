@@ -1,0 +1,15 @@
+// Crop picker in a planning chat (components/_crop_picker): groups of crop chips (choice chips),
+// greyed out with a reason when a crop can't go in now.
+
+.sm-crop-picker__group { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: var(--sm-gap-xs); }
+.sm-crop-picker__group legend { margin-bottom: var(--sm-gap-xs); }
+.sm-crop-picker__label { flex-direction: column; align-items: flex-start; justify-content: center; padding: 4px 14px; }
+.sm-crop-picker__name { display: inline-flex; align-items: center; gap: 4px; }
+.sm-crop-picker__name .sm-icon, .sm-crop-picker__liked-key { color: var(--sm-spark); }
+.sm-crop-picker__liked-key { display: inline-flex; vertical-align: middle; }
+.sm-crop-picker__reason { font-size: var(--sm-fs-2xs); font-weight: 600; color: var(--sm-muted); }
+// Can't go in now: faded, not clickable
+.sm-crop-picker__chip--off { cursor: not-allowed; }
+.sm-crop-picker__chip--off .sm-chip__label { background: var(--sm-bg); border-style: dashed; color: var(--sm-muted); }
+.sm-crop-picker__chip--off:hover .sm-chip__label { background: var(--sm-bg); }
+.sm-chip__input:checked + .sm-crop-picker__label .sm-icon { color: var(--sm-pop); }

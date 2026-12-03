@@ -4,6 +4,7 @@
 <%= render "components/hero", subtitle: "My plan", location: space_location(@plan.space), short: true %>
 
 <%= render "components/sheet" do %>
+  <%= render "components/back_link", path: plans_path, label: "My plans" %>
   <%= render "components/screen_header", title: @plan.title, subtitle: @plan.space.name,
              badge: @plan.status.humanize, badge_variant: (@plan.active? ? :pop : nil) %>
 

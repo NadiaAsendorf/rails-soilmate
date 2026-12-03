@@ -1,0 +1,45 @@
+<%# The whole crop catalog in groups ("Salads & leaves", "Herbs"...), to tick the crops you'd like.
+    Crops that can't go in now are greyed out with the reason ("plant Mar–Jun", "needs 6 h of sun").
+    Liked food (from the profile) is marked and ticked. Sends crop_ids[] to url (a planning chat's messages).
+    locals: url, groups ([{ label:, crops: [{ id:, name:, reason:, liked: }] }]), open (optional: start unfolded)
+    Easiest from CropChoices: render "components/crop_picker", url: ..., groups: crop_picker_groups(choices)
+%>
+<% fit_count = groups.sum { |group| group[:crops].count { |crop| crop[:reason].nil? } } %>
+<details class="sm-card sm-expand sm-crop-picker"<%= " open" if local_assigns[:open] %>>
+  <summary class="sm-expand__summary">
+    <span class="sm-icon-tile"><%= sm_icon :sprout %></span>
+    <h2 class="sm-card__title">Pick your crops</h2>
+    <%= sm_pill "#{fit_count} fit now", variant: :pop %>
+  </summary>
+
+  <p class="sm-text-sm sm-muted sm-flush">
+    Everything Soilmate can plan, by type. Tick what you'd like to grow; greyed-out crops can't go in right now
+    (the reason is underneath). <span class="sm-crop-picker__liked-key"><%= sm_icon :heart, size: 12 %></span> = food you said you like.
+  </p>
+
+  <%= form_with url: url, method: :post, class: "sm-stack sm-stack--sm" do %>
+    <% groups.each do |group| %>
+      <fieldset class="sm-crop-picker__group">
+        <legend class="sm-overline"><%= group[:label] %></legend>
+        <div class="sm-chips">
+          <% group[:crops].each do |crop| %>
+            <% fits = crop[:reason].nil? %>
+            <label class="sm-chip sm-crop-picker__chip<%= ' sm-crop-picker__chip--off' unless fits %>">
+              <%= check_box_tag "crop_ids[]", crop[:id], fits && crop[:liked], id: nil, disabled: !fits, class: "sm-chip__input" %>
+              <span class="sm-chip__label sm-crop-picker__label">
+                <span class="sm-crop-picker__name">
+                  <%= crop[:name] %><% if crop[:liked] %><%= sm_icon :heart, size: 12, label: "you like it" %><% end %>
+                </span>
+                <% unless fits %><span class="sm-crop-picker__reason"><%= crop[:reason] %></span><% end %>
+              </span>
+            </label>
+          <% end %>
+        </div>
+      </fieldset>
+    <% end %>
+    <%= button_tag type: "submit", class: "sm-btn sm-btn--pop sm-btn--block",
+                   data: { turbo_submits_with: "Soilmate is planning…" } do %>
+      <%= sm_icon :sparkles %>Plan with these crops
+    <% end %>
+  <% end %>
+</details>

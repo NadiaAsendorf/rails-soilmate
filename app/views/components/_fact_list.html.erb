@@ -1,0 +1,21 @@
+<%# Compact list of facts, one row each: small icon tile, label (with an optional note), value on the right.
+    Good in narrow cards where stat tiles would be too big (e.g. a space's size, sun, container).
+    locals: items (array of hashes: { icon:, label:, value:, note: (optional), note_variant: (optional :warn) })
+    usage (ERB):
+      render "components/fact_list", items: [{ icon: :ruler, label: "Size", value: "6 m²" },
+                                             { icon: :sun, label: "Sun", value: "6.5 h a day", note: "good for your crops" }]
+%>
+<dl class="sm-facts">
+  <% items.each do |item| %>
+    <div class="sm-facts__row">
+      <span class="sm-facts__icon"><%= sm_icon item[:icon], size: 16 %></span>
+      <dt class="sm-facts__label">
+        <%= item[:label] %>
+        <% if item[:note].present? %>
+          <span class="sm-facts__note<%= ' sm-facts__note--warn' if item[:note_variant] == :warn %>"><%= item[:note] %></span>
+        <% end %>
+      </dt>
+      <dd class="sm-facts__value"><%= item[:value] %></dd>
+    </div>
+  <% end %>
+</dl>

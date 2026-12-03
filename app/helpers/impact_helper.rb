@@ -13,8 +13,49 @@ module ImpactHelper
     [(actual.to_i * 100.0 / expected).round, 100].min
   end
 
+  # Locals for components/celebration, from HarvestCelebration
+  def celebration_locals(celebration)
+    level = celebration[:level]
+    {
+      message: "You picked #{grams_short(celebration[:weight_g])} of #{celebration[:crop_name].downcase}.",
+      badge: celebration_badge(celebration),
+      items: celebration_items(celebration),
+      level_name: level[:name], level_percent: level[:percent],
+      level_text: level_text(celebration[:total_g], level)
+    }
+  end
+
   def cents_as_euros(cents)
     whole_euros = (cents.to_i % 100).zero?
     number_to_currency(cents.to_i / 100.0, unit: "€", format: "%u%n", strip_insignificant_zeros: whole_euros)
+  end
+
+  private
+
+  # What the harvest saved, with fun comparisons (like not driving 0.5 km)
+  def celebration_items(celebration)
+    km = number_with_precision(celebration[:car_km], precision: 1, strip_insignificant_zeros: true)
+    [
+      { icon: :coin, label: "Saved on groceries", value: cents_as_euros(celebration[:money_saved_cents]) },
+      { icon: :leaf, label: "CO₂ avoided", value: "≈ #{grams_short(celebration[:co2_saved_g])}",
+        note: "like not driving #{km} km" },
+      { icon: :bag, label: "Plastic avoided", value: "≈ #{grams_short(celebration[:plastic_saved_g])}",
+        note: "about #{pluralize(celebration[:punnets], 'plastic punnet')}" }
+    ]
+  end
+
+  def celebration_badge(celebration)
+    return "First harvest!" if celebration[:first]
+    return "New level: #{celebration[:level][:name]}!" if celebration[:level_up]
+
+    nil
+  end
+
+  # "1.3 kg picked so far · 750 g to Gardener"
+  def level_text(total_g, level)
+    so_far = "#{grams_as_kg(total_g)} picked so far"
+    return "#{so_far} · top level!" unless level[:next_name]
+
+    "#{so_far} · #{grams_short(level[:next_at_g] - total_g)} to #{level[:next_name]}"
   end
 end

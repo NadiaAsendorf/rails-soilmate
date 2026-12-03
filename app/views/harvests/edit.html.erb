@@ -1,0 +1,12 @@
+<% content_for :title, "Edit harvest · Soilmate" %>
+
+<main class="sm-page sm-page--under-topbar">
+  <%= render "components/topbar", subtitle: "Harvest", location: nil %>
+
+  <%= render "components/back_link", path: impact_path, label: "Back to Impact" %>
+  <%= render "components/screen_header", title: "Edit harvest", subtitle: "Fix the crop, weight or date" %>
+
+  <%= render "components/card" do %>
+    <%= render "harvests/form", harvest: @harvest, plantings: @plantings, submit_label: "Save changes" %>
+  <% end %>
+</main>

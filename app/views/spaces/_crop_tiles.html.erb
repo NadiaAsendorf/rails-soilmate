@@ -1,0 +1,17 @@
+<%# The crops of one space as small tiles (components/crop_tile).
+    locals: crops (from SpaceOverview / SpaceCropGroups: [{ planting:, percent:, days_left: }]) %>
+<div class="sm-tile-grid">
+  <% crops.each do |crop| %>
+    <% planting = crop[:planting] %>
+    <% ready = planting.harvesting? || crop[:days_left]&.zero? %>
+    <%= render "components/crop_tile",
+               title: planting_name(planting),
+               path: planting_path(planting),
+               percent: crop[:percent],
+               eta: harvest_eta(crop[:days_left]),
+               badge: stage_label(planting.stage), badge_variant: stage_variant(planting.stage),
+               action_text: ("Log harvest" if ready),
+               action_path: (new_harvest_path(planting_id: planting.id) if ready),
+               photo: crop_photo(planting.crop) %>
+  <% end %>
+</div>

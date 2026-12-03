@@ -1,6 +1,7 @@
 require_relative "seeds/crops" # CROP_CATALOG
 require_relative "seeds/crop_guides" # CROP_GUIDES: watch out, ready to pick, care tip
 require_relative "seeds/crop_stories" # CROP_STORIES: about this crop
+require_relative "seeds/crop_lessons" # CROP_LESSONS: origin, sowing, watering, problems, neighbours, kitchen, keeping
 
 puts "Cleaning database..."
 Message.destroy_all
@@ -17,7 +18,7 @@ User.destroy_all
 puts "Creating #{CROP_CATALOG.size} crops..."
 CROP_CATALOG.each do |attributes|
   name = attributes[:name]
-  Crop.create!(attributes.merge(CROP_GUIDES.fetch(name, {}), story: CROP_STORIES[name]))
+  Crop.create!(attributes.merge(CROP_GUIDES.fetch(name, {}), CROP_LESSONS.fetch(name, {}), story: CROP_STORIES[name]))
 end
 crop = ->(name) { Crop.find_by!(name: name) }
 

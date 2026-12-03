@@ -1,0 +1,45 @@
+<%# Compact task row for short lists (crop page "Next steps", the calendar, Missed):
+    kind icon, title and when; tap to open the description, the steps and "Mark as done".
+    locals: title, meta (e.g. "Today · 5 min · Berlin Balcony"),
+            kind + kind_icon + kind_label (the kind of task; kind picks the colour),
+            description (optional), steps (optional, like components/task_card),
+            toggle_url + toggle_params (optional: the "Mark as done" button), done (boolean),
+            skip_params (optional, with toggle_url: adds a "Skip" button, e.g. for missed tasks)
+    Easiest from a task: render "components/task_row", **task_row_locals(task) (TasksHelper)
+%>
+<% done = local_assigns[:done] %>
+<details class="sm-task-row<%= ' sm-task-row--done' if done %>">
+  <summary class="sm-task-row__summary">
+    <span class="sm-task-row__icon sm-task-row__icon--<%= local_assigns[:kind] || 'care' %>" title="<%= local_assigns[:kind_label] %>">
+      <%= sm_icon (done ? :check : local_assigns.fetch(:kind_icon, :sprout)), size: 16 %>
+    </span>
+    <span class="sm-task-row__title"><%= title %></span>
+    <span class="sm-task-row__meta"><%= meta %></span>
+  </summary>
+
+  <div class="sm-task-row__body">
+    <% if local_assigns[:description].present? %><p class="sm-text-sm sm-muted sm-flush"><%= description %></p><% end %>
+    <% if local_assigns[:steps].present? %>
+      <ol class="sm-task__steps">
+        <% steps.each do |step| %>
+          <li>
+            <strong class="sm-strong"><%= step[:title] %></strong>
+            <% if step[:body].present? %><span class="sm-muted"><%= step[:body] %></span><% end %>
+            <% if step[:callout].present? %>
+              <span class="sm-task__callout"><%= sm_pill step[:callout], variant: (step[:warning] ? :warn : nil) %></span>
+            <% end %>
+          </li>
+        <% end %>
+      </ol>
+    <% end %>
+    <% if local_assigns[:toggle_url] %>
+      <div class="sm-row sm-row--wrap">
+        <%= button_to (done ? "Mark as not done" : "Mark as done"), toggle_url, method: :patch,
+                      params: local_assigns.fetch(:toggle_params, {}), class: "sm-btn sm-btn--soft" %>
+        <% if local_assigns[:skip_params] %>
+          <%= button_to "Skip", toggle_url, method: :patch, params: skip_params, class: "sm-btn sm-btn--ghost" %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</details>

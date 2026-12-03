@@ -8,7 +8,7 @@ module Users
 
     # GET /users/edit: there is no separate account page, everything is on the Profile page
     def edit
-      redirect_to edit_profile_path
+      redirect_to profile_path
     end
 
     protected
@@ -21,7 +21,7 @@ module Users
 
     # Devise calls this after the email or password was changed: back to the Profile page
     def after_update_path_for(_resource)
-      edit_profile_path
+      profile_path
     end
 
     private
@@ -30,6 +30,7 @@ module Users
     def set_profile_page
       @user = current_user
       @spaces = current_user.spaces.order(:created_at)
+      @crop_groups = Crop.by_group
     end
   end
 end
