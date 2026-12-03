@@ -3,9 +3,23 @@ class Space < ApplicationRecord
   has_many :plans, dependent: :destroy
   has_many :chats, dependent: :destroy # planning chats for this space
 
-  enum :kind, { balcony: "balcony", terrace: "terrace", garden: "garden" }, validate: true
+  # A windowsill is the only indoor kind: no frost or wind there (see #indoors?)
+  enum :kind, { windowsill: "windowsill", balcony: "balcony", terrace: "terrace",
+                garden: "garden", allotment: "allotment" }, validate: true
   enum :orientation, { north: "north", east: "east", south: "south", west: "west" },
        validate: { allow_nil: true }
+
+  # The set-up: how the user grows. All optional (nil = not sure).
+  # covered (boolean) says whether a roof or the balcony above keeps the rain off.
+  enum :growing_method, { pots: "pots", railing_boxes: "railing_boxes", grow_bags: "grow_bags",
+                          raised_bed: "raised_bed", in_ground: "in_ground", vertical: "vertical" },
+       validate: { allow_nil: true }
+  enum :soil_depth, { shallow: "shallow", medium: "medium", deep: "deep" }, validate: { allow_nil: true }
+  enum :wind, { sheltered: "sheltered", some_wind: "some_wind", windy: "windy" }, validate: { allow_nil: true }
+  enum :water_access, { tap_nearby: "tap_nearby", carry_water: "carry_water" }, validate: { allow_nil: true }
+
+  # The most soil each depth choice gives (cm). A crop fits when its min_depth_cm is not more.
+  SOIL_DEPTH_CM = { "shallow" => 20, "medium" => 40, "deep" => 60 }.freeze
 
   # Optional photo of the space (Active Storage). Later the AI can use it for more precise advice.
   has_one_attached :photo
@@ -22,6 +36,14 @@ class Space < ApplicationRecord
   # The coordinates decide the season and the weather alerts, so look them up
   # from the city, unless they were given on purpose (e.g. by the seeds or the city drop list)
   before_save :locate_city, if: :city_needs_locating?
+
+  def indoors?
+    windowsill?
+  end
+
+  def soil_depth_cm
+    SOIL_DEPTH_CM[soil_depth]
+  end
 
   private
 

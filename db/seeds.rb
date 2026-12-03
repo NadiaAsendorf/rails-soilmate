@@ -36,13 +36,16 @@ bruno = User.create!(email: "bruno@soilmate.com", password: "Soilmate123!", firs
 
 elena_balcony = Space.create!(user: elena, name: "Berlin Balcony", kind: "balcony", city: "Berlin",
                               latitude: 52.52, longitude: 13.40, area_m2: 6, sun_hours_per_day: 6.5,
-                              orientation: "south")
+                              orientation: "south", growing_method: "pots", soil_depth: "medium",
+                              covered: false, wind: "some_wind", water_access: "tap_nearby")
 ana_balcony = Space.create!(user: ana, name: "São Paulo Balcony", kind: "balcony", city: "São Paulo",
                             latitude: -23.55, longitude: -46.63, area_m2: 4, sun_hours_per_day: 5,
-                            orientation: "north")
+                            orientation: "north", growing_method: "railing_boxes", soil_depth: "shallow",
+                            covered: true, wind: "windy", water_access: "carry_water")
 bruno_garden = Space.create!(user: bruno, name: "Rio Backyard", kind: "garden", city: "Rio de Janeiro",
                              latitude: -22.91, longitude: -43.17, area_m2: 12, sun_hours_per_day: 7,
-                             orientation: "east")
+                             orientation: "east", growing_method: "raised_bed", soil_depth: "deep",
+                             covered: false, wind: "sheltered", water_access: "tap_nearby")
 
 # A plan with plantings that started some time ago, so progress bars and
 # harvests have something to show. Estimates come from PlanEstimates, like real plans.

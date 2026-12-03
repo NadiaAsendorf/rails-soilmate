@@ -5,9 +5,7 @@
 
   <%= link_to "← Back to #{@space.name_was || @space.name}", space_path(@space), class: "sm-section-head__link" %>
   <%= render "components/screen_header", title: "Edit your space",
-             subtitle: "Size, sun and city decide what grows well" %>
+             subtitle: "Size, sun and how you grow decide what fits" %>
 
-  <%= render "components/card" do %>
-    <%= render "spaces/form", space: @space, submit_label: "Save changes" %>
-  <% end %>
+  <%= render "spaces/form", space: @space, submit_label: "Save changes" %>
 </main>

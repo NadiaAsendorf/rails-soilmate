@@ -1,5 +1,6 @@
-<%# Step 4: the user's space (balcony, terrace or garden). Creates their first Space,
-    or edits it if they come back. Size, sun and city decide what grows well. %>
+<%# Step 4: the user's space (windowsill, balcony, garden...). Creates their first Space,
+    or edits it if they come back. Size, sun, city and what the plants grow in decide what grows well.
+    The other set-up questions (soil depth, rain, wind, water) are on the space form, to keep this step short. %>
 <div class="sm-stack sm-stack--sm mb-3">
   <h1 id="onboarding-title" class="sm-h1">Tell us about your space</h1>
   <p class="sm-lead">Size, sun and city decide what grows well.</p>
@@ -9,8 +10,11 @@
 
 <p class="sm-strong mb-2">What kind of space is it?</p>
 <%= render "components/choice_chips", name: "space[kind]", label: "Type of space",
-           options: Space.kinds.keys.map { |kind| [kind.humanize, kind] },
-           selected: @record.kind %>
+           options: space_choices(:kind), selected: @record.kind %>
+
+<p class="sm-strong mt-3 mb-2">What do your plants grow in?</p>
+<%= render "components/choice_chips", name: "space[growing_method]", label: "Growing method",
+           options: space_choices(:growing_method, not_sure: true), selected: @record.growing_method.to_s %>
 
 <%# City with a drop list of cities from around the world (also saves latitude and longitude) %>
 <div class="mt-3">

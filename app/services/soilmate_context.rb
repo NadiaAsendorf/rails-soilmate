@@ -6,6 +6,16 @@
 # Shared by every AI feature (plan generation now, chat and guides later),
 # so the AI always gets the same picture of the user.
 class SoilmateContext
+  # How each set-up choice reads in the prompt
+  GROWING_TEXT = {
+    "pots" => "pots and planters", "railing_boxes" => "railing boxes", "grow_bags" => "grow bags",
+    "raised_bed" => "a raised bed", "in_ground" => "beds in the ground", "vertical" => "vertical / wall planters"
+  }.freeze
+  SOIL_DEPTH_TEXT = { "shallow" => "shallow soil (less than 20 cm)", "medium" => "medium soil (20 to 40 cm)",
+                      "deep" => "deep soil (more than 40 cm)" }.freeze
+  WIND_TEXT = { "sheltered" => "a sheltered spot", "some_wind" => "some wind", "windy" => "a very windy spot" }.freeze
+  WATER_TEXT = { "tap_nearby" => "a tap or hose nearby", "carry_water" => "water has to be carried there" }.freeze
+
   def initialize(space, today: Date.today)
     @space = space
     @user = space.user
@@ -13,10 +23,14 @@ class SoilmateContext
   end
 
   def to_prompt
-    [gardener_line, space_line, "Today is #{@today.strftime('%-d %B %Y')}.", climate_line].join("\n")
+    [gardener_line, space_line, set_up_line, today_line, climate_line].compact.join("\n")
   end
 
   private
+
+  def today_line
+    "Today is #{@today.strftime('%-d %B %Y')}."
+  end
 
   def gardener_line
     "Gardener: #{@user.first_name.presence || 'unknown'}. " \
@@ -26,9 +40,27 @@ class SoilmateContext
   end
 
   def space_line
-    line = "Space: \"#{@space.name}\", a #{@space.kind} of #{number(@space.area_m2)} m² in #{@space.city}"
+    kind = @space.indoors? ? "windowsill (indoors)" : @space.kind
+    line = "Space: \"#{@space.name}\", a #{kind} of #{number(@space.area_m2)} m² in #{@space.city}"
     line += ", facing #{@space.orientation}" if @space.orientation.present?
     "#{line}, with #{sun} of direct sun a day."
+  end
+
+  # How the user grows. Only the parts they told us; nil when we know nothing.
+  def set_up_line
+    parts = [growing_text, SOIL_DEPTH_TEXT[@space.soil_depth], covered_text,
+             WIND_TEXT[@space.wind], WATER_TEXT[@space.water_access]].compact
+    "Set-up: #{parts.join(', ')}." if parts.any?
+  end
+
+  def growing_text
+    "grows in #{GROWING_TEXT[@space.growing_method]}" if @space.growing_method
+  end
+
+  def covered_text
+    return nil if @space.covered.nil?
+
+    @space.covered ? "covered (rain doesn't reach the plants)" : "open to the rain"
   end
 
   # "Climate: southern hemisphere, it is summer there now" (see GrowingSeason)

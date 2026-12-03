@@ -13,5 +13,6 @@ FactoryBot.define do
     price_cents_per_kg { 900 }
     co2_g_per_kg { 1400 }
     plastic_g_per_kg { 30 }
+    min_depth_cm { 30 }
   end
 end

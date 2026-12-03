@@ -1,0 +1,44 @@
+<%# Photo upload area: tap to pick a photo, drag and drop one (computers) or open the phone camera.
+    Behaviour (preview, drag and drop, camera): photo_upload_controller.js
+    locals: f      (the form builder; the field is f.file_field :photo),
+            photo  (the saved photo's URL, or nil when there is none yet),
+            errors (list of error messages for the photo, e.g. space.errors[:photo])
+    usage (ERB):
+      render "components/photo_upload", f: f, photo: (url_for(space.photo) if saved), errors: space.errors[:photo]
+%>
+<% input_id = "#{f.object_name}_photo" %>
+
+<div class="sm-upload<%= ' sm-upload--invalid' if errors.any? %>" data-controller="photo-upload"
+     data-action="dragover->photo-upload#dragOver dragleave->photo-upload#dragLeave drop->photo-upload#drop">
+
+  <%# Preview of the chosen (or already saved) photo. Hidden until there is one. %>
+  <%= tag.img src: photo, alt: "Preview of your space", class: "sm-upload__preview", hidden: photo.nil?,
+              data: { photo_upload_target: "preview" } %>
+
+  <%# Round icon tile with the cloud %>
+  <span class="sm-upload__icon" data-photo-upload-target="icon" <%= "hidden" if photo %>><%= sm_icon :upload, size: 30 %></span>
+
+  <%# The real file field (the one that is sent with the form). Its label is the "Tap to upload" text. %>
+  <%= f.file_field :photo, id: input_id, class: "sm-upload__input", accept: Space::PHOTO_TYPES.join(","),
+                           data: { photo_upload_target: "input", action: "change->photo-upload#show" } %>
+  <label for="<%= input_id %>" class="sm-upload__link" data-photo-upload-target="label">
+    <%= photo ? "Tap to choose another photo" : "Tap to upload photo" %>
+  </label>
+  <p class="sm-upload__hint">JPG, PNG, WEBP or HEIC (max. 10 MB)</p>
+  <%# Only on computers (mouse): drag and drop %>
+  <p class="sm-upload__hint sm-upload__drag">or drag and drop it here</p>
+
+  <%# Only on phones and tablets: OR + a button that opens the back camera %>
+  <div class="sm-upload__camera">
+    <div class="sm-upload__or"><span>OR</span></div>
+
+    <%# No name: this field is not sent. The controller copies the picture into the real field above. %>
+    <input type="file" id="<%= input_id %>_camera" class="sm-upload__input" accept="image/*" capture="environment"
+           data-action="change->photo-upload#useCamera">
+    <label for="<%= input_id %>_camera" class="sm-btn">
+      <%= sm_icon :camera, size: 18 %> Open camera
+    </label>
+  </div>
+</div>
+
+<% if errors.any? %><div class="invalid-feedback d-block"><%= errors.to_sentence %></div><% end %>

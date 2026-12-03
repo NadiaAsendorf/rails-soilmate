@@ -14,9 +14,40 @@ RSpec.describe Space, type: :model do
   describe "enums" do
     it do
       should define_enum_for(:kind)
-        .with_values(balcony: "balcony", terrace: "terrace", garden: "garden")
+        .with_values(windowsill: "windowsill", balcony: "balcony", terrace: "terrace",
+                     garden: "garden", allotment: "allotment")
         .backed_by_column_of_type(:string)
         .validating
+    end
+
+    # How the user grows: decides depth, watering and what the AI suggests
+    it do
+      should define_enum_for(:growing_method)
+        .with_values(pots: "pots", railing_boxes: "railing_boxes", grow_bags: "grow_bags",
+                     raised_bed: "raised_bed", in_ground: "in_ground", vertical: "vertical")
+        .backed_by_column_of_type(:string)
+        .validating(allowing_nil: true)
+    end
+
+    it do
+      should define_enum_for(:soil_depth)
+        .with_values(shallow: "shallow", medium: "medium", deep: "deep")
+        .backed_by_column_of_type(:string)
+        .validating(allowing_nil: true)
+    end
+
+    it do
+      should define_enum_for(:wind)
+        .with_values(sheltered: "sheltered", some_wind: "some_wind", windy: "windy")
+        .backed_by_column_of_type(:string)
+        .validating(allowing_nil: true)
+    end
+
+    it do
+      should define_enum_for(:water_access)
+        .with_values(tap_nearby: "tap_nearby", carry_water: "carry_water")
+        .backed_by_column_of_type(:string)
+        .validating(allowing_nil: true)
     end
 
     it do
@@ -50,6 +81,26 @@ RSpec.describe Space, type: :model do
     it { should validate_presence_of(:city) }
     it { should validate_numericality_of(:area_m2).is_greater_than(0).allow_nil }
     it { should validate_numericality_of(:sun_hours_per_day).is_in(0..24).allow_nil }
+  end
+
+  describe "#indoors?" do
+    it "is true for a windowsill only" do
+      expect(build(:space, kind: "windowsill")).to be_indoors
+      expect(build(:space, kind: "balcony")).not_to be_indoors
+    end
+  end
+
+  # The soil depth choices as centimetres, to compare with each crop's min_depth_cm
+  describe "#soil_depth_cm" do
+    it "gives the deepest crop roots each choice has room for" do
+      expect(build(:space, soil_depth: "shallow").soil_depth_cm).to eq(20)
+      expect(build(:space, soil_depth: "medium").soil_depth_cm).to eq(40)
+      expect(build(:space, soil_depth: "deep").soil_depth_cm).to eq(60)
+    end
+
+    it "is nil when the depth is unknown" do
+      expect(build(:space, soil_depth: nil).soil_depth_cm).to be_nil
+    end
   end
 
   it "keeps decimals for area and sun hours" do
