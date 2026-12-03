@@ -29,12 +29,33 @@ RSpec.describe "Profile", type: :request do
 
   describe "GET /profile/edit" do
     it "shows everything Soilmate uses to plan for me" do
+      create(:crop, name: "Basil", category: "herb")
       get edit_profile_path
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("What Soilmate knows about you", "Elena")
-      expect(response.body).to include("user[weekly_minutes]", "user[care_style]", "user[food_preferences]",
-                                       "user[household_adults]", "user[household_kids]")
+      expect(response.body).to include("user[weekly_minutes]", "user[care_style]", "user[liked_crops][]",
+                                       "user[other_food]", "user[household_adults]", "user[household_kids]")
+    end
+
+    # Like onboarding, but with every crop Soilmate knows, by group, and a field for anything else
+    it "offers every crop as a chip, with the ones I like ticked" do
+      create(:crop, name: "Cherry Tomato")
+      create(:crop, name: "Carrot", category: "veg")
+      user.update!(food_preferences: "tomatoes, pumpkins")
+
+      get edit_profile_path
+
+      body = response.body
+      expect(body).to include("Tomatoes, peppers &amp; co", "Roots &amp; onions", "Carrot", "Anything else?")
+      expect(body).to match(/<input[^>]*value="Cherry Tomato"[^>]*checked/)
+      expect(body).to match(/<input(?=[^>]*name="user\[other_food\]")(?=[^>]*value="pumpkins")/)
+    end
+
+    it "saves the ticked crops and the other food" do
+      patch profile_path, params: { user: { liked_crops: ["", "Carrot"], other_food: "pumpkins" } }
+
+      expect(user.reload.food_preferences).to eq("Carrot, pumpkins")
     end
 
     # Email and password are changed here too (there is no separate Account page)

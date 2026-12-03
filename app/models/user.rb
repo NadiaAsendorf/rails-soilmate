@@ -46,18 +46,41 @@ class User < ApplicationRecord
     self.food_preferences = Array(tags).compact_blank.join(", ")
   end
 
-  # Does this crop match the food the user likes? Onboarding tags use Crop::FOOD_TAG_CROPS
-  # ("tomatoes" => Cherry Tomato); other words match the crop name ("kale" => Kale).
-  # Reads word by word, so free text like "tomatoes and salad" works too.
+  # Does this crop match the food the user likes? A crop name (picked on the profile) means exactly
+  # that crop; onboarding tags use Crop::FOOD_TAG_CROPS ("tomatoes" => Cherry Tomato, "herbs" => every
+  # herb); any other text matches word by word ("kale" => Kale, "tomatoes and salad" => Cherry Tomato).
   def likes?(crop)
-    food_preferences.to_s.downcase.scan(/[a-z]{3,}/).any? do |tag|
-      next crop.category == "herb" if tag == "herbs"
+    food_tags.any? { |tag| food_tag_means?(tag.downcase, crop) }
+  end
 
-      Crop::FOOD_TAG_CROPS.fetch(tag, []).include?(crop.name) || crop.name.downcase.include?(tag.singularize)
-    end
+  # The profile's food picker: crop chips (liked_crops) plus a text field for anything else (other_food).
+  # Both are saved together in food_preferences, e.g. "Basil, Cherry Tomato, pumpkins".
+  attr_writer :liked_crops, :other_food
+
+  before_validation :combine_food_choices, if: -> { @liked_crops || @other_food }
+
+  # What isn't a catalog crop or an onboarding tag, for the "Anything else?" field
+  def other_food
+    @other_food || food_tags.reject { |tag| catalog_name?(tag.downcase) || tag.downcase.in?(FOOD_OPTIONS) }.join(", ")
   end
 
   private
+
+  def food_tag_means?(tag, crop)
+    return tag == crop.name.downcase if catalog_name?(tag)
+    return crop.category == "herb" if tag == "herbs"
+    return true if Crop::FOOD_TAG_CROPS.fetch(tag, []).include?(crop.name)
+
+    tag.scan(/[a-z]{3,}/).any? { |word| crop.name.downcase.include?(word.singularize) }
+  end
+
+  def catalog_name?(tag)
+    Crop::GROUPS.values.flatten.map(&:downcase).include?(tag)
+  end
+
+  def combine_food_choices
+    self.food_preferences = [*Array(@liked_crops).compact_blank, @other_food.to_s.strip.presence].compact.join(", ")
+  end
 
   # Checks a new password against PASSWORD_RULES and lists what is missing, e.g.
   # "needs one uppercase letter and one number".

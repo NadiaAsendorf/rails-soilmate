@@ -28,15 +28,16 @@ class ProfilesController < ApplicationController
 
   private
 
-  # The user and their spaces (for the Spaces section)
+  # The user, their spaces (for the Spaces section) and every crop by group (food chips)
   def set_profile_page
     @user = current_user
     @spaces = current_user.spaces.order(:created_at)
+    @crop_groups = Crop.by_group
   end
 
   # The only user fields this form may change (email and password live in Security, handled by Devise)
   def profile_params
-    params.require(:user).permit(:first_name, :care_style, :weekly_minutes, :food_preferences,
-                                 :household_adults, :household_kids)
+    params.require(:user).permit(:first_name, :care_style, :weekly_minutes, :other_food,
+                                 :household_adults, :household_kids, liked_crops: [])
   end
 end

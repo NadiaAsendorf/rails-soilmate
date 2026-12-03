@@ -39,6 +39,11 @@ class Crop < ApplicationRecord
     "spinach" => ["Baby Spinach"], "chillies" => ["Chilli Pepper"]
   }.freeze
 
+  # Every crop by group, in GROUPS order: [["Salads & leaves", [lettuce, ...]], ...] (profile food chips)
+  def self.by_group
+    order(:name).group_by(&:group).sort_by { |label, _crops| GROUPS.keys.index(label) || GROUPS.size }
+  end
+
   # "Salads & leaves", "Herbs"... ("Other" for a crop not in GROUPS)
   def group
     GROUPS.find { |_label, names| names.include?(name) }&.first || "Other"
