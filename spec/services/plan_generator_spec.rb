@@ -47,10 +47,11 @@ RSpec.describe PlanGenerator do
       expect(tomato_planting).to be_seedling
     end
 
-    it "creates a sowing task for today for each crop" do
+    it "starts today with buying supplies and a sowing task for each crop" do
       sowing_tasks = plan.tasks.where(due_on: april)
 
-      expect(sowing_tasks.pluck(:title)).to contain_exactly("Sow the tomato", "Sow the lettuce")
+      expect(sowing_tasks.pluck(:title)).to contain_exactly("Get your seeds and supplies", "Sow the tomato",
+                                                            "Sow the lettuce")
     end
 
     it "schedules watering every two days for the first week" do

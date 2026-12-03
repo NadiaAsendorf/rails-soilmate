@@ -1,7 +1,9 @@
 # Plans the next three weeks of care for a plan: tasks with step-by-step guides.
+# Crops planted today first get StartTasks (buy supplies, sow or plant), then the care.
 #
 #   CareTaskPlanner.new(plan).call            # AI first, rules if the AI has no answer
 #   CareTaskPlanner.new(plan, use_ai: false).call # rules only (seeds, tests)
+#   CareTaskPlanner.new(plan, today: last_task_day + 1).call # the next three weeks (CareTaskTopUp)
 #
 # The AI version (AiCareTasks) fits the gardener's time and care style; the
 # rules (CareTaskRules) use the crop's own guidance. Both return the same kind
@@ -17,8 +19,9 @@ class CareTaskPlanner
     plantings = @plan.plantings.includes(:crop).reject(&:done?)
     return if plantings.empty?
 
-    tasks = (AiCareTasks.new(@plan, plantings, today: @today).call if @use_ai)
-    tasks ||= plantings.flat_map { |planting| CareTaskRules.new(planting, today: @today).call }
+    care = (AiCareTasks.new(@plan, plantings, today: @today).call if @use_ai)
+    care ||= plantings.flat_map { |planting| CareTaskRules.new(planting, today: @today).call }
+    tasks = StartTasks.new(@plan, plantings, today: @today).call + care
     Task.transaction { tasks.each { |attributes| save_task(attributes) } }
   end
 
