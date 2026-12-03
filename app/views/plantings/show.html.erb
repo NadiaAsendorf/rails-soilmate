@@ -69,8 +69,8 @@
           <% end %>
         </div>
       </div>
-      <details class="sm-stage-menu">
-        <summary class="sm-stage-menu__summary">Update the stage</summary>
+      <details class="sm-fold">
+        <summary class="sm-fold__summary">Update the stage</summary>
         <ol class="sm-timeline sm-timeline--compact" aria-label="Growth stages: tap one when your plant gets there">
           <% @overview[:timeline].each do |step| %>
             <li class="sm-timeline__step sm-timeline__step--<%= step[:state] %>">

@@ -54,9 +54,12 @@
       <% if summary[:plan] %>
         <%= render "spaces/crop_tiles", crops: crops %>
       <% else %>
-        <%= render "components/card", title: "No plan yet", icon: :sprout do %>
-          <p class="sm-text-sm sm-muted sm-flush">Make a plan with Soilmate to see which crops fit <%= summary[:space].name %>.</p>
-          <%= link_to "Make my plan", new_space_plan_path(summary[:space]), class: "sm-btn sm-btn--pop sm-btn--block" %>
+        <%= render "components/cta_card", title: "Plan #{summary[:space].name} with Soilmate",
+                                          text: "See which crops fit #{summary[:space].name} now, pick the ones you like and approve your plan." do %>
+          <%= button_to space_planning_chats_path(summary[:space]), class: "sm-btn sm-btn--block",
+                                                                   data: { turbo_submits_with: "Soilmate is planning…" } do %>
+            <%= sm_icon :sparkles %>Start planning
+          <% end %>
         <% end %>
       <% end %>
     <% end %>

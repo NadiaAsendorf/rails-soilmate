@@ -30,4 +30,21 @@ RSpec.describe PlanningInstructions do
 
     expect(text).to include("Pea Shoots at most 0.25 m²")
   end
+
+  # Food the gardener likes that can't go in now: the reply should say so, and when it can
+  it "names liked crops that don't fit now, with the reason, and asks to mention them" do
+    liked_later = [[build(:crop, name: "Cherry Tomato"), "plant Mar–Jun"]]
+    text = described_class.new(space, candidates, max_crops: 5, notes: { liked_later: liked_later }).to_s
+
+    expect(text).to include("Cherry Tomato (plant Mar–Jun)", "took their wishes into account")
+  end
+
+  it "answers questions without a new plan, using the shopping list" do
+    list = { plants: [{ name: "Basil", amount: "1 packet of seeds", note: nil }],
+             supplies: [{ name: "Watering can", amount: "1", note: "with a fine rose" }] }
+
+    text = described_class.new(space, candidates, max_crops: 5, notes: { shopping_list: list }).to_s
+
+    expect(text).to include("new_plan to false", "Basil: 1 packet of seeds", "Watering can: 1 (with a fine rose)")
+  end
 end

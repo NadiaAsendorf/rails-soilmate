@@ -244,4 +244,14 @@ RSpec.describe "Today", type: :request do
     guide = card[%r{<summary class="sm-task__guide-summary">.*?</summary>}m]
     expect(guide).to match(/sm-task__kind--care.*Step-by-step guide/m)
   end
+
+  # A new user lands on Today without a plan: one bright card that starts planning straight away
+  it "starts planning a space without a plan straight from Today" do
+    space = create(:space, user: user, name: "Terrace Berlin")
+
+    get root_path
+
+    expect(response.body).to include("Plan Terrace Berlin with Soilmate", "sm-cta")
+    expect(response.body).to match(/<form[^>]*action="#{space_planning_chats_path(space)}"/)
+  end
 end

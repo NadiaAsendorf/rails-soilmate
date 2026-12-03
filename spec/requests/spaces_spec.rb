@@ -59,7 +59,7 @@ RSpec.describe "My Space", type: :request do
   it "invites me to make a plan when there is none" do
     get space_path(space)
 
-    expect(response.body).to include("No plan yet", new_space_plan_path(space))
+    expect(response.body).to include("No plan yet", space_planning_chats_path(space))
   end
 
   it "has Log harvest in lime at the top, and no weather button" do

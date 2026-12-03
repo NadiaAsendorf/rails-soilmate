@@ -58,4 +58,18 @@ RSpec.describe Crop, type: :model do
       expect(build(:crop, name: "Potato (grow bag)").photo_filenames.first).to eq("crops/potato-grow-bag.jpg")
     end
   end
+
+  # The crop picker groups the catalog by type, like a seed shop
+  describe "#group" do
+    it "puts each crop in a group a beginner recognises" do
+      expect(build(:crop, name: "Cherry Tomato").group).to eq("Tomatoes, peppers & co")
+      expect(build(:crop, name: "Blueberries").group).to eq("Berries & fruit")
+      expect(build(:crop, name: "Carrot").group).to eq("Roots & onions")
+      expect(build(:crop, name: "Pea Shoots").group).to eq("Quick trays & kits")
+    end
+
+    it "falls back to Other for a crop that isn't listed" do
+      expect(build(:crop, name: "Mystery Melon").group).to eq("Other")
+    end
+  end
 end

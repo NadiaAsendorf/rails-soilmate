@@ -64,6 +64,17 @@
     </div>
   <% end %>
 
+  <%= render "components/section_header", title: "Call to action and crop picker", subtitle: "Today without a plan, planning chats" %>
+  <%= render "components/cta_card", title: "Plan Terrace Berlin with Soilmate",
+                                    text: "Soilmate picks crops that fit your south-facing terrace in Berlin and this season." do %>
+    <button type="button" class="sm-btn sm-btn--block"><%= sm_icon :sparkles %>Start planning</button>
+  <% end %>
+  <%= render "components/crop_picker", url: "#", open: true, groups: [
+        { label: "Salads & leaves", crops: [{ id: 1, name: "Lettuce", reason: nil, liked: true },
+                                            { id: 2, name: "Kale", reason: "plant Mar–Aug", liked: false }] },
+        { label: "Tomatoes, peppers & co", crops: [{ id: 3, name: "Cherry Tomato", reason: "plant Mar–Jun", liked: true }] }
+      ] %>
+
   <%= render "components/section_header", title: "Spark: neon coral for moments", subtitle: "AI button, ready to pick, celebrations" %>
   <div class="sm-pill-group">
     <%= sm_pill "Ready to pick", variant: :spark %>

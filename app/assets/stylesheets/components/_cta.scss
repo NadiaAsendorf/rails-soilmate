@@ -1,0 +1,31 @@
+// Neon call-to-action card (components/_cta_card): lime with a soft glow, for the one next step
+// that matters (start a plan). Use at most one per screen.
+
+.sm-cta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sm-gap-sm);
+  padding: calc(var(--sm-card-pad) * 1.25);
+  border-radius: var(--sm-radius);
+  background: var(--sm-pop);
+  color: var(--sm-on-pop);
+  box-shadow: var(--sm-pop-glow);
+}
+.sm-cta__icon {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--sm-radius-sm);
+  background: var(--sm-accent);
+  color: var(--sm-pop);
+}
+.sm-cta__title {
+  margin: 0;
+  font-size: var(--sm-fs-h2);
+  font-weight: var(--sm-heading-weight);
+  letter-spacing: var(--sm-heading-tracking);
+}
+.sm-cta__text { margin: 0; font-size: var(--sm-fs-body); color: var(--sm-on-pop-muted); }

@@ -3,33 +3,16 @@
 #
 #   question, answer = PlanProposer.new(chat).call               # first proposal
 #   question, answer = PlanProposer.new(chat).call("No tomatoes") # refine it
+#   question, answer = PlanProposer.new(chat).call(nil, crop_ids: [3, 7]) # crops ticked in the crop picker
 #   answer.proposal # => { "title" => ..., "summary" => ..., "crops" => [{ "crop_id", "name", "area_m2" }] }
 #
 # The AI only chooses among crops that fit the space (CropFinder). If the AI is
 # not available, a simple rule-based proposal is made instead, so planning
 # always works. Approving a proposal is done by PlanBuilder.
+# Liked food that can't be planted now is mentioned in the reply, with when it can.
+# A question ("what do I need to buy?") gets an answer without a new proposal.
 class PlanProposer
   MAX_CROPS = 5
-
-  ANSWER_SCHEMA = {
-    type: "object",
-    properties: {
-      reply: { type: "string" },
-      title: { type: "string" },
-      summary: { type: "string" },
-      crops: {
-        type: "array",
-        items: {
-          type: "object",
-          properties: { name: { type: "string" }, area_m2: { type: "number" } },
-          required: %w[name area_m2],
-          additionalProperties: false
-        }
-      }
-    },
-    required: %w[reply title summary crops],
-    additionalProperties: false
-  }.freeze
 
   def initialize(chat, today: Date.today)
     @chat = chat
@@ -38,7 +21,9 @@ class PlanProposer
     @candidates = CropFinder.new(@space, today: today).call
   end
 
-  def call(text = nil)
+  def call(text = nil, crop_ids: [])
+    @wished = @candidates.select { |crop| crop.id.in?(Array(crop_ids).map(&:to_i)) }
+    text = "Please make my plan with: #{@wished.map(&:name).to_sentence}." if text.blank? && @wished.any?
     history = @chat.messages.to_a
     question = @chat.messages.create!(role: "user", content: text) if text.present?
     [question, answer_to(history, text)]
@@ -53,11 +38,16 @@ class PlanProposer
     end
 
     ai_answer = ask_ai(history, text)
+    # A question about the plan: just the answer, the proposal above stays
+    return save_answer(ai_answer["reply"], nil) if question_answer?(ai_answer)
+
     proposal = ai_answer && proposal_from(ai_answer)
     return save_answer(ai_answer["reply"], proposal) if proposal
 
     save_answer(fallback_reply, fallback_proposal)
   end
+
+  def question_answer?(ai_answer) = ai_answer.present? && ai_answer["new_plan"] == false && ai_answer["reply"].present?
 
   def save_answer(reply, proposal)
     @chat.messages.create!(role: "assistant", content: reply, proposal: proposal)
@@ -68,14 +58,31 @@ class PlanProposer
   def ask_ai(history, text)
     return nil if RubyLLM.config.openai_api_key.blank?
 
-    instructions = PlanningInstructions.new(@space, @candidates, max_crops: MAX_CROPS, today: @today).to_s
-    llm = RubyLLM.chat.with_instructions(instructions).with_schema(ANSWER_SCHEMA)
+    llm = RubyLLM.chat.with_instructions(instructions).with_schema(PlanningInstructions::ANSWER_SCHEMA)
     history.each { |message| llm.add_message(role: message.role.to_sym, content: history_text(message)) }
     answer = llm.ask(text.presence || "Please propose a first plan for my space.").parsed
     answer.is_a?(Hash) ? answer : nil
   rescue RubyLLM::Error, RubyLLM::ConfigurationError, RubyLLM::ModelNotFoundError, JSON::ParserError => e
     Rails.logger.warn("PlanProposer: using simple rules (#{e.class}: #{e.message})")
     nil
+  end
+
+  def instructions
+    notes = { liked_later: liked_later, shopping_list: shopping_list }
+    PlanningInstructions.new(@space, @candidates, max_crops: MAX_CROPS, today: @today, notes: notes).to_s
+  end
+
+  # Food the gardener likes that doesn't fit now, with the reason: [[crop, "plant Mar–Jun"], ...]
+  def liked_later
+    @liked_later ||= CropChoices.new(@space, today: @today).call.flat_map { |group| group[:crops] }
+                                .select { |choice| choice[:liked] && choice[:reason] }
+                                .map { |choice| [choice[:crop], choice[:reason]] }
+  end
+
+  # The shopping list for the newest proposal, so the AI can answer "what do I need to buy?"
+  def shopping_list
+    proposal = @chat.latest_proposal_message&.proposal
+    proposal && ShoppingList.for_proposal(@space, proposal).call
   end
 
   # Earlier proposals are sent back as text, so the AI knows what it proposed
@@ -122,17 +129,24 @@ class PlanProposer
   # --- Without AI ---
 
   def fallback_proposal
-    crops = @candidates.first(PlanGenerator::MAX_CROPS)
+    crops = @wished.presence || @candidates.first(PlanGenerator::MAX_CROPS)
     summary = "A starter plan with #{crops.map(&:name).sort.to_sentence}, picked for your sun and the season."
     build_proposal(default_title, summary, PlanBuilder.even_split(@space, crops))
   end
 
   def fallback_reply
-    "I can't reach my AI brain right now, so here is a starter plan based on simple rules " \
-      "(enough sun, right season). You can approve it, or try asking for changes again in a minute."
+    reply = "I can't reach my AI brain right now, so here is a starter plan based on simple rules " \
+            "(enough sun, right season). You can approve it, or try asking for changes again in a minute."
+    [liked_later_text, reply].compact.join(" ")
   end
 
-  def default_title
-    PlanGenerator.default_title(@space, @today)
+  # "You like strawberries (plant Jun–Aug), so they're not in this plan yet."
+  def liked_later_text
+    return nil if liked_later.empty?
+
+    crops = liked_later.map { |crop, reason| "#{crop.name.downcase} (#{reason})" }.to_sentence
+    "You like #{crops}, but they can't go in right now, so they're not in this plan yet."
   end
+
+  def default_title = PlanGenerator.default_title(@space, @today)
 end

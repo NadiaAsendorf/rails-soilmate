@@ -1,7 +1,8 @@
 <%# One space's details, folded in a card on My Space: size, sun and container as a fact list, the active
     plan and its estimates (icon rows, like Impact), with icon buttons to edit the space, edit the plan (its planning chat)
     and delete the plan. The space opened first starts unfolded.
-    locals: summary (one of MySpaceOverview's spaces: { space:, plan:, overview:, planning_chat: }),
+    and the plan's shopping list, folded.
+    locals: summary (one of MySpaceOverview's spaces: { space:, plan:, overview:, planning_chat:, shopping_list: }),
             open (true to start unfolded) %>
 <% space = summary[:space] %>
 <% plan = summary[:plan] %>
@@ -63,8 +64,16 @@
             { icon: :home, label: "Of a year's veg", value: (veg_share.zero? ? "under 1%" : "≈ #{veg_share}%"),
               note: "for your household" }
           ] %>
+      <%# What to buy for this plan (ShoppingList), folded until needed %>
+      <% if (list = summary[:shopping_list]) %>
+        <details class="sm-fold">
+          <summary class="sm-fold__summary"><%= sm_icon :bag, size: 16 %>Shopping list</summary>
+          <%= render "components/fact_list", items: shopping_list_items(list) %>
+        </details>
+      <% end %>
     <% else %>
-      <%= link_to "Make a plan", new_space_plan_path(space), class: "sm-btn sm-btn--pop sm-btn--block" %>
+      <%= button_to "Plan it with Soilmate", space_planning_chats_path(space), class: "sm-btn sm-btn--pop sm-btn--block",
+                                                                               data: { turbo_submits_with: "Soilmate is planning…" } %>
     <% end %>
   </div>
 </details>

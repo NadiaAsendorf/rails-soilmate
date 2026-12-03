@@ -16,6 +16,34 @@ class Crop < ApplicationRecord
 
   PHOTO_EXTENSIONS = %w[jpg jpeg png webp].freeze
 
+  # The crop picker shows the catalog in these groups, like a seed shop (in this order).
+  # spec/seeds checks that every catalog crop is in one of them.
+  GROUPS = {
+    "Salads & leaves" => ["Lettuce", "Rocket", "Baby Spinach", "Kale", "Swiss Chard", "Pak Choi"],
+    "Herbs" => %w[Basil Chives Coriander Dill Mint Oregano Parsley Rosemary Thyme],
+    "Tomatoes, peppers & co" => ["Cherry Tomato", "Sweet Pepper", "Chilli Pepper", "Aubergine", "Snack Cucumber",
+                                 "Courgette", "Sweetcorn"],
+    "Beans & peas" => ["Bush Beans", "Climbing Beans", "Broad Beans", "Sugar Snap Peas"],
+    "Roots & onions" => ["Radish", "Carrot", "Beetroot", "Potato (grow bag)", "Spring Onion", "Garlic"],
+    "Berries & fruit" => %w[Strawberries Blueberries Raspberries Rhubarb],
+    "Quick trays & kits" => ["Garden Cress", "Microgreens", "Pea Shoots", "Oyster Mushrooms"]
+  }.freeze
+
+  # The onboarding food tags (User::FOOD_OPTIONS) and the crops each one means.
+  # "herbs" means every herb, so it is matched by category instead (see User#likes?).
+  FOOD_TAG_CROPS = {
+    "tomatoes" => ["Cherry Tomato"], "salads" => ["Lettuce", "Rocket", "Baby Spinach"],
+    "strawberries" => ["Strawberries"], "peppers" => ["Sweet Pepper", "Chilli Pepper"],
+    "beans" => ["Bush Beans", "Climbing Beans", "Broad Beans"], "courgettes" => ["Courgette"],
+    "peas" => ["Sugar Snap Peas", "Pea Shoots"], "radishes" => ["Radish"], "carrots" => ["Carrot"],
+    "spinach" => ["Baby Spinach"], "chillies" => ["Chilli Pepper"]
+  }.freeze
+
+  # "Salads & leaves", "Herbs"... ("Other" for a crop not in GROUPS)
+  def group
+    GROUPS.find { |_label, names| names.include?(name) }&.first || "Other"
+  end
+
   # The area to plant: the wished area, but never more than max_area_m2
   # (tray crops like pea shoots fit in a couple of seed trays)
   def fit_area(area_m2)

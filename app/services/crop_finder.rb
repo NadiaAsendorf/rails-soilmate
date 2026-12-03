@@ -18,11 +18,20 @@ class CropFinder
   end
 
   def call
-    crops = Crop.all.select do |crop|
-      enough_sun?(crop) && deep_enough?(crop) && fits_indoors?(crop) && fits_garden_only?(crop) &&
-        sowing_season?(crop)
-    end
+    crops = Crop.all.select { |crop| reason_against(crop).nil? }
     crops.sort_by { |crop| [liked?(crop) ? 0 : 1, crop.name] }
+  end
+
+  # Why this crop can't be planted in this space now, short enough for a chip
+  # ("needs 6 h of sun", "plant Mar–Jun"), or nil when it fits. Used by the crop picker.
+  def reason_against(crop)
+    return "needs a garden bed" unless fits_garden_only?(crop)
+    return "not for indoors" unless fits_indoors?(crop)
+    return "needs #{format_number(crop.sun_hours_min)} h of sun" unless enough_sun?(crop)
+    return "needs #{crop.min_depth_cm} cm of soil" unless deep_enough?(crop)
+    return "plant #{season.window_text(crop)}" unless sowing_season?(crop)
+
+    nil
   end
 
   private
@@ -49,18 +58,20 @@ class CropFinder
 
   # Hemisphere and tropics are handled by GrowingSeason. Indoors any month works.
   def sowing_season?(crop)
-    return true if @space.indoors?
+    @space.indoors? || season.plantable?(crop)
+  end
 
+  def season
     @season ||= GrowingSeason.new(latitude: @space.latitude, date: @today)
-    @season.plantable?(crop)
   end
 
-  # "tomatoes, basil" likes the crop "Cherry Tomato"
+  # 6.0 => "6", 5.5 => "5.5"
+  def format_number(value)
+    (value % 1).zero? ? value.to_i.to_s : value.to_s
+  end
+
+  # Food the gardener said they like comes first (User#likes?)
   def liked?(crop)
-    liked_words.any? { |word| crop.name.downcase.include?(word.singularize) }
-  end
-
-  def liked_words
-    @liked_words ||= @space.user.food_preferences.to_s.downcase.scan(/[a-z]{3,}/)
+    @space.user.likes?(crop)
   end
 end

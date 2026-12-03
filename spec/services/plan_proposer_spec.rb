@@ -111,4 +111,54 @@ RSpec.describe PlanProposer do
     expect(answer).not_to be_proposal
     expect(answer.content).to include("No crops fit this space right now")
   end
+
+  describe "food the gardener likes" do
+    before do
+      user.update!(food_preferences: "strawberries")
+      create(:crop, name: "Strawberries", sun_hours_min: 5, sow_from_month: 6, sow_to_month: 8)
+    end
+
+    it "tells the AI which liked crops can't be planted now, and why" do
+      propose
+
+      expect(fake_chat).to have_received(:with_instructions).with(a_string_including("Strawberries (plant Jun–Aug)"))
+    end
+
+    it "says so in the rule-based reply too" do
+      allow(fake_chat).to receive(:ask).and_raise(RubyLLM::ServiceUnavailableError)
+
+      _, answer = propose
+
+      expect(answer.content).to include("You like strawberries", "plant Jun–Aug")
+    end
+  end
+
+  # The crop picker sends the crops the gardener ticked
+  describe "planning with picked crops" do
+    it "asks for exactly those crops" do
+      question, = described_class.new(chat, today: april).call(nil, crop_ids: [lettuce.id])
+
+      expect(question.content).to eq("Please make my plan with: Lettuce.")
+    end
+
+    it "uses them in the rule-based plan" do
+      allow(fake_chat).to receive(:ask).and_raise(RubyLLM::ServiceUnavailableError)
+
+      _, answer = described_class.new(chat, today: april).call(nil, crop_ids: [lettuce.id])
+
+      expect(answer.proposal["crops"].map { |crop| crop["name"] }).to eq(["Lettuce"])
+    end
+  end
+
+  # "What do I need to buy?" is a question, not a new plan
+  it "answers a question without replacing the plan" do
+    propose
+    ai_answer.merge!("new_plan" => false, "reply" => "You need 1 packet of lettuce seeds.")
+
+    _, answer = propose("What do I need to buy?")
+
+    expect(answer).not_to be_proposal
+    expect(answer.content).to eq("You need 1 packet of lettuce seeds.")
+    expect(fake_chat).to have_received(:with_instructions).with(a_string_including("Shopping list")).at_least(:once)
+  end
 end

@@ -46,6 +46,17 @@ class User < ApplicationRecord
     self.food_preferences = Array(tags).compact_blank.join(", ")
   end
 
+  # Does this crop match the food the user likes? Onboarding tags use Crop::FOOD_TAG_CROPS
+  # ("tomatoes" => Cherry Tomato); other words match the crop name ("kale" => Kale).
+  # Reads word by word, so free text like "tomatoes and salad" works too.
+  def likes?(crop)
+    food_preferences.to_s.downcase.scan(/[a-z]{3,}/).any? do |tag|
+      next crop.category == "herb" if tag == "herbs"
+
+      Crop::FOOD_TAG_CROPS.fetch(tag, []).include?(crop.name) || crop.name.downcase.include?(tag.singularize)
+    end
+  end
+
   private
 
   # Checks a new password against PASSWORD_RULES and lists what is missing, e.g.

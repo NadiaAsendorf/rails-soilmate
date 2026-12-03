@@ -93,4 +93,31 @@ RSpec.describe CropFinder do
 
     expect(find).to include(mushrooms)
   end
+
+  # Why a crop can't go in the plan, short enough for a chip ("plant Mar–May")
+  describe "#reason_against" do
+    def reason(crop, today: april)
+      described_class.new(space, today: today).reason_against(crop)
+    end
+
+    it "is nil when the crop fits" do
+      expect(reason(create(:crop, sun_hours_min: 4, sow_from_month: 3, sow_to_month: 9))).to be_nil
+    end
+
+    it "names what is missing" do
+      space.update!(soil_depth: "shallow", growing_method: "pots")
+
+      expect(reason(create(:crop, sun_hours_min: 8))).to eq("needs 8 h of sun")
+      expect(reason(create(:crop, sun_hours_min: 4, min_depth_cm: 40))).to eq("needs 40 cm of soil")
+      expect(reason(create(:crop, sun_hours_min: 4, min_depth_cm: 10, garden_only: true))).to eq("needs a garden bed")
+    end
+
+    it "says when it can be planted where the gardener lives" do
+      crop = create(:crop, sun_hours_min: 4, min_depth_cm: 10, sow_from_month: 3, sow_to_month: 6)
+
+      expect(reason(crop, today: Date.new(2027, 12, 3))).to eq("plant Mar–Jun")
+      space.update!(city: "Buenos Aires", latitude: -34.6)
+      expect(reason(crop, today: Date.new(2027, 6, 3))).to eq("plant Sep–Dec")
+    end
+  end
 end

@@ -88,4 +88,20 @@ RSpec.describe User, type: :model do
       expect(user.plans).to contain_exactly(balcony_plan, garden_plan)
     end
   end
+
+  # Onboarding tags ("tomatoes", "salads", "herbs") matched to catalog crops
+  describe "#likes?" do
+    it "matches a food tag to the crops it means" do
+      user = build(:user, food_preferences: "tomatoes, salads, herbs")
+
+      expect(user.likes?(build(:crop, name: "Cherry Tomato"))).to be(true)
+      expect(user.likes?(build(:crop, name: "Rocket", category: "leafy"))).to be(true)
+      expect(user.likes?(build(:crop, name: "Basil", category: "herb"))).to be(true)
+      expect(user.likes?(build(:crop, name: "Carrot", category: "veg"))).to be(false)
+    end
+
+    it "also understands free text, e.g. from an older profile" do
+      expect(build(:user, food_preferences: "kale").likes?(build(:crop, name: "Kale"))).to be(true)
+    end
+  end
 end

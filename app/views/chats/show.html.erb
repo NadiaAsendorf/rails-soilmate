@@ -19,6 +19,12 @@
   <% end %>
   <%= render "components/screen_header", title: @chat.title, subtitle: subtitle %>
 
+  <%# Planning: the whole catalog to tick crops from (what can't go in now says why). Folded at the top,
+      so new answers still appear right above the message box. %>
+  <% if @crop_choices %>
+    <%= render "components/crop_picker", url: chat_messages_path(@chat), groups: crop_picker_groups(@crop_choices) %>
+  <% end %>
+
   <div id="messages" class="sm-chat">
     <% if @messages.empty? %>
       <div class="sm-bubble sm-bubble--ai">

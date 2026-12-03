@@ -7,6 +7,8 @@ class ChatsController < ApplicationController
     @chat = Chat.find(params[:id])
     authorize @chat
     @messages = @chat.messages
+    # Planning: the whole catalog by group, to tick the crops you want (crop picker)
+    @crop_choices = CropChoices.new(@chat.space).call if @chat.planning? && @chat.plan.nil?
   end
 
   # A general chat (floating ✨ button), or a chat about one planting ("Ask Soilmate about…")

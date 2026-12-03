@@ -71,7 +71,8 @@
     <%# Spaces that have no plan yet: one tap to make one %>
     <% @spaces_without_plan.each do |space| %>
       <%= render "components/card", title: space.name, icon: :home, aside: "No plan yet" do %>
-        <%= link_to "Make a plan", new_space_plan_path(space), class: "sm-btn sm-btn--soft sm-btn--block" %>
+        <%= button_to "Plan it with Soilmate", space_planning_chats_path(space), class: "sm-btn sm-btn--soft sm-btn--block",
+                                                                                 data: { turbo_submits_with: "Soilmate is planning…" } %>
       <% end %>
     <% end %>
     </div>
@@ -124,9 +125,14 @@
 
   <% elsif @space %>
     <%= render "components/screen_header", title: greeting(current_user.first_name) %>
-    <%= render "components/card", title: "Get your growing plan", icon: :sprout do %>
-      <p class="sm-text-sm sm-muted sm-flush">We'll pick crops that fit <%= @space.name %> and plan your daily care.</p>
-      <%= link_to "Generate my plan", new_space_plan_path(@space), class: "sm-btn sm-btn--block" %>
+    <%# Straight into the planning chat for this space (no extra "which kind of plan" page) %>
+    <%= render "components/cta_card", title: "Plan #{@space.name} with Soilmate",
+                                      text: "Soilmate picks crops that fit your #{space_description(@space).downcase_first} and this season, " \
+                                            "then plans your daily care. Tell it what you'd like to change before you approve." do %>
+      <%= button_to space_planning_chats_path(@space), class: "sm-btn sm-btn--block",
+                                                      data: { turbo_submits_with: "Soilmate is planning…" } do %>
+        <%= sm_icon :sparkles %>Start planning
+      <% end %>
     <% end %>
 
   <% else %>

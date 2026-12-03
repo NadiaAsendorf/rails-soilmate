@@ -36,6 +36,16 @@ class GrowingSeason
     in_window?(northern_month, from, to)
   end
 
+  # When the crop can be planted where the gardener lives, e.g. "Mar–Jun" (southern hemisphere:
+  # six months later). nil for any-time crops.
+  def window_text(crop)
+    from = crop.sow_from_month
+    to = crop.sow_to_month
+    return nil if from.nil? || to.nil?
+
+    [from, to].map { |month| Date::ABBR_MONTHNAMES[local_month(month)] }.join("–")
+  end
+
   # Plain text for AI prompts, e.g. "southern hemisphere, it is summer there now"
   def description
     return "tropical climate (close to the equator): no cold season, heat and rain matter more" if tropical?
@@ -50,6 +60,11 @@ class GrowingSeason
   # Berlin, but December in Buenos Aires counts as June.
   def northern_month
     southern? ? ((@date.month + 5) % 12) + 1 : @date.month
+  end
+
+  # A northern-hemisphere month as it is locally: June in Berlin is December in Buenos Aires
+  def local_month(month)
+    southern? ? ((month + 5) % 12) + 1 : month
   end
 
   def in_window?(month, from, to)
