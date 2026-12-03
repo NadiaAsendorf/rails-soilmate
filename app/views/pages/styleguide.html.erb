@@ -45,9 +45,9 @@
   <%= render "components/section_header", title: "Calendar: weeks and days", subtitle: "Today and My Space (shared/calendar)" %>
   <%= render "components/card", title: "Calendar", icon: :calendar, aside: "Next 3 months" do %>
     <div>
-      <h3 class="sm-overline sm-week__month">December</h3>
-      <%= render "components/week", title: "This week", dates: "30 Nov – 6 Dec", summary: "2 tasks · 15 min", open: true,
-                 kinds: [["watering", :droplet, "Watering"], ["care", :sprout, "Care"]] do %>
+      <h3 class="sm-overline sm-calendar__month">December</h3>
+      <%= render "components/week", title: "This week", days: "30–6", month: "Nov–Dec", summary: "2 tasks · 15 min",
+                 open: true do %>
         <%= render "components/day", weekday: "Fri", day_number: 4, title: "Tomorrow", summary: "2 tasks · 15 min",
                    kinds: [["watering", :droplet, "Watering"], ["care", :sprout, "Care"]] do %>
           <%= render "components/task_row", title: "Water the lettuce", meta: "5 min",
@@ -55,10 +55,10 @@
         <% end %>
         <%= render "components/day", weekday: "Sat", day_number: 5, title: "Saturday", kinds: [] %>
       <% end %>
-      <%= render "components/week", title: "Next week", dates: "7 Dec – 13 Dec", kinds: [],
+      <%= render "components/week", title: "Next week", days: "7–13", month: "Dec", summary: "4 tasks · 12 min",
                  milestones: [{ title: "Garden Cress ready to pick", meta: "≈ Sun 13 Dec", path: "#",
                                 photo: "crops/garden-cress.jpg" }] %>
-      <%= render "components/week", title: "Week of 4 Jan", dates: "4 Jan – 10 Jan", kinds: [],
+      <%= render "components/week", title: "In 5 weeks", days: "4–10", month: "Jan",
                  empty_text: "Care not planned yet" %>
     </div>
   <% end %>

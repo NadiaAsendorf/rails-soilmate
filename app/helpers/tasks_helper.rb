@@ -65,10 +65,11 @@ module TasksHelper
 
   # Locals for components/week (one week of the calendar, from TaskCalendar)
   def calendar_week_locals(week, today: Date.today)
-    tasks = week[:days].flat_map { |day| day[:tasks] }
+    monday = week[:starts_on]
+    sunday = week[:ends_on]
     {
-      title: week_title(week[:starts_on], today), dates: week_dates(week[:starts_on], week[:ends_on]),
-      kinds: tasks.map(&:kind).uniq.map { |kind| [kind, *TASK_KINDS.fetch(kind)] },
+      title: week_title(monday, today), days: "#{monday.day}–#{sunday.day}",
+      month: [monday, sunday].map { |date| date.strftime("%b") }.uniq.join("–"),
       summary: (week_summary(week) if week[:task_count].positive?),
       milestones: week[:milestones].map { |milestone| calendar_milestone(milestone) }
     }
@@ -84,17 +85,13 @@ module TasksHelper
     date.strftime("%A")
   end
 
-  # "This week", "Next week", else "Week of 14 Dec"
+  # "This week", "Next week", then "In 3 weeks" (the tile shows the dates)
   def week_title(monday, today)
-    this_monday = today.beginning_of_week(:monday)
-    return "This week" if monday <= this_monday
-    return "Next week" if monday == this_monday + 7
+    weeks_away = (monday - today.beginning_of_week(:monday)).to_i / 7
+    return "This week" if weeks_away <= 0
+    return "Next week" if weeks_away == 1
 
-    "Week of #{monday.strftime('%-d %b')}"
-  end
-
-  def week_dates(monday, sunday)
-    "#{monday.strftime('%-d %b')} – #{sunday.strftime('%-d %b')}"
+    "In #{weeks_away} weeks"
   end
 
   def week_summary(week)

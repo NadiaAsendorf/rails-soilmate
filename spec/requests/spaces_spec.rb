@@ -62,22 +62,24 @@ RSpec.describe "My Space", type: :request do
     expect(response.body).to include("No plan yet", new_space_plan_path(space))
   end
 
-  it "has Log harvest in lime next to New plan, at the top" do
+  it "has Log harvest in lime at the top, and no weather button" do
     create(:planting, plan: plan)
 
     get space_path(space)
 
-    header = response.body[%r{<div class="sm-screen-head">.*?</div>\s*<div class="sm-split">}m]
-    expect(header).to include(new_harvest_path, "sm-btn--pop", "Log harvest", "New plan")
-    expect(header.index("Log harvest")).to be < header.index("New plan")
+    header = response.body[%r{<div class="sm-screen-head">.*?</div>\s*</div>}m]
+    expect(header).to include(new_harvest_path, "sm-btn--pop", "Log harvest")
+    expect(response.body).not_to include("Check the weather")
   end
 
-  # At the top, next to Log harvest and New plan; it checks every space
-  it "has a button to check the weather now in the top actions" do
+  # Both are about setting up: same button, side by side
+  it "puts New plan next to Add a space, the same size" do
     get space_path(space)
 
-    header = response.body[%r{<div class="sm-screen-head">.*?</div>\s*<div class="sm-split">}m]
-    expect(header).to include(%(action="#{weather_check_path}"), "Check the weather")
+    actions = response.body[%r{<div class="sm-space-actions">.*?</div>}m]
+    expect(actions).to include(new_space_path)
+    expect(actions).to include("Add a space", new_plan_path, "New plan")
+    expect(actions.scan("sm-btn sm-btn--soft").size).to eq(2)
   end
 
   describe "editing a space" do

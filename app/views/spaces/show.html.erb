@@ -21,21 +21,13 @@
           <%= sm_icon :plus %>Log harvest
         <% end %>
       <% end %>
-      <%# With several spaces this asks which space to plan first (plans#pick_space) %>
-      <%= link_to new_plan_path, class: "sm-btn" do %>
-        <%= sm_icon :plus %>New plan
-      <% end %>
-      <%# Checks tomorrow's weather for every space with a plan (the daily job does it every afternoon) %>
-      <%= button_to weather_check_path, class: "sm-btn sm-btn--soft" do %>
-        <%= sm_icon :cloud %>Check the weather
-      <% end %>
     </div>
   <% end %>
 
-  <div class="sm-pill-group">
-    <%= link_to new_space_path, class: "text-decoration-none" do %>
-      <%= sm_pill "+ Add a space", size: :md %>
-    <% end %>
+  <%# Setting up: a new space or a new plan (with several spaces, New plan asks which one: plans#pick_space) %>
+  <div class="sm-space-actions">
+    <%= link_to new_space_path, class: "sm-btn sm-btn--soft" do %><%= sm_icon :plus %>Add a space<% end %>
+    <%= link_to new_plan_path, class: "sm-btn sm-btn--soft" do %><%= sm_icon :plus %>New plan<% end %>
   </div>
 
   <div class="sm-split">

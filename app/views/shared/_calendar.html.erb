@@ -17,7 +17,7 @@
       <%# A month name when a new month starts (a week belongs to the month it ends in) %>
       <% if week[:ends_on].month != month %>
         <% month = week[:ends_on].month %>
-        <h3 class="sm-overline sm-week__month"><%= week[:ends_on].strftime("%B") %></h3>
+        <h3 class="sm-overline sm-calendar__month"><%= week[:ends_on].strftime("%B") %></h3>
       <% end %>
       <% empty_text = planned_until && week[:starts_on] > planned_until ? "Care not planned yet" : "Nothing planned" %>
       <%= render "components/week", **calendar_week_locals(week), open: index.zero?, empty_text: empty_text do %>
