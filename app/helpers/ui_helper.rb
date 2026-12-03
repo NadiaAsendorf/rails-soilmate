@@ -29,6 +29,11 @@ module UiHelper
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
     # Cloud with an arrow going up (photo upload)
     upload: '<path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9a4 4 0 0 1 .5 7.97"/><path d="M12 12v8M9 15l3-3 3 3"/>',
+    # Space facts: size and sun
+    ruler: '<rect x="3" y="8" width="18" height="8" rx="1"/><path d="M7 8v3M11 8v4M15 8v3M19 8v4"/>',
+    sun:
+      '<circle cx="12" cy="12" r="4"/>' \
+      '<path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     # Icon buttons: edit, delete, open the chat
     pencil: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
     trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/>',

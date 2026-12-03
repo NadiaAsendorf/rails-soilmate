@@ -1,4 +1,4 @@
-<%# One space's details, folded in a card on My Space: size, sun and container as stats, the active
+<%# One space's details, folded in a card on My Space: size, sun and container as a fact list, the active
     plan and its estimates, with icon buttons to edit the space, edit the plan (its planning chat)
     and delete the plan. The space opened first starts unfolded.
     locals: summary (one of MySpaceOverview's spaces: { space:, plan:, overview:, planning_chat: }),
@@ -21,17 +21,16 @@
                                           aria: { label: "Edit #{space.name}" } do %><%= sm_icon :pencil %><% end %>
     </div>
 
-    <%# The space in three numbers: size, sun and what the plants grow in %>
-    <div class="sm-stat-grid">
-      <%= render "components/stat", value: (space.area_m2 ? square_metres(space.area_m2) : "–"), label: "size",
-                                    sub: ("not set yet" unless space.area_m2) %>
-      <%= render "components/stat", label: "sun a day",
-                 value: (space.sun_hours_per_day ? "#{number_with_precision(space.sun_hours_per_day, precision: 1, strip_insignificant_zeros: true)} h" : "–"),
-                 sub: (overview[:light_ok] ? "good for your crops" : "low for some crops") %>
-      <%= render "components/stat", label: "growing in",
-                 value: space_choice_label(:growing_method, space.growing_method) || "–",
-                 sub: (space.soil_depth ? "#{space.soil_depth.humanize} soil" : "not set yet") %>
-    </div>
+    <%# The space in three facts: size, sun and what the plants grow in %>
+    <% sun = number_with_precision(space.sun_hours_per_day, precision: 1, strip_insignificant_zeros: true) %>
+    <%= render "components/fact_list", items: [
+          { icon: :ruler, label: "Size", value: (space.area_m2 ? square_metres(space.area_m2) : "Not set") },
+          { icon: :sun, label: "Sun", value: (sun ? "#{sun} h a day" : "Not set"),
+            note: (overview[:light_ok] ? "good for your crops" : "low for some crops"),
+            note_variant: (:warn unless overview[:light_ok]) },
+          { icon: :sprout, label: "Growing in", value: space_choice_label(:growing_method, space.growing_method) || "Not set",
+            note: ("#{space.soil_depth.humanize} soil" if space.soil_depth) }
+        ] %>
 
     <% if plan %>
       <div class="sm-row sm-row--between mt-2">
@@ -50,7 +49,7 @@
         </div>
       </div>
       <% if plan.summary.present? %><p class="sm-text-sm sm-muted sm-flush"><%= plan.summary %></p><% end %>
-      <div class="sm-stat-grid">
+      <div class="sm-stat-grid sm-stat-grid--compact">
         <%= render "components/stat", value: "≈ #{grams_as_kg(plan.estimated_harvest_g)}", label: "harvest", sub: "this season" %>
         <%= render "components/stat", value: "≈ #{grams_as_kg(plan.estimated_co2_saved_g)}", label: "CO₂ saved", sub: "this season" %>
         <%= render "components/stat", value: "≈ #{cents_as_euros(plan.estimated_money_saved_cents)}", label: "saved", sub: "this season" %>

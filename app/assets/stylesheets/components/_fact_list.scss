@@ -1,0 +1,38 @@
+// Compact fact rows (components/_fact_list): icon · label · value. Light, no boxes.
+
+.sm-facts { margin: 0; display: flex; flex-direction: column; }
+.sm-facts__row {
+  display: flex;
+  align-items: center;
+  gap: var(--sm-gap-sm);
+  padding: var(--sm-gap-xs) 0;
+  & + & { border-top: var(--sm-border); }
+}
+.sm-facts__icon {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--sm-radius-sm);
+  background: var(--sm-accent-soft);
+  color: var(--sm-accent-ink);
+}
+.sm-facts__label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: var(--sm-fs-sm);
+  font-weight: 600;
+}
+.sm-facts__note { font-size: var(--sm-fs-2xs); font-weight: 500; color: var(--sm-muted); }
+.sm-facts__note--warn { color: var(--sm-warn-ink); }
+.sm-facts__value {
+  margin: 0;
+  text-align: right;
+  font-size: var(--sm-fs-sm);
+  font-weight: 700;
+  color: var(--sm-accent-ink);
+}

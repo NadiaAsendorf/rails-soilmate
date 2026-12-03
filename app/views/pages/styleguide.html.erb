@@ -147,6 +147,21 @@
 </div>
 
 <%= render "components/sheet" do %>
+  <%= render "components/section_header", title: "Fact list", subtitle: "Narrow cards" %>
+  <%= render "components/card" do %>
+    <%= render "components/fact_list", items: [
+          { icon: :ruler, label: "Size", value: "6 m²" },
+          { icon: :sun, label: "Sun", value: "6.5 h a day", note: "good for your crops" },
+          { icon: :sprout, label: "Growing in", value: "Pots & planters", note: "Medium soil" }
+        ] %>
+    <div class="sm-stat-grid sm-stat-grid--compact">
+      <%= render "components/stat", value: "≈ 5.2 kg", label: "harvest", sub: "this season" %>
+      <%= render "components/stat", value: "≈ €248", label: "saved", sub: "this season" %>
+    </div>
+  <% end %>
+<% end %>
+
+<%= render "components/sheet" do %>
   <%= render "components/section_header", title: "Crop tiles (My Space)", subtitle: "Small, grouped by space" %>
   <div class="sm-tile-grid">
     <%= render "components/crop_tile", title: "Basil", path: "#", percent: 40, eta: "30 days to first harvest",

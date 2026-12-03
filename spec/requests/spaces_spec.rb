@@ -25,7 +25,7 @@ RSpec.describe "My Space", type: :request do
   it "shows the sun hours in the page instead of in the photo banner" do
     get space_path(space)
 
-    expect(response.body).to include("6.5 h", "sun a day")
+    expect(response.body).to include("6.5 h a day")
     expect(response.body).not_to include("sm-ring")
   end
 
@@ -239,14 +239,15 @@ RSpec.describe "My Space", type: :request do
       expect(response.body).to include(chat_path(chat), edit_plan_path(plan))
     end
 
-    # Size, sun and what the plants grow in as stat tiles, instead of "x m² planted of y"
-    it "shows the space's size, sun and container as stats" do
+    # Size, sun and what the plants grow in as a compact fact list, instead of "x m² planted of y"
+    it "shows the space's size, sun and container as facts" do
       space.update!(area_m2: 6, sun_hours_per_day: 6.5, growing_method: "raised_bed", soil_depth: "deep")
 
       get space_path(space)
 
       details = response.body[%r{<details class="sm-card sm-expand sm-space-details".*?</details>}m]
-      expect(details).to include("6 m²", "size", "6.5 h", "sun a day", "Raised bed", "growing in", "Deep soil")
+      expect(details).to include("sm-facts", "Size", "6 m²", "Sun", "6.5 h a day", "Growing in", "Raised bed",
+                                 "Deep soil", "sm-stat-grid--compact")
       expect(details).not_to include("planted")
     end
 
