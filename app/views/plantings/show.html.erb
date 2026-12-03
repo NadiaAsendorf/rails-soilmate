@@ -33,7 +33,7 @@
                        @planting.container.presence].compact.join(" · ") %>
     <%= render "components/card", title: "About #{crop.name.downcase}", icon: :leaf do %>
       <% if crop.origin.present? %>
-        <p class="sm-text-sm sm-flush"><span class="sm-overline">Comes from</span><br><strong class="sm-strong"><%= crop.origin %></strong></p>
+        <p class="sm-text-sm sm-flush"><span class="sm-overline">Comes from</span><strong class="sm-strong"><%= crop.origin %></strong></p>
       <% end %>
       <% if crop.story.present? %><p class="sm-text-sm sm-muted sm-flush"><%= crop.story %></p><% end %>
       <%= render "components/fact_list", items: [
