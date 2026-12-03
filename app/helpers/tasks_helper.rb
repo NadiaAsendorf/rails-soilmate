@@ -50,7 +50,7 @@ module TasksHelper
     summary = [pluralize(tasks.size, "task"), ("#{minutes} min" if minutes.positive?)].compact.join(" · ")
     {
       weekday: day[:date].strftime("%a"), day_number: day[:date].day,
-      title: (day[:date] == Date.tomorrow ? "Tomorrow" : day[:date].strftime("%A")),
+      title: day_title(day[:date]),
       kinds: tasks.map(&:kind).uniq.map { |kind| [kind, *TASK_KINDS.fetch(kind)] },
       summary: (summary if tasks.any?)
     }
@@ -75,6 +75,14 @@ module TasksHelper
   end
 
   private
+
+  # "Today", "Tomorrow", else the weekday ("Friday"), never a date: the tile shows it
+  def day_title(date)
+    return "Today" if date == Date.today
+    return "Tomorrow" if date == Date.tomorrow
+
+    date.strftime("%A")
+  end
 
   # "This week", "Next week", else "Week of 14 Dec"
   def week_title(monday, today)

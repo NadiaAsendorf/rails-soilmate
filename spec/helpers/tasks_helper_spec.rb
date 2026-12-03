@@ -45,6 +45,11 @@ RSpec.describe TasksHelper, type: :helper do
       expect(locals[:kinds]).to eq([["watering", :droplet, "Watering"], ["care", :sprout, "Care"]])
     end
 
+    it "calls today and tomorrow by name (My Space's calendar starts today)" do
+      expect(helper.week_day_locals({ date: Date.today, tasks: [] })[:title]).to eq("Today")
+      expect(helper.week_day_locals({ date: Date.tomorrow, tasks: [] })[:title]).to eq("Tomorrow")
+    end
+
     # A week ahead reads as weekdays, never "10 Dec"
     it "names the day a week from now by its weekday" do
       in_a_week = Date.today + 7
