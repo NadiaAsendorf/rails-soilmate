@@ -129,4 +129,17 @@ module ScreensHelper
     text, variant = STAGE_PILLS.fetch(stage.to_s, [stage.to_s.humanize, nil])
     sm_pill text, variant: variant, size: size
   end
+
+  # The crop page's "Growing guide": each kind of advice with its own icon, in the order you grow it.
+  # Texts come from db/seeds (crop_guides.rb and crop_lessons.rb); empty ones are left out.
+  def crop_guide_items(crop)
+    [
+      [:sprout, "How to sow", crop.how_to_sow, nil], [:droplet, "Watering", crop.watering, nil],
+      [:alert, "Watch out for", crop.watch_out, :warn], [:check, "Ready to pick when", crop.ready_sign, :pop],
+      [:leaf, "Good neighbours", crop.companions, nil], [:bowl, "In the kitchen", crop.in_the_kitchen, nil],
+      [:sparkles, "Soilmate's tip", crop.care_tip, nil]
+    ].filter_map do |icon, title, text, variant|
+      { icon: icon, title: title, text: text, variant: variant } if text.present?
+    end
+  end
 end

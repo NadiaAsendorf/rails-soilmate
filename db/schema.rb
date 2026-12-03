@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -83,6 +83,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_130000) do
     t.boolean "perennial", default: false, null: false
     t.boolean "garden_only", default: false, null: false
     t.decimal "max_area_m2", precision: 4, scale: 2
+    t.string "origin"
+    t.text "how_to_sow"
+    t.text "watering"
+    t.text "companions"
+    t.text "in_the_kitchen"
   end
 
   create_table "guide_steps", force: :cascade do |t|

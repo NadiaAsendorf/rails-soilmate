@@ -8,7 +8,10 @@ RSpec.describe "Plantings", type: :request do
                   watch_out: "Cold nights turn leaves black.",
                   ready_sign: "Pick once it has 3–4 pairs of leaves.",
                   care_tip: "Pinch off the top pair of leaves every week.",
-                  story: "Basil comes from tropical Asia.", yield_g_per_m2: 1000)
+                  story: "Basil comes from tropical Asia.", yield_g_per_m2: 1000,
+                  origin: "Tropical Asia and India", how_to_sow: "Sow on the surface: it needs light.",
+                  watering: "Water in the morning at the base.", companions: "Loves tomatoes.",
+                  in_the_kitchen: "Tear the leaves, don't chop them.")
   end
   let(:planting) { create(:planting, plan: plan, crop: basil, variety: "Genovese", stage: "growing", area_m2: 0.6) }
 
@@ -34,64 +37,54 @@ RSpec.describe "Plantings", type: :request do
         expect(response.body).to include("Water the basil", "Log harvest")
       end
 
-      it "reads like an article: big photo, one reading column, Log harvest top right" do
+      it "has a big photo and Log harvest top right" do
         get planting_path(planting)
 
         expect(response.body).not_to include("sm-hero--short")
-        expect(response.body).to include("sm-sheet--narrow")
         header = response.body[%r{<div class="sm-screen-head">.*?</h1>.*?</a>}m]
         expect(header).to include("Genovese Basil", new_harvest_path(planting_id: planting.id), "sm-btn--pop")
       end
 
-      it "tells the crop's story and tags how much it should give" do
-        get planting_path(planting)
-
-        expect(response.body).to include("About basil", "Basil comes from tropical Asia.")
-        expect(response.body).to include("Expected harvest", "≈ 600 g")
-      end
-
-      # One clear order: what to do, how it's going, the facts, how much to plant, the guide, the story
-      it "reads top to bottom as: next steps, progress, at a glance, growing guide, about" do
+      # Like the other screens: a summary on the side (left on laptops, first on phones), the rest in the main column
+      it "puts About and Progress on the side, next steps and the guide in the main column" do
         create(:task, plan: plan, planting: planting, title: "Water the basil", due_on: Date.today)
 
         get planting_path(planting)
 
-        body = response.body
-        order = ["Next steps", "Progress", "At a glance", "Growing guide", "About basil"].map do |text|
-          body.index(text)
-        end
-        expect(order).to eq(order.compact.sort)
-        expect(order).to all(be_present)
+        side = response.body[/<div class="sm-split__side">.*?<div class="sm-split__main">/m]
+        main = response.body[/<div class="sm-split__main">.*/m]
+        expect(side).to include("About basil", "Progress")
+        expect(main).to include("Next steps", "How much to plant", "Growing guide")
+        expect(main.index("Next steps")).to be < main.index("Growing guide")
       end
 
-      it "gathers the facts in one list with icons, like My Space and Impact" do
+      it "tells where the crop comes from, its story and the key facts in the About card" do
         get planting_path(planting)
 
-        glance = response.body[%r{At a glance.*?</dl>}m]
-        expect(glance).to include("sm-facts", "First harvest", "Expected harvest", "Sun")
+        about = response.body[%r{About basil</h2>.*?</section>}m]
+        expect(about).to include("Tropical Asia and India", "Basil comes from tropical Asia.", "sm-facts",
+                                 "First harvest", "Expected harvest", "≈ 600 g", "Sun")
       end
 
-      it "puts growth and harvest together in one Progress card" do
+      it "shows progress compactly: a growth donut, the stages and the harvest so far" do
         get planting_path(planting)
 
         progress = response.body[%r{Progress</h2>.*?</section>}m]
-        expect(progress).to include("sm-timeline--compact", "Harvested", "0 g of ≈ 0.6 kg")
+        expect(progress).to include("sm-donut", "sm-timeline--compact", "Harvested", "0 g of ≈ 0.6 kg")
       end
 
-      # What to watch out for, when it's ready and the tip are different kinds of advice: say so
-      it "explains the guide in one card, each kind of advice with its own icon and label" do
+      # A page to really learn the crop: each kind of advice with its own icon and label
+      it "teaches the whole crop in the growing guide" do
         get planting_path(planting)
 
         guide = response.body[%r{Growing guide</h2>.*?</section>}m]
-        expect(guide).to include("sm-guide", "Watch out for", "Cold nights turn leaves black.",
+        expect(guide).to include("sm-guide", "How to sow", "Sow on the surface: it needs light.",
+                                 "Watering", "Water in the morning at the base.",
+                                 "Watch out for", "Cold nights turn leaves black.",
                                  "Ready to pick when", "Pick once it has 3–4 pairs of leaves.",
+                                 "Good neighbours", "Loves tomatoes.",
+                                 "In the kitchen", "Tear the leaves, don&#39;t chop them.",
                                  "Soilmate&#39;s tip", "Pinch off the top pair of leaves every week.")
-      end
-
-      it "folds the story at the end, as something nice to know" do
-        get planting_path(planting)
-
-        expect(response.body).to match(/<details class="sm-card sm-expand"[^>]*>\s*<summary[^>]*>.*?About basil/m)
       end
 
       it "keeps the growth timeline compact" do
