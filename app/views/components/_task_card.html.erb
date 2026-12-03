@@ -22,42 +22,46 @@
   <% else %>
     <span class="sm-task__check"><span class="sm-task__box"><%= sm_icon :check, size: 15, stroke: 3 %></span></span>
   <% end %>
+  <%# Layout: photo · title + time | crop and importance on the right; description;
+      then the kind of task in front of the step-by-step guide %>
+  <% steps = local_assigns[:steps] %>
   <div class="sm-task__body">
     <div class="sm-task__top">
       <% if local_assigns[:photo] %><%= image_tag photo, alt: "", class: "sm-task__photo" %><% end %>
-      <h3 class="sm-task__title"><%= title %></h3>
-      <% if done %>
-        <%= sm_pill "Done" %>
-      <% elsif local_assigns[:badge].present? %>
-        <%= sm_pill badge, variant: local_assigns[:badge_variant] %>
-      <% end %>
+      <div class="sm-task__heading">
+        <h3 class="sm-task__title"><%= title %></h3>
+        <% if local_assigns[:minutes] %>
+          <span class="sm-task__time"><%= sm_icon :clock, size: 14 %><%= pluralize(minutes, "min") %></span>
+        <% end %>
+      </div>
+      <div class="sm-task__side">
+        <% if local_assigns[:tag].present? %>
+          <% if local_assigns[:tag_path] %>
+            <%= link_to tag_path, class: "sm-task__tag-link", aria: { label: "Open #{tag}" } do %><%= sm_pill tag %><% end %>
+          <% else %>
+            <%= sm_pill tag %>
+          <% end %>
+        <% end %>
+        <% if done %>
+          <%= sm_pill "Done" %>
+        <% elsif local_assigns[:badge].present? %>
+          <%= sm_pill badge, variant: local_assigns[:badge_variant] %>
+        <% end %>
+      </div>
     </div>
     <% if local_assigns[:description].present? %><p class="sm-task__desc"><%= description %></p><% end %>
-    <div class="sm-task__meta">
+
+    <% kind_chip = capture do %>
       <% if local_assigns[:kind_icon] %>
         <span class="sm-task__kind sm-task__kind--<%= local_assigns[:kind] || 'care' %>"><%= sm_icon kind_icon, size: 14 %><%= local_assigns[:kind_label] %></span>
       <% end %>
-      <% if local_assigns[:tag].present? %>
-        <% if local_assigns[:tag_path] %>
-          <%= link_to tag_path, class: "sm-task__tag-link", aria: { label: "Open #{tag}" } do %><%= sm_pill tag %><% end %>
-        <% else %>
-          <%= sm_pill tag %>
-        <% end %>
-      <% end %>
-      <% if local_assigns[:minutes] %>
-        <span class="sm-task__time"><%= sm_icon :clock, size: 14 %><%= pluralize(minutes, "min") %></span>
-      <% end %>
-      <% if local_assigns[:path] %>
-        <%= link_to path, class: "sm-btn sm-btn--icon sm-task__go", aria: { label: "Open steps for #{title}" } do %>
-          <%= sm_icon :arrow, stroke: 2.2 %>
-        <% end %>
-      <% end %>
-    </div>
+    <% end %>
 
     <%# The step-by-step guide, folded until the user opens it (no JavaScript: <details>) %>
-    <% if local_assigns[:steps].present? %>
+    <% if steps.present? %>
       <details class="sm-task__guide">
         <summary class="sm-task__guide-summary">
+          <%= kind_chip %>
           Step-by-step guide <span class="sm-muted">· <%= pluralize(steps.size, "step") %></span>
         </summary>
         <ol class="sm-task__steps">
@@ -72,6 +76,15 @@
           <% end %>
         </ol>
       </details>
+    <% elsif kind_chip.present? || local_assigns[:path] %>
+      <div class="sm-task__meta">
+        <%= kind_chip %>
+        <% if local_assigns[:path] %>
+          <%= link_to path, class: "sm-btn sm-btn--icon sm-task__go", aria: { label: "Open steps for #{title}" } do %>
+            <%= sm_icon :arrow, stroke: 2.2 %>
+          <% end %>
+        <% end %>
+      </div>
     <% end %>
   </div>
 </article>

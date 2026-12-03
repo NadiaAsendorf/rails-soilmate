@@ -123,4 +123,20 @@ RSpec.describe "Today", type: :request do
     get impact_path
     expect(response.body).to match(banner["crops/microgreens"])
   end
+
+  # Crop and importance on the right, time next to the title, the kind of task in front of the guide
+  it "lays out the task card: time by the title, crop and importance on the right, kind before the guide" do
+    planting = create(:planting, plan: plan, crop: create(:crop, name: "Garden Cress"), variety: nil)
+    task = create(:task, plan: plan, planting: planting, kind: "care", priority: "important",
+                         duration_min: 3, due_on: Date.today)
+    create(:guide_step, task: task)
+
+    get root_path
+
+    card = response.body[%r{<article class="sm-task.*?</article>}m]
+    expect(card[%r{<div class="sm-task__heading">.*?</div>}m]).to include("3 mins")
+    expect(card[%r{<div class="sm-task__side">.*?</div>}m]).to match(/Garden Cress.*Important/m)
+    guide = card[%r{<summary class="sm-task__guide-summary">.*?</summary>}m]
+    expect(guide).to match(/sm-task__kind--care.*Step-by-step guide/m)
+  end
 end

@@ -45,7 +45,25 @@
   object-fit: cover;
   border-radius: var(--sm-radius-sm);
 }
-.sm-task__title { flex: 1; font-size: var(--sm-fs-item); font-weight: 700; letter-spacing: 0; line-height: 1.3; }
+// Title with the time right next to it
+.sm-task__heading {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--sm-gap-sm);
+  row-gap: 2px;
+}
+// Crop on top, importance below, on the right
+.sm-task__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.sm-task__title { font-size: var(--sm-fs-item); font-weight: 700; letter-spacing: 0; line-height: 1.3; }
 .sm-task__desc { margin: 0; font-size: var(--sm-fs-sm); line-height: 1.4; color: var(--sm-muted); }
 .sm-task__meta { display: flex; align-items: center; gap: var(--sm-gap-sm); }
 .sm-task__time { display: inline-flex; align-items: center; gap: 4px; font-size: 0.78125rem; color: var(--sm-muted); }
@@ -76,7 +94,7 @@
 .sm-task__guide-summary {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--sm-gap-xs);
   min-height: 40px; // still easy to tap
   font-size: var(--sm-fs-sm);
   font-weight: 700;
@@ -117,7 +135,25 @@
   object-fit: cover;
   border-radius: var(--sm-radius-sm);
 }
-.sm-task__title { flex: 1; color: var(--sm-muted); text-decoration: line-through; }
+// Title with the time right next to it
+.sm-task__heading {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--sm-gap-sm);
+  row-gap: 2px;
+}
+// Crop on top, importance below, on the right
+.sm-task__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.sm-task__title { color: var(--sm-muted); text-decoration: line-through; }
   .sm-task__go { display: none; }
 }
 
