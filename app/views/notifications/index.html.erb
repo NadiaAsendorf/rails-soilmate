@@ -1,22 +1,35 @@
-<%# Notifications page, opened by the bell in the top bar. The list comes from NotificationFeed. %>
+<%# Notifications page, opened by the bell in the top bar. The list comes from NotificationFeed.
+    Every notification on one page, grouped by day ("Today", "Yesterday", then the date),
+    one short card each, coloured by kind. Weather, missed tasks and crops to pick come first. %>
 <% content_for :title, "Notifications · Soilmate" %>
 
 <main class="sm-page sm-page--under-topbar">
   <%= render "components/topbar", subtitle: "Notifications", location: nil %>
 
-  <%= render "components/screen_header", title: "Notifications", subtitle: "What your garden needs from you" %>
+  <%= render "components/screen_header", title: "Notifications" %>
 
-  <% if @notifications.any? %>
-    <%# Urgent ones first (weather, missed tasks, crops to pick), then today and the week %>
-    <%= render partial: "notifications/notification", collection: @notifications %>
+  <%# The same list is shown in the bell's panel (components/topbar loads this frame into it).
+      target: "_top": tapping a card opens its page in the whole window, not inside the panel. %>
+  <%= turbo_frame_tag "notification_center", target: "_top", class: "sm-notif-list" do %>
+  <% if @days.any? %>
+    <% @days.each do |date, notifications| %>
+      <section class="sm-notif-day" aria-labelledby="notifications-<%= date.iso8601 %>">
+        <div class="sm-notif-day__head">
+          <h2 id="notifications-<%= date.iso8601 %>" class="sm-notif-day__title"><%= notification_day_heading(date) %></h2>
+        </div>
+
+        <%= render partial: "notifications/notification", collection: notifications %>
+      </section>
+    <% end %>
   <% else %>
     <%# Nothing to say: a friendly empty state %>
     <%= render "components/card" do %>
-      <div class="sm-notification__empty">
+      <div class="sm-notif-empty">
         <span class="sm-icon-tile"><%= sm_icon :sprout %></span>
         <h2 class="sm-card__title">You're all caught up</h2>
         <p class="sm-text-sm sm-muted sm-flush">Nothing needs you right now. Enjoy your garden!</p>
       </div>
     <% end %>
+  <% end %>
   <% end %>
 </main>

@@ -48,7 +48,7 @@ RSpec.describe "Today", type: :request do
     expect(response.body).not_to include("Step-by-step guide")
   end
 
-  # Missed tasks come after today's tasks, so today stays the focus; the "Catch up" pill jumps there
+  # Missed tasks come first, in red, so they're not forgotten
   describe "missed tasks" do
     # Both are buttons on the right; Mark as done is the main action (lime), Skip the outlined one
     it "puts Skip and Mark as done on the right, with Mark as done as the main button" do
@@ -62,7 +62,7 @@ RSpec.describe "Today", type: :request do
       expect(actions.index("Skip")).to be < actions.index("Mark as done") # main action last, on the far right
     end
 
-    it "lists them below today's tasks with Done and Skip, and the pill links to them" do
+    it "lists them first, above today's tasks, with Done and Skip" do
       create(:task, plan: plan, title: "Water the basil", due_on: Date.today)
       missed = create(:task, plan: plan, title: "Sow the radishes", due_on: Date.yesterday)
 
@@ -70,10 +70,20 @@ RSpec.describe "Today", type: :request do
 
       body = response.body
       expect(body).to include('id="missed"', "Missed", "Sow the radishes", "Mark as done", "Skip")
-      expect(body.index("Water the basil")).to be < body.index('id="missed"')
-      expect(body).to match(/<a [^>]*href="#missed"[^>]*>.*Catch up/m)
+      expect(body.index('id="missed"')).to be < body.index("Today&#39;s Plant Care")
+      expect(body.index('id="missed"')).to be < body.index("Water the basil")
+      expect(body).not_to include("Catch up") # the red Missed card at the top is enough
       expect(body).to include(%(name="task[status]" value="skipped"))
       expect(body).to include(task_path(missed))
+    end
+
+    it "shows them in red, so it's clear they were missed" do
+      create(:task, plan: plan, title: "Sow the radishes", due_on: Date.yesterday)
+
+      get root_path
+
+      missed = response.body[%r{<div id="missed".*?</h2>.*?</span>}m]
+      expect(missed).to include("sm-card sm-card--danger", "sm-pill sm-pill--danger")
     end
 
     it "has no missed section when everything is done" do

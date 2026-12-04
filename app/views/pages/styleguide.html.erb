@@ -164,13 +164,13 @@
     <%= render "components/stat", value: "€200", label: "saved on groceries", sub: "Bio-grade fresh herbs" %>
     <%= render "components/stat", value: "10%", label: "of your veg needs", sub: "Household self-reliance" %>
   </div>
-  <%= render "components/card", title: "Weekly Kitchen Harvest" do %>
+  <%= render "components/card", title: "Monthly Kitchen Harvest" do %>
     <%= render "components/bar_chart", bars: [
-          { label: "W22", value: "1.2k", height: 30 },
-          { label: "W23", value: "2.4k", height: 52 },
-          { label: "W24", value: "3.6k", height: 74 },
-          { label: "W25", value: "4.1k", height: 84 },
-          { label: "This Wk", value: "4.8k", height: 98, current: true }
+          { label: "Aug", value: "1.2k", height: 30 },
+          { label: "Sep", value: "2.4k", height: 52 },
+          { label: "Oct", value: "3.6k", height: 74 },
+          { label: "Nov", value: "4.1k", height: 84 },
+          { label: "Dec", value: "4.8k", height: 98, current: true }
         ] %>
   <% end %>
 

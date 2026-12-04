@@ -2,10 +2,10 @@
 # (Expected yearly numbers are already stored on the plan as estimated_*.)
 #
 #   ImpactReport.new(plan).call
-#   # => { harvested_g: 14800, weekly_bars: [...5 weeks...], week_change_percent: 28,
+#   # => { harvested_g: 14800, monthly_bars: [...6 months...], month_change_percent: 28,
 #   #      recent_harvests: [...] }
 class ImpactReport
-  WEEKS_SHOWN = 5
+  MONTHS_SHOWN = 6
   RECENT_COUNT = 3
 
   def initialize(plan, today: Date.today)
@@ -16,8 +16,8 @@ class ImpactReport
   def call
     {
       harvested_g: harvests.sum(:weight_g),
-      weekly_bars: weekly_bars,
-      week_change_percent: week_change_percent,
+      monthly_bars: monthly_bars,
+      month_change_percent: month_change_percent,
       recent_harvests: harvests.includes(planting: :crop).order(harvested_on: :desc, created_at: :desc)
                                .limit(RECENT_COUNT).to_a
     }
@@ -29,33 +29,33 @@ class ImpactReport
     @plan.harvests
   end
 
-  # Mondays of the last 5 weeks, oldest first
-  def week_starts
-    this_week = @today.beginning_of_week
-    (WEEKS_SHOWN - 1).downto(0).map { |weeks_ago| this_week - weeks_ago.weeks }
+  # The 1st of each of the last 6 months, oldest first
+  def month_starts
+    this_month = @today.beginning_of_month
+    (MONTHS_SHOWN - 1).downto(0).map { |months_ago| this_month - months_ago.months }
   end
 
-  def grams_per_week
-    @grams_per_week ||= week_starts.index_with do |monday|
-      harvests.where(harvested_on: monday..monday.end_of_week).sum(:weight_g)
+  def grams_per_month
+    @grams_per_month ||= month_starts.index_with do |first_day|
+      harvests.where(harvested_on: first_day..first_day.end_of_month).sum(:weight_g)
     end
   end
 
-  # Bar heights are a percentage of the best week, so the chart always fills up
-  def weekly_bars
-    best = [grams_per_week.values.max.to_i, 1].max
-    grams_per_week.map do |monday, grams|
-      current = monday == @today.beginning_of_week
-      { label: current ? "This Wk" : "W#{monday.cweek}", grams: grams,
-        height: [(grams * 100.0 / best).round, 8].max, current: current }
+  # Bar heights are a percentage of the best month, so the chart always fills up.
+  # Empty months get a small stub (8%) so they still show.
+  def monthly_bars
+    best = [grams_per_month.values.max.to_i, 1].max
+    grams_per_month.map do |first_day, grams|
+      { label: first_day.strftime("%b"), grams: grams,
+        height: [(grams * 100.0 / best).round, 8].max, current: first_day == @today.beginning_of_month }
     end
   end
 
-  # This week compared with last week; nil when last week had no harvest
-  def week_change_percent
-    last_week, this_week = grams_per_week.values.last(2)
-    return nil if last_week.to_i.zero?
+  # This month compared with last month; nil when last month had no harvest
+  def month_change_percent
+    last_month, this_month = grams_per_month.values.last(2)
+    return nil if last_month.to_i.zero?
 
-    ((this_week - last_week) * 100.0 / last_week).round
+    ((this_month - last_month) * 100.0 / last_month).round
   end
 end

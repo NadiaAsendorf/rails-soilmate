@@ -70,7 +70,7 @@ h1, h2, h3, .sm-h1, .sm-h2, .sm-h3 {
 
 .sm-strong { color: var(--sm-text); font-weight: 700; }
 .sm-flush { margin: 0; }
-// A section that a link jumps to (e.g. Today's "Catch up" → #missed): stays clear of the fixed top bar
+// A section that a link jumps to (e.g. a link to #missed): stays clear of the fixed top bar
 .sm-anchor { scroll-margin-top: calc(var(--sm-topbar-h) + var(--sm-gap)); }
 .sm-lead { margin: 0; font-size: var(--sm-fs-body); line-height: 1.45; color: var(--sm-muted); }
 .sm-lead strong { color: var(--sm-accent-ink); }

@@ -1,0 +1,72 @@
+// Notification panel under the bell, like the Mac's Notification Center.
+// Markup: components/_topbar.html.erb · Behaviour: notification_center_controller.js
+// Hidden until the bell is clicked, then it slides down and fades in from the top right.
+
+// The bell and its panel. The panel is placed against the top bar (which is fixed).
+.sm-topbar__notifications { display: flex; }
+
+.sm-notif-center {
+  position: absolute;
+  z-index: 30; // above the page and the floating tab bar
+  top: calc(100% + 8px);
+  right: var(--sm-gutter);
+  // 26rem wide, but never wider than the screen (sassc can't compile CSS min() here)
+  width: 26rem;
+  max-width: calc(100vw - 2 * var(--sm-gutter));
+  max-height: calc(100dvh - var(--sm-topbar-h) - 24px);
+  overflow-y: auto; // a long list scrolls inside the panel
+  display: flex;
+  flex-direction: column;
+  gap: var(--sm-gap-sm);
+  padding: var(--sm-card-pad);
+  border-radius: var(--sm-radius);
+  background: var(--sm-bg);
+  border: var(--sm-border);
+  box-shadow: var(--sm-shadow-float);
+  color: var(--sm-text);
+  text-shadow: none; // the top bar has a text shadow for the photo; not needed here
+
+  // Closed: invisible, a little higher and smaller. visibility waits for the fade to finish.
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px) scale(0.98);
+  transform-origin: top right;
+  transition: opacity var(--sm-duration) var(--sm-ease-out),
+              transform var(--sm-duration) var(--sm-ease-out),
+              visibility 0s linear var(--sm-duration);
+
+  // Open (data-open is set by the Stimulus controller)
+  &[data-open] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity var(--sm-duration) var(--sm-ease-out),
+                transform var(--sm-duration) var(--sm-ease-out),
+                visibility 0s;
+  }
+}
+
+// "Notifications" and the round close button
+.sm-notif-center__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sm-gap-sm);
+}
+.sm-notif-center__title { margin: 0; font-size: var(--sm-fs-h3); font-weight: var(--sm-heading-weight); }
+.sm-notif-center__close {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sm-track);
+  color: var(--sm-muted);
+  cursor: pointer;
+  &:hover { color: var(--sm-text); }
+}
+
+// Inside the panel the cards are a bit tighter than on the full page
+.sm-notif-center .sm-notif-card { padding: 12px; box-shadow: none; }

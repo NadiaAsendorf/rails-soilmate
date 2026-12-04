@@ -10,6 +10,15 @@
   flex-direction: column;
   gap: 12px;
 }
+// Needs attention (e.g. missed tasks on Today): red border, light red icon tile, red title
+.sm-card--danger {
+  border-color: var(--sm-danger);
+  box-shadow: 0 0 0 1px var(--sm-danger), var(--sm-shadow);
+
+  .sm-icon-tile { background: var(--sm-danger-soft); color: var(--sm-danger); }
+  .sm-card__title { color: var(--sm-danger); }
+}
+
 .sm-card__head { display: flex; align-items: center; gap: var(--sm-gap-sm); }
 .sm-card__title { font-size: var(--sm-fs-h3); }
 .sm-card__aside { margin-left: auto; }

@@ -9,7 +9,7 @@ class ImpactsController < ApplicationController
     @all_time = impact[:all_time]
     @recent_harvests = recent_harvests(plans)
 
-    # For the Forest Glass hero, sheet copy and weekly chart (current space's active plan)
+    # For the Forest Glass hero, sheet copy and monthly chart (current space's active plan)
     @space = current_space
     @plan = current_plan
     @report = ImpactReport.new(@plan).call if @plan
