@@ -34,6 +34,43 @@ RSpec.describe "Impact", type: :request do
       expect(response.body).to include("sm-facts", "CO₂ saved", "Saved on groceries", "Plastic avoided")
     end
 
+    # Two cards: what was picked (the donut), then what it saved in its own "Your impact" card
+    it "shows the savings in their own Your impact card, apart from the harvest" do
+      create(:harvest, planting: create(:planting, plan: plan, crop: basil), weight_g: 4000)
+
+      get impact_path
+
+      cards = response.body.scan(%r{<section class="sm-card[^"]*">.*?</section>}m)
+      season = cards.find { |card| card.include?(">This season<") }
+      impact = cards.find { |card| card.include?(">Your impact<") }
+      expect(season).to include("sm-donut")
+      expect(season).not_to include("CO₂ saved")
+      expect(impact).to include("Saved on groceries", "Plastic avoided")
+      expect(response.body.index(">This season<")).to be < response.body.index(">Your impact<")
+    end
+
+    # CO₂ is the headline saving, so it has a small card of its own
+    it "shows the CO₂ saved in its own card" do
+      create(:harvest, planting: create(:planting, plan: plan, crop: basil), weight_g: 4000)
+
+      get impact_path
+
+      cards = response.body.scan(%r{<section class="sm-card[^"]*">.*?</section>}m)
+      co2 = cards.find { |card| card.include?(">CO₂ saved<") }
+      expect(co2).to include("expected this season")
+      expect(co2).not_to include("Saved on groceries", "Plastic avoided")
+      expect(cards.find { |card| card.include?(">Your impact<") }).not_to include("CO₂ saved")
+    end
+
+    it "charts the harvest month by month" do
+      create(:harvest, planting: create(:planting, plan: plan, crop: basil), weight_g: 600, harvested_on: Date.today)
+
+      get impact_path
+
+      expect(response.body).to include("Monthly Kitchen Harvest", Date.today.strftime("%b"))
+      expect(response.body).not_to include("Weekly Kitchen Harvest", "This Wk")
+    end
+
     it "calls the expected numbers estimates for this season and explains them" do
       plan
       get impact_path

@@ -46,10 +46,26 @@ Every screen in Soilmate uses one look, **Forest Glass**: a forest photo hero wi
 | `--sm-spark` / `--sm-on-spark` | `#FF5C7A` / `#13241A` | Neon coral for **moments** only: the AI button, "Ready to pick" (stage pill, Today's card, calendar), celebration badge. At most one per card; never normal buttons or body text. Pill: `sm_pill ..., variant: :spark` |
 | `--sm-spark-soft` / `--sm-spark-ink` | `#FFE3E8` / `#A3122F` | Light coral rows (calendar: ready to pick) |
 | `--sm-warn-soft` / `--sm-warn-ink` | `#FFF1C9` / `#7A5600` | "Important" badges, notices |
+| `--sm-danger-soft` / `--sm-danger` | `#FDE7E5` / `#B3261E` | Light red tile or pill with red text/icon (notifications: Today's care, Missed) |
+| `--sm-info-soft` / `--sm-info-ink` | `#E3EEFA` / `#2F6FB3` | Light blue tile or pill with blue text/icon (notifications: Weather) |
 | `--sm-track` | `#E1E9DD` | Progress track, segmented background |
 | `--sm-radius` / `--sm-radius-sm` / `--sm-radius-sheet` | 26 / 14 / 30px | Cards / tiles and thumbs / the sheet |
 | `--sm-shadow` | soft green shadow | Cards (with the 1px `--sm-border`) |
 | `--sm-gutter` | 18px | Screen side padding |
+
+### Notification colours (rule)
+
+Every kind of notification always has the same colour, so people recognise it at a glance. The colour paints the icon tile and the label. There's no separate "urgent" style: weather, missed tasks and crops to pick simply come first. Defined once in `NotificationsHelper::TONES` (a spec checks every kind has one); the CSS is in `pages/_notifications.scss`.
+
+| Notification | Colour | Tokens |
+|---|---|---|
+| Weather | blue | `--sm-info-soft` / `--sm-info-ink` |
+| Ready to pick | green | `--sm-accent-soft` / `--sm-accent-ink` |
+| Today's care | red | `--sm-danger-soft` / `--sm-danger` |
+| Missed | red | `--sm-danger-soft` / `--sm-danger` |
+| Your impact | yellow | `--sm-warn-soft` / `--sm-warn-ink` |
+
+A new kind of notification needs a row here and in `TONES`.
 
 Type scale: `--sm-fs-h1` 25px (screen title), `--sm-fs-h2` 20px (section), `--sm-fs-h3` 17px (card title), `--sm-fs-item` 15.5px (list item), `--sm-fs-sm` 13px (descriptions). Headings are weight 800 with `-0.02em` tracking. Use the `.sm-h1/.sm-h2/.sm-h3` classes.
 
@@ -111,7 +127,7 @@ All locals are plain values (strings, numbers, booleans), not models, so the sam
 | Hero caption | `render "components/hero_caption", text:` |
 | Sheet | `render "components/sheet" do ... end` |
 | Screen header | `render "components/screen_header", title:, subtitle: (opt), badge: (opt), badge_variant: (opt, default :pop)`. Pass a block to put a button on the right |
-| Card | `render "components/card", title: (opt), icon: (opt), aside: (opt) do ... end` |
+| Card | `render "components/card", title: (opt), icon: (opt), aside: (opt), aside_variant: (opt), variant: (opt) do ... end`. `variant: :danger` (red border, icon and title, with `aside_variant: :danger` for a red pill) only for something missed: Today's Missed card |
 | Section header | `render "components/section_header", title:, subtitle: (opt)` or `link_text:, link_path:`; `caption:` (line under the title) and `badge:` (pill on the right) |
 | Task card | From a task: `render "components/task_card", **task_card_locals(task)`. By hand: `render "components/task_card", title:, description:, tag:, minutes:, done:, badge:, badge_variant: :warn, toggle_url:, toggle_params:, path:, steps:, kind:, kind_icon:, kind_label:, tag_path:` (kind = `task_kind(task)`: droplet watering, scissors maintenance, cloud weather, sprout care; steps = guide folded inside the card, from `task_steps(task)`; Today uses it) |
 | Donut chart | `render "components/donut", percent:, label:, aria_label:` (one share, e.g. harvest picked vs expected on Impact) |
@@ -137,6 +153,7 @@ All locals are plain values (strings, numbers, booleans), not models, so the sam
 | Choice chips | `render "components/choice_chips", name:, label:, options: [[label, value]], selected:, multiple: (opt)` (real checkboxes or radios styled as pills; `multiple: true` for checkboxes, then use a `[]` name) |
 | City field | `render "components/city_field", f: f` inside a Space form. Drop list of world cities (Open-Meteo geocoding via `/cities?q=`, `CitySearch` service, `city_search_controller.js`); picking one also fills `latitude`/`longitude` |
 | Password fields | `render "components/password_fields", f: f, label: (opt), confirmation_label: (opt), required: (opt), hint: (opt)`. Password + confirmation with the rules from `User::PASSWORD_RULES` ticked live (`password_rules_controller.js`), "Passwords match" and Show/Hide |
+| Notification panel | Part of `components/topbar`: the bell opens a panel over the page, like the Mac's Notification Center (`notification_center_controller.js`, `components/_notification_center.scss`). It loads `notifications/index`'s `notification_center` turbo frame only when opened (opening marks them seen). Closes with ×, Esc or a click outside. Without JS the bell links to `/notifications` |
 | Tab bar / AI button | rendered by the layout inside `.sm-dock`. Tabs come from `UiHelper#sm_tab_items`; the AI button uses `UiHelper#sm_ai_path` (live once `ChatsController` exists) |
 
 Helpers:

@@ -3,11 +3,13 @@ class NotificationsController < ApplicationController
   def index
     # Only the user's own active plans (PlanPolicy::Scope), so nobody sees someone else's garden
     plans = policy_scope(Plan).active.includes(:space)
-    @notifications = NotificationFeed.new(plans).call
+    notifications = NotificationFeed.new(plans).call
 
-    # Remember the previous visit to label what's new on the page, then count everything as seen:
-    # the badge on the bell goes away until something new appears.
-    @seen_before = current_user.notifications_seen_at
+    # Grouped by the day each one appeared, newest day first: [[date, [notifications]], ...]
+    # Inside a day, the feed's order is kept (urgent ones first).
+    @days = notifications.group_by { |notification| notification[:at].to_date }.sort_by { |date, _| date }.reverse
+
+    # Count everything as seen: the badge on the bell goes away until something new appears
     current_user.update_column(:notifications_seen_at, Time.current) # just a timestamp, no validations needed
     @new_notifications_count = 0
   end

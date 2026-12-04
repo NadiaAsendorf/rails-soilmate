@@ -30,6 +30,9 @@ $white:      #FFFFFF;
 
 // Bootstrap-facing aliases (consumed by _bootstrap_variables.scss)
 $red:        #B3261E;
+$red-100:    #FDE7E5; // danger-soft (light red behind red text and icons)
+$blue-100:   #E3EEFA; // info-soft (light blue behind blue text and icons)
+$blue-700:   #2F6FB3; // info-ink (weather)
 $blue:       $forest-700;
 $yellow:     $amber-100;
 $orange:     $amber-800;

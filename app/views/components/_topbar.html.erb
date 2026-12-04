@@ -26,14 +26,46 @@
       <%# Opens the notifications page. A lime badge shows how many are new since the last visit
           (ApplicationController#new_notifications_count); it goes away once the page is opened. %>
       <% new_count = new_notifications_count %>
-      <%= link_to notifications_path, class: "sm-topbar__bell",
-                  data: { unread: (true if new_count.positive?) },
-                  aria: { label: new_count.positive? ? "Notifications: #{new_count} new" : "Notifications" } do %>
-        <%= sm_icon :bell, size: 20 %>
-        <% if new_count.positive? %>
-          <span class="sm-topbar__badge" aria-hidden="true"><%= new_count > 9 ? "9+" : new_count %></span>
+      <%# Like the Mac's Notification Center: the bell opens a panel over the page
+          (notification_center_controller.js). Without JavaScript it's a normal link to the page.
+          On the notifications page itself there's no panel: the list is already there (and two frames
+          with the same id would confuse Turbo). %>
+      <%# turbo_prefetch: false: Turbo normally loads a link in advance when the mouse is over it.
+          For the bell that would mark everything as seen just by hovering, and the panel would get
+          that early page instead of its own and stay on "Loading…". %>
+      <% panel = controller_name != "notifications" %>
+      <div class="sm-topbar__notifications" data-controller="<%= 'notification-center' if panel %>"
+           data-notification-center-url-value="<%= notifications_path %>"
+           data-action="keydown.esc@window->notification-center#close click@window->notification-center#clickOutside">
+        <%= link_to notifications_path, class: "sm-topbar__bell",
+                    data: { unread: (true if new_count.positive?), notification_center_target: "bell", turbo_prefetch: false,
+                            action: "click->notification-center#toggle" },
+                    aria: { label: new_count.positive? ? "Notifications: #{new_count} new" : "Notifications",
+                            haspopup: "dialog", expanded: "false", controls: "notification-center" } do %>
+          <%= sm_icon :bell, size: 20 %>
+          <% if new_count.positive? %>
+            <span class="sm-topbar__badge" aria-hidden="true" data-notification-center-target="badge"><%= new_count > 9 ? "9+" : new_count %></span>
+          <% end %>
         <% end %>
-      <% end %>
+
+        <%# The panel: hidden until the bell is clicked. Its content (notifications/index) is loaded
+            into the turbo frame only when it opens, because loading it marks the notifications as seen. %>
+        <% if panel %>
+          <div id="notification-center" class="sm-notif-center" role="dialog" aria-labelledby="notification-center-title"
+               aria-hidden="true" data-notification-center-target="panel">
+            <div class="sm-notif-center__head">
+              <h2 id="notification-center-title" class="sm-notif-center__title">Notifications</h2>
+              <button type="button" class="sm-notif-center__close" aria-label="Close notifications"
+                      data-action="notification-center#close">
+                <%= sm_icon :close, size: 16 %>
+              </button>
+            </div>
+            <%= turbo_frame_tag "notification_center", data: { notification_center_target: "frame" } do %>
+              <p class="sm-text-sm sm-muted sm-flush">Loading…</p>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
     <% end %>
     <% if user_signed_in? %>
       <div class="dropdown">

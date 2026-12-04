@@ -45,6 +45,9 @@ $sm-bp-split:  900px;  // My Space: space card columns, crops beside the calenda
   --sm-bar-soft:     #{$forest-150};
   --sm-danger:       #{$red};
   --sm-on-danger:    #{$white}; // text on red, e.g. the notification count on the bell
+  --sm-danger-soft:  #{$red-100}; // light red tile/pill, with --sm-danger as the text and icon colour
+  --sm-info-soft:    #{$blue-100}; // light blue tile/pill (weather)
+  --sm-info-ink:     #{$blue-700}; // blue text and icons on --sm-info-soft
 
   // Weather card (components/_weather_card), like the iPhone Weather app: a blue sky
   --sm-weather-sky-top:    #2f6fb3;

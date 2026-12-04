@@ -23,7 +23,7 @@
 
     <div class="sm-split">
     <div class="sm-split__side">
-    <%# This season: picked vs expected as a donut, then what it saved, as icon rows like on My Space %>
+    <%# This season: picked vs expected as a donut %>
     <% picked = progress_percent(@actual[:harvest_g], @expected[:harvest_g]) %>
     <%= render "components/card", title: "This season", icon: :trending do %>
       <div class="sm-donut-summary">
@@ -34,9 +34,19 @@
           <span class="sm-text-sm sm-muted">of <%= grams_as_kg(@expected[:harvest_g]) %> expected this season</span>
         </div>
       </div>
+    <% end %>
+
+    <%# CO₂ saved: the headline saving, in a small card of its own %>
+    <%= render "components/card", title: "CO₂ saved", icon: :leaf do %>
+      <div class="sm-stack sm-stack--sm">
+        <span class="sm-h2"><%= grams_as_kg(@actual[:co2_saved_g]) %></span>
+        <span class="sm-text-sm sm-muted">of <%= grams_as_kg(@expected[:co2_saved_g]) %> expected this season</span>
+      </div>
+    <% end %>
+
+    <%# Your impact: the other savings, as icon rows like on My Space %>
+    <%= render "components/card", title: "Your impact", icon: :coin do %>
       <%= render "components/fact_list", items: [
-            { icon: :leaf, label: "CO₂ saved", value: grams_as_kg(@actual[:co2_saved_g]),
-              note: "of #{grams_as_kg(@expected[:co2_saved_g])} expected" },
             { icon: :coin, label: "Saved on groceries", value: cents_as_euros(@actual[:money_saved_cents]),
               note: "of #{cents_as_euros(@expected[:money_saved_cents])} expected" },
             { icon: :bag, label: "Plastic avoided", value: grams_as_kg(@actual[:plastic_saved_g]),
@@ -64,13 +74,14 @@
       <div class="sm-row sm-row--between" style="align-items: flex-start">
         <div>
           <span class="sm-overline">Harvest yields</span>
-          <h2 class="sm-card__title">Weekly Kitchen Harvest</h2>
+          <h2 class="sm-card__title">Monthly Kitchen Harvest</h2>
         </div>
-        <% if @report[:week_change_percent] %>
-          <%= sm_pill "#{'+' if @report[:week_change_percent].positive?}#{@report[:week_change_percent]}% vs last wk", variant: :pop %>
+        <% if @report[:month_change_percent] %>
+          <%= sm_pill "#{'+' if @report[:month_change_percent].positive?}#{@report[:month_change_percent]}% vs last month", variant: :pop %>
         <% end %>
       </div>
-      <%= render "components/bar_chart", bars: @report[:weekly_bars].map { |bar| chart_bar(bar) } %>
+      <%# The last 6 months, one bar each (ImpactReport) %>
+      <%= render "components/bar_chart", bars: @report[:monthly_bars].map { |bar| chart_bar(bar) } %>
     <% end %>
 
     <%= render "components/section_header", title: "Recent Basket Pickings" %>

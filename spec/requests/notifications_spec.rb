@@ -76,8 +76,8 @@ RSpec.describe "Notifications", type: :request do
         create(:task, plan: plan, kind: "weather_alert")
         create(:task, plan: plan, due_on: Date.today)
 
-        expect(bell_with_badge).to include("data-unread", 'aria-label="Notifications: 2 new"',
-                                           %(<span class="sm-topbar__badge" aria-hidden="true">2</span>))
+        expect(bell_with_badge).to include("data-unread", 'aria-label="Notifications: 2 new"')
+        expect(bell_with_badge).to match(%r{<span class="sm-topbar__badge"[^>]*>2</span>})
       end
 
       it "has no badge when there is nothing at all" do
@@ -95,38 +95,113 @@ RSpec.describe "Notifications", type: :request do
         user.update!(notifications_seen_at: 1.minute.ago)
         create(:task, plan: plan, kind: "weather_alert") # created after the visit
 
-        expect(bell_with_badge).to include(%(<span class="sm-topbar__badge" aria-hidden="true">1</span>))
+        expect(bell_with_badge).to match(%r{<span class="sm-topbar__badge"[^>]*>1</span>})
       end
     end
 
-    describe "the New label on the page" do
-      it "labels what appeared since the last visit, but not what was already seen" do
-        create(:task, plan: plan, due_on: Date.today) # today's tasks: at the start of today
-        user.update!(notifications_seen_at: Date.today.beginning_of_day + 1.minute)
-        create(:task, plan: plan, kind: "weather_alert", title: "Frost tonight") # new since the visit
+    # Like the Mac's Notification Center: the bell opens a panel over the page (notification_center_controller.js)
+    describe "the notification panel" do
+      it "is opened by the bell, and only loads the notifications when it opens" do
+        get space_path(space)
 
-        get notifications_path
-
-        frost_card = response.body[%r{<article[^>]*>(?:(?!</article>).)*Frost tonight.*?</article>}m]
-        today_card = response.body[%r{<article[^>]*>(?:(?!</article>).)*care task today.*?</article>}m]
-        expect(frost_card).to include(">New<")
-        expect(today_card).not_to include(">New<")
+        expect(response.body).to include('data-controller="notification-center"',
+                                         "click-&gt;notification-center#toggle",
+                                         %(data-notification-center-url-value="#{notifications_path}"))
+        panel = response.body[%r{<div[^>]*class="sm-notif-center".*?</turbo-frame>}m]
+        expect(panel).to include('role="dialog"', 'aria-label="Close notifications"')
+        frame_tag = panel[/<turbo-frame[^>]*>/]
+        expect(frame_tag).to include('id="notification_center"')
+        # No src yet: loading the notifications marks them as seen, so it waits until the panel opens
+        expect(frame_tag).not_to include("src=")
       end
-    end
 
-    # Balanced card: icon on the left, text in the middle, time and New on the right,
-    # the urgent label bottom left and the action button bottom right
-    describe "the card layout" do
-      it "puts the time and New top right, and the action button bottom right" do
+      it "shows the same notifications, and a card opens its page in the whole window" do
         create(:task, plan: plan, kind: "weather_alert", title: "Frost tonight")
 
         get notifications_path
 
-        card = response.body[%r{<article[^>]*>(?:(?!</article>).)*Frost tonight.*?</article>}m]
-        meta = card[%r{<div class="sm-notification__meta">.*?</div>}m]
-        foot = card[%r{<div class="sm-notification__foot">.*?</div>}m]
-        expect(meta).to include("<time", "Just now", ">New<")
-        expect(foot).to include("Needs attention", "See what to do")
+        frame = response.body[%r{<turbo-frame[^>]*id="notification_center".*?</turbo-frame>}m]
+        expect(frame).to include('target="_top"', "Frost tonight")
+        # Only one frame with this id on the page: the top bar has no panel here
+        expect(response.body.scan('id="notification_center"').size).to eq(1)
+      end
+
+      it "keeps the bell a normal link to the page, for when JavaScript is off" do
+        get space_path(space)
+
+        expect(response.body).to match(/<a (?=[^>]*href="#{notifications_path}")(?=[^>]*sm-topbar__bell)/)
+      end
+
+      # Turbo loads links in advance when the mouse is over them (prefetch). For the bell that
+      # would mark everything as seen just by hovering, and the panel would stay on "Loading…"
+      it "is not loaded in advance when the mouse is over the bell" do
+        get space_path(space)
+
+        bell = response.body[/<a[^>]*sm-topbar__bell[^>]*>/]
+        expect(bell).to include('data-turbo-prefetch="false"')
+      end
+    end
+
+    # Every notification on one page, grouped by day like a phone: Today, Yesterday, then the date
+    describe "grouped by day" do
+      it "puts each notification under the day it appeared, newest day first" do
+        create(:task, plan: plan, due_on: Date.today) # today's tasks: today
+        create(:task, plan: plan, kind: "care", due_on: Date.yesterday - 1) # missed: shows from yesterday
+        create(:harvest, planting: create(:planting, plan: plan), harvested_on: Date.yesterday,
+                         created_at: 1.day.ago) # weekly harvest: yesterday
+
+        get notifications_path
+
+        body = response.body
+        expect(body).to include(">Today<", ">Yesterday<")
+        expect(body.index(">Today<")).to be < body.index(">Yesterday<")
+        yesterday = body[%r{<section[^>]*>\s*<div class="sm-notif-day__head">\s*<h2[^>]*>Yesterday<.*?</section>}m]
+        expect(yesterday).to include("harvested this week")
+      end
+
+      # Urgent ones still come first, but nothing on screen marks them as urgent
+      it "shows no urgent count, border or pill" do
+        create(:task, plan: plan, kind: "weather_alert")
+        create(:planting, plan: plan, expected_harvest_on: Date.today)
+
+        get notifications_path
+
+        expect(response.body).not_to include("urgent")
+      end
+    end
+
+    # One card per notification: icon, a short label, the time, a bold title and one sentence
+    describe "a card" do
+      it "links to what to do, with the weather label and the time" do
+        alert = create(:task, plan: plan, kind: "weather_alert", title: "Frost tonight")
+
+        get notifications_path
+
+        card = response.body[%r{<a [^>]*class="sm-notif-card sm-notif-card--blue"[^>]*>.*?</a>}m]
+        expect(card).to include(%(href="#{task_path(alert)}"), "Frost tonight",
+                                "#{space.city} weather", "<time", ">now<")
+      end
+
+      # Colour rule: weather blue, ready to pick green, today's care and missed red, impact yellow
+      it "colours each card by its kind" do
+        create(:task, plan: plan, kind: "weather_alert")
+        create(:planting, plan: plan, expected_harvest_on: Date.today)
+        create(:task, plan: plan, due_on: Date.today)
+        create(:task, plan: plan, kind: "care", due_on: Date.today - 2)
+        create(:harvest, planting: create(:planting, plan: plan))
+
+        get notifications_path
+
+        %w[blue green red yellow].each { |tone| expect(response.body).to include("sm-notif-card--#{tone}") }
+        expect(response.body.scan("sm-notif-card--red").size).to eq(2) # today's care and missed
+      end
+
+      it "has no arrow and no extra buttons, to stay lean" do
+        create(:task, plan: plan, kind: "weather_alert")
+
+        get notifications_path
+
+        expect(response.body).not_to include("sm-notif__chevron", "Needs attention", "See what to do</a>")
       end
     end
   end
