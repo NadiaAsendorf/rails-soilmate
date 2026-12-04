@@ -1,0 +1,62 @@
+// Notifications page (notifications/index.html.erb), laid out like phone notification lists:
+//   [icon]  Title                          3 hours ago
+//           Short text                           [New]
+//           [Needs attention]        [See what to do]
+
+// Icon on the left, everything else in the content column
+.sm-notification {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sm-gap-sm);
+}
+
+.sm-notification__content {
+  flex: 1;
+  min-width: 0; // lets long titles wrap instead of pushing the card wider
+  display: flex;
+  flex-direction: column;
+  gap: var(--sm-gap-xs);
+}
+
+// Title on the left, time and New on the right
+.sm-notification__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sm-gap-sm);
+
+  .sm-card__title { margin: 0; }
+}
+
+// Secondary info, top right: smaller and quieter than the title
+.sm-notification__meta {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  font-size: var(--sm-fs-xs);
+  color: var(--sm-muted);
+  white-space: nowrap;
+}
+
+// Urgent label bottom left, action button bottom right
+.sm-notification__foot {
+  display: flex;
+  flex-wrap: wrap; // on very narrow screens the button moves under the label
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sm-gap-sm);
+  margin-top: var(--sm-gap-xs);
+}
+.sm-notification__link { margin-left: auto; } // stays on the right, even without the label
+
+// "You're all caught up"
+.sm-notification__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sm-gap-xs);
+  padding: var(--sm-gap) 0;
+  text-align: center;
+}

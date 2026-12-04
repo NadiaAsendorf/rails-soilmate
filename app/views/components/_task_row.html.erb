@@ -32,12 +32,20 @@
         <% end %>
       </ol>
     <% end %>
+    <%# Actions on the right: Skip (outlined) first, then the main action on the far right.
+        "Mark as done" is the main button (lime); once done, "Mark as not done" is a quiet one. %>
     <% if local_assigns[:toggle_url] %>
-      <div class="sm-row sm-row--wrap">
-        <%= button_to (done ? "Mark as not done" : "Mark as done"), toggle_url, method: :patch,
-                      params: local_assigns.fetch(:toggle_params, {}), class: "sm-btn sm-btn--soft" %>
+      <div class="sm-task-row__actions">
         <% if local_assigns[:skip_params] %>
-          <%= button_to "Skip", toggle_url, method: :patch, params: skip_params, class: "sm-btn sm-btn--ghost" %>
+          <%= button_to "Skip", toggle_url, method: :patch, params: skip_params, class: "sm-btn sm-btn--outline" %>
+        <% end %>
+        <%= button_to toggle_url, method: :patch, params: local_assigns.fetch(:toggle_params, {}),
+                                  class: (done ? "sm-btn sm-btn--soft" : "sm-btn sm-btn--pop") do %>
+          <% if done %>
+            Mark as not done
+          <% else %>
+            <%= sm_icon :check, size: 16, stroke: 3 %>Mark as done
+          <% end %>
         <% end %>
       </div>
     <% end %>

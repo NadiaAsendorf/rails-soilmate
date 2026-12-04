@@ -6,6 +6,8 @@ class TodayController < ApplicationController
     # Nothing to authorize until the user has a space: the page then only
     # shows a link to create one.
     @space ? authorize(@space) : skip_authorization
+    # Weather card for the current space, also before there is a plan (nil = card left out)
+    @weather = WeatherNow.new(latitude: @space.latitude, longitude: @space.longitude).call if @space
     return if active_plans.empty?
 
     @today = TodayOverview.new(active_plans).call

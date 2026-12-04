@@ -44,6 +44,14 @@ $sm-bp-split:  900px;  // My Space: space card columns, crops beside the calenda
   --sm-track:        #{$forest-100}; // progress track, segmented ground
   --sm-bar-soft:     #{$forest-150};
   --sm-danger:       #{$red};
+  --sm-on-danger:    #{$white}; // text on red, e.g. the notification count on the bell
+
+  // Weather card (components/_weather_card), like the iPhone Weather app: a blue sky
+  --sm-weather-sky-top:    #2f6fb3;
+  --sm-weather-sky-bottom: #6aa8e0;
+  --sm-weather-text:       #{$white};
+  --sm-weather-muted:      rgba(255, 255, 255, 0.78);
+  --sm-weather-line:       rgba(255, 255, 255, 0.25); // the line above the chance of rain
 
   // Dark floating nav
   --sm-nav-bg:       rgba(12, 30, 18, 0.80);

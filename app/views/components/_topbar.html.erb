@@ -23,9 +23,16 @@
       <span class="sm-glass-pill"><%= sm_icon :building, size: 13 %><%= location %></span>
     <% end %>
     <% if user_signed_in? %>
-      <%= link_to today_path, class: "sm-topbar__bell", data: { unread: (true if pending_alerts?) },
-                  aria: { label: pending_alerts? ? "Notifications: weather alert" : "Notifications" } do %>
+      <%# Opens the notifications page. A lime badge shows how many are new since the last visit
+          (ApplicationController#new_notifications_count); it goes away once the page is opened. %>
+      <% new_count = new_notifications_count %>
+      <%= link_to notifications_path, class: "sm-topbar__bell",
+                  data: { unread: (true if new_count.positive?) },
+                  aria: { label: new_count.positive? ? "Notifications: #{new_count} new" : "Notifications" } do %>
         <%= sm_icon :bell, size: 20 %>
+        <% if new_count.positive? %>
+          <span class="sm-topbar__badge" aria-hidden="true"><%= new_count > 9 ? "9+" : new_count %></span>
+        <% end %>
       <% end %>
     <% end %>
     <% if user_signed_in? %>

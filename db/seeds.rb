@@ -108,6 +108,57 @@ Harvest.create!(planting: ana_basil, harvested_on: Date.today - 2, weight_g: 60,
 elena_shoots = elena_plan.plantings.find_by(crop: crop.("Pea Shoots"))
 Harvest.create!(planting: elena_shoots, harvested_on: Date.today - 1, weight_g: 80, note: "On toast")
 
+puts "Creating notification examples..."
+# So the bell and the notifications page (NotificationFeed) have something to show in the demo:
+# a weather alert per gardener, a task left over from the last days, a crop ready to pick
+# and a harvest this week. Weather alerts look exactly like the ones WeatherAlerts creates.
+def seed_weather_alert(plan, title:, due_on:, time_of_day:, steps:)
+  task = plan.tasks.create!(kind: "weather_alert", priority: "important", duration_min: 10,
+                            title: title, due_on: due_on, time_of_day: time_of_day)
+  steps.each_with_index do |(step_title, body), index|
+    task.guide_steps.create!(position: index + 1, title: step_title, body: body)
+  end
+end
+
+# A care task that should have been done a few days ago (shows as "tasks waiting from the last days")
+def seed_missed_task(plan, planting:, title:, description:, days_ago:)
+  plan.tasks.create!(planting: planting, kind: "care", title: title, description: description,
+                     due_on: Date.today - days_ago, time_of_day: "morning", duration_min: 5)
+end
+
+# Elena, Berlin (winter): frost tonight, a forgotten task, microgreens ready to cut
+seed_weather_alert(elena_plan, title: "Cold night ahead (-2 °C): protect your garlic",
+                               due_on: Date.today, time_of_day: "evening",
+                               steps: [["Bring pots inside or against the wall",
+                                        "Small pots can go inside for the night; big ones closer to the house wall."],
+                                       ["Cover what stays out",
+                                        "Drape garden fleece, an old sheet or a cardboard box over the plants."]])
+elena_microgreens = elena_plan.plantings.find_by(crop: crop.("Microgreens"))
+seed_missed_task(elena_plan, planting: elena_microgreens, title: "Turn the seed trays",
+                             description: "Turn the trays so the shoots grow straight, not towards the window.",
+                             days_ago: 2)
+elena_microgreens.update!(stage: "harvesting") # ready to pick
+
+# Ana, São Paulo (summer): a hot day tomorrow and basil flowers she didn't pinch
+seed_weather_alert(ana_plan, title: "Hot day tomorrow (34 °C): keep your cherry tomato and basil cool",
+                             due_on: Date.tomorrow, time_of_day: "morning",
+                             steps: [["Water early", "Water deeply in the early morning, before the heat."],
+                                     ["Give some shade",
+                                      "At midday, move pots into the shade or hang a light cloth over them."]])
+seed_missed_task(ana_plan, planting: ana_basil, title: "Pinch off the basil flowers",
+                           description: "Flowers make the leaves bitter: pinch them off above a pair of leaves.",
+                           days_ago: 3)
+
+# Bruno, Rio: heavy rain tomorrow and his first chard of the week
+seed_weather_alert(bruno_plan, title: "Heavy rain tomorrow (32 mm): you may not need to water",
+                               due_on: Date.tomorrow, time_of_day: "morning",
+                               steps: [["Skip watering if the rain reaches them",
+                                        "Check whether your plants actually get rain before you skip it."],
+                                       ["Check the drainage",
+                                        "Make sure water can run out of the beds, so the roots don't sit in water."]])
+bruno_chard = bruno_plan.plantings.find_by(crop: crop.("Swiss Chard"))
+Harvest.create!(planting: bruno_chard, harvested_on: Date.today - 3, weight_g: 250, note: "First chard leaves")
+
 puts "Done! #{User.count} users, #{Space.count} spaces, #{Crop.count} crops, #{Plan.count} plans, " \
      "#{Planting.count} plantings, #{Task.count} tasks, #{Harvest.count} harvests."
 puts "Log in as elena@, ana@ or bruno@soilmate.com with password Soilmate123!"

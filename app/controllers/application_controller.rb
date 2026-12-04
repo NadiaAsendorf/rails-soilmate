@@ -17,7 +17,7 @@ class ApplicationController < ActionController::Base
 
   # The space and active plan the tab-bar screens show: the space the user last
   # opened (remembered in the session), or else their first space.
-  helper_method :current_space, :current_plan, :active_plans, :pending_alerts?
+  helper_method :current_space, :current_plan, :active_plans, :new_notifications_count
 
   private
 
@@ -44,8 +44,12 @@ class ApplicationController < ActionController::Base
 
   # Weather alerts are tasks; the bell shows a dot while one for today or later is still
   # pending in any space (an old alert is out of date, so it doesn't count)
-  def pending_alerts?
-    active_plans.any? && Task.where(plan: active_plans, due_on: Date.today..).weather_alert.pending.exists?
+  # How many notifications are new since the user last opened the notifications page.
+  # Shown as a number on the bell in the top bar. Worked out once per request.
+  def new_notifications_count
+    return 0 if active_plans.empty?
+
+    @new_notifications_count ||= NotificationFeed.new(active_plans).new_count(current_user.notifications_seen_at)
   end
 
   # Devise pages (sign up, log in) and static pages need no authorization

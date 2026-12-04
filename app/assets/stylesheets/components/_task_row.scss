@@ -10,7 +10,9 @@
   cursor: pointer;
   list-style: none;
   &::-webkit-details-marker { display: none; }
-  &::after { content: "+"; font-size: var(--sm-fs-h3); font-weight: 700; color: var(--sm-accent-ink); }
+  // Fixed width, so the buttons below can line up with the meta ("Wednesday · 5 mins") next to it
+  &::after { content: "+"; width: 1rem; flex-shrink: 0; text-align: center;
+             font-size: var(--sm-fs-h3); font-weight: 700; color: var(--sm-accent-ink); }
 }
 .sm-task-row[open] > .sm-task-row__summary::after { content: "–"; }
 .sm-task-row__icon {
@@ -39,3 +41,19 @@
 }
 .sm-task-row--done .sm-task-row__title { color: var(--sm-muted); text-decoration: line-through; }
 .sm-task-row--done .sm-task-row__icon { background: var(--sm-accent); color: var(--sm-on-accent); }
+
+// "Skip" and "Mark as done" on the right of the open row, ending exactly under the meta
+// ("Wednesday · 5 mins"): the row's +/– sign (1rem) and its gap sit to the right of the meta.
+// Wraps on very narrow screens.
+.sm-task-row__actions {
+  align-self: stretch; // the body lines its children up on the left: take the full width instead
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  padding-right: calc(1rem + var(--sm-gap-sm));
+  align-items: center;
+  gap: var(--sm-gap-sm);
+  margin-top: var(--sm-gap-xs);
+
+  form { display: contents; } // button_to wraps each button in a form; keep the buttons side by side
+}

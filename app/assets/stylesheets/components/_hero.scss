@@ -73,15 +73,25 @@
   justify-content: center;
   cursor: pointer;
 }
-.sm-topbar__bell[data-unread]::after {
-  content: "";
+// Red circle with the number of new notifications ("3", or "9+"),
+// on the top right corner of the bell, like most apps
+.sm-topbar__badge {
   position: absolute;
-  top: 10px;
-  right: 9px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--sm-pop);
+  top: 5px;
+  right: 3px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--sm-radius-pill); // a circle for 1 digit, a pill for "9+"
+  background: var(--sm-danger);
+  color: var(--sm-on-danger);
+  font-size: var(--sm-fs-2xs);
+  font-weight: var(--sm-heading-weight);
+  line-height: 1;
+  text-shadow: none;
 }
 
 // Round logo mark on lime.

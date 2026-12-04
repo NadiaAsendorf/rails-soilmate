@@ -50,6 +50,18 @@ module UiHelper
     droplet: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
     scissors: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1L20 20M8.1 15.9L20 4"/>',
     cloud: '<path d="M7 19a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 10a4.5 4.5 0 0 1 0 9z"/>',
+    # Weather card (WeatherNow), with :sun and :cloud above: sun behind a cloud, rain, snow, thunderstorm, fog
+    cloud_sun: '<path d="M10 4.5V3M4.6 6.6l-1-1M3.5 12H2M15.4 6.6l1-1"/>' \
+               '<path d="M6.3 11a4 4 0 0 1 7.4-2.4"/>' \
+               '<path d="M9 20a4 4 0 0 1-.5-7.97A5 5 0 0 1 18 12a3.5 3.5 0 0 1 0 8z"/>',
+    rain: '<path d="M7 15a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 6a4.5 4.5 0 0 1 0 9z"/>' \
+          '<path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/>',
+    snow: '<path d="M7 15a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 6a4.5 4.5 0 0 1 0 9z"/>' \
+          '<path d="M8 19h.01M12 19h.01M16 19h.01M10 22h.01M14 22h.01"/>',
+    storm: '<path d="M7 15a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 6a4.5 4.5 0 0 1 0 9"/>' \
+           '<path d="M13 12l-3 5h4l-3 5"/>',
+    fog: '<path d="M7 13a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 4a4.5 4.5 0 0 1 0 9"/>' \
+         '<path d="M4 17h16M6 21h12"/>',
     alert: '<path d="M12 3L2 20h20z"/><path d="M12 10v4M12 17.5v.01"/>',
     thermometer: '<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 9v7"/>'
   }.freeze
