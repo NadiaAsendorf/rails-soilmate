@@ -20,8 +20,9 @@ class CareTaskInstructions
       - Use the crop names exactly as written below.
       - Fit the gardener's time: #{time_budget}. Keep the total minutes per week within it.
       - Care style: #{care_style_rule}
-      - Include what each crop really needs at its stage: sowing (only for crops planted today), watering,
-        its special care, a check for problems, and checking if it's ready when the first harvest is near.
+      - Include what each crop really needs at its stage: watering, its special care, a check for problems,
+        and checking if it's ready when the first harvest is near. Buying supplies, sowing and planting out
+        are added separately: don't add those tasks.
       - Each task gets 2 to 4 short steps a beginner can follow. Use a callout only for a real tip or warning.
       - Plain text, no Markdown. Short titles, written as actions ("Water the basil").
 

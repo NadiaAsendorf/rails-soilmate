@@ -56,4 +56,17 @@ RSpec.describe GrowingSeason do
       expect(season(52.5, Date.new(2027, 12, 1)).description).to include("northern hemisphere", "winter")
     end
   end
+
+  # Nights are too cold outside for tender crops (used for the indoors hint)
+  describe "#cold?" do
+    it "is cold from November to March in the north, and six months later in the south" do
+      expect(described_class.new(latitude: 52.5, date: Date.new(2026, 12, 3))).to be_cold
+      expect(described_class.new(latitude: 52.5, date: Date.new(2027, 6, 3))).not_to be_cold
+      expect(described_class.new(latitude: -34.6, date: Date.new(2027, 6, 3))).to be_cold
+    end
+
+    it "is never cold in the tropics" do
+      expect(described_class.new(latitude: 10, date: Date.new(2026, 12, 3))).not_to be_cold
+    end
+  end
 end

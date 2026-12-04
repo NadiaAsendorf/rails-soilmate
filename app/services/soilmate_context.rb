@@ -23,7 +23,7 @@ class SoilmateContext
   end
 
   def to_prompt
-    [gardener_line, space_line, set_up_line, today_line, climate_line].compact.join("\n")
+    [gardener_line, space_line, set_up_line, today_line, climate_line, cold_line].compact.join("\n")
   end
 
   private
@@ -66,6 +66,14 @@ class SoilmateContext
   # "Climate: southern hemisphere, it is summer there now" (see GrowingSeason)
   def climate_line
     "Climate: #{GrowingSeason.new(latitude: @space.latitude, date: @today).description}."
+  end
+
+  # Outdoor space in the cold months: tray crops have to grow inside for now (see IndoorAdvice)
+  def cold_line
+    return nil if @space.indoors? || !GrowingSeason.new(latitude: @space.latitude, date: @today).cold?
+
+    "It is too cold outside for tender crops now: tray crops (cress, microgreens, pea shoots, mushroom kits) " \
+      "grow indoors on a bright windowsill until spring. Say so when you suggest them."
   end
 
   def time_available

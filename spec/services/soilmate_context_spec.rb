@@ -65,4 +65,14 @@ RSpec.describe SoilmateContext do
       expect(prompt).not_to include("Set-up:")
     end
   end
+
+  # So the AI tells a balcony gardener to keep tray crops inside in winter
+  it "says tray crops grow indoors when it's cold outside" do
+    space = create(:space, kind: "balcony", latitude: 52.5)
+
+    text = described_class.new(space, today: Date.new(2026, 12, 3)).to_prompt
+
+    expect(text).to include("too cold outside", "indoors on a bright windowsill")
+    expect(described_class.new(space, today: Date.new(2027, 6, 3)).to_prompt).not_to include("too cold outside")
+  end
 end

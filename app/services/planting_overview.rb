@@ -27,7 +27,8 @@ class PlantingOverview
       harvested_g: harvests.sum(&:weight_g),
       expected_g: PlanEstimates.harvest_g(@planting),
       money_saved_cents: harvests.sum(&:money_saved_cents),
-      impact: { actual: actual_impact, expected: expected_impact }
+      impact: { actual: actual_impact, expected: expected_impact },
+      indoors: IndoorAdvice.new(@planting, today: @today).call
     }
   end
 
