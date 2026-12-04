@@ -2,24 +2,31 @@
     opens to show the day's tasks (the block). A day without tasks says "Nothing planned".
     locals: weekday ("Wed"), day_number (4), title ("Tomorrow", "Friday"),
             kinds (array of [kind, icon, label], e.g. [["watering", :droplet, "Watering"]]),
-            summary (optional: "2 tasks · 15 min"; nil = nothing planned)
+            summary (optional: "2 tasks · 15 min"; nil = nothing planned),
+            open (optional: true to always show the tasks, with no "+" toggle; My Space's calendar)
     Easiest from TodayOverview's week: render "components/day", **week_day_locals(day) do ... end (TasksHelper)
 %>
 <% date_tile = capture do %>
   <span class="sm-day__date"><span class="sm-day__weekday"><%= weekday %></span><%= day_number %></span>
 <% end %>
-<% if local_assigns[:summary].present? %>
+<% day_head = capture do %>
+  <%= date_tile %>
+  <span class="sm-day__title"><%= title %></span>
+  <span class="sm-day__kinds">
+    <% kinds.each do |kind, icon, label| %>
+      <span class="sm-task-row__icon sm-task-row__icon--<%= kind %> sm-day__kind" title="<%= label %>"><%= sm_icon icon, size: 14 %></span>
+    <% end %>
+  </span>
+  <span class="sm-day__meta"><%= local_assigns[:summary] %></span>
+<% end %>
+<% if local_assigns[:summary].present? && local_assigns[:open] %>
+  <div class="sm-day sm-day--open">
+    <div class="sm-day__summary"><%= day_head %></div>
+    <div class="sm-day__body"><%= yield %></div>
+  </div>
+<% elsif local_assigns[:summary].present? %>
   <details class="sm-day">
-    <summary class="sm-day__summary">
-      <%= date_tile %>
-      <span class="sm-day__title"><%= title %></span>
-      <span class="sm-day__kinds">
-        <% kinds.each do |kind, icon, label| %>
-          <span class="sm-task-row__icon sm-task-row__icon--<%= kind %> sm-day__kind" title="<%= label %>"><%= sm_icon icon, size: 14 %></span>
-        <% end %>
-      </span>
-      <span class="sm-day__meta"><%= summary %></span>
-    </summary>
+    <summary class="sm-day__summary"><%= day_head %></summary>
     <div class="sm-day__body"><%= yield %></div>
   </details>
 <% else %>

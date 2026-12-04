@@ -1,7 +1,8 @@
 <%# The calendar card under Today and on My Space: the next 3 months as a strip of week chips
     (swipe sideways; a coral dot marks a week with a harvest). Tapping a chip shows that week:
     its ready crops and its days, which open to the tasks. The first week is shown.
-    locals: calendar (TaskCalendar's result), show_space (boolean: name the space on each task)
+    locals: calendar (TaskCalendar's result), show_space (boolean: name the space on each task),
+            days_open (optional: true to always show each day's tasks, without the "+" toggle; My Space)
 %>
 <% planned_until = calendar[:planned_until] %>
 <% weeks = calendar[:weeks].map { |week| [week, calendar_week_locals(week)] } %>
@@ -27,7 +28,7 @@
       <%= render "components/week", **locals.except(:title, :task_count), id: "calendar-week-#{index}",
                                     hidden: !index.zero?, empty_text: empty_text do %>
         <% week[:days].each do |day| %>
-          <%= render "components/day", **week_day_locals(day) do %>
+          <%= render "components/day", **week_day_locals(day), open: local_assigns[:days_open] do %>
             <% day[:tasks].each do |task| %>
               <%= render "components/task_row", **task_row_locals(task, show_space: show_space, show_day: false) %>
             <% end %>

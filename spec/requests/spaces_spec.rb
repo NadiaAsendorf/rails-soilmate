@@ -72,14 +72,26 @@ RSpec.describe "My Space", type: :request do
     expect(response.body).not_to include("Check the weather")
   end
 
-  # Both are about setting up: same button, side by side
-  it "puts New plan next to Add a space, the same size" do
+  # One row at the top, all in the same lime button as Log harvest
+  it "puts Add a space, New plan and Log harvest side by side in the title row, the same style" do
+    create(:planting, plan: plan)
+
     get space_path(space)
 
-    actions = response.body[%r{<div class="sm-space-actions">.*?</div>}m]
-    expect(actions).to include(new_space_path)
-    expect(actions).to include("Add a space", new_plan_path, "New plan")
-    expect(actions.scan("sm-btn sm-btn--soft").size).to eq(2)
+    header = response.body[%r{<div class="sm-screen-head">.*?</div>\s*</div>}m]
+    in_order = /#{new_space_path}.*Add a space.*#{new_plan_path}.*New plan.*#{new_harvest_path}.*Log harvest/m
+    expect(header).to match(in_order)
+    expect(header.scan(%(class="sm-btn sm-btn--pop")).size).to eq(3)
+  end
+
+  # Unlike Today's calendar, the days don't fold: their tasks always show
+  it "always shows each calendar day's tasks, without a toggle" do
+    create(:task, plan: plan, title: "Water the basil", due_on: Date.today)
+
+    get space_path(space)
+
+    expect(response.body).to include("sm-day sm-day--open", "Water the basil")
+    expect(response.body).not_to include(%(<details class="sm-day">))
   end
 
   describe "editing a space" do
