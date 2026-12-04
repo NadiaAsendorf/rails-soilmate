@@ -6,6 +6,7 @@
 //   @media (min-width: $sm-bp-wide)   { ... }  laptop: two columns, nav in the top bar
 $sm-bp-tablet: 640px;
 $sm-bp-wide:   1024px;
+$sm-bp-split:  900px;  // My Space: space card columns, crops beside the calendar
 
 // The single source of truth for the look. Every component reads these.
 // Never hard-code a hex, radius or shadow in a component or page file:
@@ -133,6 +134,7 @@ $sm-bp-wide:   1024px;
   --sm-content-max:  70rem;     // readable width of the sheet content on laptops
   --sm-form-max:     40rem;     // forms and simple pages never get wider than this
   --sm-side-w:       24rem;     // left summary column on laptops
+  --sm-my-space-crops-w: 23.75rem; // My Space: crops column beside the calendar (380px)
   --sm-tabbar-h:     64px;
   --sm-tabbar-max:   26rem;     // the floating tab bar never stretches wider
   --sm-toast-max:    28rem;

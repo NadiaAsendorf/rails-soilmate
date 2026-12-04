@@ -1,4 +1,13 @@
-// My Space (spaces/show): the space's own photo at the top of its details card.
+// My Space (spaces/show), top to bottom: title row with three lime buttons, each space as a wide
+// folding card (spaces/_details: three columns, then the shopping list), then the crops beside the
+// calendar, both the same height. Under $sm-bp-split everything stacks: space card, crops, calendar.
+
+// Title row: when the three buttons don't fit beside the title (phones), they drop under it
+.sm-screen-head:has(> .sm-my-space__actions) { flex-wrap: wrap; }
+
+// --- Space card (spaces/_details) ---------------------------------------------------------------
+
+// The space's own photo at the top of the "Your space" column
 .sm-space-details__photo {
   width: 100%;
   aspect-ratio: 16 / 9;
@@ -6,5 +15,87 @@
   border-radius: var(--sm-radius-sm);
 }
 
-// Add a space + New plan, side by side under the title
-.sm-space-actions { display: flex; flex-wrap: wrap; gap: var(--sm-gap-sm); }
+// Header: the "Active plan" chip right after the name, the fold's "–" on the far right
+.sm-space-details > .sm-expand__summary {
+  .sm-card__title { flex: 0 1 auto; }
+  &::after { margin-left: auto; }
+}
+
+// Your space · Plan · This season: stacked with hairlines on phones, three equal columns from $sm-bp-split
+.sm-space-details__columns { display: flex; flex-direction: column; }
+.sm-space-details__column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sm-gap-sm);
+  min-width: 0;
+  padding: var(--sm-gap) 0;
+  & + & { border-top: var(--sm-border); }
+}
+
+// "How are these estimated?" (plans/_estimates_note) sits inside the card: a quiet tinted box, not a second card
+.sm-space-details__column .sm-card {
+  padding: var(--sm-gap-sm) var(--sm-gap);
+  border-radius: var(--sm-radius-sm);
+  background: var(--sm-bg);
+  box-shadow: none;
+}
+
+// Shopping list items, opened: small cards, 2 a row on phones, 4 from $sm-bp-split
+.sm-space-details__shopping {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sm-gap-sm);
+  margin: 0;
+  padding: 0 0 var(--sm-gap-xs);
+  list-style: none;
+}
+.sm-space-details__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--sm-gap-sm) 12px;
+  border-radius: var(--sm-radius-sm);
+  border: var(--sm-border);
+  background: var(--sm-bg);
+}
+.sm-space-details__item-name { font-size: var(--sm-fs-sm); font-weight: 700; }
+.sm-space-details__item-amount { font-size: var(--sm-fs-sm); font-weight: 700; color: var(--sm-accent-ink); }
+.sm-space-details__item-note { font-size: var(--sm-fs-2xs); color: var(--sm-muted); }
+
+// --- Crops beside the calendar ------------------------------------------------------------------
+
+.sm-my-space__row { display: flex; flex-direction: column; gap: var(--sm-gap); }
+// The crops card fills its column, and the crop tiles stretch so it has no empty space at the bottom
+.sm-my-space__crops { display: flex; flex-direction: column; min-width: 0; }
+.sm-my-space__crops > .sm-card { flex: 1; }
+.sm-my-space__crops .sm-tile-grid { flex: 1; grid-auto-rows: 1fr; }
+
+// Calendar days on My Space are always open (components/day open: true): the tasks line up under the title
+.sm-day--open > .sm-day__body { padding-bottom: var(--sm-gap-xs); }
+
+@media (min-width: $sm-bp-split) {
+  .sm-space-details__columns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .sm-space-details__column {
+    padding: var(--sm-gap-xs) 24px;
+    &:first-child { padding-left: 0; }
+    &:last-child { padding-right: 0; }
+    & + & { border-top: 0; border-left: var(--sm-border); }
+  }
+  .sm-space-details__shopping { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  // Crops about 380px wide, the calendar takes the rest; grid rows make both cards the same height
+  .sm-my-space__row {
+    display: grid;
+    grid-template-columns: var(--sm-my-space-crops-w) minmax(0, 1fr);
+    gap: 20px;
+  }
+  .sm-my-space__row--single { grid-template-columns: minmax(0, 1fr); }
+  // One crop a row in the narrow column (the shared grid would put two side by side)
+  .sm-my-space__crops .sm-tile-grid { grid-template-columns: minmax(0, 1fr); }
+  .sm-my-space__row--single .sm-my-space__crops .sm-tile-grid {
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  }
+}

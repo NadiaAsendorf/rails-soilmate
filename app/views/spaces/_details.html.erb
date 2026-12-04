@@ -1,7 +1,7 @@
-<%# One space's details, folded in a card on My Space: size, sun and container as a fact list, the active
-    plan and its estimates (icon rows, like Impact), with icon buttons to edit the space, edit the plan (its planning chat)
-    and delete the plan. The space opened first starts unfolded.
-    and the plan's shopping list, folded.
+<%# One space's details on My Space, as a wide folding card: the space (size, sun, container), its active plan and
+    the plan's estimates side by side in three columns (stacked on small screens), with icon buttons to edit the space,
+    edit the plan (its planning chat) and delete the plan. Under the columns, the plan's shopping list, folded;
+    opened, its items show as a row of small cards. The space opened first starts unfolded.
     locals: summary (one of MySpaceOverview's spaces: { space:, plan:, overview:, planning_chat:, shopping_list: }),
             open (true to start unfolded) %>
 <% space = summary[:space] %>
@@ -15,65 +15,89 @@
     <%= sm_pill (plan ? "Active plan" : "No plan yet"), variant: (plan ? :pop : :outline) %>
   </summary>
 
-  <div class="sm-stack sm-stack--sm">
-    <%# The space's own photo (onboarding or space form), when there is one %>
-    <% if space.photo.attached? && space.photo.persisted? %>
-      <%= image_tag space.photo, alt: "Photo of #{space.name}", class: "sm-space-details__photo" %>
-    <% end %>
-    <div class="sm-row sm-row--between">
-      <span class="sm-text-sm sm-muted"><%= space_description(space) %></span>
-      <%= link_to edit_space_path(space), class: "sm-btn sm-btn--soft sm-btn--icon", title: "Edit space",
-                                          aria: { label: "Edit #{space.name}" } do %><%= sm_icon :pencil %><% end %>
+  <div class="sm-space-details__columns">
+    <div class="sm-space-details__column">
+      <span class="sm-overline">Your space</span>
+      <%# The space's own photo (onboarding or space form), when there is one %>
+      <% if space.photo.attached? && space.photo.persisted? %>
+        <%= image_tag space.photo, alt: "Photo of #{space.name}", class: "sm-space-details__photo" %>
+      <% end %>
+      <div class="sm-row sm-row--between">
+        <span class="sm-text-sm sm-muted"><%= space_description(space) %></span>
+        <%= link_to edit_space_path(space), class: "sm-btn sm-btn--soft sm-btn--icon", title: "Edit space",
+                                            aria: { label: "Edit #{space.name}" } do %><%= sm_icon :pencil %><% end %>
+      </div>
+
+      <%# The space in three facts: size, sun and what the plants grow in %>
+      <% sun = number_with_precision(space.sun_hours_per_day, precision: 1, strip_insignificant_zeros: true) %>
+      <%= render "components/fact_list", items: [
+            { icon: :ruler, label: "Size", value: (space.area_m2 ? square_metres(space.area_m2) : "Not set") },
+            { icon: :sun, label: "Sun", value: (sun ? "#{sun} h a day" : "Not set"),
+              note: (overview[:light_ok] ? "good for your crops" : "low for some crops"),
+              note_variant: (:warn unless overview[:light_ok]) },
+            { icon: :sprout, label: "Growing in", value: space_choice_label(:growing_method, space.growing_method) || "Not set",
+              note: ("#{space.soil_depth.humanize} soil" if space.soil_depth) }
+          ] %>
     </div>
 
-    <%# The space in three facts: size, sun and what the plants grow in %>
-    <% sun = number_with_precision(space.sun_hours_per_day, precision: 1, strip_insignificant_zeros: true) %>
-    <%= render "components/fact_list", items: [
-          { icon: :ruler, label: "Size", value: (space.area_m2 ? square_metres(space.area_m2) : "Not set") },
-          { icon: :sun, label: "Sun", value: (sun ? "#{sun} h a day" : "Not set"),
-            note: (overview[:light_ok] ? "good for your crops" : "low for some crops"),
-            note_variant: (:warn unless overview[:light_ok]) },
-          { icon: :sprout, label: "Growing in", value: space_choice_label(:growing_method, space.growing_method) || "Not set",
-            note: ("#{space.soil_depth.humanize} soil" if space.soil_depth) }
-        ] %>
+    <div class="sm-space-details__column">
+      <span class="sm-overline">Plan</span>
+      <% if plan %>
+        <div class="sm-row sm-row--between">
+          <h3 class="sm-h3"><%= plan.title %></h3>
+          <div class="sm-row">
+            <%# Edit plan reopens the chat the plan was approved in; a quick plan has no chat, so its form %>
+            <% chat = summary[:planning_chat] %>
+            <%= link_to (chat ? chat_path(chat) : edit_plan_path(plan)), class: "sm-btn sm-btn--soft sm-btn--icon",
+                        title: (chat ? "Change the plan with Soilmate" : "Edit plan"), aria: { label: "Edit plan" } do %>
+              <%= sm_icon (chat ? :chat : :pencil) %>
+            <% end %>
+            <%= button_to plan_path(plan), method: :delete, class: "sm-btn sm-btn--soft sm-btn--icon", title: "Delete plan",
+                          aria: { label: "Delete plan" }, form: { data: { turbo_confirm: "Delete this plan and all its tasks?" } } do %>
+              <%= sm_icon :trash %>
+            <% end %>
+          </div>
+        </div>
+        <% if plan.summary.present? %><p class="sm-text-sm sm-muted sm-flush"><%= plan.summary %></p><% end %>
+        <%# The estimates as icon rows, the same look as Impact's "This season" %>
+        <%= render "components/fact_list", items: [
+              { icon: :sprout, label: "Expected harvest", value: "≈ #{grams_as_kg(plan.estimated_harvest_g)}", note: "this season" },
+              { icon: :leaf, label: "CO₂ saved", value: "≈ #{grams_as_kg(plan.estimated_co2_saved_g)}", note: "this season" }
+            ] %>
+      <% else %>
+        <%= button_to "Plan it with Soilmate", space_planning_chats_path(space), class: "sm-btn sm-btn--pop sm-btn--block",
+                                                                                 data: { turbo_submits_with: "Soilmate is planning…" } %>
+      <% end %>
+    </div>
 
     <% if plan %>
-      <div class="sm-row sm-row--between mt-2">
-        <h3 class="sm-h3"><%= plan.title %></h3>
-        <div class="sm-row">
-          <%# Edit plan reopens the chat the plan was approved in; a quick plan has no chat, so its form %>
-          <% chat = summary[:planning_chat] %>
-          <%= link_to (chat ? chat_path(chat) : edit_plan_path(plan)), class: "sm-btn sm-btn--soft sm-btn--icon",
-                      title: (chat ? "Change the plan with Soilmate" : "Edit plan"), aria: { label: "Edit plan" } do %>
-            <%= sm_icon (chat ? :chat : :pencil) %>
-          <% end %>
-          <%= button_to plan_path(plan), method: :delete, class: "sm-btn sm-btn--soft sm-btn--icon", title: "Delete plan",
-                        aria: { label: "Delete plan" }, form: { data: { turbo_confirm: "Delete this plan and all its tasks?" } } do %>
-            <%= sm_icon :trash %>
-          <% end %>
-        </div>
+      <div class="sm-space-details__column">
+        <span class="sm-overline">This season</span>
+        <% veg_share = plan.estimated_veg_share_percent.to_i %>
+        <%= render "components/fact_list", items: [
+              { icon: :coin, label: "Saved on groceries", value: "≈ #{cents_as_euros(plan.estimated_money_saved_cents)}",
+                note: "this season" },
+              { icon: :home, label: "Of a year's veg", value: (veg_share.zero? ? "under 1%" : "≈ #{veg_share}%"),
+                note: "for your household" }
+            ] %>
+        <%= render "plans/estimates_note" %>
       </div>
-      <% if plan.summary.present? %><p class="sm-text-sm sm-muted sm-flush"><%= plan.summary %></p><% end %>
-      <%# The estimates as icon rows, the same look as Impact's "This season" %>
-      <% veg_share = plan.estimated_veg_share_percent.to_i %>
-      <%= render "components/fact_list", items: [
-            { icon: :sprout, label: "Expected harvest", value: "≈ #{grams_as_kg(plan.estimated_harvest_g)}", note: "this season" },
-            { icon: :leaf, label: "CO₂ saved", value: "≈ #{grams_as_kg(plan.estimated_co2_saved_g)}", note: "this season" },
-            { icon: :coin, label: "Saved on groceries", value: "≈ #{cents_as_euros(plan.estimated_money_saved_cents)}",
-              note: "this season" },
-            { icon: :home, label: "Of a year's veg", value: (veg_share.zero? ? "under 1%" : "≈ #{veg_share}%"),
-              note: "for your household" }
-          ] %>
-      <%# What to buy for this plan (ShoppingList), folded until needed %>
-      <% if (list = summary[:shopping_list]) %>
-        <details class="sm-fold">
-          <summary class="sm-fold__summary"><%= sm_icon :bag, size: 16 %>Shopping list</summary>
-          <%= render "components/fact_list", items: shopping_list_items(list) %>
-        </details>
-      <% end %>
-    <% else %>
-      <%= button_to "Plan it with Soilmate", space_planning_chats_path(space), class: "sm-btn sm-btn--pop sm-btn--block",
-                                                                               data: { turbo_submits_with: "Soilmate is planning…" } %>
     <% end %>
   </div>
+
+  <%# What to buy for this plan (ShoppingList), folded until needed; opened, one small card per item %>
+  <% if plan && (list = summary[:shopping_list]) %>
+    <details class="sm-fold">
+      <summary class="sm-fold__summary"><%= sm_icon :bag, size: 16 %>Shopping list</summary>
+      <ul class="sm-space-details__shopping">
+        <% shopping_list_items(list).each do |item| %>
+          <li class="sm-space-details__item">
+            <span class="sm-space-details__item-name"><%= item[:label] %></span>
+            <span class="sm-space-details__item-amount"><%= item[:value] %></span>
+            <% if item[:note].present? %><span class="sm-space-details__item-note"><%= item[:note] %></span><% end %>
+          </li>
+        <% end %>
+      </ul>
+    </details>
+  <% end %>
 </details>
