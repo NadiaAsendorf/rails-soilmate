@@ -38,6 +38,8 @@ RSpec.describe "My Space", type: :request do
     ready_button = /<a (?=[^>]*sm-btn--pop)(?=[^>]*href="#{Regexp.escape(new_harvest_path(planting_id: ready.id))}")/
     expect(response.body).to match(ready_button)
     expect(response.body).not_to include(new_harvest_path(planting_id: growing.id))
+    # The button gets its own row, so it never covers the crop's name or "Ready to pick"
+    expect(response.body.scan("sm-crop-tile--with-action").size).to eq(1)
   end
 
   it "no longer shows the weekly dedication or the planter layout (those live elsewhere)" do
@@ -70,6 +72,7 @@ RSpec.describe "My Space", type: :request do
     header = response.body[%r{<div class="sm-screen-head">.*?</div>\s*</div>}m]
     expect(header).to include(new_harvest_path, "sm-btn--pop", "Log harvest")
     expect(response.body).not_to include("Check the weather")
+    expect(response.body).not_to include("sm-weather") # the weather card is on Today
   end
 
   # Both are about setting up: same button, side by side

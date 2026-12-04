@@ -50,6 +50,18 @@ RSpec.describe "Today", type: :request do
 
   # Missed tasks come after today's tasks, so today stays the focus; the "Catch up" pill jumps there
   describe "missed tasks" do
+    # Both are buttons on the right; Mark as done is the main action (lime), Skip the outlined one
+    it "puts Skip and Mark as done on the right, with Mark as done as the main button" do
+      create(:task, plan: plan, title: "Sow the radishes", due_on: Date.yesterday)
+
+      get root_path
+
+      actions = response.body[%r{<div class="sm-task-row__actions">.*?</div>}m]
+      expect(actions).to match(/<button[^>]*class="sm-btn sm-btn--outline"[^>]*>\s*Skip/)
+      expect(actions).to match(/<button[^>]*class="sm-btn sm-btn--pop"[^>]*>.*Mark as done/m)
+      expect(actions.index("Skip")).to be < actions.index("Mark as done") # main action last, on the far right
+    end
+
     it "lists them below today's tasks with Done and Skip, and the pill links to them" do
       create(:task, plan: plan, title: "Water the basil", due_on: Date.today)
       missed = create(:task, plan: plan, title: "Sow the radishes", due_on: Date.yesterday)
@@ -253,5 +265,46 @@ RSpec.describe "Today", type: :request do
 
     expect(response.body).to include("Plan Terrace Berlin with Soilmate", "sm-cta")
     expect(response.body).to match(/<form[^>]*action="#{space_planning_chats_path(space)}"/)
+  end
+
+  # Today's weather where the space is, like the iPhone Weather app (WeatherNow, components/weather_card)
+  describe "weather card" do
+    let(:weather) do
+      { temp_c: 12, condition: "Partly cloudy", icon: :cloud_sun, high_c: 15, low_c: 6, rain_chance: 40 }
+    end
+
+    def weather_card
+      response.body[%r{<section class="sm-weather".*?</section>}m]
+    end
+
+    it "shows today's weather: now, the high and low, and the chance of rain" do
+      space = plan.space
+      allow(WeatherNow).to receive(:new).with(latitude: space.latitude, longitude: space.longitude)
+                                        .and_return(instance_double(WeatherNow, call: weather))
+
+      get root_path
+
+      expect(weather_card).to include(space.city, "12°", "Partly cloudy", "H:15°", "L:6°", "40% chance of rain today")
+      expect(weather_card).not_to include("forecast") # only today, no list of next days
+    end
+
+    it "is shown before there is a plan too" do
+      create(:space, user: user)
+      allow(WeatherNow).to receive(:new).and_return(instance_double(WeatherNow, call: weather))
+
+      get root_path
+
+      expect(weather_card).to include("12°")
+    end
+
+    it "is left out when the weather can't be loaded, and the page still works" do
+      plan
+      allow(WeatherNow).to receive(:new).and_return(instance_double(WeatherNow, call: nil))
+
+      get root_path
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).not_to include("sm-weather")
+    end
   end
 end

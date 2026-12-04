@@ -1,0 +1,22 @@
+<%# Notifications page, opened by the bell in the top bar. The list comes from NotificationFeed. %>
+<% content_for :title, "Notifications · Soilmate" %>
+
+<main class="sm-page sm-page--under-topbar">
+  <%= render "components/topbar", subtitle: "Notifications", location: nil %>
+
+  <%= render "components/screen_header", title: "Notifications", subtitle: "What your garden needs from you" %>
+
+  <% if @notifications.any? %>
+    <%# Urgent ones first (weather, missed tasks, crops to pick), then today and the week %>
+    <%= render partial: "notifications/notification", collection: @notifications %>
+  <% else %>
+    <%# Nothing to say: a friendly empty state %>
+    <%= render "components/card" do %>
+      <div class="sm-notification__empty">
+        <span class="sm-icon-tile"><%= sm_icon :sprout %></span>
+        <h2 class="sm-card__title">You're all caught up</h2>
+        <p class="sm-text-sm sm-muted sm-flush">Nothing needs you right now. Enjoy your garden!</p>
+      </div>
+    <% end %>
+  <% end %>
+</main>

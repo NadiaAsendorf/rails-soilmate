@@ -7,7 +7,8 @@
       render "components/crop_tile", title: "Basil", path: "#", percent: 40, eta: "30 days to first harvest",
              badge: "Growing", badge_variant: nil
 %>
-<article class="sm-crop-tile">
+<%# --with-action: the button gets its own row under the text, so it never covers the name or the pill %>
+<article class="sm-crop-tile<%= ' sm-crop-tile--with-action' if local_assigns[:action_path] %>">
   <div class="sm-crop-tile__thumb"><%= image_tag local_assigns.fetch(:photo, "forest.jpg"), alt: "" %></div>
   <div class="sm-crop-tile__body">
     <div class="sm-crop-tile__top">

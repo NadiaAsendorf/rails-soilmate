@@ -45,6 +45,9 @@ Rails.application.routes.draw do
   # Today screen ticks tasks done/skipped; show is the step-by-step guide
   resources :tasks, only: [:show, :update]
 
+  # The bell in the top bar: weather alerts, missed tasks, crops to pick, today and the week
+  resources :notifications, only: [:index]
+
   # One crop in a plan: growth, guidance, next tasks, harvests. update = change its stage
   resources :plantings, only: [:show, :update]
 

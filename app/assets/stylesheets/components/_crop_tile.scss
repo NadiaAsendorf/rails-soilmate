@@ -28,7 +28,15 @@
   img { width: 100%; height: 100%; object-fit: cover; display: block; }
 }
 .sm-crop-tile__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.sm-crop-tile__top { display: flex; align-items: center; justify-content: space-between; gap: var(--sm-gap-xs); }
+// Name + stage pill. When they don't fit side by side, the pill moves under the name.
+.sm-crop-tile__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sm-gap-xs);
+  .sm-pill { flex-shrink: 0; } // the pill keeps its size instead of squashing
+}
 .sm-crop-tile__link {
   font-size: var(--sm-fs-item);
   font-weight: 700;
@@ -46,6 +54,13 @@
   padding: 0 14px;
   font-size: var(--sm-fs-sm);
   flex-shrink: 0;
+}
+
+// Tile with a button (e.g. "Log harvest"): photo + text on the first row,
+// the button on its own full-width row below, so nothing overlaps on narrow tiles
+.sm-crop-tile--with-action {
+  flex-wrap: wrap;
+  .sm-crop-tile__action { flex-basis: 100%; }
 }
 
 @media (min-width: $sm-bp-tablet) {

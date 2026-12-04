@@ -1,0 +1,33 @@
+<%# One notification card, laid out like phone notification lists:
+      [icon]  Title                          3 hours ago
+              Short text                           [New]
+              [Needs attention]        [See what to do]
+    Icon on the left (what kind), text in the middle (what to read), time and New top right
+    (secondary info), urgent label bottom left and the action button bottom right (where the thumb goes).
+    locals: notification (a hash from NotificationFeed; NotificationsHelper turns it into text)
+    @seen_before: when the user opened this page before (nil = never), set in NotificationsController %>
+<% content = notification_content(notification) %>
+<% is_new = @seen_before.nil? || notification[:at] > @seen_before %>
+
+<article class="sm-card sm-notification">
+  <span class="sm-icon-tile"><%= sm_icon content[:icon] %></span>
+
+  <div class="sm-notification__content">
+    <div class="sm-notification__head">
+      <h2 class="sm-card__title"><%= content[:title] %></h2>
+
+      <%# When it appeared, and New if it appeared since the last visit %>
+      <div class="sm-notification__meta">
+        <time datetime="<%= notification[:at].iso8601 %>"><%= notification_time(notification[:at]) %></time>
+        <%= sm_pill "New", variant: :pop, size: :sm if is_new %>
+      </div>
+    </div>
+
+    <p class="sm-text-sm sm-muted sm-flush"><%= content[:body] %></p>
+
+    <div class="sm-notification__foot">
+      <%= sm_pill "Needs attention", variant: :warn, size: :sm if notification[:urgent] %>
+      <%= link_to content[:link_text], content[:path], class: "sm-btn sm-btn--soft sm-notification__link" %>
+    </div>
+  </div>
+</article>

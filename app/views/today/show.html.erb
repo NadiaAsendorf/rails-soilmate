@@ -52,6 +52,11 @@
           ].compact %>
     <% end %>
 
+    <%# Weather where the current space is, like the iPhone Weather app (WeatherNow) %>
+    <% if @weather %>
+      <%= render "components/weather_card", weather: @weather, city: @space.city %>
+    <% end %>
+
     <%# Logging harvests makes the Impact numbers real, so remind about ripe crops %>
     <% if @today[:ready_plantings].any? %>
       <%= render "components/card", title: "Ready to pick", icon: :sprout, aside_variant: :spark,
@@ -133,6 +138,11 @@
                                                       data: { turbo_submits_with: "Soilmate is planning…" } do %>
         <%= sm_icon :sparkles %>Start planning
       <% end %>
+    <% end %>
+
+    <%# The weather is useful even before there is a plan %>
+    <% if @weather %>
+      <%= render "components/weather_card", weather: @weather, city: @space.city %>
     <% end %>
 
   <% else %>
