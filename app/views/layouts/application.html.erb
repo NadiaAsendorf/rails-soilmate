@@ -24,7 +24,7 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body<% if user_signed_in? %> data-controller="side-panel" data-action="keydown.esc@window->side-panel#close"<% end %>>
+  <body data-controller="confirm-dialog<%= " side-panel" if user_signed_in? %>"<% if user_signed_in? %> data-action="keydown.esc@window->side-panel#close"<% end %>>
     <%# Forest Glass app shell: see docs/design-system.md %>
     <div class="sm-app<%= ' sm-app--with-tabbar' if user_signed_in? %>">
       <%= render "shared/flashes" %>
