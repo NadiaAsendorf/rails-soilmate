@@ -297,13 +297,21 @@ RSpec.describe "My Space", type: :request do
       expect(details).not_to include("planted")
     end
 
-    it "uses icon buttons, with labels for screen readers, for editing and deleting" do
+    it "uses icon buttons, with labels for screen readers, for editing the space and deleting the plan" do
       get space_path(space)
 
       details = response.body[%r{<details class="sm-expand sm-space-details".*?</details>}m]
-      expect(details).to include('aria-label="Edit Berlin Balcony"', 'aria-label="Edit plan"',
-                                 'aria-label="Delete plan"', "sm-btn--icon")
-      expect(details).not_to match(/>\s*(Edit space|Edit plan|Delete plan)\s*</)
+      expect(details).to include('aria-label="Edit Berlin Balcony"', 'aria-label="Delete plan"', "sm-btn--icon")
+      expect(details).not_to match(/>\s*(Edit space|Delete plan)\s*</)
+    end
+
+    # A pencil alone wasn't clear: changing the plan is spelled out, with the AI's sparkles
+    it "spells out Change my plan" do
+      get space_path(space)
+
+      details = response.body[%r{<details class="sm-expand sm-space-details".*?</details>}m]
+      expect(details).to match(%r{</svg>Change my plan}) # icon + words
+      expect(details).not_to include('aria-label="Edit plan"')
     end
 
     # Location pills ("Berlin • Balcony", "2 spaces") couldn't be clicked: gone from the top bar
