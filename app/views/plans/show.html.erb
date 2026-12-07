@@ -31,8 +31,9 @@
   <div class="sm-split__main">
     <%= render "components/section_header", title: "Crops", subtitle: pluralize(@plantings.size, "planting") %>
     <% @plantings.each do |planting| %>
+      <% badge, badge_variant = planting_badge(planting) %>
       <%= render "components/card", title: planting_name(planting), icon: :sprout,
-                 aside: stage_label(planting.stage), aside_variant: stage_variant(planting.stage) do %>
+                 aside: badge, aside_variant: badge_variant do %>
         <span class="sm-text-sm sm-muted">
           <%= square_metres(planting.area_m2) if planting.area_m2 %>
           <% if planting.expected_harvest_on %>· first harvest around <%= l(planting.expected_harvest_on, format: "%-d %b") %><% end %>

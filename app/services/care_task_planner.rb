@@ -16,7 +16,7 @@ class CareTaskPlanner
   end
 
   def call
-    plantings = @plan.plantings.includes(:crop).reject(&:done?)
+    plantings = @plan.plantings.includes(:crop).reject { |planting| planting.done? || planting.died? }
     return if plantings.empty?
 
     care = (AiCareTasks.new(@plan, plantings, today: @today).call if @use_ai)

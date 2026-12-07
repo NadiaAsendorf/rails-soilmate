@@ -19,6 +19,12 @@ RSpec.describe CareTaskPlanner do
     plan.tasks.reload
   end
 
+  it "plans no care for a plant that died" do
+    planting.update!(status: "died")
+
+    expect(plan_tasks).to be_empty
+  end
+
   describe "rule-based tasks (no AI)" do
     it "sows a new crop today, with step-by-step guidance" do
       sow = plan_tasks.find_by(title: "Sow the basil")

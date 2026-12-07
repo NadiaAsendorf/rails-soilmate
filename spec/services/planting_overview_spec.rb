@@ -22,25 +22,6 @@ RSpec.describe PlantingOverview do
     expect(overview[:total_days]).to eq(80)
   end
 
-  describe "timeline" do
-    it "lists the stages with estimated dates, marking where the plant is now" do
-      expected = [
-        { stage: "seedling", date: today - 40, state: :done },
-        { stage: "growing", date: today - 20, state: :current },
-        { stage: "fruiting", date: today + 8, state: :upcoming },
-        { stage: "harvesting", date: today + 40, state: :upcoming }
-      ]
-
-      expect(overview[:timeline]).to eq(expected)
-    end
-
-    it "skips fruiting for leafy crops and herbs" do
-      tomato.update!(category: "herb")
-
-      expect(overview[:timeline].map { |step| step[:stage] }).to eq(%w[seedling growing harvesting])
-    end
-  end
-
   it "lists the next tasks for this crop only, soonest first" do
     later = create(:task, plan: plan, planting: planting, title: "Feed", due_on: today + 5)
     sooner = create(:task, plan: plan, planting: planting, title: "Water", due_on: today)

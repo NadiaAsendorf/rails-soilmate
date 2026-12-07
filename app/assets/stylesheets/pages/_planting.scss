@@ -1,67 +1,30 @@
-// Planting page: the growth timeline. Each step is a button that sets the stage.
+// Planting page (plantings/show).
 
-.sm-timeline {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.sm-timeline__button {
-  width: 100%;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  gap: var(--sm-gap-sm);
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: var(--sm-fs-body);
-  color: var(--sm-muted);
-  text-align: left;
-  cursor: pointer;
-  &:hover:not(:disabled) .sm-timeline__name { text-decoration: underline; text-underline-offset: 3px; }
-  &:disabled { cursor: default; }
-}
-
-.sm-timeline__dot {
-  width: 22px;
-  height: 22px;
-  flex-shrink: 0;
+// The status dropdown at the top of the About box (stage or health, saves on change)
+.sm-status-form { align-self: flex-start; }
+.sm-status-select {
+  min-height: 40px;
+  padding: 0 36px 0 14px;
+  border: var(--sm-border);
   border-radius: var(--sm-radius-pill);
-  border: 2px solid var(--sm-track);
-  background: var(--sm-surface);
-  color: var(--sm-on-accent);
-  display: inline-flex;
+  background: var(--sm-accent-soft);
+  color: var(--sm-accent-ink);
+  font-family: inherit;
+  font-size: var(--sm-fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+// Has issues: a short line and the way to the chat about this plant
+.sm-status-help {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  gap: var(--sm-gap-sm);
+  padding: var(--sm-gap-sm) 12px;
+  border-radius: var(--sm-radius-sm);
+  background: var(--sm-warn-soft);
+  color: var(--sm-warn-ink);
 }
-.sm-timeline__name { flex: 1; }
-.sm-timeline__date { font-size: var(--sm-fs-sm); }
-
-.sm-timeline__step--done .sm-timeline__dot { background: var(--sm-accent); border-color: var(--sm-accent); }
-.sm-timeline__step--current {
-  .sm-timeline__dot { border-color: var(--sm-accent); box-shadow: inset 0 0 0 4px var(--sm-pop); }
-  .sm-timeline__button { color: var(--sm-text); font-weight: 700; }
-}
-
-// Compact timeline: the stages side by side, dot above the name
-.sm-timeline--compact {
-  flex-direction: row;
-  gap: var(--sm-gap-xs);
-  .sm-timeline__step { flex: 1; min-width: 0; }
-  .sm-timeline__button {
-    flex-direction: column;
-    gap: 2px;
-    text-align: center;
-    font-size: var(--sm-fs-sm);
-  }
-  .sm-timeline__name { flex: none; }
-  .sm-timeline__date { font-size: var(--sm-fs-xs); }
-}
-
-
-// "Update the stage", folded under the Progress donut
-
+// The goodbye dialog (components/plant_loss): a quiet tile instead of the planet
+.sm-plant-loss__icon { width: 56px; height: 56px; background: var(--sm-track); color: var(--sm-muted); }

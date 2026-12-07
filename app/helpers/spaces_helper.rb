@@ -34,7 +34,7 @@ module SpacesHelper
 
       planting = crop[:planting]
       block.merge(photo: crop_photo(planting.crop), path: planting_path(planting),
-                  stage_text: stage_label(planting.stage), percent: crop[:percent])
+                  stage_text: planting_badge(planting).first, percent: crop[:percent])
     end
   end
 

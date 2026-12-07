@@ -52,6 +52,15 @@ RSpec.describe ChatInstructions do
     expect(text).to include("This conversation is about their Basil")
   end
 
+  # Chosen on the crop page ("Has issues"), which opens this chat: the AI should help find the cause
+  it "says when the plant has issues" do
+    basil.update!(status: "struggling")
+
+    text = instructions_for(create(:chat, user: user, planting: basil))
+
+    expect(text).to include("Basil (growing, has issues").or include("Basil (seedling, has issues")
+  end
+
   it "still works for a gardener without a space" do
     text = instructions_for(create(:chat, user: user))
 
