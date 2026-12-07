@@ -75,4 +75,11 @@ RSpec.describe SoilmateContext do
     expect(text).to include("too cold outside", "indoors on a bright windowsill")
     expect(described_class.new(space, today: Date.new(2027, 6, 3)).to_prompt).not_to include("too cold outside")
   end
+
+  # So the AI doesn't plan sowing for days the gardener is away
+  it "says when the gardener is away" do
+    space.user.update!(away_from: Date.new(2027, 7, 1), away_until: Date.new(2027, 7, 14))
+
+    expect(prompt).to include("Away from 1 July to 14 July 2027")
+  end
 end

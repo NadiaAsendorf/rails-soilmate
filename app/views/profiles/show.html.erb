@@ -27,6 +27,34 @@
         ] %>
   <% end %>
 
+  <%# Away mode: tasks pause while travelling, with a get-ready task before and a check after (AwayTasks) %>
+  <%= render "components/card", title: (@user.away_dates ? "Your trip" : "Going away?"), icon: :calendar do %>
+    <% if @user.away_dates %>
+      <%= render "components/fact_list", items: [
+            { icon: :calendar, label: "Away", value: "#{l(@user.away_from, format: '%-d %b')} – #{l(@user.away_until, format: '%-d %b')}",
+              note: "tasks are paused, with a get-ready task before and a check after" }
+          ] %>
+      <%= button_to trip_path, method: :delete, class: "sm-btn sm-btn--soft" do %>
+        <%= sm_icon :home, size: 16 %>I'm back
+      <% end %>
+    <% else %>
+      <p class="sm-text-sm sm-muted sm-flush">Soilmate pauses your tasks while you travel and helps your plants get through it.</p>
+      <%= form_with model: @user, url: trip_path, method: :patch, class: "sm-trip-form" do |f| %>
+        <div class="sm-trip-form__dates">
+          <div class="sm-trip-form__field">
+            <%= f.label :away_from, "Leaving", class: "form-label" %>
+            <%= f.date_field :away_from, min: Date.today, class: "form-control", required: true %>
+          </div>
+          <div class="sm-trip-form__field">
+            <%= f.label :away_until, "Back", class: "form-label" %>
+            <%= f.date_field :away_until, min: Date.today, class: "form-control", required: true %>
+          </div>
+        </div>
+        <%= f.button class: "sm-btn" do %><%= sm_icon :check, size: 16 %>Save my trip<% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+
   <%= render "components/card", title: "Security", icon: :check do %>
     <%= render "components/fact_list", items: [
           { icon: :check, label: "Email", value: @user.email },
