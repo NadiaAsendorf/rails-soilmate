@@ -46,6 +46,15 @@ RSpec.describe PlantingOverview do
     expect(overview[:harvested_g]).to eq(500)
     expect(overview[:expected_g]).to eq(4000) # 1 m² × 4000 g
     expect(overview[:money_saved_cents]).to eq(350) # 0.5 kg × €7
+    expect(overview[:harvested_percent]).to eq(13) # 500 of 4000 g
+  end
+
+  it "stops the picked bar at 100 % and copes without an estimate" do
+    create(:harvest, planting: planting, weight_g: 5000)
+    expect(overview[:harvested_percent]).to eq(100)
+
+    allow(PlanEstimates).to receive(:harvest_g).and_return(0)
+    expect(described_class.new(planting).call[:harvested_percent]).to eq(0)
   end
 
   # Like Impact's "This season", for this one crop: picked, money, CO₂ and plastic vs expected

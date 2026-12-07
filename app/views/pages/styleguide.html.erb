@@ -209,17 +209,9 @@
     <%= render "components/fact_list", items: [
           { icon: :ruler, label: "Size", value: "6 m²" },
           { icon: :sun, label: "Sun", value: "6.5 h a day", note: "good for your crops" },
-          { icon: :sprout, label: "Growing in", value: "Pots & planters", note: "Medium soil" }
-        ] %>
-  <% end %>
-
-  <%= render "components/section_header", title: "Key facts", subtitle: "A box of numbers without icons (crop page About)" %>
-  <%= render "components/card", title: "About basil" do %>
-    <%= render "components/key_facts", items: [
-          { label: "First harvest", value: "≈ 12 Jan", note: "planted 3 Dec" },
-          { label: "Expected harvest", value: "≈ 600 g", note: "this season" },
-          { label: "Sun", value: "6 h a day", note: "your space gets less", note_variant: :warn },
-          { label: "Happy at", value: "15–30 °C" }
+          { icon: :sprout, label: "Growing in", value: "Pots & planters", note: "Medium soil" },
+          { icon: :scissors, label: "Harvest", value: "200 g", note: "of ≈ 600 g this season",
+            percent: 33, percent_label: "Picked of the expected harvest" }
         ] %>
   <% end %>
 
