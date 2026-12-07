@@ -25,6 +25,8 @@ Rails.application.routes.draw do
 
   # Personal AI context (food preferences, time, household): show is read-only, edit has the forms
   resource :profile, only: [:show, :edit, :update]
+  # Away mode (set on the Profile page): PATCH saves the dates, DELETE is "I'm back"
+  resource :trip, only: [:update, :destroy]
 
   # A plan is always created for one space, so new/create are nested
   resources :spaces do

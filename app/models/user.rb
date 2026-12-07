@@ -29,6 +29,7 @@ class User < ApplicationRecord
   ].freeze
 
   validate :password_follows_rules
+  validate :away_dates_make_sense
 
   validates :weekly_minutes, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
   validates :household_adults, :household_kids,
@@ -64,7 +65,26 @@ class User < ApplicationRecord
     @other_food || food_tags.reject { |tag| catalog_name?(tag.downcase) || tag.downcase.in?(FOOD_OPTIONS) }.join(", ")
   end
 
+  # Away mode: travelling from away_from to away_until, both days included (nil = not going away)
+  def away_dates
+    away_from..away_until if away_from && away_until
+  end
+
+  def away_on?(date)
+    away_dates&.cover?(date) || false
+  end
+
   private
+
+  def away_dates_make_sense
+    return if away_from.nil? && away_until.nil?
+
+    if away_from.nil? || away_until.nil?
+      errors.add(:base, "Pick the day you leave and the day you're back")
+    elsif away_until < away_from
+      errors.add(:away_until, "must be on or after the day you leave")
+    end
+  end
 
   def food_tag_means?(tag, crop)
     return tag == crop.name.downcase if catalog_name?(tag)

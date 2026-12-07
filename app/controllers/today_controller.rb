@@ -10,7 +10,9 @@ class TodayController < ApplicationController
     @weather = WeatherNow.new(latitude: @space.latitude, longitude: @space.longitude).call if @space
     return if active_plans.empty?
 
-    @today = TodayOverview.new(active_plans).call
+    @today = TodayOverview.new(active_plans, away: current_user.away_dates).call
+    # Away mode: today's tasks are paused (Today wishes a good trip instead)
+    @away = current_user.away_on?(Date.today)
     # Just ticked a missed task (flash), or came from the "missed" notification (param): open the card
     @missed_open = flash[:open] == "missed" || params[:open] == "missed"
     @calendar = TaskCalendar.new(active_plans, from: Date.tomorrow).call # today's tasks are above it

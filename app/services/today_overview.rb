@@ -10,9 +10,11 @@
 # Skipped tasks and weather alerts are left out (alerts are notifications: the bell).
 # Missed tasks: see Task.missed.
 class TodayOverview
-  def initialize(plans, today: Date.today)
+  # away: the gardener's trip (User#away_dates): tasks in those days are paused, never missed
+  def initialize(plans, today: Date.today, away: nil)
     @plans = Array(plans) # one plan works too
     @today = today
+    @away = away
   end
 
   def call
@@ -47,8 +49,10 @@ class TodayOverview
   end
 
   # Tasks from the last days that still matter (not waterings or weather alerts)
+  # Tasks from days the gardener was away don't count: they were paused
   def missed_tasks
-    with_details(Task.where(plan: @plans).missed(@today)).to_a
+    tasks = with_details(Task.where(plan: @plans).missed(@today)).to_a
+    @away ? tasks.reject { |task| @away.cover?(task.due_on) } : tasks
   end
 
   # Crops to harvest: marked "ready to pick", or past their expected first harvest

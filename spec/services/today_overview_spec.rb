@@ -73,4 +73,15 @@ RSpec.describe TodayOverview do
       expect(overview[:estimated_harvest_g]).to eq(1500)
     end
   end
+
+  # Away mode: the trip's days are paused, so their tasks never count as missed
+  it "doesn't count tasks from days the gardener was away as missed" do
+    plan.space.user.update!(away_from: today - 3, away_until: today - 1)
+    create(:task, plan: plan, due_on: today - 2, title: "Sow the radishes")
+    before_trip = create(:task, plan: plan, due_on: today - 4, title: "Feed the tomatoes")
+
+    overview = described_class.new(plan, today: today, away: plan.space.user.away_dates).call
+
+    expect(overview[:missed_tasks]).to eq([before_trip])
+  end
 end
