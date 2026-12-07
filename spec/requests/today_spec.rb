@@ -218,6 +218,26 @@ RSpec.describe "Today", type: :request do
       expect(body.index("Berlin Balcony")).to be < body.index("Water the basil")
       expect(body.rindex("Rooftop garden")).to be < body.index("Sow the radishes")
     end
+
+    # "2 to go" in the box's corner and "2 left" by the space said the same thing twice
+    it "doesn't repeat the count by the space's name when only one space has tasks today" do
+      rooftop_plan
+      2.times { create(:task, plan: plan, due_on: Date.today) }
+
+      get root_path
+
+      expect(response.body).to include("2 to go")
+      expect(response.body).not_to include("2 left")
+    end
+
+    it "counts each space's tasks when several spaces have tasks today" do
+      2.times { create(:task, plan: plan, due_on: Date.today) }
+      create(:task, plan: rooftop_plan, due_on: Date.today)
+
+      get root_path
+
+      expect(response.body).to include("3 to go", "2 left", "1 left")
+    end
   end
 
   it "shows an icon for the kind of task (e.g. watering)" do
