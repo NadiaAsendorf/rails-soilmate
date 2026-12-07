@@ -12,7 +12,7 @@
 <% end %>
 
 <%= render "components/sheet" do %>
-  <%= render "components/screen_header", title: "Good morning, Elena", badge: "On Track" %>
+  <%= render "components/screen_header", title: "Good morning, Elena", badge: "Active plan" %>
 
   <%= render "components/card", title: "Daily Tasks", icon: :checklist, aside: "3 of 5 done" do %>
     <%= sm_progress 60, label: "Daily tasks done" %>
@@ -130,7 +130,7 @@
   <%= render "components/section_header", title: "Pills" %>
   <div class="sm-pill-group">
     <%= sm_pill "Basil & Chives" %>
-    <%= sm_pill "On Track", variant: :pop %>
+    <%= sm_pill "Active plan", variant: :pop %>
     <%= sm_pill "Important", variant: :warn %>
     <%= sm_pill "8 Units Active", variant: :solid %>
     <%= sm_pill "4× Railing Planters", variant: :outline %>

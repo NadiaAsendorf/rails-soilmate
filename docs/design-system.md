@@ -80,7 +80,7 @@ Most signed-in screens follow the same structure:
 <% end %>
 
 <%= render "components/sheet" do %>
-  <%= render "components/screen_header", title: "Good morning, #{current_user.first_name}", badge: "On Track" %>
+  <%= render "components/screen_header", title: "Good morning, #{current_user.first_name}", badge: "Active plan" %>
   <%= render "components/section_header", title: "Today's Plant Care", subtitle: "2 tasks remaining" %>
   <%= render partial: "tasks/task", collection: @tasks %>  <%# which renders components/task_card %>
 <% end %>

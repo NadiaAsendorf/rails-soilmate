@@ -4,11 +4,11 @@
 #   TodayOverview.new(current_user.plans.active).call
 #   # => { tasks: [...], groups: [{ space:, tasks:, remaining_count: }],
 #   #      done_count: 3, total_count: 5, remaining_count: 2, minutes_left: 15, done_percent: 60,
-#   #      on_track: true, missed_tasks: [...],
+#   #      missed_tasks: [...],
 #   #      ready_plantings: [...], estimated_harvest_g: 4200 }
 #
 # Skipped tasks and weather alerts are left out (alerts are notifications: the bell).
-# "On track" means nothing missed (see Task.missed).
+# Missed tasks: see Task.missed.
 class TodayOverview
   def initialize(plans, today: Date.today)
     @plans = Array(plans) # one plan works too
@@ -17,8 +17,7 @@ class TodayOverview
 
   def call
     tasks = todays_tasks.to_a
-    missed = missed_tasks
-    task_counts(tasks).merge(groups: groups(tasks), on_track: missed.empty?, missed_tasks: missed,
+    task_counts(tasks).merge(groups: groups(tasks), missed_tasks: missed_tasks,
                              ready_plantings: ready_plantings,
                              estimated_harvest_g: @plans.sum { |plan| plan.estimated_harvest_g.to_i })
   end
