@@ -33,24 +33,6 @@ RSpec.describe TodayOverview do
     expect(overview[:minutes_left]).to eq(10)
   end
 
-  it "is on track when nothing from an earlier day is still pending" do
-    create(:task, plan: plan, due_on: today - 1, status: "done")
-
-    expect(overview[:on_track]).to be(true)
-  end
-
-  it "is not on track when an earlier task is still pending" do
-    create(:task, plan: plan, due_on: today - 1, status: "pending")
-
-    expect(overview[:on_track]).to be(false)
-  end
-
-  it "stays on track after a missed watering (today's watering replaces it)" do
-    create(:task, plan: plan, due_on: today - 1, kind: "watering")
-
-    expect(overview[:on_track]).to be(true)
-  end
-
   it "lists the missed tasks so they can still be done or skipped" do
     sow = create(:task, plan: plan, due_on: today - 2, title: "Sow the radishes")
     create(:task, plan: plan, due_on: today - 1, kind: "watering")

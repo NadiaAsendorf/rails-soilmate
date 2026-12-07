@@ -15,6 +15,15 @@ RSpec.describe "Today", type: :request do
     expect(response.body[%r{<header class="sm-topbar".*?</header>}m]).not_to include("sm-glass-pill", "Balcony")
   end
 
+  # The ring in the photo and the missed-tasks fold already show how it's going: no "On Track" pill
+  it "has no On Track pill" do
+    create(:task, plan: plan, due_on: Date.today)
+
+    get root_path
+
+    expect(response.body).not_to include("On Track")
+  end
+
   # Ripe crops are in the notifications (with a Log harvest link) and Log harvest is at the top:
   # no separate Ready to pick card
   it "has no Ready to pick card" do

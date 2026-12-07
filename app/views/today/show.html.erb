@@ -14,13 +14,9 @@
 
 <%= render "components/sheet" do %>
   <% if @today %>
-    <%# Status pill and Log harvest at the top, like on My Space and Impact.
-        With missed tasks there's no "On Track" pill (they're folded in the task box). %>
+    <%# Log harvest at the top, like on My Space and Impact. How the day goes is the ring in the photo. %>
     <%= render "components/screen_header", title: greeting(current_user.first_name) do %>
       <div class="sm-row sm-row--wrap">
-        <% if @today[:on_track] %>
-          <%= sm_pill "On Track", variant: :pop, size: :md %>
-        <% end %>
         <%= link_to new_harvest_path, class: "sm-btn sm-btn--pop", data: { action: "click->side-panel#open" } do %>
           <%= sm_icon :plus %>Log harvest
         <% end %>
