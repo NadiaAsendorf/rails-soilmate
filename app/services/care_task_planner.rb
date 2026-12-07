@@ -5,6 +5,9 @@
 #   CareTaskPlanner.new(plan, use_ai: false).call # rules only (seeds, tests)
 #   CareTaskPlanner.new(plan, today: last_task_day + 1).call # the next three weeks (CareTaskTopUp)
 #
+# #call does both parts. A new plan (PlanBuilder) saves #start at once and runs #care in a
+# background job (CareTaskPlanJob), because the AI can take longer than a page may load.
+#
 # The AI version (AiCareTasks) fits the gardener's time and care style; the
 # rules (CareTaskRules) use the crop's own guidance. Both return the same kind
 # of list, which is saved here.
@@ -16,16 +19,33 @@ class CareTaskPlanner
   end
 
   def call
-    plantings = @plan.plantings.includes(:crop).reject { |planting| planting.done? || planting.died? }
+    start
+    care
+  end
+
+  # The first day: get the supplies, then sow or plant (StartTasks). No AI, so it's quick.
+  def start
+    save_tasks(StartTasks.new(@plan, plantings, today: @today).call)
+  end
+
+  # The weeks of care: the AI's (AiCareTasks), or the rules' when the AI has no answer
+  def care
     return if plantings.empty?
 
-    care = (AiCareTasks.new(@plan, plantings, today: @today).call if @use_ai)
-    care ||= plantings.flat_map { |planting| CareTaskRules.new(planting, today: @today).call }
-    tasks = StartTasks.new(@plan, plantings, today: @today).call + care
-    Task.transaction { tasks.each { |attributes| save_task(attributes) } }
+    tasks = (AiCareTasks.new(@plan, plantings, today: @today).call if @use_ai)
+    tasks ||= plantings.flat_map { |planting| CareTaskRules.new(planting, today: @today).call }
+    save_tasks(tasks)
   end
 
   private
+
+  def plantings
+    @plantings ||= @plan.plantings.includes(:crop).reject { |planting| planting.done? || planting.died? }
+  end
+
+  def save_tasks(tasks)
+    Task.transaction { tasks.each { |attributes| save_task(attributes) } }
+  end
 
   def save_task(attributes)
     steps = attributes.fetch(:steps, [])

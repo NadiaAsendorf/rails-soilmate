@@ -38,3 +38,6 @@
   &::after { content: "+"; margin-left: auto; font-size: var(--sm-fs-h3); }
 }
 .sm-fold[open] > .sm-fold__summary::after { content: "–"; }
+// With an arrow instead: ▾ to open, ▴ to close (Shopping list on My Space)
+.sm-fold--arrow > .sm-fold__summary::after { content: "▾"; }
+.sm-fold--arrow[open] > .sm-fold__summary::after { content: "▴"; }

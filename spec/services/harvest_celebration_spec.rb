@@ -31,22 +31,8 @@ RSpec.describe HarvestCelebration do
     expect(celebrate(50)[:first]).to be(false)
   end
 
-  # Levels by everything picked so far (all plans and spaces)
-  it "gives a level with the progress to the next one" do
-    result = celebrate(1_250)
-
-    expect(result[:total_g]).to eq(1_250)
-    expect(result[:level]).to include(name: "Sprout", next_name: "Gardener", next_at_g: 2_000, percent: 50)
-  end
-
-  it "notices when this harvest reaches a new level" do
-    celebrate(400)
-
-    expect(celebrate(200)).to include(level_up: true)
-    expect(celebrate(100)).to include(level_up: false)
-  end
-
-  it "has no next level at the top" do
-    expect(celebrate(30_000)[:level]).to include(name: "Master Grower", next_name: nil, percent: 100)
+  # Levels confused gardeners in the thank-you, so there are none
+  it "has no gardener levels" do
+    expect(celebrate(1_250).keys).not_to include(:level, :level_up)
   end
 end

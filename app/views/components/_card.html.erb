@@ -2,19 +2,31 @@
     locals (all optional): title, icon (UiHelper icon name), aside (text pill on the right),
             aside_variant (pill variant for the aside, e.g. :pop; default soft green),
             variant (:danger = red border and icon, for something that needs attention;
-                     :list = rows in one box with a hairline between them, e.g. components/list_row on Impact)
+                     :list = rows in one box with a hairline between them, e.g. components/list_row on Impact),
+            foldable (a key, e.g. "today-tasks": on phones a ▴/▾ button in the head folds the content away;
+                      fold_controller.js remembers it under that key. Tablets and laptops never fold.)
     usage (ERB):
       render "components/card", title: "Daily Tasks", icon: :checklist, aside: "3 of 5 done" do
         sm_progress 60, label: "Daily tasks"
       end
 %>
-<section class="sm-card<%= " sm-card--#{local_assigns[:variant]}" if local_assigns[:variant] %>">
+<% fold_key = local_assigns[:foldable] %>
+<%= tag.section class: ["sm-card", ("sm-card--#{local_assigns[:variant]}" if local_assigns[:variant])],
+                data: ({ controller: "fold", fold_key_value: fold_key } if fold_key) do %>
   <% if local_assigns[:title].present? %>
     <div class="sm-card__head">
       <% if local_assigns[:icon] %><span class="sm-icon-tile"><%= sm_icon icon %></span><% end %>
       <h2 class="sm-card__title"><%= title %></h2>
       <% if local_assigns[:aside].present? %><span class="sm-card__aside"><%= sm_pill aside, size: :md, variant: local_assigns[:aside_variant] %></span><% end %>
+      <% if fold_key %>
+        <button type="button" class="sm-card__fold" data-action="fold#toggle" data-fold-target="button"
+                aria-expanded="true" aria-label="Fold <%= title %>"></button>
+      <% end %>
     </div>
   <% end %>
-  <%= yield %>
-</section>
+  <% if fold_key %>
+    <div class="sm-card__body" data-fold-target="body"><%= yield %></div>
+  <% else %>
+    <%= yield %>
+  <% end %>
+<% end %>

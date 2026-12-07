@@ -323,7 +323,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_160000) do
     t.boolean "covered"
     t.string "wind"
     t.string "water_access"
-    t.string "growing_method"
+    t.string "growing_methods", default: [], null: false, array: true
     t.index ["user_id"], name: "index_spaces_on_user_id"
   end
 

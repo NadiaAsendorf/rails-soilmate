@@ -62,6 +62,15 @@ RSpec.describe "Planning chats", type: :request do
     end
   end
 
+  # The Approve button opens the Forest Glass dialog (confirm_dialog_controller.js), not the browser's grey box
+  it "asks before approving with a dialog that explains what happens" do
+    post space_planning_chats_path(space)
+
+    get chat_path(Chat.last)
+
+    expect(response.body).to include('data-confirm-title="Start this plan?"', "data-confirm-loading=")
+  end
+
   describe "POST /messages/:message_id/approval" do
     let(:chat) do
       post space_planning_chats_path(space)
@@ -138,5 +147,18 @@ RSpec.describe "Planning chats", type: :request do
     get space_path(space)
 
     expect(response.body).to include("Shopping list", "Basil", "of seeds", "Watering can")
+  end
+
+  # The shopping list's header is always in sight (not hidden in the space's folding details),
+  # and opens with a down arrow, closes with an up arrow
+  it "keeps the shopping list's header visible in the space's card" do
+    post space_planning_chats_path(space)
+    post message_approval_path(Chat.last.latest_proposal_message)
+
+    get space_path(space)
+
+    details = response.body[%r{<details class="sm-expand sm-space-details".*?</details>}m]
+    expect(details).not_to include("Shopping list")
+    expect(response.body).to include('<details class="sm-fold sm-fold--arrow sm-space-card__shopping">')
   end
 end

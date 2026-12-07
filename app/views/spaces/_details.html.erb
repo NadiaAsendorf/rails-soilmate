@@ -44,7 +44,7 @@
             { icon: :sun, label: "Sun", value: (sun ? "#{sun} h a day" : "Not set"),
               note: (overview[:light_ok] ? "good for your crops" : "low for some crops"),
               note_variant: (:warn unless overview[:light_ok]) },
-            { icon: :sprout, label: "Growing in", value: space_choice_label(:growing_method, space.growing_method) || "Not set",
+            { icon: :sprout, label: "Growing in", value: growing_methods_label(space.growing_methods) || "Not set",
               note: ("#{space.soil_depth.humanize} soil" if space.soil_depth) }
           ] %>
     </div>
@@ -57,7 +57,7 @@
     <% end %>
   </div>
 
-  <%# The plan's name, with Edit plan and Delete plan (without a plan, the card offers to make one) %>
+  <%# The plan's name, with Change my plan and Delete plan (without a plan, the card offers to make one) %>
   <% if plan %>
   <div class="sm-space-details__plan">
       <span class="d-flex flex-column">
@@ -65,11 +65,11 @@
         <strong class="sm-strong"><%= plan.title %></strong>
       </span>
       <div class="sm-row">
-        <%# Edit plan reopens the chat the plan was approved in; a quick plan has no chat, so its form %>
+        <%# Spelled out (a pencil alone wasn't clear). It reopens the chat the plan was approved in;
+            a quick plan has no chat, so its form. %>
         <% chat = summary[:planning_chat] %>
-        <%= link_to (chat ? chat_path(chat) : edit_plan_path(plan)), class: "sm-btn sm-btn--soft sm-btn--icon",
-                    title: (chat ? "Change the plan with Soilmate" : "Edit plan"), aria: { label: "Edit plan" } do %>
-          <%= sm_icon (chat ? :chat : :pencil) %>
+        <%= link_to (chat ? chat_path(chat) : edit_plan_path(plan)), class: "sm-btn sm-btn--soft" do %>
+          <%= sm_icon :sparkles %>Change my plan
         <% end %>
         <%= button_to plan_path(plan), method: :delete, class: "sm-btn sm-btn--soft sm-btn--icon", title: "Delete plan",
                       aria: { label: "Delete plan" }, form: { data: { turbo_confirm: "Delete this plan and all its tasks?" } } do %>
@@ -79,19 +79,4 @@
   </div>
   <% end %>
 
-  <%# What to buy for this plan (ShoppingList), folded until needed; opened, one small card per item %>
-  <% if plan && (list = summary[:shopping_list]) %>
-    <details class="sm-fold">
-      <summary class="sm-fold__summary"><%= sm_icon :bag, size: 16 %>Shopping list</summary>
-      <ul class="sm-space-details__shopping">
-        <% shopping_list_items(list).each do |item| %>
-          <li class="sm-space-details__item">
-            <span class="sm-space-details__item-name"><%= item[:label] %></span>
-            <span class="sm-space-details__item-amount"><%= item[:value] %></span>
-            <% if item[:note].present? %><span class="sm-space-details__item-note"><%= item[:note] %></span><% end %>
-          </li>
-        <% end %>
-      </ul>
-    </details>
-  <% end %>
 </details>
