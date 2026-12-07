@@ -1,6 +1,6 @@
 <% content_for :title, "Edit your space · Soilmate" %>
 
-<%= render "components/hero", subtitle: "Edit space", location: space_location(@space), short: true,
+<%= render "components/hero", subtitle: "Edit space", short: true,
                               photo: (@space.photo.attached? && @space.photo.persisted? ? @space.photo : "my-space.jpg") %>
 
 <%= render "components/sheet", narrow: true do %>

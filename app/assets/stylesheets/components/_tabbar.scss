@@ -13,6 +13,17 @@
   pointer-events: none; // only the controls inside take clicks
 }
 
+// Phones only: scrolling down slides the tab bar and the AI button out of view, scrolling up brings
+// them back (dock_controller.js sets data-hidden). `translate` leaves their own transforms alone.
+.sm-dock > * { transition: translate var(--sm-duration-slow) var(--sm-ease-out), opacity var(--sm-duration-slow) var(--sm-ease-out); }
+@media (max-width: #{$sm-bp-tablet - 1px}) {
+  .sm-dock[data-hidden] > * {
+    translate: 0 calc(100% + 40px + var(--sm-safe-bottom));
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
 .sm-tabbar {
   position: absolute; // inside .sm-dock
   left: 24px;
@@ -92,14 +103,12 @@
 @media (min-width: $sm-bp-wide) {
   .sm-topnav { display: flex; }
 
-  // A solid dark bar, so the links stay readable when the page scrolls under it
+  // Full width, with the same glass as on phones: see-through on the photo, green once scrolled
+  // (components/_hero.scss, topbar_controller.js)
   .sm-topbar,
   .sm-hero > .sm-topbar {
     max-width: none;
     padding-inline: 32px;
-    background: var(--sm-nav-bg);
-    backdrop-filter: blur(12px) saturate(1.4);
-    -webkit-backdrop-filter: blur(12px) saturate(1.4);
   }
 }
 

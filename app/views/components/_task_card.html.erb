@@ -1,16 +1,18 @@
 <%# One care task with a round check.
     locals: title, description, tag (crop/planter name), tag_path (optional: makes the tag a link, e.g. the crop page),
             minutes (integer),
-            done (boolean), badge (optional: "Important", "Evening"...),
+            done (boolean), badge (optional: "Important", "Weather alert"),
             badge_variant (optional: :warn), toggle_url (PATCH target for the check),
             toggle_params (optional hash sent with the PATCH, e.g. { "task[status]" => "done" }),
             kind + kind_icon + kind_label (optional: the kind of task, e.g. "watering", :droplet, "Watering";
-                   kind picks the colour; see ScreensHelper#task_kind),
+                   kind picks the colour, "harvest" = coral scissors; a round icon in the top right corner,
+                   the label is its tooltip; see TasksHelper#task_kind),
     Easiest from a task: render "components/task_card", **task_card_locals(task) (ScreensHelper)
             path (optional: link to the step-by-step guide page),
-            photo (optional: the crop's photo, a small thumb; links to tag_path when given),
-            steps (optional: the guide shown in an expandable section inside the card, a list of
-                   { title:, body:, callout:, warning: } hashes; see ScreensHelper#task_steps)
+            photo (optional: the crop's photo, a small thumb; links to tag_path when given; without one
+                   the kind's icon sits in the same tile, so every card lines up),
+            steps (optional: the guide, folded behind a "+" at the bottom right of the card, a list of
+                   { title:, body:, callout:, warning: } hashes; see TasksHelper#task_steps)
 %>
 <% done = local_assigns[:done] %>
 <article class="sm-task<%= ' sm-task--done' if done %>">
@@ -22,9 +24,17 @@
   <% else %>
     <span class="sm-task__check"><span class="sm-task__box"><%= sm_icon :check, size: 15, stroke: 3 %></span></span>
   <% end %>
-  <%# Layout: photo · title + time | crop and importance on the right; description;
-      then the kind of task in front of the step-by-step guide %>
+  <%# Layout: photo (or the kind's icon) · the crop tag in the top left, the title and its time under it ·
+      the kind's icon and "Important" in the top right corner; the description; a "+" at the bottom right
+      opens the steps %>
   <% steps = local_assigns[:steps] %>
+  <% kind = local_assigns[:kind] || "care" %>
+  <% kind_icon_tag = capture do %>
+    <% if local_assigns[:kind_icon] %>
+      <span class="sm-task__kind sm-task__kind--<%= kind %>" title="<%= local_assigns[:kind_label] %>"
+            aria-label="<%= local_assigns[:kind_label] %>" role="img"><%= sm_icon kind_icon, size: 14 %></span>
+    <% end %>
+  <% end %>
   <div class="sm-task__body">
     <div class="sm-task__top">
       <%# The photo opens the crop's page too, like the crop tag %>
@@ -34,6 +44,17 @@
         <% end %>
       <% elsif local_assigns[:photo] %>
         <%= image_tag photo, alt: "", class: "sm-task__photo" %>
+      <% elsif local_assigns[:kind_icon] %>
+        <span class="sm-task__photo sm-task__photo--icon sm-task__kind--<%= kind %>"><%= sm_icon kind_icon, size: 20 %></span>
+      <% end %>
+      <% if local_assigns[:tag].present? %>
+        <div class="sm-task__tags">
+          <% if local_assigns[:tag_path] %>
+            <%= link_to tag_path, class: "sm-task__tag-link", aria: { label: "Open #{tag}" } do %><%= sm_pill tag %><% end %>
+          <% else %>
+            <%= sm_pill tag %>
+          <% end %>
+        </div>
       <% end %>
       <div class="sm-task__heading">
         <h3 class="sm-task__title"><%= title %></h3>
@@ -41,36 +62,20 @@
           <span class="sm-task__time"><%= sm_icon :clock, size: 14 %><%= pluralize(minutes, "min") %></span>
         <% end %>
       </div>
-      <div class="sm-task__side">
-        <% if local_assigns[:tag].present? %>
-          <% if local_assigns[:tag_path] %>
-            <%= link_to tag_path, class: "sm-task__tag-link", aria: { label: "Open #{tag}" } do %><%= sm_pill tag %><% end %>
-          <% else %>
-            <%= sm_pill tag %>
-          <% end %>
-        <% end %>
-        <% if done %>
-          <%= sm_pill "Done" %>
-        <% elsif local_assigns[:badge].present? %>
-          <%= sm_pill badge, variant: local_assigns[:badge_variant] %>
-        <% end %>
+      <%# Top right: Important (or Done), then the kind's icon (unless it already fills the photo tile) %>
+      <% badge = done ? "Done" : local_assigns[:badge].presence %>
+      <div class="sm-task__corner">
+        <% if badge %><%= sm_pill badge, variant: (local_assigns[:badge_variant] unless done) %><% end %>
+        <%= kind_icon_tag if local_assigns[:photo] %>
       </div>
     </div>
     <% if local_assigns[:description].present? %><p class="sm-task__desc"><%= description %></p><% end %>
 
-    <% kind_chip = capture do %>
-      <% if local_assigns[:kind_icon] %>
-        <span class="sm-task__kind sm-task__kind--<%= local_assigns[:kind] || 'care' %>"><%= sm_icon kind_icon, size: 14 %><%= local_assigns[:kind_label] %></span>
-      <% end %>
-    <% end %>
-
     <%# The step-by-step guide, folded until the user opens it (no JavaScript: <details>) %>
     <% if steps.present? %>
       <details class="sm-task__guide">
-        <summary class="sm-task__guide-summary">
-          <%= kind_chip %>
-          Step-by-step guide <span class="sm-muted">· <%= pluralize(steps.size, "step") %></span>
-        </summary>
+        <%# Just a "+" at the bottom right (CSS); the words are for screen readers %>
+        <summary class="sm-task__guide-summary"><span class="visually-hidden">Show the steps</span></summary>
         <ol class="sm-task__steps">
           <% steps.each do |step| %>
             <li>
@@ -83,9 +88,8 @@
           <% end %>
         </ol>
       </details>
-    <% elsif kind_chip.present? || local_assigns[:path] %>
+    <% elsif local_assigns[:path] %>
       <div class="sm-task__meta">
-        <%= kind_chip %>
         <% if local_assigns[:path] %>
           <%= link_to path, class: "sm-btn sm-btn--icon sm-task__go", aria: { label: "Open steps for #{title}" } do %>
             <%= sm_icon :arrow, stroke: 2.2 %>

@@ -2,11 +2,12 @@
 # (What's coming up for all of them is TaskCalendar.)
 #
 #   MySpaceOverview.new([current_space, *other_spaces]).call
-#   # => { spaces: [{ space:, plan:, overview:, planning_chat:, shopping_list: }, ...] }
+#   # => { spaces: [{ space:, plan:, overview:, planning_chat:, shopping_list:, layout: }, ...] }
 #
 # overview comes from SpaceOverview (crops, planted m², sun). planning_chat is the chat the
 # plan was approved in, so "Edit plan" can reopen it (nil for a quick plan or no plan).
 # shopping_list is what to buy for the plan (ShoppingList), nil without a plan.
+# layout is the simplified picture of the space (GardenLayout), nil without crops.
 class MySpaceOverview
   def initialize(spaces, today: Date.today)
     @spaces = spaces
@@ -26,7 +27,8 @@ class MySpaceOverview
       plan: plan,
       overview: SpaceOverview.new(space, plan, today: @today).call,
       planning_chat: planning_chat(plan),
-      shopping_list: (ShoppingList.for_plan(plan).call if plan)
+      shopping_list: (ShoppingList.for_plan(plan).call if plan),
+      layout: GardenLayout.new(space, plan ? plan.plantings.includes(:crop).to_a : []).call
     }
   end
 

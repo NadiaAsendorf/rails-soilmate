@@ -32,4 +32,23 @@ RSpec.describe ImpactHelper, type: :helper do
       expect(helper.cents_as_euros(340)).to eq("€3.40")
     end
   end
+
+  # Impact's "This season" rows: CO₂, groceries and plastic, each against what's expected
+  describe "#impact_fact_items" do
+    let(:actual) { { harvest_g: 500, co2_saved_g: 300, money_saved_cents: 1250, plastic_saved_g: 40 } }
+    let(:expected) { { harvest_g: 2000, co2_saved_g: 1200, money_saved_cents: 5000, plastic_saved_g: 150 } }
+
+    it "lists the savings against what's expected" do
+      items = helper.impact_fact_items(actual, expected)
+
+      expect(items.map { |item| item[:label] }).to eq(["CO₂ saved", "Saved on groceries", "Plastic avoided"])
+      expect(items.first).to include(value: "0.3 kg", note: "of 1.2 kg expected")
+    end
+
+    it "starts with the harvest when asked (each space on its own)" do
+      items = helper.impact_fact_items(actual, expected, harvest: true)
+
+      expect(items.first).to include(label: "Picked", value: "0.5 kg", note: "of 2 kg expected")
+    end
+  end
 end

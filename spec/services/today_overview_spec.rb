@@ -16,6 +16,15 @@ RSpec.describe TodayOverview do
     expect(overview[:tasks].size).to eq(2)
   end
 
+  # Weather alerts are notifications (the bell), not today's care
+  it "leaves weather alerts out of today's tasks and counts" do
+    water = create(:task, plan: plan, due_on: today, kind: "watering")
+    create(:task, plan: plan, due_on: today, kind: "weather_alert")
+
+    expect(overview[:tasks]).to eq([water])
+    expect(overview[:total_count]).to eq(1)
+  end
+
   it "adds up the minutes still to do today" do
     create(:task, plan: plan, due_on: today, duration_min: 5, status: "done")
     create(:task, plan: plan, due_on: today, duration_min: 10)

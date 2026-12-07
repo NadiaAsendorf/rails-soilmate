@@ -30,6 +30,9 @@
   &:hover { color: var(--sm-accent-ink); filter: brightness(0.97); } }
 .sm-btn--pop  { background: var(--sm-pop); color: var(--sm-on-pop);
   &:hover { color: var(--sm-on-pop); filter: brightness(1.04); } }
+// Coral, the AI's "moment" colour (like the floating ✨ button), e.g. "New question" on My chats
+.sm-btn--spark { background: var(--sm-spark); color: var(--sm-on-spark);
+  &:hover { color: var(--sm-on-spark); filter: brightness(1.04); } }
 // Quiet secondary action next to another button.
 // (--sm-border-color: the old --sm-line token doesn't exist, so the border was invisible)
 .sm-btn--ghost { background: transparent; color: var(--sm-muted); box-shadow: inset 0 0 0 1px var(--sm-border-color);

@@ -205,4 +205,47 @@ RSpec.describe "Notifications", type: :request do
       end
     end
   end
+
+  # Every card opens the part of the app it talks about, also from the bell's panel
+  describe "where each notification goes" do
+    before { sign_in user }
+
+    it "opens the panel's links in the whole window, not inside the panel" do
+      get space_path(space)
+
+      frame_tag = response.body[/<turbo-frame[^>]*id="notification_center"[^>]*>/]
+      expect(frame_tag).to include('target="_top"')
+    end
+
+    it "takes missed tasks to Today's Missed card, opened" do
+      create(:task, plan: plan, title: "Sow the radishes", due_on: Date.yesterday)
+
+      get notifications_path
+      expect(response.body).to include(%(href="#{today_path(open: 'missed', anchor: 'missed')}"))
+
+      get today_path(open: "missed")
+      expect(response.body[/<details id="missed"[^>]*>/]).to include("open")
+    end
+
+    it "takes today's tasks to Today's task list, and the week's harvest to the recent pickings" do
+      create(:task, plan: plan, due_on: Date.today, duration_min: 10)
+      create(:harvest, planting: create(:planting, plan: plan), weight_g: 640)
+
+      get notifications_path
+
+      expect(response.body).to include(%(href="#{today_path(anchor: 'todays-tasks')}"),
+                                       %(href="#{impact_path(anchor: 'recent-pickings')}"))
+    end
+
+    it "has the sections those links jump to" do
+      create(:task, plan: plan, due_on: Date.today)
+      create(:harvest, planting: create(:planting, plan: plan), weight_g: 640)
+
+      get today_path
+      expect(response.body).to include('id="todays-tasks"')
+
+      get impact_path
+      expect(response.body).to include('id="recent-pickings"')
+    end
+  end
 end

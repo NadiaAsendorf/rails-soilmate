@@ -1,6 +1,25 @@
 // Compact task row (components/_task_row): kind icon · title · when; opens to show the steps.
 
-.sm-task-row + .sm-task-row { border-top: var(--sm-border); }
+.sm-task-row + .sm-task-row,
+.sm-task-row-quick + .sm-task-row-quick { border-top: var(--sm-border); }
+
+// A row with the task cards' round tick in front (quick_check), e.g. Today's missed tasks:
+// tick · photo · title · when · "+"
+.sm-task-row-quick {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sm-gap-xs);
+  > .sm-task-row { flex: 1; min-width: 0; }
+  .sm-task__check { margin-top: 2px; } // lines the tick up with the 48px summary row
+}
+// The crop's photo instead of the kind icon (with_photo): square with rounded corners, like on the task cards
+.sm-task-row__photo {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: var(--sm-radius-sm);
+  object-fit: cover;
+}
 .sm-task-row__summary {
   display: flex;
   align-items: center;
@@ -28,7 +47,8 @@
 }
 // Same colours as the kind labels on task cards
 .sm-task-row__icon--watering { background: var(--sm-water-soft); color: var(--sm-water-ink); }
-.sm-task-row__icon--maintenance { background: var(--sm-track); color: var(--sm-text); }
+// Maintenance is green like care (its own wrench icon); harvest = picking, the coral scissors
+.sm-task-row__icon--harvest { background: var(--sm-spark-soft); color: var(--sm-spark); }
 .sm-task-row__icon--weather_alert { background: var(--sm-warn-soft); color: var(--sm-warn-ink); }
 .sm-task-row__title { flex: 1; min-width: 0; font-size: var(--sm-fs-sm); font-weight: 700; }
 .sm-task-row__meta { font-size: var(--sm-fs-2xs); color: var(--sm-muted); text-align: right; }

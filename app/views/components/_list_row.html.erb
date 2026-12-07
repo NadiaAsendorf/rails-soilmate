@@ -1,21 +1,27 @@
-<%# Compact row with a photo thumb (e.g. recent harvests).
-    locals: title, value (right, e.g. "640 g"), tag (optional pill), meta (optional text),
-            photo (optional asset/url), path (optional: makes the title a link, e.g. to the crop page),
+<%# Compact row with a photo thumb (e.g. recent harvests) or an icon tile (e.g. My plans, My spaces).
+    locals: title, value (optional, right, e.g. "640 g"), tag (optional pill), tag_variant (optional, e.g. :pop),
+            meta (optional text), photo (optional asset/url), icon (optional: an icon tile instead of the photo),
+            path (optional: makes the title a link, e.g. to the crop page),
             edit_path + delete_path (optional: small pencil and bin buttons, e.g. to fix a harvest),
             item_name (optional: what the buttons change, for screen readers; default "item")
+    Put several in one box: render "components/card", variant: :list do … end
 %>
 <article class="sm-list-row">
-  <div class="sm-list-row__thumb"><%= image_tag local_assigns.fetch(:photo, "forest.jpg"), alt: "" %></div>
+  <% if local_assigns[:icon] %>
+    <span class="sm-icon-tile"><%= sm_icon icon %></span>
+  <% else %>
+    <div class="sm-list-row__thumb"><%= image_tag local_assigns.fetch(:photo, "forest.jpg"), alt: "" %></div>
+  <% end %>
   <div class="sm-list-row__body">
     <h3 class="sm-list-row__title">
       <% if local_assigns[:path] %><%= link_to title, path, class: "sm-list-row__link" %><% else %><%= title %><% end %>
     </h3>
     <div class="sm-list-row__meta">
-      <% if local_assigns[:tag].present? %><%= sm_pill tag, size: :sm %><% end %>
+      <% if local_assigns[:tag].present? %><%= sm_pill tag, size: :sm, variant: local_assigns[:tag_variant] %><% end %>
       <% if local_assigns[:meta].present? %><span><%= meta %></span><% end %>
     </div>
   </div>
-  <span class="sm-list-row__value"><%= value %></span>
+  <% if local_assigns[:value].present? %><span class="sm-list-row__value"><%= value %></span><% end %>
   <% item_name = local_assigns.fetch(:item_name, "item") %>
   <% if local_assigns[:edit_path] %>
     <%= link_to edit_path, class: "sm-btn sm-btn--soft sm-btn--icon", title: "Edit #{item_name}",

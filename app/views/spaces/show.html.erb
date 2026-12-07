@@ -4,66 +4,40 @@
 <% any_plan = summaries.any? { |summary| summary[:plan] } %>
 <% crop_count = summaries.sum { |summary| summary[:overview][:crops].size } %>
 
-<%# My Space = all your spaces on one page: each space's details (set-up, plan, estimates, Edit space /
-    Edit plan) in a wide folding card, then each space's plants under its name next to the calendar.
-    The space opened first comes first. Rings only on Today. The banner is the same on Today,
-    My Space and Impact (banner_photo); each space's own photo is in its card. %>
+<%# My Space = all your spaces on one page, the one opened first on top. One card per space: its details
+    fold open at the top (spaces/_details: name and crop count; opened, the space, its plan's actions and the
+    shopping list) and its crops are always visible below. The calendar is on Today. Rings only on Today. %>
 <%= render "components/hero", subtitle: "My Space", short: true,
-                              location: (several ? "#{summaries.size} spaces" : space_location(@space)),
                               photo: banner_photo(:my_space) %>
 
 <%= render "components/sheet" do %>
-  <%# Title row: setting up (a new space, a new plan) and Log harvest, all three in lime.
-      With several spaces, New plan asks which one (plans#pick_space). %>
+  <%# Title row: Log harvest (lime). Adding a space or a plan lives on My spaces and My plans (avatar menu). %>
   <%= render "components/screen_header", title: (several ? "My spaces" : @space.name),
              subtitle: (several ? "#{pluralize(summaries.size, 'space')} · #{pluralize(crop_count, 'crop')}" : space_description(@space)) do %>
     <div class="sm-row sm-row--wrap sm-my-space__actions">
-      <%= link_to new_space_path, class: "sm-btn sm-btn--pop" do %><%= sm_icon :plus %>Add a space<% end %>
-      <%= link_to new_plan_path, class: "sm-btn sm-btn--pop" do %><%= sm_icon :plus %>New plan<% end %>
       <% if any_plan %>
-        <%= link_to new_harvest_path, class: "sm-btn sm-btn--pop" do %>
+        <%= link_to new_harvest_path, class: "sm-btn sm-btn--pop", data: { action: "click->side-panel#open" } do %>
           <%= sm_icon :plus %>Log harvest
         <% end %>
       <% end %>
     </div>
   <% end %>
 
-  <%# Each space as a wide card: set-up, plan and estimates in three columns %>
-  <% summaries.each_with_index do |summary, index| %>
-    <%= render "spaces/details", summary: summary, open: index.zero? %>
-  <% end %>
-
-  <%# Crops on the left, the calendar on the right, both the same height (stacked on small screens) %>
-  <div class="sm-my-space__row<%= " sm-my-space__row--single" unless any_plan %>">
-    <div class="sm-my-space__crops">
-      <%= render "components/card" do %>
-        <%# Each space's plants under its name %>
-        <% summaries.each do |summary| %>
-          <% crops = summary[:overview][:crops] %>
-          <% ready = summary[:overview][:ready_count] %>
-          <%= render "components/section_header", title: summary[:space].name,
-                     caption: (summary[:plan] ? "#{pluralize(crops.size, 'crop')} · tap one for details" : "No plan yet"),
-                     badge: ("#{ready} ready to pick" if ready.positive?) %>
-          <% if summary[:plan] %>
-            <%= render "spaces/crop_tiles", crops: crops %>
-          <% else %>
-            <%= render "components/cta_card", title: "Plan #{summary[:space].name} with Soilmate",
-                                              text: "See which crops fit #{summary[:space].name} now, pick the ones you like and approve your plan." do %>
-              <%= button_to space_planning_chats_path(summary[:space]), class: "sm-btn sm-btn--block",
-                                                                       data: { turbo_submits_with: "Soilmate is planning…" } do %>
-                <%= sm_icon :sparkles %>Start planning
-              <% end %>
-            <% end %>
-          <% end %>
+  <% summaries.each do |summary| %>
+    <section class="sm-card sm-space-card" aria-label="<%= summary[:space].name %>">
+      <%= render "spaces/details", summary: summary %>
+      <% if summary[:plan] %>
+        <%= render "spaces/crop_tiles", crops: summary[:overview][:crops] %>
+      <% else %>
+        <%# No plan yet: straight into the planning chat for this space %>
+        <p class="sm-text-sm sm-muted sm-flush">See which crops fit <%= summary[:space].name %> now, pick the ones you like and approve your plan.</p>
+        <%= button_to space_planning_chats_path(summary[:space]), class: "sm-btn sm-btn--pop sm-btn--block",
+                                                                 data: { turbo_submits_with: "Soilmate is planning…" } do %>
+          <%= sm_icon :sparkles %>Plan it with Soilmate
         <% end %>
       <% end %>
-    </div>
-
-    <% if any_plan %>
-      <%# The same calendar as under Today (3 months, every space), with each day's tasks always shown %>
-      <%= render "shared/calendar", calendar: @calendar, show_space: several, days_open: true %>
-    <% end %>
-  </div>
+    </section>
+  <% end %>
 <% end %>
 
 <%# Right after logging a harvest: the planet says thank you (once) %>

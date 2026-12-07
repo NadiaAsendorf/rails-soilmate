@@ -4,7 +4,9 @@
     Docs: docs/design-system.md %>
 
 <%# ---------- 1. A full screen, composed from components ---------- %>
-<%= render "components/hero", subtitle: "Today Plan", location: "Berlin • Balcony" do %>
+<%# The weather pill (components/weather_pill) sits in the top bar next to the name when the hero gets a weather %>
+<%= render "components/hero", subtitle: "Today Plan", city: "Berlin",
+                              weather: { temp_c: 7, condition: "Partly cloudy", icon: :cloud_sun, high_c: 9, low_c: 2, rain_chance: 30 } do %>
   <%= render "components/ring", value: "3/5", label: "Daily Tasks done" %>
   <%= render "components/hero_caption", text: "Spring Cycle" %>
 <% end %>
@@ -18,6 +20,8 @@
   <% end %>
 
   <%= render "components/section_header", title: "Today's Plant Care", subtitle: "2 tasks remaining" %>
+  <%# On Today the task cards sit in <div class="sm-task-grid"> inside the Today's Plant Care box: tiles, two columns on laptops %>
+  <div class="sm-task-grid">
   <%= render "components/task_card", title: "Check Soil Hydration", description: "Top 2cm moisture optimal on rail planters.",
              tag: "Basil & Chives", minutes: 5, done: true %>
   <%= render "components/task_card", title: "Foliar Spraying & Gentle Misting",
@@ -25,10 +29,11 @@
              tag: "Cherry Belle", minutes: 10, badge: "Important", badge_variant: :warn, path: "#" %>
   <%= render "components/task_card", title: "Airflow Pruning on Lower Vines",
              description: "Snip bottom yellowing leaves touching compost to prevent fungal issues.",
-             tag: "San Marzano", minutes: 15, badge: "Evening", kind_icon: :scissors, kind_label: "Maintenance",
+             tag: "San Marzano", minutes: 15, kind: "maintenance", kind_icon: :wrench, kind_label: "Maintenance",
              steps: [{ title: "Find the low leaves", body: "Look for yellow leaves touching the soil." },
                      { title: "Snip them off", body: "Cut close to the stem with clean scissors.",
                        callout: "Do it on a dry day", warning: false }] %>
+  </div>
 
   <%= render "components/section_header", title: "Task rows", subtitle: "Calendar / Next steps / Missed" %>
   <%= render "components/card" do %>
@@ -38,8 +43,7 @@
     <%= render "components/task_row", title: "Check the pea shoots", meta: "Tomorrow · 4 min",
                kind: "care", kind_icon: :sprout, kind_label: "Care" %>
     <%= render "components/task_row", title: "Sow the radishes", meta: "Yesterday · 10 min",
-               kind: "care", kind_icon: :sprout, kind_label: "Care", toggle_url: "#",
-               skip_params: { "task[status]" => "skipped" } %>
+               kind: "care", kind_icon: :sprout, kind_label: "Care", toggle_url: "#" %>
   <% end %>
 
   <%= render "components/section_header", title: "Calendar: week chips and days", subtitle: "Today and My Space (shared/calendar)" %>
@@ -209,6 +213,23 @@
         ] %>
   <% end %>
 
+  <%= render "components/section_header", title: "Key facts", subtitle: "A box of numbers without icons (crop page About)" %>
+  <%= render "components/card", title: "About basil" do %>
+    <%= render "components/key_facts", items: [
+          { label: "First harvest", value: "≈ 12 Jan", note: "planted 3 Dec" },
+          { label: "Expected harvest", value: "≈ 600 g", note: "this season" },
+          { label: "Sun", value: "6 h a day", note: "your space gets less", note_variant: :warn },
+          { label: "Happy at", value: "15–30 °C" }
+        ] %>
+  <% end %>
+
+  <%= render "components/section_header", title: "Article", subtitle: "Text to read, like a blog post (crop page guide)" %>
+  <%= render "components/article", title: "Growing basil", kicker: "Comes from tropical Asia",
+                                   lead: "Basil loves warmth and sun, and a few plants give you pesto all summer.",
+                                   note: { title: "Grow it indoors for now", text: "Too cold outside until spring." },
+                                   sections: [{ title: "How to sow", text: "Sow on the surface: it needs light to sprout." },
+                                              { title: "Watering", text: "Water in the morning, at the base, never on the leaves." }] %>
+
   <%= render "components/section_header", title: "Back link", subtitle: "Top left of every page that isn't a tab" %>
   <%= render "components/back_link", path: "#", label: "My Space" %>
 
@@ -228,8 +249,21 @@
     <%= render "components/crop_tile", title: "Basil", path: "#", percent: 40, eta: "30 days to first harvest",
                badge: "Growing", badge_variant: nil %>
     <%= render "components/crop_tile", title: "Cherry Belle Radish", path: "#", percent: 100, eta: "Ready to pick",
-               badge: "Ready", badge_variant: :spark, action_text: "Log harvest", action_path: "#" %>
+               badge: "Ready", badge_variant: :spark %>
   </div>
+<% end %>
+
+<%= render "components/section_header", title: "Garden layout", subtitle: "My Space: a block per crop, sized by its area" %>
+<%= render "components/card" do %>
+  <%= render "components/garden_layout", title: "Berlin Balcony", id: "garden-demo", layout: {
+        width: 100, height: 60, blocks: [
+          { name: "Microgreens", area_m2: 2, free: false, x: 0, y: 0, w: 50, h: 60,
+            photo: "crops/microgreens.jpg", path: "#", stage_text: "Ready to pick", percent: 100 },
+          { name: "Garlic", area_m2: 1, free: false, x: 50, y: 0, w: 50, h: 30,
+            photo: "forest.jpg", path: "#", stage_text: "Growing", percent: 45 },
+          { name: "Free", area_m2: 1, category: nil, free: true, x: 50, y: 30, w: 50, h: 30 }
+        ]
+      } %>
 <% end %>
 
 <%= render "components/sheet" do %>

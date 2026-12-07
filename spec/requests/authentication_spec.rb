@@ -59,6 +59,27 @@ RSpec.describe "Authentication", type: :request do
   end
 
   describe "log in" do
+    # The bell's panel and the side panel load pages in the background (Turbo Frames). If one of those
+    # hits a signed-out session, logging in must still land on Today, not on that background page.
+    it "lands on Today, not on a page a background frame asked for" do
+      user = create(:user)
+      get notifications_path, headers: { "Turbo-Frame" => "notification_center" }
+
+      post user_session_path, params: { user: { email: user.email, password: "Soilmate123!" } }
+
+      expect(response).to redirect_to(root_path)
+    end
+
+    # A normal page the user opened while signed out is still remembered
+    it "goes back to the page the user opened before logging in" do
+      user = create(:user)
+      get impact_path
+
+      post user_session_path, params: { user: { email: user.email, password: "Soilmate123!" } }
+
+      expect(response).to redirect_to(impact_path)
+    end
+
     # The page should link to sign up and to forgot password
     it "shows the Welcome back page with links to sign up and reset password" do
       get new_user_session_path

@@ -1,4 +1,5 @@
 <% content_for :title, "#{@chat.title} · Soilmate" %>
+<% content_for :side_panel_page, "chat" %>
 
 <% subtitle = if @chat.planting
                 "#{planting_name(@chat.planting)} in #{@chat.planting.plan.title} · #{@chat.planting.stage.humanize}"
@@ -7,34 +8,38 @@
               end %>
 
 <main class="sm-page sm-page--under-topbar">
-  <%= render "components/topbar", subtitle: (@chat.planning? ? "Plan with Soilmate" : "Ask Soilmate"), location: nil %>
+  <%= render "components/topbar", subtitle: (@chat.planning? ? "Plan with Soilmate" : "Ask Soilmate") %>
 
-  <%# Back to where the chat belongs: a plan's space, the crop asked about, else all chats %>
-  <% if @chat.planning? && @chat.space %>
-    <%= render "components/back_link", path: space_path(@chat.space), label: "My Space" %>
-  <% elsif @chat.planting %>
-    <%= render "components/back_link", path: planting_path(@chat.planting), label: planting_name(@chat.planting) %>
-  <% else %>
-    <%= render "components/back_link", path: chats_path, label: "My chats" %>
-  <% end %>
-  <%= render "components/screen_header", title: @chat.title, subtitle: subtitle %>
-
-  <%# Planning: the whole catalog to tick crops from (what can't go in now says why). Folded at the top,
-      so new answers still appear right above the message box. %>
-  <% if @crop_choices %>
-    <%= render "components/crop_picker", url: chat_messages_path(@chat), groups: crop_picker_groups(@crop_choices) %>
-  <% end %>
-
-  <div id="messages" class="sm-chat">
-    <% if @messages.empty? %>
-      <div class="sm-bubble sm-bubble--ai">
-        <span class="sm-bubble__who"><%= sm_icon :sparkles, size: 14 %>Soilmate</span>
-        Hi, I'm Soilmate! Ask me anything about your plants. I know your space and what you're growing.
-      </div>
+  <%# The chat in a frame: the ✨ button's side panel on laptops loads just this part (layouts/application).
+      target="_top": links and the approve button leave the frame and open their page. %>
+  <turbo-frame id="side_panel" target="_top" class="sm-panel-frame">
+    <%# Back to where the chat belongs: a plan's space, the crop asked about, else all chats %>
+    <% if @chat.planning? && @chat.space %>
+      <%= render "components/back_link", path: space_path(@chat.space), label: "My Space" %>
+    <% elsif @chat.planting %>
+      <%= render "components/back_link", path: planting_path(@chat.planting), label: planting_name(@chat.planting) %>
+    <% else %>
+      <%= render "components/back_link", path: chats_path, label: "My chats" %>
     <% end %>
-    <%= render partial: "messages/message", collection: @messages, as: :message,
-               locals: { latest_proposal_id: @chat.latest_proposal_message&.id } %>
-  </div>
+    <%= render "components/screen_header", title: @chat.title, subtitle: subtitle %>
 
-  <%= render "messages/form", chat: @chat %>
+    <%# Planning: the whole catalog to tick crops from (what can't go in now says why). Folded at the top,
+        so new answers still appear right above the message box. %>
+    <% if @crop_choices %>
+      <%= render "components/crop_picker", url: chat_messages_path(@chat), groups: crop_picker_groups(@crop_choices) %>
+    <% end %>
+
+    <div id="messages" class="sm-chat">
+      <% if @messages.empty? %>
+        <div class="sm-bubble sm-bubble--ai">
+          <span class="sm-bubble__who"><%= sm_icon :sparkles, size: 14 %>Soilmate</span>
+          Hi, I'm Soilmate! Ask me anything about your plants. I know your space and what you're growing.
+        </div>
+      <% end %>
+      <%= render partial: "messages/message", collection: @messages, as: :message,
+                 locals: { latest_proposal_id: @chat.latest_proposal_message&.id } %>
+    </div>
+
+    <%= render "messages/form", chat: @chat %>
+  </turbo-frame>
 </main>

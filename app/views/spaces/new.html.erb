@@ -1,7 +1,7 @@
 <% content_for :title, "Add a space · Soilmate" %>
 
 <%# Its own screen (photo banner + sheet), so it doesn't look like the page you came from %>
-<%= render "components/hero", subtitle: "New space", location: nil, short: true, photo: "my-space.jpg" %>
+<%= render "components/hero", subtitle: "New space", short: true, photo: "my-space.jpg" %>
 
 <%= render "components/sheet", narrow: true do %>
   <%= render "components/back_link", path: (current_space ? space_path(current_space) : today_path), label: "Back" %>

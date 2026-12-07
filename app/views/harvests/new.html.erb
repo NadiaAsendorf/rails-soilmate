@@ -1,22 +1,27 @@
 <% content_for :title, "Log a harvest · Soilmate" %>
+<% content_for :side_panel_page, "harvest" %>
 
 <main class="sm-page sm-page--under-topbar">
-  <%= render "components/topbar", subtitle: "Harvest", location: nil %>
+  <%= render "components/topbar", subtitle: "Harvest" %>
 
-  <% if @harvest.planting %>
-    <%= render "components/back_link", path: planting_path(@harvest.planting), label: "Back to #{@harvest.planting.crop.name}" %>
-  <% elsif current_space %>
-    <%= render "components/back_link", path: space_path(current_space), label: "Back to My Space" %>
-  <% end %>
-  <%= render "components/screen_header", title: "Log Fresh Harvest", subtitle: "Weigh what you picked today" %>
+  <%# In a frame: Log harvest on laptops opens just this part in the side panel (layouts/application).
+      target="_top": saving goes to My Space (with the thank-you) in the whole window. %>
+  <turbo-frame id="side_panel" target="_top" class="sm-panel-frame">
+    <% if @harvest.planting %>
+      <%= render "components/back_link", path: planting_path(@harvest.planting), label: "Back to #{@harvest.planting.crop.name}" %>
+    <% elsif current_space %>
+      <%= render "components/back_link", path: space_path(current_space), label: "Back to My Space" %>
+    <% end %>
+    <%= render "components/screen_header", title: "Log Fresh Harvest", subtitle: "Weigh what you picked today" %>
 
-  <% if @plantings.any? %>
-    <%= render "components/card" do %>
-      <%= render "harvests/form", harvest: @harvest, plantings: @plantings, submit_label: "Save harvest" %>
+    <% if @plantings.any? %>
+      <%= render "components/card" do %>
+        <%= render "harvests/form", harvest: @harvest, plantings: @plantings, submit_label: "Save harvest" %>
+      <% end %>
+    <% else %>
+      <%= render "components/card" do %>
+        <p class="sm-text-sm sm-muted sm-flush">You need a growing plan with crops before you can log a harvest.</p>
+      <% end %>
     <% end %>
-  <% else %>
-    <%= render "components/card" do %>
-      <p class="sm-text-sm sm-muted sm-flush">You need a growing plan with crops before you can log a harvest.</p>
-    <% end %>
-  <% end %>
+  </turbo-frame>
 </main>

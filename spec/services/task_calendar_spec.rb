@@ -21,7 +21,7 @@ RSpec.describe TaskCalendar do
 
     first_week = weeks.first
 
-    expect(first_week[:days]).to eq([{ date: today + 1, tasks: [sow, water] }])
+    expect(first_week[:days]).to eq([{ date: today + 1, tasks: [sow, water], ready: [] }])
     expect(first_week).to include(task_count: 2, minutes: 15)
   end
 
@@ -40,6 +40,15 @@ RSpec.describe TaskCalendar do
 
     expect(second_week[:milestones]).to eq([{ date: today + 10, planting: cress }])
     expect(weeks.first[:milestones]).to be_empty
+  end
+
+  # The calendar marks the day itself (a coral scissors), even a day without care tasks
+  it "lists the crops ready to pick on their day" do
+    cress = create(:planting, plan: plan, expected_harvest_on: today + 10)
+
+    day = weeks.second[:days].find { |entry| entry[:date] == today + 10 }
+
+    expect(day).to eq({ date: today + 10, tasks: [], ready: [cress] })
   end
 
   it "covers the active plans of several spaces" do

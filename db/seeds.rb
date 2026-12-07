@@ -139,6 +139,34 @@ seed_missed_task(elena_plan, planting: elena_microgreens, title: "Turn the seed 
                              days_ago: 2)
 elena_microgreens.update!(stage: "harvesting") # ready to pick
 
+# A fuller Today for the demo: a few more of Elena's tasks due today, each with a short guide
+def seed_today_task(plan, planting:, title:, kind:, time_of_day:, duration_min:, steps:, priority: "normal")
+  task = plan.tasks.create!(planting: planting, title: title, kind: kind, time_of_day: time_of_day,
+                            duration_min: duration_min, priority: priority, due_on: Date.today)
+  steps.each_with_index do |(step_title, body), index|
+    task.guide_steps.create!(position: index + 1, title: step_title, body: body)
+  end
+end
+
+elena_shoots_planting = elena_plan.plantings.find_by(crop: crop.("Pea Shoots"))
+elena_garlic = elena_plan.plantings.find_by(crop: crop.("Garlic"))
+seed_today_task(elena_plan, planting: elena_shoots_planting, title: "Mist the pea shoots", kind: "watering",
+                            time_of_day: "morning", duration_min: 2,
+                            steps: [["Check the soil", "Press a finger in: water only if it feels dry."],
+                                    ["Mist gently", "Spray until the top is damp, not soaked."]])
+seed_today_task(elena_plan, planting: elena_microgreens, title: "Harvest a handful of microgreens", kind: "care",
+                            time_of_day: "afternoon", duration_min: 5,
+                            steps: [["Use clean scissors", "Cut just above the soil, where the stems are green."],
+                                    ["Rinse and eat", "Rinse in cold water and use them the same day."]])
+seed_today_task(elena_plan, planting: elena_garlic, title: "Check the garlic for yellow leaves", kind: "care",
+                            time_of_day: "anytime", duration_min: 3,
+                            steps: [["Look at the tips", "A little yellow at the tips is normal in winter."],
+                                    ["Feel the soil", "Soggy soil rots the cloves: let it dry out a bit."]])
+seed_today_task(elena_plan, planting: elena_garlic, title: "Top up the planter's mulch", kind: "maintenance",
+                            time_of_day: "afternoon", duration_min: 10, priority: "important",
+                            steps: [["Add a thin layer", "Spread 2–3 cm of straw or leaves over the soil."],
+                                    ["Keep it off the shoots", "Leave a little gap around each green shoot."]])
+
 # Ana, São Paulo (summer): a hot day tomorrow and basil flowers she didn't pinch
 seed_weather_alert(ana_plan, title: "Hot day tomorrow (34 °C): keep your cherry tomato and basil cool",
                              due_on: Date.tomorrow, time_of_day: "morning",

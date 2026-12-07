@@ -1,6 +1,6 @@
 <%# The calendar card under Today and on My Space: the next 3 months as a strip of week chips
-    (swipe sideways; a coral dot marks a week with a harvest). Tapping a chip shows that week:
-    its ready crops and its days, which open to the tasks. The first week is shown.
+    (swipe sideways). Tapping a chip shows that week's days
+    (a coral scissors marks a day a crop should be ready), which open to the tasks. The first week is shown.
     locals: calendar (TaskCalendar's result), show_space (boolean: name the space on each task),
             days_open (optional: true to always show each day's tasks, without the "+" toggle; My Space)
 %>
@@ -19,13 +19,13 @@
       <% weeks.each_with_index do |(week, locals), index| %>
         <% unplanned = planned_until.nil? || week[:starts_on] > planned_until %>
         <%= render "components/week_chip", title: locals[:title], task_count: locals[:task_count],
-                   panel_id: "calendar-week-#{index}", selected: index.zero?, harvest: locals[:milestones].any?,
-                   quiet: unplanned && locals[:task_count].nil? && locals[:milestones].empty? %>
+                   panel_id: "calendar-week-#{index}", selected: index.zero?,
+                   quiet: unplanned && locals[:task_count].nil? && !locals[:harvest] %>
       <% end %>
     </div>
     <% weeks.each_with_index do |(week, locals), index| %>
       <% empty_text = planned_until && week[:starts_on] > planned_until ? "Care not planned yet" : "Nothing planned" %>
-      <%= render "components/week", **locals.except(:title, :task_count), id: "calendar-week-#{index}",
+      <%= render "components/week", **locals.except(:title, :task_count, :harvest), id: "calendar-week-#{index}",
                                     hidden: !index.zero?, empty_text: empty_text do %>
         <% week[:days].each do |day| %>
           <%= render "components/day", **week_day_locals(day), open: local_assigns[:days_open] do %>

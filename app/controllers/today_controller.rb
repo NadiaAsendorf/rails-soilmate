@@ -11,6 +11,8 @@ class TodayController < ApplicationController
     return if active_plans.empty?
 
     @today = TodayOverview.new(active_plans).call
+    # Just ticked a missed task (flash), or came from the "missed" notification (param): open the card
+    @missed_open = flash[:open] == "missed" || params[:open] == "missed"
     @calendar = TaskCalendar.new(active_plans, from: Date.tomorrow).call # today's tasks are above it
     @spaces_without_plan = current_user.spaces.where.not(id: active_plans.map(&:space_id)).order(:created_at)
   end

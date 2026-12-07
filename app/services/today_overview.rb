@@ -7,7 +7,8 @@
 #   #      on_track: true, missed_tasks: [...],
 #   #      ready_plantings: [...], estimated_harvest_g: 4200 }
 #
-# Skipped tasks are left out. "On track" means nothing missed (see Task.missed).
+# Skipped tasks and weather alerts are left out (alerts are notifications: the bell).
+# "On track" means nothing missed (see Task.missed).
 class TodayOverview
   def initialize(plans, today: Date.today)
     @plans = Array(plans) # one plan works too
@@ -58,7 +59,8 @@ class TodayOverview
   end
 
   def todays_tasks
-    with_details(Task.where(plan: @plans, due_on: @today).where.not(status: "skipped")).order(:created_at)
+    tasks = Task.where(plan: @plans, due_on: @today).where.not(status: "skipped").where.not(kind: "weather_alert")
+    with_details(tasks).order(:created_at)
   end
 
   # What the task cards and rows show: steps, crop and space

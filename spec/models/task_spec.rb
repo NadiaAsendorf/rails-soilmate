@@ -67,6 +67,18 @@ RSpec.describe Task, type: :model do
 
   # Missed = still pending from the last week. Waterings and weather alerts only matter on their
   # own day (today's watering replaces yesterday's), so they never count as missed.
+  # Picking tasks get the coral scissors (TasksHelper#task_kind)
+  describe "#harvest?" do
+    it "is true for a task about picking the crop" do
+      expect(build(:task, title: "Is your basil ready to pick?")).to be_harvest
+      expect(build(:task, title: "Harvest a handful of microgreens")).to be_harvest
+    end
+
+    it "is false for other care" do
+      expect(build(:task, title: "Water the basil")).not_to be_harvest
+    end
+  end
+
   describe ".missed" do
     let(:today) { Date.new(2026, 5, 20) }
 

@@ -46,23 +46,6 @@
   &:focus-visible::after { outline: 2px solid var(--sm-accent); outline-offset: 2px; }
 }
 .sm-crop-tile__eta { font-size: var(--sm-fs-2xs); font-weight: 600; color: var(--sm-accent-ink); }
-// Sits above the covering link so it stays clickable
-.sm-crop-tile__action {
-  position: relative;
-  z-index: 1;
-  min-height: 44px;
-  padding: 0 14px;
-  font-size: var(--sm-fs-sm);
-  flex-shrink: 0;
-}
-
-// Tile with a button (e.g. "Log harvest"): photo + text on the first row,
-// the button on its own full-width row below, so nothing overlaps on narrow tiles
-.sm-crop-tile--with-action {
-  flex-wrap: wrap;
-  .sm-crop-tile__action { flex-basis: 100%; }
-}
-
 @media (min-width: $sm-bp-tablet) {
   .sm-tile-grid { grid-template-columns: repeat(2, 1fr); }
 }

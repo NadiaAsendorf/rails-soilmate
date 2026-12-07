@@ -1,25 +1,18 @@
 <%# One week's panel in the calendar, shown when its chip (components/week_chip) is selected:
-    the dates and a summary, the crops expected ready (coral rows linking to the crop), then the
-    week's days (the block, e.g. components/day rows).
+    the dates and a summary, then the week's days (the block, e.g. components/day rows; a day with
+    a crop ready to pick shows the coral scissors).
     locals: id (the panel id the chip points to), dates ("30 Nov – 6 Dec"),
             summary (optional: "12 tasks · 40 min"),
-            milestones (optional: array of { title:, meta:, path:, photo:, space: (optional) }),
             empty_text (optional: shown when there are no tasks, default "Nothing planned"),
             hidden (optional: true for every week but the selected one)
     Easiest from TaskCalendar: render "components/week", **calendar_week_locals(week), id: ... do ... end (TasksHelper)
 %>
-<% milestones = local_assigns.fetch(:milestones, []) %>
 <div class="sm-week" id="<%= id %>" role="tabpanel" data-tabs-target="panel" <%= "hidden" if local_assigns[:hidden] %>>
   <p class="sm-week__head">
     <span class="sm-week__dates"><%= dates %></span>
     <span class="sm-week__meta"><%= local_assigns[:summary] || local_assigns.fetch(:empty_text, "Nothing planned") %></span>
   </p>
-  <% milestones.each do |milestone| %>
-    <%= link_to milestone[:path], class: "sm-week__milestone" do %>
-      <%= image_tag milestone[:photo], alt: "", class: "sm-week__photo" %>
-      <span class="sm-week__milestone-title"><%= milestone[:title] %></span>
-      <span class="sm-day__meta"><%= [milestone[:meta], milestone[:space]].compact.join(" · ") %></span>
-    <% end %>
-  <% end %>
-  <% if local_assigns[:summary] %><div><%= yield %></div><% end %>
+  <%# A week without tasks can still have a day with a crop ready to pick %>
+  <% body = yield %>
+  <% if body.present? %><div><%= body %></div><% end %>
 </div>

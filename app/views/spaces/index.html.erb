@@ -1,0 +1,34 @@
+<% content_for :title, "My spaces · Soilmate" %>
+
+<%# My spaces (avatar menu): every balcony, terrace or garden, with its active plan. Add a space and
+    New plan live here (and on My plans), not on My Space. %>
+<main class="sm-page sm-page--under-topbar">
+  <%= render "components/topbar", subtitle: "My spaces" %>
+  <%= render "components/back_link", path: (current_space ? space_path(current_space) : today_path), label: "My Space" %>
+
+  <%= render "components/screen_header", title: "My spaces" do %>
+    <div class="sm-row sm-row--wrap">
+      <%= link_to new_space_path, class: "sm-btn" do %><%= sm_icon :plus %>Add a space<% end %>
+      <% if @spaces.any? %>
+        <%= link_to new_plan_path, class: "sm-btn sm-btn--soft" do %><%= sm_icon :plus %>New plan<% end %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%# One box, a row per space like My plans: the name opens My Space, the pencil edits the space %>
+  <% if @spaces.any? %>
+    <%= render "components/card", variant: :list do %>
+      <% @spaces.each do |space| %>
+        <% plan = space.plans.find(&:active?) %>
+        <%= render "components/list_row", title: space.name, path: space_path(space), icon: :home,
+                                          tag: (plan ? "Active plan" : "No plan yet"), tag_variant: (plan ? :pop : :outline),
+                                          meta: [space_summary(space), plan&.title].compact.join(" · "),
+                                          edit_path: edit_space_path(space), item_name: "space" %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <%= render "components/card" do %>
+      <p class="sm-text-sm sm-muted sm-flush">No spaces yet. Tap <strong>Add a space</strong> to tell Soilmate about your balcony, terrace or garden.</p>
+    <% end %>
+  <% end %>
+</main>

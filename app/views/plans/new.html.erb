@@ -1,7 +1,7 @@
 <% content_for :title, "New plan · Soilmate" %>
 
 <main class="sm-page sm-page--under-topbar">
-  <%= render "components/topbar", subtitle: "New plan", location: space_location(@space) %>
+  <%= render "components/topbar", subtitle: "New plan" %>
   <%= render "components/back_link", path: space_path(@space), label: "My Space" %>
 
   <%= render "components/screen_header", title: "Plan #{@space.name}", subtitle: space_description(@space) %>

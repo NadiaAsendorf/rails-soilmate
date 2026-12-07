@@ -30,6 +30,26 @@ module ImpactHelper
     number_to_currency(cents.to_i / 100.0, unit: "€", format: "%u%n", strip_insignificant_zeros: whole_euros)
   end
 
+  # Rows for components/fact_list: CO₂, groceries and plastic, each "of … expected" (Impact's "This season").
+  # harvest: true starts with the kilos picked (used for each space on its own).
+  IMPACT_ROWS = [
+    [:sprout, "Picked", :harvest_g], [:leaf, "CO₂ saved", :co2_saved_g],
+    [:coin, "Saved on groceries", :money_saved_cents], [:bag, "Plastic avoided", :plastic_saved_g]
+  ].freeze
+
+  def impact_fact_items(actual, expected, harvest: false)
+    rows = harvest ? IMPACT_ROWS : IMPACT_ROWS.drop(1)
+    rows.map do |icon, label, key|
+      { icon: icon, label: label, value: impact_amount(key, actual[key]),
+        note: "of #{impact_amount(key, expected[key])} expected" }
+    end
+  end
+
+  # Money is in cents, everything else in grams
+  def impact_amount(key, value)
+    key == :money_saved_cents ? cents_as_euros(value) : grams_as_kg(value)
+  end
+
   private
 
   # What the harvest saved, with fun comparisons (like not driving 0.5 km)

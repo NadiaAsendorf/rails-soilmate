@@ -45,13 +45,14 @@ RSpec.describe "Weather check", type: :request do
     expect(response).to redirect_to(root_path)
   end
 
-  it "shows weather alerts on Today with their own badge" do
+  # Weather alerts are notifications (the bell's panel), not part of Today's care list
+  it "shows weather alerts in the notifications, labelled as weather" do
     plan = create(:plan, space: space)
     create(:task, plan: plan, kind: "weather_alert", priority: "important", due_on: Date.today,
                   title: "Cold night ahead (2 °C): protect your basil")
 
-    get today_path
+    get notifications_path
 
-    expect(response.body).to include("Cold night ahead (2 °C): protect your basil", "Weather alert")
+    expect(response.body).to include("Cold night ahead (2 °C): protect your basil", "#{space.city} weather")
   end
 end
