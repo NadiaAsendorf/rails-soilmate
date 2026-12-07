@@ -19,9 +19,9 @@
   <% end %>
 
   <%= render "components/card", title: "How you grow", icon: :sprout do %>
-    <p class="sm-strong mb-2">What do your plants grow in?</p>
-    <%= render "components/choice_chips", name: "space[growing_method]", label: "Growing method",
-               options: space_choices(:growing_method, not_sure: true), selected: space.growing_method.to_s %>
+    <p class="sm-strong mb-2">What do your plants grow in? <span class="sm-muted">Pick all that apply</span></p>
+    <%= render "components/choice_chips", name: "space[growing_methods][]", label: "Growing methods", multiple: true,
+               options: space_choices(:growing_method), selected: space.growing_methods %>
 
     <p class="sm-strong mt-3 mb-1">How deep is the soil?</p>
     <p class="sm-text-sm mb-2">A normal flower pot is about 20 cm, a raised bed 40 cm or more.</p>
