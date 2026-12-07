@@ -79,19 +79,4 @@
   </div>
   <% end %>
 
-  <%# What to buy for this plan (ShoppingList), folded until needed; opened, one small card per item %>
-  <% if plan && (list = summary[:shopping_list]) %>
-    <details class="sm-fold">
-      <summary class="sm-fold__summary"><%= sm_icon :bag, size: 16 %>Shopping list</summary>
-      <ul class="sm-space-details__shopping">
-        <% shopping_list_items(list).each do |item| %>
-          <li class="sm-space-details__item">
-            <span class="sm-space-details__item-name"><%= item[:label] %></span>
-            <span class="sm-space-details__item-amount"><%= item[:value] %></span>
-            <% if item[:note].present? %><span class="sm-space-details__item-note"><%= item[:note] %></span><% end %>
-          </li>
-        <% end %>
-      </ul>
-    </details>
-  <% end %>
 </details>
