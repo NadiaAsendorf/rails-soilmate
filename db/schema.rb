@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -90,6 +90,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_170000) do
     t.text "in_the_kitchen"
     t.text "problems"
     t.text "preserving"
+    t.integer "dry_days"
   end
 
   create_table "guide_steps", force: :cascade do |t|

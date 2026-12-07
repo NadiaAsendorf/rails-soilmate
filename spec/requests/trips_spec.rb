@@ -29,6 +29,19 @@ RSpec.describe "Trips", type: :request do
     expect(flash[:alert]).to include("on or after the day you leave")
   end
 
+  # What to prepare, for these plants and this trip: a verdict, each crop, then the tips
+  it "summarises on the Profile page what to prepare for the plants" do
+    plan = create(:plan, space: create(:space, user: user), status: "active")
+    create(:planting, plan: plan, crop: create(:crop, name: "Cherry Tomato", dry_days: 2), stage: "growing")
+    user.update!(away_from: Date.today + 5, away_until: Date.today + 34) # a month: too long in any season
+
+    get profile_path
+
+    prep = response.body[%r{Before you go</h2>.*?</section>}m]
+    expect(prep).to include("Ask someone to water while you", "Cherry Tomato", "Needs watering",
+                            "Water bottle drip", "Ask someone to water")
+  end
+
   it "shows the trip on the Profile page, with I'm back to end it" do
     user.update!(away_from: Date.today, away_until: Date.today + 3)
 

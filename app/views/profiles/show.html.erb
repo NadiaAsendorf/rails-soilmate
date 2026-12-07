@@ -55,6 +55,22 @@
     <% end %>
   <% end %>
 
+  <%# Away mode: will the plants make it, and what to prepare (TripPrep) %>
+  <% if @trip_prep %>
+    <%= render "components/card", title: "Before you go", icon: :leaf,
+               aside: pluralize(@trip_prep[:days], "day"),
+               aside_variant: (@trip_prep[:verdict] == :fine ? :pop : nil) do %>
+      <div class="sm-stack sm-stack--sm">
+        <span class="sm-h3"><%= @trip_prep[:headline] %></span>
+        <p class="sm-text-sm sm-muted sm-flush"><%= @trip_prep[:text] %></p>
+      </div>
+      <% if @trip_prep[:crops].any? %>
+        <%= render "components/fact_list", items: trip_crop_items(@trip_prep[:crops]) %>
+      <% end %>
+      <%= render "components/guide_list", items: trip_tip_items(@trip_prep[:tips]) %>
+    <% end %>
+  <% end %>
+
   <%= render "components/card", title: "Security", icon: :check do %>
     <%= render "components/fact_list", items: [
           { icon: :check, label: "Email", value: @user.email },

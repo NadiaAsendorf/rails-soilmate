@@ -1,7 +1,7 @@
 # Away mode: when the gardener sets travel dates (Profile), every active plan gets a task to get the
-# plants ready the day before leaving, and a check the day after coming back. Changing or clearing
-# the dates moves or removes them (finished ones are kept). Tasks during the trip are paused:
-# they never count as missed (TodayOverview).
+# plants ready the day before leaving (its steps are TripPrep's tips) and a check the day after
+# coming back. Changing or clearing the dates moves or removes them (finished ones are kept).
+# Tasks during the trip are paused: they never count as missed (TodayOverview).
 #
 #   AwayTasks.new(user).call
 class AwayTasks
@@ -9,7 +9,6 @@ class AwayTasks
 
   BEFORE_TITLE = "Get your plants ready for your trip".freeze
   BACK_TITLE = "Welcome back: check on your plants".freeze
-  LONG_TRIP_DAYS = 7 # longer than this, one deep watering isn't enough
 
   def initialize(user, today: Date.today)
     @user = user
@@ -28,10 +27,6 @@ class AwayTasks
 
   private
 
-  def trip_days
-    (@user.away_until - @user.away_from).to_i + 1
-  end
-
   # The day before leaving, or today if the trip starts today
   def before_task
     task_for(nil, BEFORE_TITLE, [@user.away_from - 1, @today].max,
@@ -40,17 +35,9 @@ class AwayTasks
              steps: before_steps)
   end
 
+  # What to prepare for these plants and this trip (TripPrep): the basics, tricks or a plant sitter
   def before_steps
-    steps = [
-      step("Water deeply", "Water every pot until it runs out of the bottom, the evening before you leave."),
-      step("Move pots into the shade", "Group them together in a shady, sheltered corner: they dry out much slower.",
-           tip: "Pots standing in a tray with a little water stay moist for days."),
-      step("Pick what's ripe", "Harvest everything that's ready, or it will be over by the time you're back.")
-    ]
-    return steps if trip_days <= LONG_TRIP_DAYS
-
-    steps << step("Ask someone to water", "Away #{trip_days} days: ask a neighbour or friend to water " \
-                                          "once or twice a week, and show them where everything is.")
+    @before_steps ||= TripPrep.new(@user).call[:tips].map { |tip| step(tip[:title], tip[:text]) }
   end
 
   def back_task
