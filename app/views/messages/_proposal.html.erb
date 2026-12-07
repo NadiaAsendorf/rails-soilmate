@@ -17,7 +17,7 @@
       <%= link_to "See your approved plan", plan_path(message.chat.plan), class: "sm-btn sm-btn--soft sm-btn--block" %>
     <% else %>
       <%= button_to message_approval_path(message), class: "sm-btn sm-btn--pop sm-btn--block",
-                    form: { data: { turbo_frame: "_top", turbo_confirm: "Create this plan with its first tasks? Your current active plan for this space will be archived." } } do %>
+                    form: { data: approval_confirm_data(message) } do %>
         <%= sm_icon :check %>Approve this plan
       <% end %>
       <span class="sm-text-sm sm-muted">or write below what you'd like to change</span>

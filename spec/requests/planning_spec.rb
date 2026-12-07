@@ -62,6 +62,15 @@ RSpec.describe "Planning chats", type: :request do
     end
   end
 
+  # The Approve button opens the Forest Glass dialog (confirm_dialog_controller.js), not the browser's grey box
+  it "asks before approving with a dialog that explains what happens" do
+    post space_planning_chats_path(space)
+
+    get chat_path(Chat.last)
+
+    expect(response.body).to include('data-confirm-title="Start this plan?"', "data-confirm-loading=")
+  end
+
   describe "POST /messages/:message_id/approval" do
     let(:chat) do
       post space_planning_chats_path(space)

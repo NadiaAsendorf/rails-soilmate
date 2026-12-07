@@ -19,6 +19,22 @@ RSpec.describe CareTaskPlanner do
     plan.tasks.reload
   end
 
+  # PlanBuilder saves day 1 at once and leaves the care to a background job (CareTaskPlanJob)
+  describe "in two parts" do
+    it "#start saves only the first day: supplies and sowing" do
+      described_class.new(plan, today: today, use_ai: false).start
+
+      expect(plan.tasks.pluck(:title)).to contain_exactly("Get your seeds and supplies", "Sow the basil")
+    end
+
+    it "#care saves the weeks of care without sowing again" do
+      described_class.new(plan, today: today, use_ai: false).care
+
+      expect(plan.tasks.watering).not_to be_empty
+      expect(plan.tasks.pluck(:title)).not_to include("Sow the basil")
+    end
+  end
+
   describe "rule-based tasks (no AI)" do
     it "sows a new crop today, with step-by-step guidance" do
       sow = plan_tasks.find_by(title: "Sow the basil")

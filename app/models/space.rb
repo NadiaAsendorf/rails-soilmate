@@ -11,9 +11,9 @@ class Space < ApplicationRecord
 
   # The set-up: how the user grows. All optional (nil = not sure).
   # covered (boolean) says whether a roof or the balcony above keeps the rain off.
-  enum :growing_method, { pots: "pots", railing_boxes: "railing_boxes", grow_bags: "grow_bags",
-                          raised_bed: "raised_bed", in_ground: "in_ground", vertical: "vertical" },
-       validate: { allow_nil: true }
+  # growing_methods is a list (a Postgres array), because many grow in pots AND a raised bed;
+  # an empty list means "not sure".
+  GROWING_METHODS = %w[pots railing_boxes grow_bags raised_bed in_ground vertical].freeze
   enum :soil_depth, { shallow: "shallow", medium: "medium", deep: "deep" }, validate: { allow_nil: true }
   enum :wind, { sheltered: "sheltered", some_wind: "some_wind", windy: "windy" }, validate: { allow_nil: true }
   enum :water_access, { tap_nearby: "tap_nearby", carry_water: "carry_water" }, validate: { allow_nil: true }
@@ -30,6 +30,7 @@ class Space < ApplicationRecord
 
   validates :name, :city, presence: true
   validates :area_m2, numericality: { greater_than: 0 }, allow_nil: true
+  validate :growing_methods_are_known
   validates :sun_hours_per_day, numericality: { in: 0..24 }, allow_nil: true
   validate :photo_is_an_image
 
@@ -44,6 +45,16 @@ class Space < ApplicationRecord
     windowsill?
   end
 
+  # The form's checkboxes send a blank value too (so "none ticked" is saved): keep only the real choices
+  def growing_methods=(methods)
+    super(Array(methods).compact_blank.uniq)
+  end
+
+  # e.g. space.grows_in?("raised_bed", "in_ground") is true for pots and a raised bed
+  def grows_in?(*methods)
+    growing_methods.intersect?(methods)
+  end
+
   # The room plans are split into. The size is optional, so without it we plan with a typical one.
   def planning_area_m2
     area_m2.presence || TYPICAL_AREA_M2.fetch(kind, 4)
@@ -56,6 +67,11 @@ class Space < ApplicationRecord
   private
 
   # Rails has no built-in validation for uploads, so we check the type and size ourselves
+  def growing_methods_are_known
+    unknown = growing_methods - GROWING_METHODS
+    errors.add(:growing_methods, "has an unknown choice: #{unknown.join(', ')}") if unknown.any?
+  end
+
   def photo_is_an_image
     return unless photo.attached?
 

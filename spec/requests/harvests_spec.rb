@@ -82,13 +82,14 @@ RSpec.describe "Harvests", type: :request do
       end
 
       # A little party on My Space: the planet says thank you, with what the harvest saved
-      it "celebrates the harvest once, with what it saved and my level" do
+      it "celebrates the harvest once, with what it saved (no gardener level)" do
         post harvests_path, params: valid_params
         follow_redirect!
 
         body = response.body
-        expect(body).to include('data-controller="celebration"', "Well done!", "320 g of basil", "Seedling")
+        expect(body).to include('data-controller="celebration"', "Well done!", "320 g of basil")
         expect(body).to include("Saved on groceries", "CO₂ avoided", "Plastic avoided", "First harvest")
+        expect(body).not_to include("Level:", "sm-celebration__level", "to the next level")
 
         get space_path(plan.space)
         expect(response.body).not_to include('data-controller="celebration"')
