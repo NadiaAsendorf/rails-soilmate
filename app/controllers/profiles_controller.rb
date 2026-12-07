@@ -8,6 +8,7 @@ class ProfilesController < ApplicationController
   # GET /profile: read-only
   def show
     authorize @user
+    @trip_prep = TripPrep.new(@user).call # nil without a trip
   end
 
   # GET /profile/edit: the forms

@@ -21,12 +21,14 @@ RSpec.describe AwayTasks do
     expect(back.guide_steps).not_to be_empty
   end
 
-  # More than a week: plants won't last on one deep watering
-  it "asks to find a plant sitter for a long trip" do
+  # The steps are TripPrep's tips for these plants and this trip
+  it "asks to find a plant sitter when the plants won't last the trip" do
+    create(:planting, plan: plan, crop: create(:crop, dry_days: 2), stage: "growing")
+
     plan_trip(Date.new(2027, 7, 1), Date.new(2027, 7, 20))
 
     steps = plan.tasks.find_by(title: AwayTasks::BEFORE_TITLE).guide_steps.pluck(:title)
-    expect(steps).to include("Ask someone to water")
+    expect(steps).to include("Water deeply", "Ask someone to water", "Drip watering kit")
   end
 
   it "gets ready today when the trip starts today" do
