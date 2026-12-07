@@ -13,9 +13,9 @@
 }
 details.sm-day > .sm-day__summary {
   cursor: pointer;
-  &::after { content: "+"; font-size: var(--sm-fs-h3); font-weight: 700; color: var(--sm-accent-ink); }
+  &::after { content: var(--sm-fold-open); font-size: var(--sm-fs-h3); font-weight: 700; color: var(--sm-accent-ink); }
 }
-details.sm-day[open] > .sm-day__summary::after { content: "–"; }
+details.sm-day[open] > .sm-day__summary::after { content: var(--sm-fold-close); }
 // Small calendar-sheet tile: weekday over the date
 .sm-day__date {
   width: 40px;
@@ -32,10 +32,13 @@ details.sm-day[open] > .sm-day__summary::after { content: "–"; }
   line-height: 1.1;
 }
 .sm-day__weekday { font-size: var(--sm-fs-2xs); font-weight: 700; text-transform: uppercase; }
-.sm-day__title { flex: 1; min-width: 0; font-size: var(--sm-fs-sm); font-weight: 700; }
-.sm-day__kinds { display: inline-flex; gap: 4px; }
+// The name and the icons never shrink (on phones a long summary used to squeeze "Thursday" under
+// the icons); the summary takes what's left and wraps onto a second line instead.
+.sm-day__title { flex: none; font-size: var(--sm-fs-sm); font-weight: 700; }
+.sm-day__kinds { display: inline-flex; gap: 4px; flex-shrink: 0; margin-left: auto; }
 .sm-day__kind { width: 24px; height: 24px; }
-.sm-day__meta { font-size: var(--sm-fs-2xs); color: var(--sm-muted); text-align: right; }
+.sm-day__meta { flex: 0 1 auto; min-width: 0; font-size: var(--sm-fs-2xs); color: var(--sm-muted); text-align: right; }
+.sm-day--empty .sm-day__meta { margin-left: auto; }
 .sm-day__body { padding-left: calc(40px + var(--sm-gap-sm)); } // lines up with the title
 // Empty days stay quiet
 .sm-day--empty .sm-day__date { background: var(--sm-track); color: var(--sm-muted); }

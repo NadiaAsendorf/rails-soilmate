@@ -22,6 +22,58 @@ RSpec.describe Planting, type: :model do
         .with_default("seedling")
         .validating
     end
+
+    # How it's doing, apart from how far it has grown
+    it do
+      should define_enum_for(:health)
+        .with_values(healthy: "healthy", struggling: "struggling", died: "died")
+        .backed_by_column_of_type(:string)
+        .with_default("healthy")
+        .validating
+    end
+  end
+
+  # One dropdown on the crop page sets either the stage or the health (Planting#status=)
+  describe "#status" do
+    let(:planting) { create(:planting, stage: "growing") }
+
+    it "is the stage while the plant is fine" do
+      expect(planting.status).to eq("growing")
+    end
+
+    it "marks issues or death, keeping the stage" do
+      planting.update!(status: "struggling")
+      expect(planting).to have_attributes(health: "struggling", stage: "growing", status: "struggling")
+
+      planting.update!(status: "died")
+      expect(planting).to have_attributes(health: "died", stage: "growing", status: "died")
+    end
+
+    it "is fine again when a stage is chosen" do
+      planting.update!(status: "struggling")
+
+      planting.update!(status: "harvesting")
+
+      expect(planting).to have_attributes(health: "healthy", stage: "harvesting")
+    end
+
+    it "refuses something that's neither a stage nor a health" do
+      planting.status = "flying"
+
+      expect(planting).not_to be_valid
+    end
+  end
+
+  # A plant that died needs no more care
+  it "skips its open tasks when it dies, keeping the finished ones" do
+    planting = create(:planting)
+    open_task = create(:task, plan: planting.plan, planting: planting, status: "pending")
+    finished = create(:task, plan: planting.plan, planting: planting, status: "done")
+
+    planting.update!(status: "died")
+
+    expect(open_task.reload).to be_skipped
+    expect(finished.reload).to be_done
   end
 
   describe "validations" do

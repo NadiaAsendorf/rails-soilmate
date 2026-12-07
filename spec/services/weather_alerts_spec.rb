@@ -34,6 +34,12 @@ RSpec.describe WeatherAlerts do
                                        title: "Cold night ahead (4 °C): protect your basil and cherry tomato")
       expect(alert.guide_steps.pluck(:title)).to include("Bring pots inside or against the wall")
     end
+
+    it "leaves out a crop that died" do
+      plan.plantings.find_by(crop: tomato).update!(status: "died")
+
+      expect(alerts_for(forecast(min: 4)).first.title).to eq("Cold night ahead (4 °C): protect your basil")
+    end
   end
 
   it "warns about a hot day for the crops that dislike heat" do

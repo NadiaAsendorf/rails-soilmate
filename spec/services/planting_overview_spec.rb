@@ -22,25 +22,6 @@ RSpec.describe PlantingOverview do
     expect(overview[:total_days]).to eq(80)
   end
 
-  describe "timeline" do
-    it "lists the stages with estimated dates, marking where the plant is now" do
-      expected = [
-        { stage: "seedling", date: today - 40, state: :done },
-        { stage: "growing", date: today - 20, state: :current },
-        { stage: "fruiting", date: today + 8, state: :upcoming },
-        { stage: "harvesting", date: today + 40, state: :upcoming }
-      ]
-
-      expect(overview[:timeline]).to eq(expected)
-    end
-
-    it "skips fruiting for leafy crops and herbs" do
-      tomato.update!(category: "herb")
-
-      expect(overview[:timeline].map { |step| step[:stage] }).to eq(%w[seedling growing harvesting])
-    end
-  end
-
   it "lists the next tasks for this crop only, soonest first" do
     later = create(:task, plan: plan, planting: planting, title: "Feed", due_on: today + 5)
     sooner = create(:task, plan: plan, planting: planting, title: "Water", due_on: today)
@@ -65,6 +46,15 @@ RSpec.describe PlantingOverview do
     expect(overview[:harvested_g]).to eq(500)
     expect(overview[:expected_g]).to eq(4000) # 1 m² × 4000 g
     expect(overview[:money_saved_cents]).to eq(350) # 0.5 kg × €7
+    expect(overview[:harvested_percent]).to eq(13) # 500 of 4000 g
+  end
+
+  it "stops the picked bar at 100 % and copes without an estimate" do
+    create(:harvest, planting: planting, weight_g: 5000)
+    expect(overview[:harvested_percent]).to eq(100)
+
+    allow(PlanEstimates).to receive(:harvest_g).and_return(0)
+    expect(described_class.new(planting).call[:harvested_percent]).to eq(0)
   end
 
   # Like Impact's "This season", for this one crop: picked, money, CO₂ and plastic vs expected

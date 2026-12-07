@@ -53,7 +53,7 @@ class CropFinder
   end
 
   def fits_garden_only?(crop)
-    !crop.garden_only? || @space.kind.in?(GROUND_KINDS) || @space.growing_method.in?(GROUND_METHODS)
+    !crop.garden_only? || @space.kind.in?(GROUND_KINDS) || @space.grows_in?(*GROUND_METHODS)
   end
 
   # Hemisphere and tropics are handled by GrowingSeason. Indoors any month works.

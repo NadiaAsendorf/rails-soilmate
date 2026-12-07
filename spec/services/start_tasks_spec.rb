@@ -3,7 +3,7 @@ require "rails_helper"
 # Day 1 of a new plan: buy what you need, then sow or plant every crop
 RSpec.describe StartTasks do
   let(:today) { Date.new(2027, 4, 10) }
-  let(:plan) { create(:plan, space: create(:space, growing_method: "pots", soil_depth: "medium")) }
+  let(:plan) { create(:plan, space: create(:space, growing_methods: %w[pots], soil_depth: "medium")) }
   let(:basil) { create(:crop, name: "Basil", spacing_cm: 20, start_with: "seeds", seeds_per_packet: 300) }
   let(:tomato) { create(:crop, name: "Cherry Tomato", spacing_cm: 50, start_with: "young_plants") }
 

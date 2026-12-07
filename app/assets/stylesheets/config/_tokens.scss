@@ -125,6 +125,10 @@ $sm-bp-split:  900px;  // My Space: space card columns, crops beside the calenda
   --sm-radius-sheet: 30px;      // white sheet that overlaps the hero
   --sm-radius-pill:  999px;
 
+  // Folds (<details>): every fold opens with a down arrow and closes with an up arrow
+  --sm-fold-open:    "▾";
+  --sm-fold-close:   "▴";
+
   // Elevation
   --sm-shadow:       0 6px 22px rgba(19, 36, 26, 0.07);
   --sm-shadow-float: 0 10px 30px rgba(19, 36, 26, 0.35);

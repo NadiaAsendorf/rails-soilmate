@@ -88,7 +88,10 @@ class ShoppingList
 
   def soil_lines
     return [] if soil_items.empty?
-    return [bed_line] if @space.growing_method.in?(BED_METHODS)
+
+    # Only beds: top them up. With pots too, we can't tell which crop goes where, so list the containers.
+    methods = @space.growing_methods
+    return [bed_line] if methods.any? && (methods - BED_METHODS).empty?
 
     [big_pots_line, boxes_line, compost_line].compact
   end

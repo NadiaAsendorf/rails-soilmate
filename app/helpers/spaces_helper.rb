@@ -24,6 +24,11 @@ module SpacesHelper
     SPACE_CHOICE_LABELS.fetch(attribute)[value]
   end
 
+  # "Pots & planters, Raised bed", or nil when none is chosen
+  def growing_methods_label(methods)
+    methods.map { |method| space_choice_label(:growing_method, method) }.join(", ").presence
+  end
+
   # The layout picture's blocks (GardenLayout) with what components/garden_layout shows for each crop:
   # its photo, its page, its stage and how far it has grown (crops: SpaceOverview's crops). Free stays plain.
   def garden_layout_blocks(layout, crops)
@@ -34,7 +39,7 @@ module SpacesHelper
 
       planting = crop[:planting]
       block.merge(photo: crop_photo(planting.crop), path: planting_path(planting),
-                  stage_text: stage_label(planting.stage), percent: crop[:percent])
+                  stage_text: planting_badge(planting).first, percent: crop[:percent])
     end
   end
 

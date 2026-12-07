@@ -8,21 +8,21 @@
   cursor: pointer;
   list-style: none;
   &::-webkit-details-marker { display: none; }
-  // The title takes the free space, so "+" always sits on the right, with or without a pill
+  // The title takes the free space, so the arrow always sits on the right, with or without a pill
   .sm-card__title { flex: 1; margin: 0; }
   &::after {
-    content: "+";
+    content: var(--sm-fold-open);
     font-size: var(--sm-fs-h3);
     font-weight: 700;
     color: var(--sm-accent-ink);
   }
 }
-.sm-expand[open] > .sm-expand__summary::after { content: "–"; }
+.sm-expand[open] > .sm-expand__summary::after { content: var(--sm-fold-close); }
 // Closed: no gap below the summary (the hidden content would still take the card's gap)
 .sm-expand:not([open]) { gap: 0; }
 
-// A small fold inside a card (<details class="sm-fold">): a hairline, a green summary row with "+",
-// and the content below. Used for "Update the stage" on the crop page and "Shopping list" on My Space.
+// A small fold inside a card (<details class="sm-fold">): a hairline, a green summary row with an arrow,
+// and the content below. Used for the missed tasks on Today and "Shopping list" on My Space.
 .sm-fold { border-top: var(--sm-border); }
 .sm-fold__summary {
   display: flex;
@@ -35,6 +35,6 @@
   cursor: pointer;
   list-style: none;
   &::-webkit-details-marker { display: none; }
-  &::after { content: "+"; margin-left: auto; font-size: var(--sm-fs-h3); }
+  &::after { content: var(--sm-fold-open); margin-left: auto; font-size: var(--sm-fs-h3); }
 }
-.sm-fold[open] > .sm-fold__summary::after { content: "–"; }
+.sm-fold[open] > .sm-fold__summary::after { content: var(--sm-fold-close); }

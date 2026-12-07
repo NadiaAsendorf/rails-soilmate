@@ -12,9 +12,9 @@
 <%= render "components/choice_chips", name: "space[kind]", label: "Type of space",
            options: space_choices(:kind), selected: @record.kind %>
 
-<p class="sm-strong mt-3 mb-2">What do your plants grow in?</p>
-<%= render "components/choice_chips", name: "space[growing_method]", label: "Growing method",
-           options: space_choices(:growing_method, not_sure: true), selected: @record.growing_method.to_s %>
+<p class="sm-strong mt-3 mb-2">What do your plants grow in? <span class="sm-muted">Pick all that apply</span></p>
+<%= render "components/choice_chips", name: "space[growing_methods][]", label: "Growing methods", multiple: true,
+           options: space_choices(:growing_method), selected: @record.growing_methods %>
 
 <%# City with a drop list of cities from around the world (also saves latitude and longitude) %>
 <div class="mt-3">

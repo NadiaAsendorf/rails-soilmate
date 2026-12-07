@@ -1,5 +1,5 @@
 # Turns chosen crops into a saved plan: plantings on their areas and the impact
-# estimates, then three weeks of care tasks with guides (CareTaskPlanner).
+# estimates, then the first day's tasks; the weeks of care follow in a background job (CareTaskPlanJob).
 # Doesn't decide WHICH crops; that's done by PlanGenerator (one click) or by
 # approving a proposal in a planning chat.
 #
@@ -30,8 +30,10 @@ class PlanBuilder
       plan.assign_attributes(PlanEstimates.new(plan).call)
       plan.save!
     end
-    # After the transaction: the AI can take a few seconds, and the plan is already safe
-    CareTaskPlanner.new(plan, today: @today).call
+    # After the transaction, so the plan is already safe. Day 1 (buy, sow) is ready at once; the AI can
+    # take half a minute for the care, longer than Heroku lets a page load, so a job plans it.
+    CareTaskPlanner.new(plan, today: @today).start
+    CareTaskPlanJob.perform_later(plan, @today)
     plan
   end
 

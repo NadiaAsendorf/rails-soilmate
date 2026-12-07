@@ -15,13 +15,10 @@ module ImpactHelper
 
   # Locals for components/celebration, from HarvestCelebration
   def celebration_locals(celebration)
-    level = celebration[:level]
     {
       message: "You picked #{grams_short(celebration[:weight_g])} of #{celebration[:crop_name].downcase}.",
-      badge: celebration_badge(celebration),
-      items: celebration_items(celebration),
-      level_name: level[:name], level_percent: level[:percent],
-      level_text: level_text(celebration[:total_g], level)
+      badge: ("First harvest!" if celebration[:first]),
+      items: celebration_items(celebration)
     }
   end
 
@@ -62,20 +59,5 @@ module ImpactHelper
       { icon: :bag, label: "Plastic avoided", value: "≈ #{grams_short(celebration[:plastic_saved_g])}",
         note: "about #{pluralize(celebration[:punnets], 'plastic punnet')}" }
     ]
-  end
-
-  def celebration_badge(celebration)
-    return "First harvest!" if celebration[:first]
-    return "New level: #{celebration[:level][:name]}!" if celebration[:level_up]
-
-    nil
-  end
-
-  # "1.3 kg picked so far · 750 g to Gardener"
-  def level_text(total_g, level)
-    so_far = "#{grams_as_kg(total_g)} picked so far"
-    return "#{so_far} · top level!" unless level[:next_name]
-
-    "#{so_far} · #{grams_short(level[:next_at_g] - total_g)} to #{level[:next_name]}"
   end
 end

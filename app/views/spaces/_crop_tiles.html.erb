@@ -3,12 +3,13 @@
 <div class="sm-tile-grid">
   <% crops.each do |crop| %>
     <% planting = crop[:planting] %>
+    <% badge, badge_variant = planting_badge(planting) %>
     <%= render "components/crop_tile",
                title: planting_name(planting),
                path: planting_path(planting),
                percent: crop[:percent],
                eta: harvest_eta(crop[:days_left]),
-               badge: stage_label(planting.stage), badge_variant: stage_variant(planting.stage),
+               badge: badge, badge_variant: badge_variant,
                photo: crop_photo(planting.crop) %>
   <% end %>
 </div>

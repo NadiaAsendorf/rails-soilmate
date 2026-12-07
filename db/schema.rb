@@ -153,6 +153,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_180000) do
     t.string "stage"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "health", default: "healthy", null: false
     t.index ["crop_id"], name: "index_plantings_on_crop_id"
     t.index ["plan_id"], name: "index_plantings_on_plan_id"
   end
@@ -323,7 +324,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_180000) do
     t.boolean "covered"
     t.string "wind"
     t.string "water_access"
-    t.string "growing_method"
+    t.string "growing_methods", default: [], null: false, array: true
     t.index ["user_id"], name: "index_spaces_on_user_id"
   end
 

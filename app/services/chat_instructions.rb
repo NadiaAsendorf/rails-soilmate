@@ -68,9 +68,11 @@ class ChatInstructions
     "This conversation is about their #{describe(@chat.planting)}."
   end
 
-  # "Basil (seedling, planted on 1 March 2027)"
+  # "Basil (seedling, has issues, planted on 1 March 2027)"
   def describe(planting)
     details = [planting.stage]
+    details << "has issues the gardener wants help with" if planting.struggling?
+    details << "died" if planting.died?
     details << "planted on #{planting.planted_on.strftime('%-d %B %Y')}" if planting.planted_on
     "#{planting.crop.name} (#{details.join(', ')})"
   end

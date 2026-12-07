@@ -6,7 +6,7 @@
 <% content_for :ai_label, "Ask Soilmate about #{crop.name}" %>
 
 <%# One crop, kept calm: on the side (left on laptops, first on phones) one About box with the numbers
-    (days to go, key facts, the stage update folded away); in the main column what to do (Next steps)
+    (the status dropdown, days to go, key facts); in the main column what to do (Next steps)
     and an article to read: its story, how much to plant and how to grow it. Few icons on purpose. %>
 <%= render "components/hero", subtitle: "My crop", photo: crop_photo(crop) %>
 
@@ -21,7 +21,8 @@
   <% end %>
 
   <div class="sm-pill-group">
-    <%= stage_pill @planting.stage, size: :md %>
+    <%= stage_pill @planting.stage, size: :md unless @planting.died? %>
+    <% if (health = PlantingsHelper::HEALTH_PILLS[@planting.health]) %><%= sm_pill health.first, variant: health.last, size: :md %><% end %>
     <% if crop.perennial? %><%= sm_pill "Comes back every year", size: :md, variant: :pop %><% end %>
     <% if @overview[:indoors] %><%= sm_pill @overview[:indoors][:short], size: :md, variant: :warn %><% end %>
   </div>
@@ -34,6 +35,20 @@
     <% total_days = @overview[:total_days] %>
     <% expected_g = @overview[:expected_g] %>
     <%= render "components/card", title: "About #{crop.name.downcase}" do %>
+      <%# How far it has grown or how it's doing, saved as soon as it's chosen (Planting#status=) %>
+      <%= form_with model: @planting, class: "sm-status-form", data: { controller: "auto-submit" } do |f| %>
+        <%= f.label :status, "Status", class: "visually-hidden" %>
+        <%= f.select :status, grouped_options_for_select(planting_status_options, @planting.status), {},
+                     class: "sm-status-select", data: { action: "change->auto-submit#submit" } %>
+      <% end %>
+      <% if @planting.struggling? %>
+        <div class="sm-status-help">
+          <span class="sm-text-sm">Something's wrong? Tell Soilmate what you see.</span>
+          <%= button_to chats_path(planting_id: @planting.id), class: "sm-btn sm-btn--spark" do %>
+            <%= sm_icon :sparkles %>Ask Soilmate
+          <% end %>
+        </div>
+      <% end %>
       <div class="sm-stack sm-stack--sm">
         <span class="sm-h3"><%= days_left&.positive? ? "#{pluralize(days_left, 'day')} to go" : "Ready to pick" %></span>
         <%= sm_progress @overview[:percent], label: "Days to the first harvest" %>
@@ -43,33 +58,21 @@
           </span>
         <% end %>
       </div>
-      <%= render "components/key_facts", items: [
-            ({ label: "First harvest", value: "≈ #{l(@planting.expected_harvest_on, format: '%-d %b')}",
+      <%# Icon rows like Impact's (components/fact_list); picked and expected share one row with a bar %>
+      <%= render "components/fact_list", items: [
+            { icon: :scissors, label: "Harvest", note: "of ≈ #{grams_short(expected_g)} this season",
+              value: grams_short(@overview[:harvested_g]),
+              percent: @overview[:harvested_percent],
+              percent_label: "Picked of the expected harvest" },
+            ({ icon: :calendar, label: "First harvest", value: "≈ #{l(@planting.expected_harvest_on, format: '%-d %b')}",
                note: ("planted #{l(@planting.planted_on, format: '%-d %b')}" if @planting.planted_on) } if @planting.expected_harvest_on),
-            { label: "Expected harvest", value: "≈ #{grams_short(expected_g)}", note: "this season" },
-            { label: "Picked", value: grams_short(@overview[:harvested_g]), note: "so far" },
-            ({ label: "Space", value: square_metres(@planting.area_m2), note: [plan.space.name, @planting.container.presence].compact.join(" · ") } if @planting.area_m2),
-            ({ label: "Sun", value: "#{number_with_precision(sun[:needed], precision: 1, strip_insignificant_zeros: true)} h a day",
+            ({ icon: :ruler, label: "Space", value: square_metres(@planting.area_m2),
+               note: [plan.space.name, @planting.container.presence].compact.join(" · ") } if @planting.area_m2),
+            ({ icon: :sun, label: "Sun", value: "#{number_with_precision(sun[:needed], precision: 1, strip_insignificant_zeros: true)} h a day",
                note: (sun[:ok] ? "your space has enough" : "your space gets less, so it may grow slower"),
                note_variant: (:warn unless sun[:ok]) } if sun[:needed]),
-            ({ label: "Happy at", value: "#{crop.min_temp_c}–#{crop.max_temp_c} °C" } if crop.min_temp_c && crop.max_temp_c)
+            ({ icon: :thermometer, label: "Happy at", value: "#{crop.min_temp_c}–#{crop.max_temp_c} °C" } if crop.min_temp_c && crop.max_temp_c)
           ].compact %>
-      <details class="sm-fold">
-        <summary class="sm-fold__summary">Update the stage</summary>
-        <ol class="sm-timeline sm-timeline--compact" aria-label="Growth stages: tap one when your plant gets there">
-          <% @overview[:timeline].each do |step| %>
-            <li class="sm-timeline__step sm-timeline__step--<%= step[:state] %>">
-              <%= button_to planting_path(@planting), method: :patch, params: { "planting[stage]" => step[:stage] },
-                                                      class: "sm-timeline__button", disabled: step[:state] == :current,
-                                                      aria: { label: "Set stage to #{stage_label(step[:stage])}" } do %>
-                <span class="sm-timeline__dot"><% if step[:state] == :done %><%= sm_icon :check, size: 12, stroke: 3 %><% end %></span>
-                <span class="sm-timeline__name"><%= stage_label(step[:stage]) %></span>
-                <span class="sm-timeline__date"><%= step[:date] ? "≈ #{l(step[:date], format: '%-d %b')}" : "" %></span>
-              <% end %>
-            </li>
-          <% end %>
-        </ol>
-      </details>
     <% end %>
   </div>
 
@@ -98,4 +101,10 @@
                                      sections: crop_article_sections(crop, @overview[:quantity]) %>
   </div>
   </div>
+<% end %>
+
+<%# Right after marking it as died: a kind "oh no", once %>
+<% if @plant_died %>
+  <%= render "components/plant_loss", crop_name: crop.name.downcase,
+                                      plan_path: space_planning_chats_path(plan.space) %>
 <% end %>
