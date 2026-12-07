@@ -98,8 +98,9 @@ RSpec.describe TripPrep do
     expect(result[:verdict]).to eq(:fine) # no plant sitter just for cress
   end
 
-  it "leaves out crops that are done, and uses the category when a crop has no days" do
+  it "leaves out crops that are done or died, and uses the category when a crop has no days" do
     create(:planting, plan: plan, crop: tomato, stage: "done")
+    create(:planting, plan: plan, crop: tomato, stage: "growing", health: "died")
     create(:planting, plan: plan, crop: create(:crop, name: "Mystery herb", category: "herb", dry_days: nil),
                       stage: "growing")
 

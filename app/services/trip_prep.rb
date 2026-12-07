@@ -48,7 +48,7 @@ class TripPrep
 
   def plantings
     @plantings ||= Planting.joins(:plan).merge(@user.plans.active)
-                           .includes(:crop, plan: :space).reject(&:done?)
+                           .includes(:crop, plan: :space).reject { |planting| planting.done? || planting.died? }
   end
 
   def crop_outlook(planting)
