@@ -28,6 +28,7 @@
       <%= render "spaces/details", summary: summary %>
       <% if summary[:plan] %>
         <%= render "spaces/crop_tiles", crops: summary[:overview][:crops] %>
+        <% if summary[:shopping_list] %><%= render "spaces/shopping_list", list: summary[:shopping_list] %><% end %>
       <% else %>
         <%# No plan yet: straight into the planning chat for this space %>
         <p class="sm-text-sm sm-muted sm-flush">See which crops fit <%= summary[:space].name %> now, pick the ones you like and approve your plan.</p>
