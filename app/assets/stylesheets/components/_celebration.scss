@@ -1,4 +1,4 @@
-// Thank-you dialog after logging a harvest (components/_celebration): planet, confetti, facts, level.
+// Thank-you dialog after logging a harvest (components/_celebration): planet, confetti, facts.
 
 .sm-celebration {
   width: 92vw;
@@ -22,8 +22,7 @@
   text-align: center;
   animation: sm-celebration-pop var(--sm-duration) var(--sm-ease-out);
 }
-.sm-celebration__facts, .sm-celebration__level { width: 100%; text-align: left; }
-.sm-celebration__level { display: flex; flex-direction: column; gap: 4px; }
+.sm-celebration__facts { width: 100%; text-align: left; }
 
 // The planet
 .sm-celebration__planet { width: 104px; height: 104px; animation: sm-celebration-bob 2.4s ease-in-out infinite; }
