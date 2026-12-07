@@ -101,6 +101,15 @@ RSpec.describe PlanProposer do
       expect(answer.proposal["crops"].map { |crop| crop["name"] }).to eq(%w[Lettuce Tomato])
       expect(answer.content).to include("simple rules")
     end
+
+    # The size is optional: without it the crops still get room, never 0 m²
+    it "gives every crop some room when the space has no size" do
+      space.update!(area_m2: nil)
+
+      _, answer = propose
+
+      expect(answer.proposal["crops"].map { |crop| crop["area_m2"] }).to all(be_positive)
+    end
   end
 
   it "explains when no crop fits the space right now" do

@@ -110,7 +110,7 @@ class PlanProposer
   # Keep the AI's areas only if they are all positive and fit in the space
   def areas_for(crops_with_areas)
     areas = crops_with_areas.map { |_crop, area| area.to_f }
-    fits = areas.all?(&:positive?) && areas.sum <= @space.area_m2.to_f
+    fits = areas.all?(&:positive?) && areas.sum <= @space.planning_area_m2.to_f
     return crops_with_areas.map { |crop, area| { crop: crop, area_m2: crop.fit_area(area.to_f) } } if fits
 
     PlanBuilder.even_split(@space, crops_with_areas.map(&:first))

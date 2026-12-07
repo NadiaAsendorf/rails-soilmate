@@ -75,14 +75,14 @@ RSpec.describe "Planning chats", type: :request do
       plan = Plan.last
       expect(plan.plantings.map { |planting| planting.crop.name }).to eq(["Basil"])
       expect(chat.reload.plan).to eq(plan)
-      expect(response).to redirect_to(plan_path(plan))
+      expect(response).to redirect_to(today_path) # the first tasks are waiting on Today
     end
 
     it "does not create a second plan when approving again" do
       post message_approval_path(proposal_message)
 
       expect { post message_approval_path(proposal_message) }.not_to change(Plan, :count)
-      expect(response).to redirect_to(plan_path(chat.reload.plan))
+      expect(response).to redirect_to(today_path)
     end
 
     it "does not let someone else approve it" do

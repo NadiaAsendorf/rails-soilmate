@@ -99,7 +99,7 @@ class PlanningInstructions
 
   # 6.0 => "6", 6.5 => "6.5"
   def area
-    value = @space.area_m2.to_f
+    value = @space.planning_area_m2.to_f # a typical size when the gardener gave none
     (value % 1).zero? ? value.to_i.to_s : value.to_s
   end
 end
