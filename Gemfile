@@ -1,5 +1,8 @@
 source "https://rubygems.org"
 
+# Heroku reads the Ruby version from here (and Gemfile.lock)
+ruby file: ".ruby-version"
+
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
 gem "rails", "~> 8.1.4", ">= 8.1.4.1"
 # The modern asset pipeline for Rails [https://github.com/rails/propshaft]
