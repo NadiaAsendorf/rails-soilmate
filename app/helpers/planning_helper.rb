@@ -10,6 +10,21 @@ module PlanningHelper
     end
   end
 
+  # The data for the Approve button's form: the dialog (confirm_dialog_controller.js) says what happens
+  # to the space's current plan, then shows a spinner while the new one is saved.
+  # _top: from the laptop side panel, Today replaces the whole page instead of loading inside the panel.
+  def approval_confirm_data(message)
+    space = message.chat.space
+    current = space.plans.active.first
+    text = "Soilmate saves the plan and writes your first tasks for #{space.name}."
+    if current
+      text += " Your current plan “#{current.title}” will be archived: its open tasks stop, " \
+              "and your harvests stay in your Impact."
+    end
+    { turbo_frame: "_top", turbo_confirm: text, confirm_title: "Start this plan?",
+      confirm_button: "Yes, start it", confirm_cancel: "Not yet", confirm_loading: "Planting your plan…" }
+  end
+
   # A ShoppingList as fact list rows (components/fact_list): seeds and plants first, then supplies
   def shopping_list_items(list)
     list[:plants].map { |item| { icon: :sprout, label: item[:name], value: item[:amount], note: item[:note] } } +

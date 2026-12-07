@@ -102,7 +102,7 @@ RSpec.describe "Chats", type: :request do
     it "has an empty panel on other pages, opened by the floating button" do
       get chats_path
 
-      expect(response.body).to include('<turbo-frame id="side_panel"', 'data-controller="side-panel"',
+      expect(response.body).to include('<turbo-frame id="side_panel"', 'data-controller="confirm-dialog side-panel"',
                                        "submit-&gt;side-panel#open")
     end
 
