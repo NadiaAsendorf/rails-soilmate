@@ -3,7 +3,7 @@
 #   PlantingOverview.new(planting).call
 #   # => { percent: 50, days_left: 40, total_days: 80,
 #   #      next_tasks: [...], next_tasks_by_day: [[date, [tasks]], ...],
-#   #      harvested_g: 500, expected_g: 4000, money_saved_cents: 350,
+#   #      harvested_g: 500, expected_g: 4000, harvested_percent: 13, money_saved_cents: 350,
 #   #      impact: { actual: { harvest_g:, money_saved_cents:, co2_saved_g:, plastic_saved_g: }, expected: {...} },
 #   #      sun: { needed: 6, available: 6.5, ok: true },
 #   #      quantity: { plants: 9, spacing_cm: 20, text: "About 9 plants..." } (see PlantingQuantity) }
@@ -21,8 +21,7 @@ class PlantingOverview
       percent: percent, days_left: days_left, total_days: total_days, sun: sun,
       next_tasks: next_tasks, quantity: PlantingQuantity.new(@planting).call,
       next_tasks_by_day: next_tasks.group_by(&:due_on).to_a,
-      harvested_g: harvests.sum(&:weight_g),
-      expected_g: PlanEstimates.harvest_g(@planting),
+      harvested_g: harvested_g, expected_g: expected_g, harvested_percent: harvested_percent,
       money_saved_cents: harvests.sum(&:money_saved_cents),
       impact: { actual: actual_impact, expected: expected_impact },
       indoors: IndoorAdvice.new(@planting, today: @today).call
@@ -30,6 +29,21 @@ class PlantingOverview
   end
 
   private
+
+  def harvested_g
+    harvests.sum(&:weight_g)
+  end
+
+  def expected_g
+    @expected_g ||= PlanEstimates.harvest_g(@planting)
+  end
+
+  # How much of this season's expected harvest is picked (0-100), for the bar on the crop page
+  def harvested_percent
+    return 0 unless expected_g.to_i.positive?
+
+    (harvested_g * 100.0 / expected_g).round.clamp(0, 100)
+  end
 
   # How far it is from planting day to the expected first harvest (0-100)
   def percent

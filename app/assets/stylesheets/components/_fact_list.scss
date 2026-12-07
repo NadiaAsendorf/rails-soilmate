@@ -5,6 +5,7 @@
   display: flex;
   align-items: center;
   gap: var(--sm-gap-sm);
+  flex-wrap: wrap; // an optional bar takes a line of its own under the row
   padding: var(--sm-gap-xs) 0;
   & + & { border-top: var(--sm-border); }
 }
@@ -36,3 +37,5 @@
   font-weight: 700;
   color: var(--sm-accent-ink);
 }
+// Optional bar under a row (percent:), lined up with the label, not the icon
+.sm-facts__bar { flex-basis: 100%; margin: 0; padding-left: calc(28px + var(--sm-gap-sm)); }

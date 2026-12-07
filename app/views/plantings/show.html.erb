@@ -58,16 +58,20 @@
           </span>
         <% end %>
       </div>
-      <%= render "components/key_facts", items: [
-            ({ label: "First harvest", value: "≈ #{l(@planting.expected_harvest_on, format: '%-d %b')}",
+      <%# Icon rows like Impact's (components/fact_list); picked and expected share one row with a bar %>
+      <%= render "components/fact_list", items: [
+            { icon: :scissors, label: "Harvest", note: "of ≈ #{grams_short(expected_g)} this season",
+              value: grams_short(@overview[:harvested_g]),
+              percent: @overview[:harvested_percent],
+              percent_label: "Picked of the expected harvest" },
+            ({ icon: :calendar, label: "First harvest", value: "≈ #{l(@planting.expected_harvest_on, format: '%-d %b')}",
                note: ("planted #{l(@planting.planted_on, format: '%-d %b')}" if @planting.planted_on) } if @planting.expected_harvest_on),
-            { label: "Expected harvest", value: "≈ #{grams_short(expected_g)}", note: "this season" },
-            { label: "Picked", value: grams_short(@overview[:harvested_g]), note: "so far" },
-            ({ label: "Space", value: square_metres(@planting.area_m2), note: [plan.space.name, @planting.container.presence].compact.join(" · ") } if @planting.area_m2),
-            ({ label: "Sun", value: "#{number_with_precision(sun[:needed], precision: 1, strip_insignificant_zeros: true)} h a day",
+            ({ icon: :ruler, label: "Space", value: square_metres(@planting.area_m2),
+               note: [plan.space.name, @planting.container.presence].compact.join(" · ") } if @planting.area_m2),
+            ({ icon: :sun, label: "Sun", value: "#{number_with_precision(sun[:needed], precision: 1, strip_insignificant_zeros: true)} h a day",
                note: (sun[:ok] ? "your space has enough" : "your space gets less, so it may grow slower"),
                note_variant: (:warn unless sun[:ok]) } if sun[:needed]),
-            ({ label: "Happy at", value: "#{crop.min_temp_c}–#{crop.max_temp_c} °C" } if crop.min_temp_c && crop.max_temp_c)
+            ({ icon: :thermometer, label: "Happy at", value: "#{crop.min_temp_c}–#{crop.max_temp_c} °C" } if crop.min_temp_c && crop.max_temp_c)
           ].compact %>
     <% end %>
   </div>

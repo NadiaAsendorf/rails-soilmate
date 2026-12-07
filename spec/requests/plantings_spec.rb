@@ -57,20 +57,30 @@ RSpec.describe "Plantings", type: :request do
         side = response.body[/<div class="sm-split__side">.*?<div class="sm-split__main">/m]
         main = response.body[/<div class="sm-split__main">.*/m]
         expect(side).to include("About basil")
-        expect(side).not_to include(">Progress<", ">This season<", "sm-facts")
+        expect(side).not_to include(">Progress<", ">This season<", "sm-key-facts")
         expect(main).to include("Next steps", "sm-article", "Growing basil", "How much to plant")
         expect(main.index("Next steps")).to be < main.index("Growing basil")
       end
 
-      it "has the key numbers in the About box, without icons" do
+      # Icon rows like the rest of the app (components/fact_list): calendar, space, sun, temperature
+      it "has the key numbers in the About box as icon rows" do
+        get planting_path(planting)
+
+        about = response.body[%r{About basil</h2>.*?</section>}m]
+        expect(about).to include("sm-facts__icon", "First harvest", "Space", "Sun", "Happy at")
+        expect(about).not_to include("sm-key-facts", "sm-donut")
+      end
+
+      # Picked and expected side by side, with a bar: how much of this season's harvest is in
+      it "shows the harvest picked out of the expected one, with a bar" do
         create(:harvest, planting: planting, weight_g: 200)
 
         get planting_path(planting)
 
         about = response.body[%r{About basil</h2>.*?</section>}m]
-        expect(about).to include("sm-key-facts", "First harvest", "Expected harvest", "≈ 600 g", "Sun",
-                                 "Picked", "200 g")
-        expect(about).not_to include("sm-facts__icon", "sm-donut")
+        harvest = about[%r{<div class="sm-facts__row[^"]*">(?:(?!</div>).)*Harvest.*?</div>}m]
+        expect(harvest).to include("200 g", "of ≈ 600 g", "this season", 'aria-valuenow="33"')
+        expect(about).not_to include("Expected harvest", ">Picked<")
       end
 
       # Planted 30 days ago, first harvest in 50 days (factory): a bar counts the days
