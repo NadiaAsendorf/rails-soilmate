@@ -20,17 +20,18 @@ heroku create soilmate-demo --region eu
 heroku addons:create heroku-postgresql:essential-0 --app soilmate-demo
 ```
 
-Config vars (the master key is read straight from the file, so it never shows on screen):
+Config vars (the master key is read straight from the file, so it never shows on screen). `APP_HOST` is the
+address `heroku create` printed: Heroku adds a random suffix, e.g. `soilmate-78fa1dba1b9d.herokuapp.com`.
 
 ```bash
 heroku config:set RAILS_MASTER_KEY="$(cat config/master.key)" --app soilmate-demo
-heroku config:set SOLID_QUEUE_IN_PUMA=true APP_HOST=soilmate-demo.herokuapp.com --app soilmate-demo
+heroku config:set SOLID_QUEUE_IN_PUMA=true APP_HOST=soilmate-demo-1234abcd.herokuapp.com --app soilmate-demo
 heroku config:set OPENAI_API_KEY=your-key --app soilmate-demo   # optional: without it the app plans without AI
 ```
 
 `AI_MODEL` is optional (see `config/initializers/ruby_llm.rb`).
 
-Deploy the `main` branch and add the demo data:
+Deploy the `main` branch (or another branch with `git push heroku my-branch:main`) and add the demo data:
 
 ```bash
 git push heroku main
