@@ -14,7 +14,8 @@
 <%= render "components/sheet" do %>
   <%= render "components/screen_header", title: "Good morning, Elena", badge: "Active plan" %>
 
-  <%= render "components/card", title: "Daily Tasks", icon: :checklist, aside: "3 of 5 done" do %>
+  <%# foldable: on phones the ▴ button in the head folds the card (fold_controller.js) %>
+  <%= render "components/card", title: "Daily Tasks", icon: :checklist, aside: "3 of 5 done", foldable: "styleguide-demo" do %>
     <%= sm_progress 60, label: "Daily tasks done" %>
     <span class="sm-text-sm sm-muted">Projected harvest: <strong style="color: var(--sm-text)">40 kg</strong> balcony greens</span>
   <% end %>
