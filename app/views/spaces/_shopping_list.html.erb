@@ -1,7 +1,7 @@
 <%# What to buy for a space's plan (ShoppingList), in the space's card on My Space. The header is always
-    visible; it opens with a down arrow and closes with an up arrow (.sm-fold--arrow). Opened, one small
+    visible; it opens with a down arrow and closes with an up arrow, like every fold. Opened, one small
     card per item. locals: list (a ShoppingList result: { plants:, supplies: }) %>
-<details class="sm-fold sm-fold--arrow sm-space-card__shopping">
+<details class="sm-fold sm-space-card__shopping">
   <summary class="sm-fold__summary"><%= sm_icon :bag, size: 16 %>Shopping list</summary>
   <ul class="sm-space-details__shopping">
     <% shopping_list_items(list).each do |item| %>

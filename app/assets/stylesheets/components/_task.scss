@@ -1,7 +1,7 @@
 // Task card with a round check on the left.
 
 .sm-task {
-  position: relative; // the guide's "+" sits in its bottom right corner
+  position: relative; // the guide's arrow sits in its bottom right corner
   display: flex;
   gap: 6px;
   padding: 10px 14px 10px 4px;
@@ -140,7 +140,7 @@
 }
 .sm-task__tag-link:hover .sm-pill { text-decoration: underline; }
 
-// Step-by-step guide folded inside the card (<details>): only a "+" in the card's bottom right corner
+// Step-by-step guide folded inside the card (<details>): only an arrow in the card's bottom right corner
 // opens it. It's placed on the corner (not on a row of its own), so it adds no empty space.
 .sm-task__guide-summary {
   position: absolute;
@@ -157,13 +157,13 @@
   cursor: pointer;
   list-style: none;
   &::-webkit-details-marker { display: none; }
-  &::after { content: "+"; font-size: var(--sm-fs-h3); }
+  &::after { content: var(--sm-fold-open); font-size: var(--sm-fs-h3); }
 }
-.sm-task__guide[open] > .sm-task__guide-summary::after { content: "–"; }
-// Text doesn't run under the "+" in the corner
+.sm-task__guide[open] > .sm-task__guide-summary::after { content: var(--sm-fold-close); }
+// Text doesn't run under the arrow in the corner
 .sm-task:has(.sm-task__guide) .sm-task__desc { padding-right: 24px; }
 .sm-task__steps {
-  padding-right: 32px; // room for the "–" in the corner
+  padding-right: 32px; // room for the arrow in the corner
   display: flex;
   flex-direction: column;
   gap: var(--sm-gap-xs);

@@ -4,7 +4,7 @@
             kinds (array of [kind, icon, label], e.g. [["watering", :droplet, "Watering"]];
                    "harvest" = the coral scissors, labelled "Kale ready to pick"),
             summary (optional: "2 tasks · 15 min"; nil = nothing planned),
-            open (optional: true to always show the tasks, with no "+" toggle; My Space's calendar)
+            open (optional: true to always show the tasks, with no arrow toggle; My Space's calendar)
     Easiest from TodayOverview's week: render "components/day", **week_day_locals(day) do ... end (TasksHelper)
 %>
 <% date_tile = capture do %>

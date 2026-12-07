@@ -44,7 +44,7 @@ RSpec.describe "Today", type: :request do
 
     get root_path
 
-    # Only a "+" at the bottom right opens it (the words are for screen readers)
+    # Only an arrow at the bottom right opens it (the words are for screen readers)
     summary = response.body[%r{<summary class="sm-task__guide-summary">.*?</summary>}m]
     expect(summary).to include(%(<span class="visually-hidden">Show the steps</span>))
     expect(summary).not_to include("Step-by-step guide", "2 steps")
@@ -305,7 +305,7 @@ RSpec.describe "Today", type: :request do
     expect(response.body).to match(banner["landing-cabbage"])
   end
 
-  # The crop tag top left, the kind's icon and Important top right, time next to the title, a "+" for the guide
+  # The crop tag top left, the kind's icon and Important top right, time next to the title, an arrow for the guide
   it "lays out the task card: crop tag top left, kind and Important top right, time by the title" do
     planting = create(:planting, plan: plan, crop: create(:crop, name: "Garden Cress"), variety: nil)
     task = create(:task, plan: plan, planting: planting, kind: "care", priority: "important",
