@@ -91,9 +91,11 @@ RSpec.describe TripPrep do
     cress = create(:crop, name: "Garden Cress", category: "leafy", dry_days: 1, sow_from_month: nil, sow_to_month: nil)
     create(:planting, plan: plan, crop: cress, stage: "growing")
 
-    crop = prep(days: 7)[:crops].first
+    result = prep(days: 7)
 
-    expect(crop[:note]).to include("Pick it before you go", "sow it again")
+    expect(result[:crops].first).to include(verdict: :pick)
+    expect(result[:crops].first[:note]).to include("Pick it before you go", "sow it again")
+    expect(result[:verdict]).to eq(:fine) # no plant sitter just for cress
   end
 
   it "leaves out crops that are done, and uses the category when a crop has no days" do

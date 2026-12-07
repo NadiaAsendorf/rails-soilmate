@@ -3,7 +3,8 @@ module TripsHelper
   TRIP_VERDICTS = {
     fine: { icon: :check, label: "Fine" },
     with_tricks: { icon: :droplet, label: "With tricks" },
-    needs_help: { icon: :alert, label: "Needs watering" }
+    needs_help: { icon: :alert, label: "Needs watering" },
+    pick: { icon: :scissors, label: "Pick first" }
   }.freeze
 
   # One row per crop: how it will do while you're away

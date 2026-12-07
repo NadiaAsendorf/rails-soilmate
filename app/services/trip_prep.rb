@@ -12,7 +12,9 @@
 # the ground, tripled in the cold months (outdoors), halved for seedlings. Watering tricks (bottle,
 # wick, covered soil) roughly double that; longer than that, someone has to water.
 class TripPrep
-  VERDICTS = %i[fine with_tricks needs_help].freeze # from best to worst
+  # From best to worst. :pick is for quick tray crops (cress, microgreens): pick them before you go
+  # and sow again when you're back, so they never call for a plant sitter.
+  VERDICTS = %i[fine with_tricks needs_help].freeze
   TRICKS_FACTOR = 2
   LONG_TRIP_DAYS = 14 # from here on, a drip watering kit is worth it
   DEFAULT_DRY_DAYS = { "leafy" => 2, "herb" => 3, "fruit" => 2, "veg" => 3 }.freeze
@@ -32,7 +34,7 @@ class TripPrep
     return nil if @user.away_dates.nil?
 
     crops = plantings.map { |planting| crop_outlook(planting) }
-    verdict = crops.map { |crop| crop[:verdict] }.max_by { |name| VERDICTS.index(name) } || :fine
+    verdict = crops.map { |crop| crop[:verdict] }.grep_v(:pick).max_by { |name| VERDICTS.index(name) } || :fine
     { days: trip_days, verdict: verdict, headline: HEADLINES[verdict], text: summary(verdict, crops),
       crops: crops, tips: TripTips.new(verdict: verdict, days: trip_days, indoors: all_indoors?,
                                        every: watering_interval(crops)).call }
@@ -52,8 +54,9 @@ class TripPrep
   def crop_outlook(planting)
     days = days_alone(planting)
     verdict = verdict_for(days)
+    verdict = :pick if verdict == :needs_help && tray_crop?(planting.crop)
     { name: planting.crop.name, space_name: planting.plan.space.name, days_alone: days, verdict: verdict,
-      note: note_for(planting, verdict, days) }
+      note: note_for(verdict, days) }
   end
 
   def verdict_for(days_alone)
@@ -77,13 +80,18 @@ class TripPrep
     !space.windowsill? && GrowingSeason.new(latitude: space.latitude, date: @user.away_from).cold?
   end
 
-  def note_for(planting, verdict, days)
-    return "Fine on its own" if verdict == :fine
-    return "Fine with a water bottle or a wick" if verdict == :with_tricks
-    # Quick tray crops (cress, microgreens) regrow in days: easier to pick and sow again
-    return "Pick it before you go and sow it again when you're back" if planting.crop.sow_from_month.nil?
+  # Quick tray crops (cress, microgreens, pea shoots: no sowing months) regrow in days
+  def tray_crop?(crop)
+    crop.sow_from_month.nil?
+  end
 
-    "Water about every #{days} #{'day'.pluralize(days)}"
+  def note_for(verdict, days)
+    case verdict
+    when :fine then "Fine on its own"
+    when :with_tricks then "Fine with a water bottle or a wick"
+    when :pick then "Pick it before you go and sow it again when you're back"
+    else "Water about every #{days} #{'day'.pluralize(days)}"
+    end
   end
 
   def summary(verdict, crops)
@@ -96,9 +104,9 @@ class TripPrep
       "Ask someone to water about every #{every} #{'day'.pluralize(every)}."
   end
 
-  # How often a plant sitter should come: as often as the thirstiest plant needs
+  # How often a plant sitter should come: as often as the thirstiest plant needs (trays are picked)
   def watering_interval(crops)
-    crops.map { |crop| crop[:days_alone] }.min || trip_days
+    crops.reject { |crop| crop[:verdict] == :pick }.map { |crop| crop[:days_alone] }.min || trip_days
   end
 
   def all_indoors?
