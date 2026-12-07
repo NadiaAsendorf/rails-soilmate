@@ -44,7 +44,7 @@
             { icon: :sun, label: "Sun", value: (sun ? "#{sun} h a day" : "Not set"),
               note: (overview[:light_ok] ? "good for your crops" : "low for some crops"),
               note_variant: (:warn unless overview[:light_ok]) },
-            { icon: :sprout, label: "Growing in", value: space_choice_label(:growing_method, space.growing_method) || "Not set",
+            { icon: :sprout, label: "Growing in", value: growing_methods_label(space.growing_methods) || "Not set",
               note: ("#{space.soil_depth.humanize} soil" if space.soil_depth) }
           ] %>
     </div>

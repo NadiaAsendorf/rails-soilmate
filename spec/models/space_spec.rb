@@ -20,13 +20,24 @@ RSpec.describe Space, type: :model do
         .validating
     end
 
-    # How the user grows: decides depth, watering and what the AI suggests
-    it do
-      should define_enum_for(:growing_method)
-        .with_values(pots: "pots", railing_boxes: "railing_boxes", grow_bags: "grow_bags",
-                     raised_bed: "raised_bed", in_ground: "in_ground", vertical: "vertical")
-        .backed_by_column_of_type(:string)
-        .validating(allowing_nil: true)
+    # How the user grows (several at once, e.g. pots and a raised bed): decides depth, supplies
+    # and what the AI suggests
+    it "accepts several growing methods from the list, and none (not sure)" do
+      expect(build(:space, growing_methods: %w[pots raised_bed])).to be_valid
+      expect(build(:space, growing_methods: [])).to be_valid
+      expect(build(:space, growing_methods: %w[pots hydroponics])).not_to be_valid
+    end
+
+    it "drops blanks and repeats from the form's checkboxes" do
+      expect(build(:space, growing_methods: ["", "pots", "pots", "vertical"]).growing_methods)
+        .to eq(%w[pots vertical])
+    end
+
+    it "says whether it grows in any of some methods" do
+      space = build(:space, growing_methods: %w[pots raised_bed])
+
+      expect(space.grows_in?("raised_bed", "in_ground")).to be(true)
+      expect(space.grows_in?("vertical")).to be(false)
     end
 
     it do
