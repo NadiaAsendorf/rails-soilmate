@@ -13,9 +13,9 @@
 }
 details.sm-day > .sm-day__summary {
   cursor: pointer;
-  &::after { content: "+"; font-size: var(--sm-fs-h3); font-weight: 700; color: var(--sm-accent-ink); }
+  &::after { content: var(--sm-fold-open); font-size: var(--sm-fs-h3); font-weight: 700; color: var(--sm-accent-ink); }
 }
-details.sm-day[open] > .sm-day__summary::after { content: "–"; }
+details.sm-day[open] > .sm-day__summary::after { content: var(--sm-fold-close); }
 // Small calendar-sheet tile: weekday over the date
 .sm-day__date {
   width: 40px;

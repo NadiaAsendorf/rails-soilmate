@@ -11,7 +11,7 @@
             path (optional: link to the step-by-step guide page),
             photo (optional: the crop's photo, a small thumb; links to tag_path when given; without one
                    the kind's icon sits in the same tile, so every card lines up),
-            steps (optional: the guide, folded behind a "+" at the bottom right of the card, a list of
+            steps (optional: the guide, folded behind an arrow at the bottom right of the card, a list of
                    { title:, body:, callout:, warning: } hashes; see TasksHelper#task_steps)
 %>
 <% done = local_assigns[:done] %>
@@ -25,7 +25,7 @@
     <span class="sm-task__check"><span class="sm-task__box"><%= sm_icon :check, size: 15, stroke: 3 %></span></span>
   <% end %>
   <%# Layout: photo (or the kind's icon) · the crop tag in the top left, the title and its time under it ·
-      the kind's icon and "Important" in the top right corner; the description; a "+" at the bottom right
+      the kind's icon and "Important" in the top right corner; the description; an arrow at the bottom right
       opens the steps %>
   <% steps = local_assigns[:steps] %>
   <% kind = local_assigns[:kind] || "care" %>
@@ -74,7 +74,7 @@
     <%# The step-by-step guide, folded until the user opens it (no JavaScript: <details>) %>
     <% if steps.present? %>
       <details class="sm-task__guide">
-        <%# Just a "+" at the bottom right (CSS); the words are for screen readers %>
+        <%# Just an arrow at the bottom right (CSS); the words are for screen readers %>
         <summary class="sm-task__guide-summary"><span class="visually-hidden">Show the steps</span></summary>
         <ol class="sm-task__steps">
           <% steps.each do |step| %>

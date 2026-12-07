@@ -159,6 +159,6 @@ RSpec.describe "Planning chats", type: :request do
 
     details = response.body[%r{<details class="sm-expand sm-space-details".*?</details>}m]
     expect(details).not_to include("Shopping list")
-    expect(response.body).to include('<details class="sm-fold sm-fold--arrow sm-space-card__shopping">')
+    expect(response.body).to include('<details class="sm-fold sm-space-card__shopping">')
   end
 end
