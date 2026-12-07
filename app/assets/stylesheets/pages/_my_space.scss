@@ -22,8 +22,18 @@
 .sm-space-details:not([open]) { gap: 0; }
 // Opened, a hairline separates the details from the crops below
 .sm-space-details[open] { padding-bottom: var(--sm-gap); border-bottom: var(--sm-border); }
-// The layout picture inside the opened details: not wider than a side column, so it stays small on laptops
-.sm-space-details .sm-garden { max-width: var(--sm-side-w); }
+// Opened details: the space's info, then its layout picture (components/garden_layout).
+// Laptops: side by side, the info on the left and the picture on the right.
+.sm-space-details__overview,
+.sm-space-details__info { display: flex; flex-direction: column; gap: var(--sm-gap-sm); }
+@media (min-width: $sm-bp-wide) {
+  .sm-space-details__overview:has(> .sm-space-details__twin) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--sm-gap);
+    align-items: start;
+  }
+}
 
 // Crop tiles inside a white card: a hairline instead of a shadow
 .sm-space-card .sm-crop-tile { box-shadow: none; border: var(--sm-border); }

@@ -24,31 +24,38 @@
     <% end %>
   </summary>
 
-  <%# The space's own photo (onboarding or space form), when there is one %>
-  <% if space.photo.attached? && space.photo.persisted? %>
-    <%= image_tag space.photo, alt: "Photo of #{space.name}", class: "sm-space-details__photo" %>
-  <% end %>
-  <div class="sm-row sm-row--between">
-    <span class="sm-text-sm sm-muted"><%= space_description(space) %></span>
-    <%= link_to edit_space_path(space), class: "sm-btn sm-btn--soft sm-btn--icon", title: "Edit space",
-                                        aria: { label: "Edit #{space.name}" } do %><%= sm_icon :pencil %><% end %>
+  <%# The space (photo, description, three facts) and its digital twin: side by side on laptops, stacked on phones %>
+  <div class="sm-space-details__overview">
+    <div class="sm-space-details__info">
+      <%# The space's own photo (onboarding or space form), when there is one %>
+      <% if space.photo.attached? && space.photo.persisted? %>
+        <%= image_tag space.photo, alt: "Photo of #{space.name}", class: "sm-space-details__photo" %>
+      <% end %>
+      <div class="sm-row sm-row--between">
+        <span class="sm-text-sm sm-muted"><%= space_description(space) %></span>
+        <%= link_to edit_space_path(space), class: "sm-btn sm-btn--soft sm-btn--icon", title: "Edit space",
+                                            aria: { label: "Edit #{space.name}" } do %><%= sm_icon :pencil %><% end %>
+      </div>
+
+      <%# The space in three facts: size, sun and what the plants grow in %>
+      <% sun = number_with_precision(space.sun_hours_per_day, precision: 1, strip_insignificant_zeros: true) %>
+      <%= render "components/fact_list", items: [
+            { icon: :ruler, label: "Size", value: (space.area_m2 ? square_metres(space.area_m2) : "Not set") },
+            { icon: :sun, label: "Sun", value: (sun ? "#{sun} h a day" : "Not set"),
+              note: (overview[:light_ok] ? "good for your crops" : "low for some crops"),
+              note_variant: (:warn unless overview[:light_ok]) },
+            { icon: :sprout, label: "Growing in", value: space_choice_label(:growing_method, space.growing_method) || "Not set",
+              note: ("#{space.soil_depth.humanize} soil" if space.soil_depth) }
+          ] %>
+    </div>
+
+    <%# The digital twin: a simplified picture of the space, a block per crop with its photo, sized by its area %>
+    <% if summary[:layout] %>
+      <div class="sm-space-details__twin">
+        <%= render "components/garden_layout", **garden_layout_locals(summary) %>
+      </div>
+    <% end %>
   </div>
-
-  <%# The space in three facts: size, sun and what the plants grow in %>
-  <% sun = number_with_precision(space.sun_hours_per_day, precision: 1, strip_insignificant_zeros: true) %>
-  <%= render "components/fact_list", items: [
-        { icon: :ruler, label: "Size", value: (space.area_m2 ? square_metres(space.area_m2) : "Not set") },
-        { icon: :sun, label: "Sun", value: (sun ? "#{sun} h a day" : "Not set"),
-          note: (overview[:light_ok] ? "good for your crops" : "low for some crops"),
-          note_variant: (:warn unless overview[:light_ok]) },
-        { icon: :sprout, label: "Growing in", value: space_choice_label(:growing_method, space.growing_method) || "Not set",
-          note: ("#{space.soil_depth.humanize} soil" if space.soil_depth) }
-      ] %>
-
-  <%# The digital twin: a simplified picture of the space, a block per crop with its photo, sized by its area %>
-  <% if summary[:layout] %>
-    <%= render "components/garden_layout", **garden_layout_locals(summary) %>
-  <% end %>
 
   <%# The plan's name, with Edit plan and Delete plan (without a plan, the card offers to make one) %>
   <% if plan %>

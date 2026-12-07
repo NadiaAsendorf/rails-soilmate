@@ -37,6 +37,9 @@ RSpec.describe "My Space", type: :request do
 
     card = response.body[%r{<details class="sm-expand sm-space-details.*?</details>}m]
     expect(card).to include("sm-garden", "<svg", "Kale", "1 m²", "Free")
+    # Laptops: the space's info on the left, the picture beside it on the right (.sm-space-details__overview)
+    side_by_side = /sm-space-details__overview.*sm-space-details__info.*Size.*sm-space-details__twin.*sm-garden/m
+    expect(card).to match(side_by_side)
     # Each crop's own photo fills its block, which opens the crop's page and shows its stage
     expect(card).to include("<image", planting_path(Planting.last), "Growing")
   end
