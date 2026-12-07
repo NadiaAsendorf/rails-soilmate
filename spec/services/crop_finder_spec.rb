@@ -72,7 +72,7 @@ RSpec.describe CropFinder do
     let!(:corn) { create(:crop, name: "Sweetcorn", sun_hours_min: 4, garden_only: true) }
 
     it "leaves them out on a balcony with pots" do
-      space.update!(kind: "balcony", growing_method: "pots")
+      space.update!(kind: "balcony", growing_methods: %w[pots])
 
       expect(find).not_to include(corn)
     end
@@ -81,7 +81,13 @@ RSpec.describe CropFinder do
       space.update!(kind: "garden")
       expect(find).to include(corn)
 
-      space.update!(kind: "terrace", growing_method: "raised_bed")
+      space.update!(kind: "terrace", growing_methods: %w[raised_bed])
+      expect(find).to include(corn)
+    end
+
+    it "offers them when a balcony has a raised bed next to its pots" do
+      space.update!(kind: "balcony", growing_methods: %w[pots raised_bed])
+
       expect(find).to include(corn)
     end
   end
@@ -105,7 +111,7 @@ RSpec.describe CropFinder do
     end
 
     it "names what is missing" do
-      space.update!(soil_depth: "shallow", growing_method: "pots")
+      space.update!(soil_depth: "shallow", growing_methods: %w[pots])
 
       expect(reason(create(:crop, sun_hours_min: 8))).to eq("needs 8 h of sun")
       expect(reason(create(:crop, sun_hours_min: 4, min_depth_cm: 40))).to eq("needs 40 cm of soil")

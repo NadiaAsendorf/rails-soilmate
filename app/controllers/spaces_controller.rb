@@ -60,7 +60,7 @@ class SpacesController < ApplicationController
   def space_params
     # latitude and longitude are filled in by the city drop list (components/city_field)
     params.require(:space).permit(:name, :kind, :city, :latitude, :longitude, :area_m2, :sun_hours_per_day,
-                                  :orientation, :growing_method, :soil_depth, :covered, :wind, :water_access,
-                                  :photo)
+                                  :orientation, :soil_depth, :covered, :wind, :water_access, :photo,
+                                  growing_methods: [])
   end
 end
