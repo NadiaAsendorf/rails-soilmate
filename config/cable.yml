@@ -8,12 +8,7 @@ development:
 test:
   adapter: test
 
+# Turbo Streams come back in HTTP responses; nothing is broadcast over Action Cable yet,
+# so no cable database is needed (switch to solid_cable or redis if broadcasting is added).
 production:
-  adapter: solid_cable
-  connects_to:
-    database:
-      writing: cable
-  polling_interval: 0.1.seconds
-  message_retention: 1.day
-  writer_batch_size: 4
-  writer_batch_delay: 0.001.seconds
+  adapter: async

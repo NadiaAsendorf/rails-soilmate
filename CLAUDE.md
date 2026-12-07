@@ -22,6 +22,8 @@ bin/rubocop                     # lint (.rubocop.yml excludes db/, config/, bin/
 bin/ci                          # full CI pipeline defined in config/ci.rb (rubocop, audits, brakeman, rspec, seeds)
 ```
 
+**Deploying**: Heroku, one web dyno and one Postgres database (Solid Queue's tables in it, jobs inside Puma with `SOLID_QUEUE_IN_PUMA=true`, memory cache, async Action Cable). Steps and config vars in `docs/deploy-heroku.md`.
+
 CI also runs `RAILS_ENV=test bin/rails db:seed:replant`, so `db/seeds.rb` must be idempotent and run cleanly on an empty DB.
 
 **Testing setup**: RSpec (`spec/`) with FactoryBot (`spec/factories/`, one factory per model, call `build(:task)` / `create(:task)` directly) and shoulda-matchers for one-line association/validation/enum specs. Shared config lives in `spec/support/`. `bin/rails generate model ...` creates a spec stub, no fixtures. In `define_enum_for(...).with_default(...)` pass the default as a string (`"pending"`), because enums are string-backed. Every model spec starts with a "has a valid factory" example, so keep factories valid when adding required columns.
