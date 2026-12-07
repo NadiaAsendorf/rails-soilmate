@@ -66,5 +66,11 @@ RSpec.describe PlanBuilder do
       expect(described_class.even_split(space, [tomato, basil]))
         .to eq([{ crop: tomato, area_m2: 3.0 }, { crop: basil, area_m2: 3.0 }])
     end
+
+    it "uses a typical size for the kind of space when the gardener gave none" do
+      space.update!(area_m2: nil, kind: "balcony")
+
+      expect(described_class.even_split(space, [tomato, basil]).map { |planting| planting[:area_m2] }).to eq([2.0, 2.0])
+    end
   end
 end

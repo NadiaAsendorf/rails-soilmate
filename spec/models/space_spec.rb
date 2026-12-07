@@ -103,6 +103,18 @@ RSpec.describe Space, type: :model do
     end
   end
 
+  describe "#planning_area_m2" do
+    it "is the space's own size when the gardener gave one" do
+      expect(build(:space, kind: "balcony", area_m2: 6).planning_area_m2).to eq(6)
+    end
+
+    # The size is optional: plans still need room to split between the crops
+    it "is a typical size for the kind of space when the size is missing" do
+      expect(build(:space, kind: "windowsill", area_m2: nil).planning_area_m2).to eq(0.5)
+      expect(build(:space, kind: "terrace", area_m2: nil).planning_area_m2).to eq(8)
+    end
+  end
+
   it "keeps decimals for area and sun hours" do
     space = create(:space, area_m2: 4.5, sun_hours_per_day: 6.5)
 

@@ -10,7 +10,7 @@
 class PlanBuilder
   # [{ crop: tomato, area_m2: 3.0 }, { crop: basil, area_m2: 3.0 }]
   def self.even_split(space, crops)
-    area = (space.area_m2.to_f / crops.size).round(2)
+    area = (space.planning_area_m2.to_f / crops.size).round(2)
     crops.map { |crop| { crop: crop, area_m2: crop.fit_area(area) } }
   end
 

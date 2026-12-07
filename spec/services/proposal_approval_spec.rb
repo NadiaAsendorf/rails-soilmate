@@ -22,6 +22,18 @@ RSpec.describe ProposalApproval do
     expect(plan.tasks).not_to be_empty
   end
 
+  # Proposals made for a space without a size used to have 0 m² crops, which can't be saved
+  it "shares the space between the crops when the proposal has no areas" do
+    space.update!(area_m2: nil, kind: "balcony")
+    message.update!(proposal: message.proposal.merge(
+      "crops" => [{ "crop_id" => tomato.id, "name" => "Tomato", "area_m2" => 0.0 },
+                  { "crop_id" => basil.id, "name" => "Basil", "area_m2" => 0.0 }]
+    ))
+
+    expect(plan).to be_persisted
+    expect(plan.plantings.map(&:area_m2)).to all(be_positive)
+  end
+
   it "links the planning chat to the new plan" do
     approved_plan = plan
 

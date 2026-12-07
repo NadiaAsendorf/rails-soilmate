@@ -5,9 +5,10 @@ class ApprovalsController < ApplicationController
     authorize message, :approve?
 
     chat = message.chat
-    return redirect_to(chat.plan, notice: "This plan was already approved.") if chat.plan
+    return redirect_to(today_path, notice: "This plan was already approved.") if chat.plan
 
-    plan = ProposalApproval.new(message).call
-    redirect_to plan, notice: "Your plan is ready! Your shopping list is on My Space."
+    ProposalApproval.new(message).call
+    # Today shows the new plan's first tasks (buying the supplies, sowing)
+    redirect_to today_path, notice: "Your plan is ready! Your first tasks are below, the shopping list is on My Space."
   end
 end

@@ -37,8 +37,16 @@ class Space < ApplicationRecord
   # from the city, unless they were given on purpose (e.g. by the seeds or the city drop list)
   before_save :locate_city, if: :city_needs_locating?
 
+  # Typical growing room (m²) per kind of space, used when the gardener skipped the size
+  TYPICAL_AREA_M2 = { "windowsill" => 0.5, "balcony" => 4, "terrace" => 8, "garden" => 20, "allotment" => 50 }.freeze
+
   def indoors?
     windowsill?
+  end
+
+  # The room plans are split into. The size is optional, so without it we plan with a typical one.
+  def planning_area_m2
+    area_m2.presence || TYPICAL_AREA_M2.fetch(kind, 4)
   end
 
   def soil_depth_cm
