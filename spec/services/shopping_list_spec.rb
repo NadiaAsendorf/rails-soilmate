@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe ShoppingList do
-  let(:space) { create(:space, growing_method: "pots", soil_depth: "medium") } # 40 cm deep
+  let(:space) { create(:space, growing_methods: %w[pots], soil_depth: "medium") } # 40 cm deep
   let(:tomato) { create(:crop, name: "Cherry Tomato", start_with: "young_plants", spacing_cm: 50) }
   let(:basil) do
     create(:crop, name: "Basil", category: "herb", start_with: "seeds", spacing_cm: 20, seeds_per_packet: 300)
@@ -38,12 +38,21 @@ RSpec.describe ShoppingList do
   end
 
   it "tops up a raised bed instead of filling pots" do
-    space.update!(growing_method: "raised_bed")
+    space.update!(growing_methods: %w[raised_bed])
 
     supplies = list([basil, 1.5])[:supplies].index_by { |item| item[:name] }
 
     expect(supplies["Compost to top up the bed"][:amount]).to eq("2 bags of 40 L")
     expect(supplies).not_to include("Big pots (about 20 L)")
+  end
+
+  # Pots and a raised bed: we can't tell which crop goes where, so the containers are listed
+  it "lists pots when the space has pots as well as a bed" do
+    space.update!(growing_methods: %w[pots raised_bed])
+
+    supplies = list([basil, 1.5])[:supplies].map { |item| item[:name] }
+
+    expect(supplies).not_to include("Compost to top up the bed")
   end
 
   it "can be made from a plan" do

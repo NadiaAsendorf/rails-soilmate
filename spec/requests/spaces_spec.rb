@@ -193,26 +193,31 @@ RSpec.describe "My Space", type: :request do
 
   # The set-up questions: how the user really grows, so plans and alerts fit
   describe "the set-up and photo" do
-    it "asks how I grow, about light and weather, and for an optional photo" do
+    it "asks how I grow and about light and weather" do
       get new_space_path
 
       expect(response.body).to include("How you grow", "Raised bed", "Windowsill (indoors)",
-                                       "space[growing_method]", "space[soil_depth]", "space[covered]",
-                                       "space[wind]", "space[water_access]", "space[photo]",
-                                       'data-controller="photo-upload"')
+                                       "space[growing_methods][]", "space[soil_depth]", "space[covered]",
+                                       "space[wind]", "space[water_access]")
     end
 
-    it "saves the set-up and the photo of a new space" do
+    # The photo isn't used for advice yet, so the form doesn't ask for one (onboarding still offers it)
+    it "doesn't ask for a photo" do
+      get new_space_path
+
+      expect(response.body).not_to include("space[photo]", 'data-controller="photo-upload"')
+    end
+
+    it "saves the set-up of a new space" do
       post spaces_path, params: { space: {
         name: "Herb corner", kind: "balcony", city: "Berlin", latitude: 52.52, longitude: 13.4,
-        growing_method: "raised_bed", soil_depth: "deep", covered: "true", wind: "windy",
-        water_access: "carry_water", photo: fixture_file_upload("space.jpg", "image/jpeg")
+        growing_methods: %w[raised_bed vertical], soil_depth: "deep", covered: "true", wind: "windy",
+        water_access: "carry_water"
       } }
 
       created = Space.find_by(name: "Herb corner")
-      expect(created).to have_attributes(growing_method: "raised_bed", soil_depth: "deep", covered: true,
+      expect(created).to have_attributes(growing_methods: %w[raised_bed vertical], soil_depth: "deep", covered: true,
                                          wind: "windy", water_access: "carry_water")
-      expect(created.photo).to be_attached
     end
 
     it "saves 'Not sure' as nothing" do
@@ -224,11 +229,12 @@ RSpec.describe "My Space", type: :request do
     end
 
     it "shows the saved choices when editing" do
-      space.update!(growing_method: "grow_bags")
+      space.update!(growing_methods: %w[grow_bags pots])
 
       get edit_space_path(space)
 
       expect(response.body).to match(/value="grow_bags"[^>]*checked/)
+      expect(response.body).to match(/value="pots"[^>]*checked/)
     end
   end
 
@@ -287,13 +293,13 @@ RSpec.describe "My Space", type: :request do
     end
 
     it "shows the space's size, sun and container as facts" do
-      space.update!(area_m2: 6, sun_hours_per_day: 6.5, growing_method: "raised_bed", soil_depth: "deep")
+      space.update!(area_m2: 6, sun_hours_per_day: 6.5, growing_methods: %w[pots raised_bed], soil_depth: "deep")
 
       get space_path(space)
 
       details = response.body[%r{<details class="sm-expand sm-space-details".*?</details>}m]
-      expect(details).to include("sm-facts", "Size", "6 m²", "Sun", "6.5 h a day", "Growing in", "Raised bed",
-                                 "Deep soil")
+      expect(details).to include("sm-facts", "Size", "6 m²", "Sun", "6.5 h a day", "Growing in",
+                                 "Pots &amp; planters, Raised bed", "Deep soil")
       expect(details).not_to include("planted")
     end
 
