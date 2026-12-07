@@ -6,24 +6,24 @@ RSpec.describe "Today", type: :request do
 
   before { sign_in user }
 
-  it "reminds me to log a harvest for crops that are ready to pick" do
-    ready = create(:planting, plan: plan, crop: create(:crop, name: "Basil"), stage: "harvesting")
-    create(:planting, plan: plan, crop: create(:crop, name: "Kale"), stage: "growing")
+  # "Berlin • Balcony" in the top bar couldn't be clicked: gone, even with one space
+  it "has no location pill in the top bar" do
+    plan
 
     get root_path
 
-    expect(response.body).to include("Ready to pick", "Basil")
-    harvest_link = Regexp.escape(new_harvest_path(planting_id: ready.id))
-    expect(response.body).to match(/<a (?=[^>]*sm-btn--pop)(?=[^>]*href="#{harvest_link}")/)
+    expect(response.body[%r{<header class="sm-topbar".*?</header>}m]).not_to include("sm-glass-pill", "Balcony")
   end
 
-  it "doesn't show the reminder when nothing is ready" do
-    create(:planting, plan: plan, stage: "growing")
+  # Ripe crops are in the notifications (with a Log harvest link) and Log harvest is at the top:
+  # no separate Ready to pick card
+  it "has no Ready to pick card" do
+    ready = create(:planting, plan: plan, crop: create(:crop, name: "Basil"), stage: "harvesting")
 
     get root_path
 
-    # (the calendar may still show its harvest date further ahead)
     expect(response.body).not_to include(%(<h2 class="sm-card__title">Ready to pick</h2>))
+    expect(response.body).not_to include(new_harvest_path(planting_id: ready.id))
   end
 
   # The guide opens right in the task card (like "How are these estimated?"), no extra page needed
@@ -35,7 +35,10 @@ RSpec.describe "Today", type: :request do
 
     get root_path
 
-    expect(response.body).to include("<details", "Step-by-step guide", "2 steps")
+    # Only a "+" at the bottom right opens it (the words are for screen readers)
+    summary = response.body[%r{<summary class="sm-task__guide-summary">.*?</summary>}m]
+    expect(summary).to include(%(<span class="visually-hidden">Show the steps</span>))
+    expect(summary).not_to include("Step-by-step guide", "2 steps")
     expect(response.body.index("Feel the soil")).to be < response.body.index("Water slowly at the base")
     expect(response.body).to include("Push a finger in 2 cm.", "Morning is best")
   end
@@ -45,45 +48,59 @@ RSpec.describe "Today", type: :request do
 
     get root_path
 
-    expect(response.body).not_to include("Step-by-step guide")
+    expect(response.body).not_to include("sm-task__guide")
   end
 
-  # Missed tasks come first, in red, so they're not forgotten
+  # Missed tasks: a small folded card below today's tasks, each with a quick tick
   describe "missed tasks" do
-    # Both are buttons on the right; Mark as done is the main action (lime), Skip the outlined one
-    it "puts Skip and Mark as done on the right, with Mark as done as the main button" do
+    # Like today's tasks: tick the circle to mark it done. No Skip or Mark as done buttons.
+    it "has only the round tick, no Skip or Mark as done buttons" do
       create(:task, plan: plan, title: "Sow the radishes", due_on: Date.yesterday)
 
       get root_path
 
-      actions = response.body[%r{<div class="sm-task-row__actions">.*?</div>}m]
-      expect(actions).to match(/<button[^>]*class="sm-btn sm-btn--outline"[^>]*>\s*Skip/)
-      expect(actions).to match(/<button[^>]*class="sm-btn sm-btn--pop"[^>]*>.*Mark as done/m)
-      expect(actions.index("Skip")).to be < actions.index("Mark as done") # main action last, on the far right
+      missed = response.body[%r{<details id="missed".*?</details>\s*</section>}m]
+      expect(missed).to include('aria-label="Mark as done: Sow the radishes"')
+      expect(missed).not_to include("sm-task-row__actions", "Skip", %(value="skipped"))
     end
 
-    it "lists them first, above today's tasks, with Done and Skip" do
+    # One box: today's tasks, then the missed ones in a fold at its bottom
+    it "lists them folded at the bottom of the Today's Plant Care box" do
       create(:task, plan: plan, title: "Water the basil", due_on: Date.today)
       missed = create(:task, plan: plan, title: "Sow the radishes", due_on: Date.yesterday)
 
       get root_path
 
       body = response.body
-      expect(body).to include('id="missed"', "Missed", "Sow the radishes", "Mark as done", "Skip")
-      expect(body.index('id="missed"')).to be < body.index("Today&#39;s Plant Care")
-      expect(body.index('id="missed"')).to be < body.index("Water the basil")
-      expect(body).not_to include("Catch up") # the red Missed card at the top is enough
-      expect(body).to include(%(name="task[status]" value="skipped"))
+      expect(body).to include('id="missed"', "Missed", "Sow the radishes")
+      expect(body.index('id="missed"')).to be > body.index("Water the basil")
+      expect(body[/<details id="missed"[^>]*>/]).to include("sm-fold")
+      box = body[%r{<section class="sm-card sm-card--list">.*?Today&#39;s Plant Care.*</details>\s*</section>}m]
+      expect(box).to match(/Water the basil.*id="missed"/m)
+      expect(body[/<details id="missed"[^>]*>/]).not_to include("open")
       expect(body).to include(task_path(missed))
     end
 
-    it "shows them in red, so it's clear they were missed" do
+    # Like the daily task cards: a round tick first, then the crop's photo and one line that opens
+    it "starts each missed task with a round tick, then the crop's photo" do
+      planting = create(:planting, plan: plan, crop: create(:crop, name: "Radish"))
+      create(:task, plan: plan, planting: planting, title: "Sow the radishes", due_on: Date.yesterday)
+
+      get root_path
+
+      row = response.body[%r{<div class="sm-task-row-quick">.*?</details>}m]
+      expect(row).to include('aria-label="Mark as done: Sow the radishes"', "sm-task__box", "sm-task-row__photo")
+      expect(row.index("sm-task__check")).to be < row.index("<details")
+    end
+
+    it "counts them with a small coral pill" do
       create(:task, plan: plan, title: "Sow the radishes", due_on: Date.yesterday)
 
       get root_path
 
-      missed = response.body[%r{<div id="missed".*?</h2>.*?</span>}m]
-      expect(missed).to include("sm-card sm-card--danger", "sm-pill sm-pill--danger")
+      missed = response.body[%r{<details id="missed".*?</summary>}m]
+      expect(missed).to include("1 task", "sm-pill--spark")
+      expect(missed).not_to include("sm-card--danger")
     end
 
     it "has no missed section when everything is done" do
@@ -108,8 +125,20 @@ RSpec.describe "Today", type: :request do
 
       body = response.body
       expect(body).to include("Calendar", "Next 3 months", "This week", "Tomorrow", "Thin the radishes")
-      expect(body).to include("Feed the tomatoes", "Kale ready to pick", "sm-week-chip--harvest")
+      expect(body).to include("Feed the tomatoes", "Kale ready to pick")
+      expect(body).not_to include("sm-week-chip--harvest") # no coral dot on the week: the day has the scissors
       expect(body.index("Water the basil")).to be < body.index("Calendar")
+    end
+
+    # No harvest banners: the day itself gets a coral scissors icon
+    it "marks the day a crop is ready to pick with a coral scissors icon, no banner" do
+      create(:planting, plan: plan, crop: create(:crop, name: "Kale"), variety: nil,
+                        expected_harvest_on: Date.today + 3)
+
+      get root_path
+
+      expect(response.body).not_to include("sm-week__milestone")
+      expect(response.body).to match(/sm-task-row__icon--harvest[^>]*title="Kale ready to pick"/)
     end
 
     # Week chips on top: tap one to see that week's days (only the first is shown at first)
@@ -133,8 +162,8 @@ RSpec.describe "Today", type: :request do
     end
   end
 
-  # The side card looks like Impact's: a donut, then icon rows
-  it "shows today's progress as a donut with icon rows" do
+  # The ring in the photo already counts today's tasks
+  it "has no Daily Tasks card" do
     create(:task, plan: plan, due_on: Date.today, status: "done", duration_min: 5)
     create(:task, plan: plan, due_on: Date.today, duration_min: 10)
     plan.update!(estimated_harvest_g: 1400)
@@ -142,8 +171,8 @@ RSpec.describe "Today", type: :request do
     get root_path
 
     body = response.body
-    expect(body).to include("sm-donut", "50% of today&#39;s tasks done", "1 of 2 done")
-    expect(body).to include("sm-facts", "Time left today", "10 min", "Projected harvest", "≈ 1.4 kg")
+    expect(body).to include("1/2") # the ring
+    expect(body).not_to include("sm-donut", ">Daily Tasks<")
     expect(body).not_to include("sm-progress")
   end
 
@@ -180,15 +209,6 @@ RSpec.describe "Today", type: :request do
       expect(body.index("Berlin Balcony")).to be < body.index("Water the basil")
       expect(body.rindex("Rooftop garden")).to be < body.index("Sow the radishes")
     end
-
-    it "says which space a ripe crop is in" do
-      create(:planting, plan: rooftop_plan, crop: create(:crop, name: "Radish"), stage: "harvesting")
-      create(:task, plan: plan, due_on: Date.today)
-
-      get root_path
-
-      expect(response.body).to match(/Radish.*Rooftop garden/m)
-    end
   end
 
   it "shows an icon for the kind of task (e.g. watering)" do
@@ -196,7 +216,32 @@ RSpec.describe "Today", type: :request do
 
     get root_path
 
-    expect(response.body).to include("sm-task__kind--watering", "Watering")
+    expect(response.body).to include("sm-task__kind--watering")
+  end
+
+  # Calm cards: the tags (crop, Important) in the top left above the title, no time of day,
+  # the kind as an icon only (its name is a tooltip, the guide says the rest)
+  it "keeps the task card calm: tags above the title, no time of day, kind icon only" do
+    planting = create(:planting, plan: plan, crop: create(:crop, name: "Kale"), variety: nil)
+    create(:task, plan: plan, planting: planting, kind: "watering", title: "Water the kale",
+                  time_of_day: "morning", due_on: Date.today)
+
+    get root_path
+
+    card = response.body[%r{<article class="sm-task.*?</article>}m]
+    expect(card).to match(/sm-task__tags.*Kale.*Water the kale/m)
+    expect(card[%r{<div class="sm-task__corner">.*?</div>}m]).to include("sm-task__kind--watering")
+    expect(card).not_to include("Morning")
+    expect(card[%r{<span class="sm-task__kind[^>]*>.*?</span>}m]).not_to include("Watering<")
+  end
+
+  # Weather alerts go to the bell's notifications, not Today's care list
+  it "leaves weather alerts out of today's tasks" do
+    create(:task, plan: plan, kind: "weather_alert", title: "Cold night ahead", due_on: Date.today)
+
+    get root_path
+
+    expect(response.body[/<div class="sm-sheet.*/m]).not_to include("Cold night ahead")
   end
 
   # Tapping the crop on a task opens that crop's page (growth, guide, next steps)
@@ -239,7 +284,7 @@ RSpec.describe "Today", type: :request do
   end
 
   # Each main screen has its own banner photo (ScreensHelper::BANNER_PHOTOS)
-  it "uses the microgreens banner on Today and Impact and the balcony on My Space" do
+  it "uses the microgreens banner on Today, the balcony on My Space and the cabbage on Impact" do
     create(:task, plan: plan, due_on: Date.today)
     banner = ->(name) { %r{<img (?=[^>]*class="sm-hero__photo")(?=[^>]*src="/assets/#{name}-[0-9a-f]+\.jpg")} }
 
@@ -248,11 +293,11 @@ RSpec.describe "Today", type: :request do
     get space_path(plan.space)
     expect(response.body).to match(banner["my-space"])
     get impact_path
-    expect(response.body).to match(banner["crops/microgreens"])
+    expect(response.body).to match(banner["landing-cabbage"])
   end
 
-  # Crop and importance on the right, time next to the title, the kind of task in front of the guide
-  it "lays out the task card: time by the title, crop and importance on the right, kind before the guide" do
+  # The crop tag top left, the kind's icon and Important top right, time next to the title, a "+" for the guide
+  it "lays out the task card: crop tag top left, kind and Important top right, time by the title" do
     planting = create(:planting, plan: plan, crop: create(:crop, name: "Garden Cress"), variety: nil)
     task = create(:task, plan: plan, planting: planting, kind: "care", priority: "important",
                          duration_min: 3, due_on: Date.today)
@@ -262,9 +307,9 @@ RSpec.describe "Today", type: :request do
 
     card = response.body[%r{<article class="sm-task.*?</article>}m]
     expect(card[%r{<div class="sm-task__heading">.*?</div>}m]).to include("3 mins")
-    expect(card[%r{<div class="sm-task__side">.*?</div>}m]).to match(/Garden Cress.*Important/m)
-    guide = card[%r{<summary class="sm-task__guide-summary">.*?</summary>}m]
-    expect(guide).to match(/sm-task__kind--care.*Step-by-step guide/m)
+    expect(card[%r{<div class="sm-task__tags">.*?</div>}m]).to include("Garden Cress")
+    corner = card[%r{<div class="sm-task__corner">.*?</div>}m]
+    expect(corner).to match(/Important.*sm-task__kind--care/m) # the icon in the very corner
   end
 
   # A new user lands on Today without a plan: one bright card that starts planning straight away
@@ -277,14 +322,15 @@ RSpec.describe "Today", type: :request do
     expect(response.body).to match(/<form[^>]*action="#{space_planning_chats_path(space)}"/)
   end
 
-  # Today's weather where the space is, like the iPhone Weather app (WeatherNow, components/weather_card)
-  describe "weather card" do
+  # Today's weather where the space is: a see-through pill in the top bar, right of the Soilmate name
+  # (WeatherNow, components/weather_pill). No weather card in the page.
+  describe "weather" do
     let(:weather) do
       { temp_c: 12, condition: "Partly cloudy", icon: :cloud_sun, high_c: 15, low_c: 6, rain_chance: 40 }
     end
 
     def weather_card
-      response.body[%r{<section class="sm-weather".*?</section>}m]
+      response.body[%r{<header class="sm-topbar".*?</header>}m][%r{<span class="sm-weather-pill".*?</span>\s*</span>}m]
     end
 
     it "shows today's weather: now, the high and low, and the chance of rain" do
@@ -294,8 +340,20 @@ RSpec.describe "Today", type: :request do
 
       get root_path
 
-      expect(weather_card).to include(space.city, "12°", "Partly cloudy", "H:15°", "L:6°", "40% chance of rain today")
+      expect(weather_card).to include(space.city, "12°", "Partly cloudy", "H 15°", "L 6°", "40% rain")
       expect(weather_card).not_to include("forecast") # only today, no list of next days
+    end
+
+    # In the top bar, right after the Soilmate name, and not as a card in the page
+    it "sits in the top bar next to the Soilmate name, not in the page" do
+      plan
+      allow(WeatherNow).to receive(:new).and_return(instance_double(WeatherNow, call: weather))
+
+      get root_path
+
+      topbar = response.body[%r{<header class="sm-topbar".*?</header>}m]
+      expect(topbar).to match(/Soilmate.*sm-weather-pill/m)
+      expect(response.body[/<div class="sm-sheet.*/m]).not_to include("sm-weather")
     end
 
     it "is shown before there is a plan too" do
@@ -316,5 +374,30 @@ RSpec.describe "Today", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).not_to include("sm-weather")
     end
+  end
+
+  # One column, full width: today's tasks first (two columns of cards on laptops, sm-task-grid), the calendar below
+  it "puts today's tasks in a full-width grid with the calendar below" do
+    create(:task, plan: plan, title: "Water the basil", due_on: Date.today)
+
+    get root_path
+
+    expect(response.body).not_to include("sm-split")
+    expect(response.body).to match(/<div class="sm-task-grid">.*Water the basil.*>Calendar</m)
+  end
+
+  # Ticking a missed task reloads Today: the Missed card stays open where it was
+  it "keeps the Missed card open after ticking one of its tasks" do
+    create(:task, plan: plan, title: "Sow the radishes", due_on: Date.yesterday)
+    other = create(:task, plan: plan, title: "Thin the carrots", due_on: Date.yesterday)
+
+    get root_path
+    expect(response.body).to include(%(name="open" value="missed"))
+
+    patch task_path(other), params: { task: { status: "done" }, open: "missed" },
+                            headers: { "HTTP_REFERER" => root_url }
+    follow_redirect!
+
+    expect(response.body[/<details id="missed"[^>]*>/]).to include("open")
   end
 end

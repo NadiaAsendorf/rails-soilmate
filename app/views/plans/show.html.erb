@@ -1,7 +1,7 @@
 <% content_for :title, "#{@plan.title} · Soilmate" %>
 
 <%# Rings only on Today: the expected harvest is the first stat below %>
-<%= render "components/hero", subtitle: "My plan", location: space_location(@plan.space), short: true %>
+<%= render "components/hero", subtitle: "My plan", short: true %>
 
 <%= render "components/sheet" do %>
   <%= render "components/back_link", path: plans_path, label: "My plans" %>
@@ -39,7 +39,7 @@
         </span>
         <div class="sm-row">
           <%= link_to "Details", planting_path(planting), class: "sm-btn" %>
-          <%= link_to "Log harvest", new_harvest_path(planting_id: planting.id), class: "sm-btn sm-btn--soft" %>
+          <%= link_to "Log harvest", new_harvest_path(planting_id: planting.id), class: "sm-btn sm-btn--soft", data: { action: "click->side-panel#open" } %>
           <%= button_to chats_path, params: { planting_id: planting.id }, class: "sm-btn sm-btn--pop",
                                     aria: { label: "Ask Soilmate about #{planting.crop.name}" } do %>
             <%= sm_icon :sparkles %>Ask

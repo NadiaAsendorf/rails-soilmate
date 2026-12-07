@@ -1,0 +1,28 @@
+// Weather pill (components/weather_pill): today's weather in the top bar, right of the Soilmate name.
+// Glass: see-through on the photo, readable on the green bar.
+.sm-weather-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sm-gap-xs);
+  height: 34px;
+  margin-left: var(--sm-gap-sm);
+  padding: 0 12px;
+  border-radius: var(--sm-radius-pill);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  font-size: var(--sm-fs-2xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sm-weather-pill__temp { font-size: var(--sm-fs-sm); font-weight: 800; }
+
+// Phones: only the icon and the temperature
+.sm-weather-pill__more { display: none; }
+.sm-weather-pill__rain { display: none; }
+
+@media (min-width: $sm-bp-tablet) {
+  .sm-weather-pill__more { display: inline-flex; align-items: center; gap: var(--sm-gap-sm); opacity: 0.9; }
+}
+@media (min-width: $sm-bp-wide) {
+  .sm-weather-pill__rain { display: inline-flex; align-items: center; gap: 2px; }
+}

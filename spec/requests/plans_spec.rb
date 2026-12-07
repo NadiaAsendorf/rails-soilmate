@@ -34,13 +34,25 @@ RSpec.describe "Plans", type: :request do
     end
 
     describe "GET /plans (actions on each plan)" do
-      it "offers to create a new plan, and to edit or delete each plan" do
+      # Rows in one box like Impact's pickings: the title opens it, icon buttons on the right
+      it "offers to create a new plan, and to open, edit or delete each plan with icon buttons" do
         plan
 
         get plans_path
 
         expect(response.body).to include("New plan", new_plan_path)
-        expect(response.body).to include(edit_plan_path(plan), "Delete")
+        box = response.body[%r{<section class="sm-card sm-card--list".*?</section>}m]
+        expect(box).to include(plan_path(plan), edit_plan_path(plan), 'aria-label="Edit plan"',
+                               'aria-label="Delete plan"')
+        expect(box).not_to match(/>\s*(Open|Edit|Delete)\s*</)
+      end
+
+      it "shows an active plan with the lime Active label" do
+        plan
+
+        get plans_path
+
+        expect(response.body).to include("sm-pill--pop", ">Active<")
       end
     end
 

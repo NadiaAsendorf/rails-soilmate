@@ -34,32 +34,48 @@ RSpec.describe "Impact", type: :request do
       expect(response.body).to include("sm-facts", "CO₂ saved", "Saved on groceries", "Plastic avoided")
     end
 
-    # Two cards: what was picked (the donut), then what it saved in its own "Your impact" card
-    it "shows the savings in their own Your impact card, apart from the harvest" do
+    # Every metric together in one "This season" card: the donut, then CO₂, groceries and plastic
+    it "puts all the impact numbers together in the This season card" do
       create(:harvest, planting: create(:planting, plan: plan, crop: basil), weight_g: 4000)
 
       get impact_path
 
       cards = response.body.scan(%r{<section class="sm-card[^"]*">.*?</section>}m)
       season = cards.find { |card| card.include?(">This season<") }
-      impact = cards.find { |card| card.include?(">Your impact<") }
-      expect(season).to include("sm-donut")
-      expect(season).not_to include("CO₂ saved")
-      expect(impact).to include("Saved on groceries", "Plastic avoided")
-      expect(response.body.index(">This season<")).to be < response.body.index(">Your impact<")
+      expect(season).to include("sm-donut", "CO₂ saved", "Saved on groceries", "Plastic avoided")
+      expect(response.body).not_to include(">Your impact<")
     end
 
-    # CO₂ is the headline saving, so it has a small card of its own
-    it "shows the CO₂ saved in its own card" do
-      create(:harvest, planting: create(:planting, plan: plan, crop: basil), weight_g: 4000)
+    # With several spaces: the totals first, each space on its own in a fold below
+    it "shows each space's numbers in a fold when I have several spaces" do
+      plan.space.update!(name: "Balcony")
+      rooftop = create(:plan, space: create(:space, user: user, name: "Rooftop"), estimated_harvest_g: 2000)
+      create(:harvest, planting: create(:planting, plan: rooftop, crop: basil), weight_g: 500)
 
       get impact_path
 
-      cards = response.body.scan(%r{<section class="sm-card[^"]*">.*?</section>}m)
-      co2 = cards.find { |card| card.include?(">CO₂ saved<") }
-      expect(co2).to include("expected this season")
-      expect(co2).not_to include("Saved on groceries", "Plastic avoided")
-      expect(cards.find { |card| card.include?(">Your impact<") }).not_to include("CO₂ saved")
+      fold = response.body[%r{<details class="sm-fold">\s*<summary[^>]*>.*?Per space.*?</details>}m]
+      expect(fold).to include("Balcony", "Rooftop", "0.5 kg", "of 2 kg expected")
+    end
+
+    it "has no per-space fold with one space" do
+      plan
+
+      get impact_path
+
+      expect(response.body).not_to include("Per space")
+    end
+
+    # One white box, a hairline between rows (like the Missed list), money tag and edit buttons kept
+    it "lists the recent pickings in one box with lines between them" do
+      create(:harvest, planting: create(:planting, plan: plan, crop: basil), weight_g: 400)
+      create(:harvest, planting: create(:planting, plan: plan, crop: basil), weight_g: 300)
+
+      get impact_path
+
+      box = response.body[%r{<section class="sm-card sm-card--list".*?</section>}m]
+      expect(box.scan("sm-list-row\"").size).to eq(2)
+      expect(box).to include("+€", 'aria-label="Edit harvest"', 'aria-label="Delete harvest"')
     end
 
     it "charts the harvest month by month" do

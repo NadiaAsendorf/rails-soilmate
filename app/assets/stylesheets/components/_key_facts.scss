@@ -1,0 +1,13 @@
+// Key numbers (components/_key_facts): a calm two-column grid of label · value · note, no icons.
+
+.sm-key-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sm-gap-sm) var(--sm-gap);
+  margin: 0;
+}
+.sm-key-facts__item { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sm-key-facts__label { font-size: var(--sm-fs-xs); font-weight: 600; color: var(--sm-muted); }
+.sm-key-facts__value { margin: 0; font-size: var(--sm-fs-body); font-weight: 700; color: var(--sm-text); }
+.sm-key-facts__note { margin: 0; font-size: var(--sm-fs-2xs); color: var(--sm-muted); }
+.sm-key-facts__note--warn { color: var(--sm-warn-ink); }

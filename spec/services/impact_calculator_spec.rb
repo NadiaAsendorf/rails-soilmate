@@ -74,4 +74,20 @@ RSpec.describe ImpactCalculator do
     expect(empty[:expected][:harvest_g]).to eq(0)
     expect(empty[:all_time][:harvest_g]).to eq(0)
   end
+
+  # So the Impact page can show each space on its own, under the totals
+  describe "per space" do
+    it "gives each active plan's space its own actual and expected numbers" do
+      plan.space.update!(name: "Balcony")
+      other_plan.space.update!(name: "Rooftop")
+
+      by_space = impact[:by_space]
+
+      expect(by_space.map { |row| row[:space_name] }).to contain_exactly("Balcony", "Rooftop")
+      balcony = by_space.find { |row| row[:space_name] == "Balcony" }
+      expect(balcony[:actual][:harvest_g]).to eq(200)
+      expect(balcony[:expected][:harvest_g]).to eq(40_000)
+      expect(by_space.find { |row| row[:space_name] == "Rooftop" }[:actual][:harvest_g]).to eq(0)
+    end
+  end
 end

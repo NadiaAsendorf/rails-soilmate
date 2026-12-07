@@ -1,7 +1,8 @@
 <%# One day in a short calendar (Today's week ahead): date tile, name, kind icons and a summary;
     opens to show the day's tasks (the block). A day without tasks says "Nothing planned".
     locals: weekday ("Wed"), day_number (4), title ("Tomorrow", "Friday"),
-            kinds (array of [kind, icon, label], e.g. [["watering", :droplet, "Watering"]]),
+            kinds (array of [kind, icon, label], e.g. [["watering", :droplet, "Watering"]];
+                   "harvest" = the coral scissors, labelled "Kale ready to pick"),
             summary (optional: "2 tasks · 15 min"; nil = nothing planned),
             open (optional: true to always show the tasks, with no "+" toggle; My Space's calendar)
     Easiest from TodayOverview's week: render "components/day", **week_day_locals(day) do ... end (TasksHelper)
@@ -19,15 +20,21 @@
   </span>
   <span class="sm-day__meta"><%= local_assigns[:summary] %></span>
 <% end %>
-<% if local_assigns[:summary].present? && local_assigns[:open] %>
+<%# The day's tasks; a day with only a crop ready to pick has none, so it doesn't open %>
+<% body = yield %>
+<% if body.blank? && local_assigns[:summary].present? %>
+  <div class="sm-day">
+    <div class="sm-day__summary"><%= day_head %></div>
+  </div>
+<% elsif local_assigns[:summary].present? && local_assigns[:open] %>
   <div class="sm-day sm-day--open">
     <div class="sm-day__summary"><%= day_head %></div>
-    <div class="sm-day__body"><%= yield %></div>
+    <div class="sm-day__body"><%= body %></div>
   </div>
 <% elsif local_assigns[:summary].present? %>
   <details class="sm-day">
     <summary class="sm-day__summary"><%= day_head %></summary>
-    <div class="sm-day__body"><%= yield %></div>
+    <div class="sm-day__body"><%= body %></div>
   </details>
 <% else %>
   <div class="sm-day sm-day--empty">

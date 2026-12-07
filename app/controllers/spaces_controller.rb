@@ -1,5 +1,10 @@
-# My Space screen (show), adding a space (new/create) and changing it (edit/update).
+# My spaces list (index, from the avatar menu), My Space screen (show), adding a space (new/create)
+# and changing it (edit/update).
 class SpacesController < ApplicationController
+  def index
+    @spaces = policy_scope(Space).includes(:plans).order(:created_at)
+  end
+
   def show
     @space = Space.find(params[:id])
     authorize @space
@@ -7,8 +12,6 @@ class SpacesController < ApplicationController
     # Every space on one page, the one opened first
     other_spaces = policy_scope(Space).where.not(id: @space.id).order(:created_at)
     @my_spaces = MySpaceOverview.new([@space, *other_spaces]).call
-    # The same calendar as under Today, from today on, for every space with a plan
-    @calendar = TaskCalendar.new(@my_spaces[:spaces].filter_map { |summary| summary[:plan] }).call
     @celebration = harvest_celebration
   end
 

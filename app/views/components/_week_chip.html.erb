@@ -2,11 +2,9 @@
     Needs a parent with data-controller="tabs" (tabs_controller.js) and role="tablist".
     locals: title ("This week", "21–27 Dec"), task_count (optional: "16 tasks"),
             panel_id (the id of the week's panel), selected (boolean),
-            harvest (optional: true = a crop should be ready that week, shown with a coral dot),
             quiet (optional: true = nothing planned yet, shown faded)
 %>
 <% classes = ["sm-week-chip"] %>
-<% classes << "sm-week-chip--harvest" if local_assigns[:harvest] %>
 <% classes << "sm-week-chip--quiet" if local_assigns[:quiet] %>
 <button type="button" class="<%= classes.join(' ') %>" role="tab" aria-selected="<%= selected %>"
         aria-controls="<%= panel_id %>" data-tabs-target="tab" data-action="tabs#select">

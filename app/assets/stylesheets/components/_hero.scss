@@ -48,6 +48,16 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.22);
   color: var(--sm-glass-text);
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+  transition: background-color var(--sm-duration) var(--sm-ease-out);
+}
+// The white sheet has scrolled under the bar (topbar_controller.js): translucent green, more blur
+.sm-topbar[data-scrolled],
+.sm-hero > .sm-topbar[data-scrolled] {
+  background: var(--sm-nav-scrolled);
+  backdrop-filter: blur(12px) saturate(1.4);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  border-bottom-color: transparent;
+  text-shadow: none;
 }
 .sm-topbar__brand {
   display: flex;
@@ -115,20 +125,6 @@
   -webkit-backdrop-filter: blur(var(--sm-glass-blur));
   color: var(--sm-glass-text);
 }
-.sm-glass-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 34px;
-  padding: 0 10px;
-  border-radius: var(--sm-radius-pill);
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  font-size: var(--sm-fs-2xs);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
 // Glass stat ring ("3/5 Daily Tasks done", "6 m² total footprint").
 .sm-ring {
   position: absolute;

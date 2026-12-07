@@ -16,11 +16,20 @@ RSpec.describe "Layout", type: :request do
       expect(response.body).to include(%(action="#{chats_path}"))
     end
 
-    # New plans start from "My plans", so the menu only links there
-    it "offers My plans and My chats, but not New plan, in the account menu" do
+    # Phones: the tab bar and AI button slide away while scrolling down, back when scrolling up
+    it "lets the bottom navigation hide while scrolling down (dock_controller.js)" do
+      get space_path(space)
+
+      expect(response.body).to match(/<div class="sm-dock" data-controller="dock"/)
+    end
+
+    # New plans start from "My plans", new spaces from "My spaces"
+    it "offers My plans, My spaces, Profile, My chats and Log out in the account menu, in that order" do
       get space_path(space)
       menu = response.body[%r{<ul class="dropdown-menu.*?</ul>}m]
-      expect(menu).to include(plans_path, "My plans", chats_path, "My chats")
+      in_order = /#{plans_path}.*My plans.*#{spaces_path}.*My spaces.*#{profile_path}.*Profile.*My chats/m
+      expect(menu).to match(in_order)
+      expect(menu.index("My chats")).to be < menu.index("Log out")
       expect(menu).not_to include("New plan")
     end
 

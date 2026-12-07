@@ -24,7 +24,7 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
+  <body<% if user_signed_in? %> data-controller="side-panel" data-action="keydown.esc@window->side-panel#close"<% end %>>
     <%# Forest Glass app shell: see docs/design-system.md %>
     <div class="sm-app<%= ' sm-app--with-tabbar' if user_signed_in? %>">
       <%= render "shared/flashes" %>
@@ -38,10 +38,27 @@
     </div>
 
     <% if user_signed_in? %>
-      <div class="sm-dock">
+      <%# Phones: slides away while scrolling down, back when scrolling up (dock_controller.js) %>
+      <div class="sm-dock" data-controller="dock">
         <%= render "components/fab" %>
         <%= render "components/tabbar" %>
       </div>
+      <%# On laptops the ✨ button and Log harvest open their page in a panel on the right (side_panel_controller.js,
+          on <body>). Pages that fill it (chat, harvest form) set :side_panel_page and have no panel themselves,
+          since two frames would share an id. %>
+      <% unless content_for?(:side_panel_page) %>
+        <aside class="sm-side-panel" data-side-panel-target="panel" aria-hidden="true" aria-label="Side panel">
+          <div class="sm-side-panel__head">
+            <button type="button" class="sm-side-panel__close" data-action="side-panel#close" aria-label="Close the panel">
+              <%= sm_icon :close, size: 16 %>
+            </button>
+          </div>
+          <%# Filled with the page's "side_panel" frame (chats/show, harvests/new) %>
+          <turbo-frame id="side_panel" target="_top" class="sm-panel-frame">
+            <p class="sm-text-sm sm-muted sm-flush">Opening…</p>
+          </turbo-frame>
+        </aside>
+      <% end %>
     <% end %>
   </body>
 </html>

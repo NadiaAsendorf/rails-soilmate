@@ -7,6 +7,8 @@ class TasksController < ApplicationController
   end
 
   def update
+    # Ticked in Today's Missed card: keep that card open after the page reloads
+    flash[:open] = "missed" if params[:open] == "missed"
     if @task.update(task_params)
       redirect_back_or_to today_path, status: :see_other
     else

@@ -93,4 +93,39 @@ RSpec.describe "Chats", type: :request do
       end
     end
   end
+
+  # Laptops: the floating AI button opens the chat in the side panel that slides in from the right
+  # (side_panel_controller.js); phones go to the chat page as before
+  describe "the AI chat panel" do
+    before { sign_in user }
+
+    it "has an empty panel on other pages, opened by the floating button" do
+      get chats_path
+
+      expect(response.body).to include('<turbo-frame id="side_panel"', 'data-controller="side-panel"',
+                                       "submit-&gt;side-panel#open")
+    end
+
+    it "wraps the chat page in the panel's frame once, with links and forms leaving the frame" do
+      chat = create(:chat, user: user)
+
+      get chat_path(chat)
+
+      expect(response.body.scan('<turbo-frame id="side_panel"').size).to eq(1)
+      expect(response.body).to match(/<turbo-frame id="side_panel"[^>]*target="_top"/)
+      expect(response.body).to include("message_form")
+    end
+  end
+
+  # The AI's colour (coral, like the floating ✨ button) for starting a new question
+  describe "the My chats page" do
+    before { sign_in user }
+
+    it "has a coral New question button" do
+      get chats_path
+
+      button = response.body[/<button[^>]*>\s*<svg.*?New question/m]
+      expect(button).to include("sm-btn--spark")
+    end
+  end
 end

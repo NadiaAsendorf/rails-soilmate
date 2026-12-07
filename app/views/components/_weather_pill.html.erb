@@ -1,0 +1,15 @@
+<%# Today's weather as a see-through (glass) pill in the top bar, right of the Soilmate name.
+    Phones: the sky icon and the temperature. Tablets add the city, the sky and today's high/low;
+    laptops also the chance of rain. Rendered by components/topbar when it gets a weather.
+    locals: weather (a hash from WeatherNow), city (e.g. "Berlin")
+    usage (ERB): render "components/hero", ..., weather: @weather, city: @space.city
+%>
+<span class="sm-weather-pill" title="<%= city %>: <%= weather[:condition] %>">
+  <%= sm_icon weather[:icon], size: 16 %>
+  <strong class="sm-weather-pill__temp"><%= weather[:temp_c] %>°</strong>
+  <span class="sm-weather-pill__more">
+    <span><%= city %> · <%= weather[:condition] %></span>
+    <span class="sm-weather-pill__range">H <%= weather[:high_c] %>° L <%= weather[:low_c] %>°</span>
+    <span class="sm-weather-pill__rain"><%= sm_icon :droplet, size: 12 %><%= weather[:rain_chance] %>% rain</span>
+  </span>
+</span>

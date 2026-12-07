@@ -5,17 +5,17 @@
 <% content_for :ai_planting_id, @planting.id.to_s %>
 <% content_for :ai_label, "Ask Soilmate about #{crop.name}" %>
 
-<%# One crop, laid out like the other screens: on the side (left on laptops, first on phones)
-    what it is (About: origin, story, key facts) and how it's going (Progress); in the main
-    column what to do (Next steps), how much to plant and how to grow it (Growing guide). %>
-<%= render "components/hero", subtitle: "My crop", location: space_location(plan.space), photo: crop_photo(crop) %>
+<%# One crop, kept calm: on the side (left on laptops, first on phones) one About box with the numbers
+    (days to go, key facts, the stage update folded away); in the main column what to do (Next steps)
+    and an article to read: its story, how much to plant and how to grow it. Few icons on purpose. %>
+<%= render "components/hero", subtitle: "My crop", photo: crop_photo(crop) %>
 
 <%= render "components/sheet" do %>
   <%= render "components/back_link", path: space_path(plan.space), label: "All my crops" %>
 
   <%# Log harvest sits top right, like on My Space: logging harvests makes Impact real %>
   <%= render "components/screen_header", title: planting_name(@planting), subtitle: "in #{plan.title}" do %>
-    <%= link_to new_harvest_path(planting_id: @planting.id), class: "sm-btn sm-btn--pop" do %>
+    <%= link_to new_harvest_path(planting_id: @planting.id), class: "sm-btn sm-btn--pop", data: { action: "click->side-panel#open" } do %>
       <%= sm_icon :plus %>Log harvest
     <% end %>
   <% end %>
@@ -28,55 +28,32 @@
 
   <div class="sm-split">
   <div class="sm-split__side">
-    <%# About: where it comes from, its story, and the key facts as icon rows %>
+    <%# About: the numbers in one box. A bar counts down the days to the first harvest. %>
     <% sun = @overview[:sun] %>
-    <% planted_note = [("planted #{l(@planting.planted_on, format: '%-d %b')}" if @planting.planted_on),
-                       @planting.container.presence].compact.join(" · ") %>
-    <%# Too cold outside for this crop now: where to grow it instead (IndoorAdvice) %>
-    <% if (indoors = @overview[:indoors]) %>
-      <%= render "components/card", title: "Grow it indoors for now", icon: :home do %>
-        <p class="sm-text-sm sm-flush"><%= indoors[:text] %></p>
-      <% end %>
-    <% end %>
-
-    <%= render "components/card", title: "About #{crop.name.downcase}", icon: :leaf do %>
-      <% if crop.origin.present? %>
-        <p class="sm-text-sm sm-flush"><span class="sm-overline">Comes from</span><strong class="sm-strong"><%= crop.origin %></strong></p>
-      <% end %>
-      <% if crop.story.present? %><p class="sm-text-sm sm-muted sm-flush"><%= crop.story %></p><% end %>
-      <%= render "components/fact_list", items: [
-            ({ icon: :calendar, label: "First harvest", value: "≈ #{l(@planting.expected_harvest_on, format: '%-d %b')}",
-               note: planted_note.presence } if @planting.expected_harvest_on),
-            { icon: :trending, label: "Expected harvest", value: "≈ #{grams_short(@overview[:expected_g])}", note: "this season" },
-            ({ icon: :ruler, label: "Space", value: square_metres(@planting.area_m2), note: plan.space.name } if @planting.area_m2),
-            ({ icon: :sun, label: "Sun", value: "#{number_with_precision(sun[:needed], precision: 1, strip_insignificant_zeros: true)} h a day",
-               note: (sun[:ok] ? "your space has enough" : "your space gets less, so it may grow slower"),
-               note_variant: (:warn unless sun[:ok]) } if sun[:needed]),
-            ({ icon: :thermometer, label: "Happy at", value: "#{crop.min_temp_c}–#{crop.max_temp_c} °C" } if crop.min_temp_c && crop.max_temp_c)
-          ].compact %>
-    <% end %>
-
-    <%# Progress: the donut counts down the days to the first harvest; changing the stage is folded away %>
     <% days_left = @overview[:days_left] %>
     <% total_days = @overview[:total_days] %>
-    <%= render "components/card", title: "Progress", icon: :calendar do %>
-      <div class="sm-donut-summary">
-        <% if days_left&.positive? %>
-          <%= render "components/donut", percent: @overview[:percent], value: days_left, label: "days to go",
-                                         aria_label: "#{pluralize(days_left, 'day')} to the first harvest, of #{total_days} days" %>
-        <% else %>
-          <%= render "components/donut", percent: 100, value: "Ready", label: "to pick", aria_label: "Ready to pick" %>
+    <% expected_g = @overview[:expected_g] %>
+    <%= render "components/card", title: "About #{crop.name.downcase}" do %>
+      <div class="sm-stack sm-stack--sm">
+        <span class="sm-h3"><%= days_left&.positive? ? "#{pluralize(days_left, 'day')} to go" : "Ready to pick" %></span>
+        <%= sm_progress @overview[:percent], label: "Days to the first harvest" %>
+        <% if total_days&.positive? && days_left %>
+          <span class="sm-text-sm sm-muted">
+            <%= stage_label(@planting.stage) %> · day <%= total_days - days_left %> of <%= total_days %>
+          </span>
         <% end %>
-        <div class="sm-stack sm-stack--sm">
-          <span class="sm-h3"><%= stage_label(@planting.stage) %></span>
-          <% if @planting.expected_harvest_on %>
-            <span class="sm-text-sm sm-muted">
-              <% if total_days&.positive? && days_left %>Day <%= total_days - days_left %> of <%= total_days %> days ·<% end %>
-              first harvest ≈ <%= l(@planting.expected_harvest_on, format: "%-d %b") %>
-            </span>
-          <% end %>
-        </div>
       </div>
+      <%= render "components/key_facts", items: [
+            ({ label: "First harvest", value: "≈ #{l(@planting.expected_harvest_on, format: '%-d %b')}",
+               note: ("planted #{l(@planting.planted_on, format: '%-d %b')}" if @planting.planted_on) } if @planting.expected_harvest_on),
+            { label: "Expected harvest", value: "≈ #{grams_short(expected_g)}", note: "this season" },
+            { label: "Picked", value: grams_short(@overview[:harvested_g]), note: "so far" },
+            ({ label: "Space", value: square_metres(@planting.area_m2), note: [plan.space.name, @planting.container.presence].compact.join(" · ") } if @planting.area_m2),
+            ({ label: "Sun", value: "#{number_with_precision(sun[:needed], precision: 1, strip_insignificant_zeros: true)} h a day",
+               note: (sun[:ok] ? "your space has enough" : "your space gets less, so it may grow slower"),
+               note_variant: (:warn unless sun[:ok]) } if sun[:needed]),
+            ({ label: "Happy at", value: "#{crop.min_temp_c}–#{crop.max_temp_c} °C" } if crop.min_temp_c && crop.max_temp_c)
+          ].compact %>
       <details class="sm-fold">
         <summary class="sm-fold__summary">Update the stage</summary>
         <ol class="sm-timeline sm-timeline--compact" aria-label="Growth stages: tap one when your plant gets there">
@@ -94,29 +71,12 @@
         </ol>
       </details>
     <% end %>
-
-    <%# This season, for this crop only: the same rows as Impact's "This season" %>
-    <% actual = @overview[:impact][:actual] %>
-    <% expected = @overview[:impact][:expected] %>
-    <%= render "components/card", title: "This season", icon: :trending do %>
-      <%= render "components/fact_list", items: [
-            { icon: :sprout, label: "Picked", value: grams_short(actual[:harvest_g]),
-              note: "of ≈ #{grams_as_kg(expected[:harvest_g])} expected" },
-            { icon: :coin, label: "Saved on groceries", value: cents_as_euros(actual[:money_saved_cents]),
-              note: "of ≈ #{cents_as_euros(expected[:money_saved_cents])} expected" },
-            { icon: :leaf, label: "CO₂ saved", value: grams_short(actual[:co2_saved_g]),
-              note: "of ≈ #{grams_as_kg(expected[:co2_saved_g])} expected" },
-            { icon: :bag, label: "Plastic avoided", value: grams_short(actual[:plastic_saved_g]),
-              note: "of ≈ #{grams_short(expected[:plastic_saved_g])} expected" }
-          ] %>
-    <% end %>
   </div>
 
   <div class="sm-split__main">
     <%# What to do now: the next tasks for this crop, as compact rows that open to their steps %>
     <% task_count = @overview[:next_tasks].size %>
-    <%= render "components/card", title: "Next steps", icon: :checklist,
-               aside: (task_count.zero? ? "None" : pluralize(task_count, "task")) do %>
+    <%= render "components/card", title: "Next steps", aside: (task_count.zero? ? "None" : pluralize(task_count, "task")) do %>
       <% if task_count.zero? %>
         <p class="sm-text-sm sm-muted sm-flush">Nothing to do for this crop in the next days. Enjoy watching it grow!</p>
       <% else %>
@@ -128,25 +88,14 @@
       <% end %>
     <% end %>
 
-    <%# How much to plant (seeds, spacing, packets), from the crop's spacing and the planting's area %>
-    <% if (quantity = @overview[:quantity]) %>
-      <%= render "components/card", title: "How much to plant", icon: :ruler do %>
-        <div class="sm-pill-group">
-          <%= sm_pill "≈ #{pluralize(quantity[:plants], 'plant')}", variant: :pop %>
-          <% if quantity[:spacing_cm] > PlantingQuantity::THICK_SOWING_CM %><%= sm_pill "#{quantity[:spacing_cm]} cm apart", variant: :outline %><% end %>
-          <% if quantity[:packets] %><%= sm_pill pluralize(quantity[:packets], crop.start_with_cloves? ? "bulb" : "packet"), variant: :outline %><% end %>
-        </div>
-        <p class="sm-text-sm sm-flush"><%= quantity[:text] %></p>
-      <% end %>
-    <% end %>
-
-    <%# Learn the crop, in the order you grow it: sow, water, problems, harvest, neighbours, kitchen, tip %>
-    <% guide = crop_guide_items(crop) %>
-    <% if guide.any? %>
-      <%= render "components/card", title: "Growing guide", icon: :sprout do %>
-        <%= render "components/guide_list", items: guide %>
-      <% end %>
-    <% end %>
+    <%# The rest reads like a blog post: where it comes from, then how much to plant and how to grow it.
+        Too cold outside now (IndoorAdvice)? Said first, in an amber note. %>
+    <% indoors = @overview[:indoors] %>
+    <%= render "components/article", title: "Growing #{crop.name.downcase}",
+                                     kicker: ("Comes from #{crop.origin}" if crop.origin.present?),
+                                     lead: crop.story.presence,
+                                     note: ({ title: "Grow it indoors for now", text: indoors[:text] } if indoors),
+                                     sections: crop_article_sections(crop, @overview[:quantity]) %>
   </div>
   </div>
 <% end %>

@@ -1,5 +1,10 @@
 # Only the owner of a space may see or change it. Anyone signed in may create their own.
 class SpacePolicy < ApplicationPolicy
+  # My spaces: the list itself is limited to your own spaces by the Scope below
+  def index?
+    true
+  end
+
   def show?
     record.user == user
   end

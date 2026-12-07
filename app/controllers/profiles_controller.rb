@@ -28,10 +28,9 @@ class ProfilesController < ApplicationController
 
   private
 
-  # The user, their spaces (for the Spaces section) and every crop by group (food chips)
+  # The user and every crop by group (food chips). Spaces have their own page (spaces#index).
   def set_profile_page
     @user = current_user
-    @spaces = current_user.spaces.order(:created_at)
     @crop_groups = Crop.by_group
   end
 

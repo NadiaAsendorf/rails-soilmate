@@ -4,9 +4,8 @@ class ImpactsController < ApplicationController
 
     plans = policy_scope(Plan) # all of them: archived plans still count in all-time totals
     impact = ImpactCalculator.new(plans).call
-    @actual = impact[:actual]
-    @expected = impact[:expected]
-    @all_time = impact[:all_time]
+    # @by_space: each space on its own, in a fold (only shown with several)
+    @actual, @expected, @all_time, @by_space = impact.values_at(:actual, :expected, :all_time, :by_space)
     @recent_harvests = recent_harvests(plans)
 
     # For the Forest Glass hero, sheet copy and monthly chart (current space's active plan)

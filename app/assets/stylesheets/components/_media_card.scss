@@ -62,9 +62,22 @@
   border: var(--sm-border);
   box-shadow: var(--sm-shadow);
 }
+// Rows in one box (components/card variant: :list): no card per row, a hairline between rows
+.sm-card--list { gap: 0; }
+.sm-card--list > .sm-card__head { margin-bottom: var(--sm-gap-xs); }
+.sm-card--list .sm-list-row {
+  padding: 10px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.sm-card--list .sm-list-row + .sm-list-row { border-top: var(--sm-border); }
+
+// Square with rounded corners, the same size as the crop photo on Today's task cards
 .sm-list-row__thumb {
-  width: 56px;
-  height: 56px;
+  width: 40px;
+  height: 40px;
   flex-shrink: 0;
   overflow: hidden;
   border-radius: var(--sm-radius-sm);

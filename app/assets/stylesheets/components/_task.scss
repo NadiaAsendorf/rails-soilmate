@@ -1,6 +1,7 @@
 // Task card with a round check on the left.
 
 .sm-task {
+  position: relative; // the guide's "+" sits in its bottom right corner
   display: flex;
   gap: 6px;
   padding: 10px 14px 10px 4px;
@@ -9,6 +10,25 @@
   border: var(--sm-border);
   box-shadow: var(--sm-shadow);
 }
+// Inside one box (Today's Plant Care): .sm-task-grid shows the cards as calm tiles on the light
+// background, with even gaps. Laptops: two columns, tiles in a row share one height.
+.sm-task-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sm-gap-sm);
+}
+@media (min-width: $sm-bp-wide) {
+  .sm-task-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.sm-task-grid > .sm-task {
+  padding: 12px 14px 12px 4px;
+  border: 0;
+  border-radius: var(--sm-radius-sm);
+  background: var(--sm-bg);
+  box-shadow: none;
+  .sm-task__check { margin-top: -10px; }
+}
+
 .sm-task__check {
   width: 44px;
   height: 44px;
@@ -36,7 +56,29 @@
   svg { opacity: 0; }
 }
 .sm-task__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.sm-task__top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+// Photo (or kind icon) on the left, spanning the tags (top left) and the title below them
+.sm-task__top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 4px;
+}
+.sm-task__top > .sm-task__photo,
+.sm-task__photo-link { grid-column: 1; grid-row: 1 / span 2; }
+.sm-task__tags { grid-column: 2; display: flex; flex-wrap: wrap; gap: 4px; }
+// Without tags the title sits alone next to the photo, centred on it
+.sm-task__top:not(:has(.sm-task__tags)) > :is(.sm-task__photo, .sm-task__photo-link) { grid-row: 1; }
+.sm-task__heading { grid-column: 2; }
+// Top right corner: "Important" (or Done) and the kind's round icon
+.sm-task__corner {
+  grid-column: 3;
+  grid-row: 1;
+  align-self: start;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
 // The crop's photo, small, before the title
 .sm-task__photo {
   width: 40px;
@@ -55,36 +97,38 @@
   column-gap: var(--sm-gap-sm);
   row-gap: 2px;
 }
-// Crop on top, importance below, on the right
-.sm-task__side {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
-  flex-shrink: 0;
-}
 .sm-task__title { font-size: var(--sm-fs-item); font-weight: 700; letter-spacing: 0; line-height: 1.3; }
 .sm-task__desc { margin: 0; font-size: var(--sm-fs-sm); line-height: 1.4; color: var(--sm-muted); }
 .sm-task__meta { display: flex; align-items: center; gap: var(--sm-gap-sm); }
 .sm-task__time { display: inline-flex; align-items: center; gap: 4px; font-size: 0.78125rem; color: var(--sm-muted); }
 .sm-task__go { margin-left: auto; }
 .sm-task__meta { flex-wrap: wrap; }
-// Kind of task (watering, care...): small icon + word, so tasks are easy to tell apart
+// Kind of task (watering, care...): a small round icon (its name is the tooltip), so tasks are easy
+// to tell apart without extra words
 .sm-task__kind {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px 8px;
-  border-radius: var(--sm-radius-pill);
+  justify-content: center;
+  border-radius: 50%;
   background: var(--sm-accent-soft);
   color: var(--sm-accent-ink);
-  font-size: var(--sm-fs-2xs);
-  font-weight: 700;
 }
-// Colour per kind: care green (default above), watering blue, maintenance neutral, weather amber
+// No crop photo (e.g. "Get your seeds"): the kind's icon fills the photo tile, so every card lines up
+.sm-task__photo--icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sm-accent-soft);
+  color: var(--sm-accent-ink);
+}
+// Colour per kind: care and maintenance green (default above), watering blue, weather amber,
+// harvest (picking) coral: the scissors only mean picking
 .sm-task__kind--watering { background: var(--sm-water-soft); color: var(--sm-water-ink); }
-.sm-task__kind--maintenance { background: var(--sm-track); color: var(--sm-text); }
 .sm-task__kind--weather_alert { background: var(--sm-warn-soft); color: var(--sm-warn-ink); }
+.sm-task__kind--harvest { background: var(--sm-spark-soft); color: var(--sm-spark); }
 // The crop tag opens the crop's page
 .sm-task__tag-link { text-decoration: none; }
 .sm-task__photo-link {
@@ -96,23 +140,30 @@
 }
 .sm-task__tag-link:hover .sm-pill { text-decoration: underline; }
 
-// Step-by-step guide folded inside the card (<details>), opened with "+"
-.sm-task__guide { border-top: var(--sm-border); }
+// Step-by-step guide folded inside the card (<details>): only a "+" in the card's bottom right corner
+// opens it. It's placed on the corner (not on a row of its own), so it adds no empty space.
 .sm-task__guide-summary {
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
+  width: 32px; // low enough to stay clear of the corner icon on short cards
+  height: 28px;
   display: flex;
   align-items: center;
-  gap: var(--sm-gap-xs);
-  min-height: 40px; // still easy to tap
+  justify-content: center;
   font-size: var(--sm-fs-sm);
   font-weight: 700;
   color: var(--sm-accent-ink);
   cursor: pointer;
   list-style: none;
   &::-webkit-details-marker { display: none; }
-  &::after { content: "+"; margin-left: auto; font-size: var(--sm-fs-h3); }
+  &::after { content: "+"; font-size: var(--sm-fs-h3); }
 }
 .sm-task__guide[open] > .sm-task__guide-summary::after { content: "–"; }
+// Text doesn't run under the "+" in the corner
+.sm-task:has(.sm-task__guide) .sm-task__desc { padding-right: 24px; }
 .sm-task__steps {
+  padding-right: 32px; // room for the "–" in the corner
   display: flex;
   flex-direction: column;
   gap: var(--sm-gap-xs);

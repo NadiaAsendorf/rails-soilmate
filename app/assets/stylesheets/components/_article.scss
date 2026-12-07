@@ -1,0 +1,23 @@
+// Text to read (components/_article), like a blog post: generous line height, headings without icons,
+// lines kept to a readable length on wide screens.
+
+.sm-article { gap: var(--sm-gap); }
+.sm-article > * { max-width: 68ch; }
+.sm-article__title { margin: 0; font-size: var(--sm-fs-h2); font-weight: var(--sm-heading-weight); }
+.sm-article__lead { margin: 0; font-size: var(--sm-fs-item); line-height: 1.6; color: var(--sm-text); }
+.sm-article__section { display: flex; flex-direction: column; gap: var(--sm-gap-xs); }
+.sm-article__heading { margin: 0; font-size: var(--sm-fs-h3); font-weight: 700; color: var(--sm-text); }
+.sm-article__text { margin: 0; font-size: var(--sm-fs-item); line-height: 1.6; color: var(--sm-muted); }
+
+// A note at the top (e.g. "Grow it indoors for now"): amber, like a warning pill
+.sm-article__note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sm-gap-xs);
+  padding: var(--sm-gap-sm) var(--sm-gap);
+  border-radius: var(--sm-radius-sm);
+  background: var(--sm-warn-soft);
+  color: var(--sm-warn-ink);
+  font-size: var(--sm-fs-sm);
+  line-height: 1.5;
+}

@@ -30,7 +30,7 @@ RSpec.describe CareTaskPlanner do
     it "waters a crop that is already growing from today on" do
       planting.update!(planted_on: today - 20)
 
-      expect(plan_tasks.watering.pluck(:due_on).first).to eq(today)
+      expect(plan_tasks.watering.order(:due_on).pluck(:due_on).first).to eq(today)
     end
 
     it "doesn't ask to sow a crop that is already growing" do

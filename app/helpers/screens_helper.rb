@@ -85,7 +85,7 @@ module ScreensHelper
   BANNER_PHOTOS = {
     today: "crops/microgreens.jpg",
     my_space: "my-space.jpg",
-    impact: "crops/microgreens.jpg"
+    impact: "landing-cabbage.jpg"
   }.freeze
 
   def banner_photo(screen)
@@ -130,17 +130,13 @@ module ScreensHelper
     sm_pill text, variant: variant, size: size
   end
 
-  # The crop page's "Growing guide": each kind of advice with its own icon, in the order you grow it.
-  # Texts come from db/seeds (crop_lessons.rb, and crop_guides.rb for when it's ready); empty ones
-  # are left out. "Watch out for" uses the long problems text (with how to prevent them) when there is one.
-  def crop_guide_items(crop)
+  # The crop page's article (components/article): how much to plant, then the guide in the order you
+  # grow it (sow, water, problems, harvest, neighbours, kitchen, keeping). Empty texts are left out.
+  def crop_article_sections(crop, quantity)
     [
-      [:sprout, "How to sow", crop.how_to_sow, nil], [:droplet, "Watering", crop.watering, nil],
-      [:alert, "Watch out for", crop.problems.presence || crop.watch_out, :warn],
-      [:check, "Ready to pick when", crop.ready_sign, :pop], [:leaf, "Good neighbours", crop.companions, nil],
-      [:bowl, "In the kitchen", crop.in_the_kitchen, nil], [:snowflake, "How to keep it", crop.preserving, nil]
-    ].filter_map do |icon, title, text, variant|
-      { icon: icon, title: title, text: text, variant: variant } if text.present?
-    end
+      ["How much to plant", quantity&.dig(:text)], ["How to sow", crop.how_to_sow], ["Watering", crop.watering],
+      ["Watch out for", crop.problems.presence || crop.watch_out], ["Ready to pick when", crop.ready_sign],
+      ["Good neighbours", crop.companions], ["In the kitchen", crop.in_the_kitchen], ["How to keep it", crop.preserving]
+    ].filter_map { |title, text| { title: title, text: text } if text.present? }
   end
 end

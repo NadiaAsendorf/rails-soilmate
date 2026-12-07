@@ -49,15 +49,9 @@ $sm-bp-split:  900px;  // My Space: space card columns, crops beside the calenda
   --sm-info-soft:    #{$blue-100}; // light blue tile/pill (weather)
   --sm-info-ink:     #{$blue-700}; // blue text and icons on --sm-info-soft
 
-  // Weather card (components/_weather_card), like the iPhone Weather app: a blue sky
-  --sm-weather-sky-top:    #2f6fb3;
-  --sm-weather-sky-bottom: #6aa8e0;
-  --sm-weather-text:       #{$white};
-  --sm-weather-muted:      rgba(255, 255, 255, 0.78);
-  --sm-weather-line:       rgba(255, 255, 255, 0.25); // the line above the chance of rain
-
   // Dark floating nav
   --sm-nav-bg:       rgba(12, 30, 18, 0.80);
+  --sm-nav-scrolled: rgba(31, 77, 51, 0.86); // top bar once the white sheet scrolls under it (deep green, see-through)
   --sm-nav-solid:    #{$forest-900};
   --sm-nav-text:     #{$nav-text};
   --sm-nav-border:   1px solid rgba(255, 255, 255, 0.25);
@@ -139,13 +133,14 @@ $sm-bp-split:  900px;  // My Space: space card columns, crops beside the calenda
   // Motion
   --sm-ease-out:     cubic-bezier(0.22, 1, 0.36, 1);
   --sm-duration:     180ms;
+  --sm-duration-slow: 260ms; // bigger moves, e.g. the bottom navigation sliding away
+  --sm-side-panel-w: 28rem;     // laptops: the side panel (AI chat, Log harvest) that slides in from the right (448px)
 
   // Layout
   --sm-app-max:      30rem;     // app column on phones; full width from tablet up
   --sm-content-max:  70rem;     // readable width of the sheet content on laptops
   --sm-form-max:     40rem;     // forms and simple pages never get wider than this
   --sm-side-w:       24rem;     // left summary column on laptops
-  --sm-my-space-crops-w: 23.75rem; // My Space: crops column beside the calendar (380px)
   --sm-tabbar-h:     64px;
   --sm-tabbar-max:   26rem;     // the floating tab bar never stretches wider
   --sm-toast-max:    28rem;

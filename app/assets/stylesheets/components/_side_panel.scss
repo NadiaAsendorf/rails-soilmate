@@ -1,0 +1,50 @@
+// Side panel: on laptops the AI chat (✨ button) and Log harvest open here, sliding in from the right,
+// and the page stays visible beside it. Phones and tablets go to the page instead, so it's hidden there.
+// Markup: layouts/application.html.erb · Behaviour: side_panel_controller.js
+// Content: the "side_panel" frame of chats/show or harvests/new
+
+// The page's frame is only a wrapper: its children sit in the page's (or the panel's) column as if it weren't there
+.sm-panel-frame { display: contents; }
+
+.sm-side-panel { display: none; }
+
+@media (min-width: $sm-bp-wide) {
+  .sm-side-panel {
+    position: fixed;
+    z-index: 40; // above the top bar, the floating tab bar and the notification panel
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: var(--sm-side-panel-w);
+    max-width: 100vw;
+    overflow-y: auto; // the conversation scrolls inside the panel
+    display: flex;
+    flex-direction: column;
+    gap: var(--sm-gap);
+    padding: var(--sm-card-pad) var(--sm-gutter);
+    background: var(--sm-bg);
+    border-left: var(--sm-border);
+    box-shadow: var(--sm-shadow-float);
+    color: var(--sm-text);
+
+    // Closed: pushed off the right edge. visibility waits for the slide to finish.
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform var(--sm-duration) var(--sm-ease-out),
+                visibility 0s linear var(--sm-duration);
+
+    // Open (data-open is set by the Stimulus controller)
+    &[data-open] {
+      transform: none;
+      visibility: visible;
+      transition: transform var(--sm-duration) var(--sm-ease-out), visibility 0s;
+    }
+  }
+}
+
+// The round close button, top right (the page's own title is just below it)
+.sm-side-panel__head { display: flex; justify-content: flex-end; margin-bottom: calc(-1 * var(--sm-gap)); }
+.sm-side-panel__close { @extend .sm-notif-center__close; }
+
+// In the panel, the page's "back" link isn't needed: the page you came from is still there
+.sm-side-panel .sm-back { display: none; }

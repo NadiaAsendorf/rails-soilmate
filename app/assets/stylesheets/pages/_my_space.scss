@@ -1,6 +1,6 @@
-// My Space (spaces/show), top to bottom: title row with three lime buttons, each space as a wide
-// folding card (spaces/_details: three columns, then the shopping list), then the crops beside the
-// calendar, both the same height. Under $sm-bp-split everything stacks: space card, crops, calendar.
+// My Space (spaces/show): title row with three lime buttons, then one card per space (.sm-space-card):
+// its details fold open at the top (spaces/_details: name and crop count; opened, the space, plan actions,
+// shopping list) and its crop tiles are always visible below.
 
 // Title row: when the three buttons don't fit beside the title (phones), they drop under it
 .sm-screen-head:has(> .sm-my-space__actions) { flex-wrap: wrap; }
@@ -15,32 +15,34 @@
   border-radius: var(--sm-radius-sm);
 }
 
-// Header: the "Active plan" chip right after the name, the fold's "–" on the far right
-.sm-space-details > .sm-expand__summary {
-  .sm-card__title { flex: 0 1 auto; }
-  &::after { margin-left: auto; }
-}
+// One space's card: the folding details, then its crops
+.sm-space-card { gap: var(--sm-gap); }
+// The details inside the card: their own column with a gap when open (they aren't a card themselves)
+.sm-space-details { display: flex; flex-direction: column; gap: var(--sm-gap-sm); }
+.sm-space-details:not([open]) { gap: 0; }
+// Opened, a hairline separates the details from the crops below
+.sm-space-details[open] { padding-bottom: var(--sm-gap); border-bottom: var(--sm-border); }
+// The layout picture inside the opened details: not wider than a side column, so it stays small on laptops
+.sm-space-details .sm-garden { max-width: var(--sm-side-w); }
 
-// Your space · Plan · This season: stacked with hairlines on phones, three equal columns from $sm-bp-split
-.sm-space-details__columns { display: flex; flex-direction: column; }
-.sm-space-details__column {
+// Crop tiles inside a white card: a hairline instead of a shadow
+.sm-space-card .sm-crop-tile { box-shadow: none; border: var(--sm-border); }
+
+// Header: name over the crop count, then the pill, the fold's "+" on the far right
+.sm-space-details__name { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.sm-space-details > .sm-expand__summary .sm-card__title { flex: none; }
+
+// The plan's name with its Edit / Delete icon buttons, under a hairline
+.sm-space-details__plan {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--sm-gap-sm);
-  min-width: 0;
-  padding: var(--sm-gap) 0;
-  & + & { border-top: var(--sm-border); }
+  padding-top: var(--sm-gap-sm);
+  border-top: var(--sm-border);
 }
 
-// "How are these estimated?" (plans/_estimates_note) sits inside the card: a quiet tinted box, not a second card
-.sm-space-details__column .sm-card {
-  padding: var(--sm-gap-sm) var(--sm-gap);
-  border-radius: var(--sm-radius-sm);
-  background: var(--sm-bg);
-  box-shadow: none;
-}
-
-// Shopping list items, opened: small cards, 2 a row on phones, 4 from $sm-bp-split
+// Shopping list items, opened: small cards, 2 a row on phones, 4 on laptops
 .sm-space-details__shopping {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -62,40 +64,6 @@
 .sm-space-details__item-amount { font-size: var(--sm-fs-sm); font-weight: 700; color: var(--sm-accent-ink); }
 .sm-space-details__item-note { font-size: var(--sm-fs-2xs); color: var(--sm-muted); }
 
-// --- Crops beside the calendar ------------------------------------------------------------------
-
-.sm-my-space__row { display: flex; flex-direction: column; gap: var(--sm-gap); }
-// The crops card fills its column, and the crop tiles stretch so it has no empty space at the bottom
-.sm-my-space__crops { display: flex; flex-direction: column; min-width: 0; }
-.sm-my-space__crops > .sm-card { flex: 1; }
-.sm-my-space__crops .sm-tile-grid { flex: 1; grid-auto-rows: 1fr; }
-
-// Calendar days on My Space are always open (components/day open: true): the tasks line up under the title
-.sm-day--open > .sm-day__body { padding-bottom: var(--sm-gap-xs); }
-
-@media (min-width: $sm-bp-split) {
-  .sm-space-details__columns {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .sm-space-details__column {
-    padding: var(--sm-gap-xs) 24px;
-    &:first-child { padding-left: 0; }
-    &:last-child { padding-right: 0; }
-    & + & { border-top: 0; border-left: var(--sm-border); }
-  }
+@media (min-width: $sm-bp-wide) {
   .sm-space-details__shopping { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-
-  // Crops about 380px wide, the calendar takes the rest; grid rows make both cards the same height
-  .sm-my-space__row {
-    display: grid;
-    grid-template-columns: var(--sm-my-space-crops-w) minmax(0, 1fr);
-    gap: 20px;
-  }
-  .sm-my-space__row--single { grid-template-columns: minmax(0, 1fr); }
-  // One crop a row in the narrow column (the shared grid would put two side by side)
-  .sm-my-space__crops .sm-tile-grid { grid-template-columns: minmax(0, 1fr); }
-  .sm-my-space__row--single .sm-my-space__crops .sm-tile-grid {
-    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-  }
 }

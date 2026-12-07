@@ -8,6 +8,15 @@
 #
 # Use this hook to configure devise mailer, warden hooks and so forth.
 # Many of these configuration options can be set straight in your model.
+# When a signed-out request needs a log in, Devise remembers its page to go back there afterwards.
+# Pages loaded in the background (Turbo Frames: the bell's panel, the side panel) aren't pages the
+# user opened, so we don't remember those: logging in then lands on Today instead.
+class TurboFailureApp < Devise::FailureApp
+  def store_location!
+    super unless request.headers["Turbo-Frame"]
+  end
+end
+
 Devise.setup do |config|
   # The secret key used by Devise. Devise uses this key to generate
   # random tokens. Changing this key will render invalid all existing
@@ -281,6 +290,10 @@ Devise.setup do |config|
   # If you want to use other strategies, that are not supported by Devise, or
   # change the failure app, you can configure them inside the config.warden block.
   #
+  config.warden do |warden_config|
+    warden_config.failure_app = TurboFailureApp
+  end
+
   # config.warden do |warden_config|
   #   warden_config.intercept_401 = false
   #   warden_config.default_strategies(scope: :user).unshift :some_external_strategy

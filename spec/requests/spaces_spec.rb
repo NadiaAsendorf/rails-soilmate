@@ -29,17 +29,26 @@ RSpec.describe "My Space", type: :request do
     expect(response.body).not_to include("sm-ring")
   end
 
-  it "offers Log harvest right on the card of a crop that is ready to pick" do
-    ready = create(:planting, plan: plan, crop: create(:crop, name: "Basil"), stage: "harvesting")
-    growing = create(:planting, plan: plan, crop: create(:crop, name: "Kale"), stage: "growing")
+  # A simplified picture of the space in its card: a block per crop, sized by its area
+  it "draws a simple layout of the space inside its folding details" do
+    create(:planting, plan: plan, crop: create(:crop, name: "Kale"), area_m2: 1, stage: "growing")
 
     get space_path(space)
 
-    ready_button = /<a (?=[^>]*sm-btn--pop)(?=[^>]*href="#{Regexp.escape(new_harvest_path(planting_id: ready.id))}")/
-    expect(response.body).to match(ready_button)
-    expect(response.body).not_to include(new_harvest_path(planting_id: growing.id))
-    # The button gets its own row, so it never covers the crop's name or "Ready to pick"
-    expect(response.body.scan("sm-crop-tile--with-action").size).to eq(1)
+    card = response.body[%r{<details class="sm-expand sm-space-details.*?</details>}m]
+    expect(card).to include("sm-garden", "<svg", "Kale", "1 m²", "Free")
+    # Each crop's own photo fills its block, which opens the crop's page and shows its stage
+    expect(card).to include("<image", planting_path(Planting.last), "Growing")
+  end
+
+  # One Log harvest button, top right: none on the crop cards
+  it "has no Log harvest button on a ready crop's card" do
+    ready = create(:planting, plan: plan, crop: create(:crop, name: "Basil"), stage: "harvesting")
+
+    get space_path(space)
+
+    expect(response.body).not_to include(new_harvest_path(planting_id: ready.id), "sm-crop-tile--with-action")
+    expect(response.body).to include(new_harvest_path)
   end
 
   it "no longer shows the weekly dedication or the planter layout (those live elsewhere)" do
@@ -48,14 +57,15 @@ RSpec.describe "My Space", type: :request do
     expect(response.body).not_to include("Weekly Dedication", "Modular planter layout")
   end
 
-  it "shows the active plan here: summary, estimates, tasks and plan actions" do
+  # Only the space itself and its plan's name: estimates live on Impact, tasks on Today
+  it "names the active plan with its actions, without estimates or tasks" do
     plan.update!(title: "Balcony herbs", summary: "Herbs for pasta.", estimated_harvest_g: 6000)
     create(:task, plan: plan, title: "Water the basil", due_on: Date.today)
 
     get space_path(space)
 
-    expect(response.body).to include("Balcony herbs", "Herbs for pasta.", "≈ 6 kg", "How are these estimated?")
-    expect(response.body).to include("Water the basil", edit_plan_path(plan), "New plan", new_plan_path)
+    expect(response.body).to include("Balcony herbs", edit_plan_path(plan))
+    expect(response.body).not_to include("≈ 6 kg", "How are these estimated?", "Water the basil")
   end
 
   it "invites me to make a plan when there is none" do
@@ -75,26 +85,35 @@ RSpec.describe "My Space", type: :request do
     expect(response.body).not_to include("sm-weather") # the weather card is on Today
   end
 
-  # One row at the top, all in the same lime button as Log harvest
-  it "puts Add a space, New plan and Log harvest side by side in the title row, the same style" do
+  # Adding a space or a plan lives on My spaces / My plans (avatar menu): only Log harvest here
+  it "has only Log harvest in the title row" do
     create(:planting, plan: plan)
 
     get space_path(space)
 
     header = response.body[%r{<div class="sm-screen-head">.*?</div>\s*</div>}m]
-    in_order = /#{new_space_path}.*Add a space.*#{new_plan_path}.*New plan.*#{new_harvest_path}.*Log harvest/m
-    expect(header).to match(in_order)
-    expect(header.scan(%(class="sm-btn sm-btn--pop")).size).to eq(3)
+    expect(header).to include(new_harvest_path, "Log harvest")
+    expect(header).not_to include(new_space_path, new_plan_path)
   end
 
-  # Unlike Today's calendar, the days don't fold: their tasks always show
-  it "always shows each calendar day's tasks, without a toggle" do
+  # The calendar is on Today already
+  it "has no calendar" do
     create(:task, plan: plan, title: "Water the basil", due_on: Date.today)
 
     get space_path(space)
 
-    expect(response.body).to include("sm-day sm-day--open", "Water the basil")
-    expect(response.body).not_to include(%(<details class="sm-day">))
+    expect(response.body).not_to include("sm-calendar", "sm-day", "Water the basil")
+  end
+
+  # One card per space: its details fold open at the top, its crops are always visible below
+  it "puts each space's crops inside its card, under the folding details" do
+    create(:planting, plan: plan, crop: create(:crop, name: "Basil"))
+
+    get space_path(space)
+
+    card = response.body[%r{<section class="sm-card sm-space-card".*?</section>}m]
+    expect(card).to match(%r{<details class="sm-expand sm-space-details".*</details>.*sm-tile-grid.*Basil}m)
+    expect(response.body).not_to include("sm-split__side")
   end
 
   describe "editing a space" do
@@ -146,10 +165,10 @@ RSpec.describe "My Space", type: :request do
   describe "several spaces" do
     let!(:allotment) { create(:space, user: user, name: "Allotment", kind: "garden") }
 
-    it "lists my other spaces on My Space, and lets me add one" do
+    it "lists my other spaces on My Space" do
       get space_path(space)
 
-      expect(response.body).to include("Allotment", new_space_path, "Add a space")
+      expect(response.body).to include("Allotment")
     end
 
     it "remembers the space I opened, for Today and the tab bar" do
@@ -158,8 +177,7 @@ RSpec.describe "My Space", type: :request do
       get space_path(allotment)
       get today_path
 
-      expect(response.body).to include("Berlin • Garden") # the allotment, not the balcony
-      expect(response.body).to include(%(href="#{space_path(allotment)}"))
+      expect(response.body).to include(%(href="#{space_path(allotment)}")) # the tab bar's My Space: the allotment
     end
 
     it "makes a newly added space the current one" do
@@ -229,21 +247,20 @@ RSpec.describe "My Space", type: :request do
       body = response.body
       expect(body).not_to include("Growing now", "In Rooftop garden")
       expect(body).to include("Basil", "Radish", planting_path(radish))
-      heading = ->(name) { %(sm-section-head__title">#{name}<) }
+      heading = ->(name) { %(sm-card__title">#{name}<) }
       expect(body).to match(/#{heading['Berlin Balcony']}.*Basil.*#{heading['Rooftop garden']}.*Radish/m)
     end
 
-    it "folds each space's details, plan and estimates into its own expandable card, this space open" do
+    it "folds each space's details and plan into its own expandable card, all closed" do
       rooftop_plan
 
       get space_path(space)
 
-      details = response.body.scan(%r{<details class="sm-card sm-expand sm-space-details".*?</details>}m)
+      details = response.body.scan(%r{<details class="sm-expand sm-space-details".*?</details>}m)
       expect(details.size).to eq(2)
-      expect(details.first).to include("Berlin Balcony", "6.5 h", plan.title, "≈")
+      expect(details.first).to include("Berlin Balcony", "6.5 h", plan.title)
       expect(details.last).to include("Rooftop garden", "Rooftop salads")
-      expect(details.first[/<details[^>]*>/]).to include("open")
-      expect(details.last[/<details[^>]*>/]).not_to include("open")
+      expect(details.map { |card| card[/<details[^>]*>/] }).to all(satisfy { |tag| !tag.include?("open") })
     end
 
     it "has Edit space and Edit plan in each space's card" do
@@ -262,7 +279,7 @@ RSpec.describe "My Space", type: :request do
 
       get space_path(space)
 
-      details = response.body[%r{<details class="sm-card sm-expand sm-space-details".*?</details>}m]
+      details = response.body[%r{<details class="sm-expand sm-space-details".*?</details>}m]
       expect(details).to include("sm-space-details__photo")
     end
 
@@ -271,50 +288,35 @@ RSpec.describe "My Space", type: :request do
 
       get space_path(space)
 
-      details = response.body[%r{<details class="sm-card sm-expand sm-space-details".*?</details>}m]
+      details = response.body[%r{<details class="sm-expand sm-space-details".*?</details>}m]
       expect(details).to include("sm-facts", "Size", "6 m²", "Sun", "6.5 h a day", "Growing in", "Raised bed",
                                  "Deep soil")
       expect(details).not_to include("planted")
     end
 
-    # Same look as Impact's "This season": icon rows, not stat tiles
-    it "shows the plan's estimates as icon rows, like on Impact" do
-      plan.update!(estimated_harvest_g: 700, estimated_co2_saved_g: 500, estimated_money_saved_cents: 3300,
-                   estimated_veg_share_percent: 0)
-
-      get space_path(space)
-
-      details = response.body[%r{<details class="sm-card sm-expand sm-space-details".*?</details>}m]
-      expect(details).to include("Expected harvest", "≈ 0.7 kg", "CO₂ saved", "≈ 0.5 kg", "Saved on groceries",
-                                 "≈ €33", "Of a year&#39;s veg", "under 1%", "this season")
-      expect(details).not_to include("sm-stat-grid")
-    end
-
     it "uses icon buttons, with labels for screen readers, for editing and deleting" do
       get space_path(space)
 
-      details = response.body[%r{<details class="sm-card sm-expand sm-space-details".*?</details>}m]
+      details = response.body[%r{<details class="sm-expand sm-space-details".*?</details>}m]
       expect(details).to include('aria-label="Edit Berlin Balcony"', 'aria-label="Edit plan"',
                                  'aria-label="Delete plan"', "sm-btn--icon")
       expect(details).not_to match(/>\s*(Edit space|Edit plan|Delete plan)\s*</)
     end
 
-    # The same calendar as under Today, from today on
-    it "shows the calendar of all spaces: tasks as compact rows with their kind and space" do
-      create(:task, plan: rooftop_plan, kind: "watering", title: "Water the radish", due_on: Date.today)
+    # Location pills ("Berlin • Balcony", "2 spaces") couldn't be clicked: gone from the top bar
+    it "doesn't show a location pill in the top bar" do
+      rooftop_plan
 
+      topbar = -> { response.body[%r{<header class="sm-topbar".*?</header>}m] }
       get space_path(space)
+      expect(topbar.call).not_to include("sm-glass-pill")
 
-      expect(response.body).to include("Calendar", "This week")
-      row = response.body[%r{<details class="sm-task-row.*?</details>}m]
-      expect(row).to include("sm-task-row__icon--watering", "Water the radish", "Rooftop garden")
+      get today_path
+      expect(topbar.call).not_to include("sm-glass-pill")
     end
 
     it "lets me choose the space when I start a new plan" do
       rooftop
-
-      get space_path(space)
-      expect(response.body).to include(%(href="#{new_plan_path}"))
 
       get new_plan_path
       expect(response.body).to include("Which space do you want to plan?", "Berlin Balcony", "Rooftop garden")
@@ -326,5 +328,27 @@ RSpec.describe "My Space", type: :request do
     get new_space_path
 
     expect(response.body).to include("sm-hero", "sm-sheet", "Add a space", "sm-back")
+  end
+
+  # My spaces (avatar menu): every space, with Add a space and New plan
+  describe "My spaces page" do
+    it "lists every space with a way to open and edit it, and lets me add a space or a plan" do
+      space
+      other = create(:space, user: user, name: "Rooftop garden")
+
+      get spaces_path
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(space.name, "Rooftop garden", space_path(other), edit_space_path(other),
+                                       new_space_path, "Add a space", new_plan_path, "New plan", "sm-back")
+    end
+
+    it "doesn't list other people's spaces" do
+      create(:space, name: "Not mine")
+
+      get spaces_path
+
+      expect(response.body).not_to include("Not mine")
+    end
   end
 end

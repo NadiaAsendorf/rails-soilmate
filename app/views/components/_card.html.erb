@@ -1,7 +1,8 @@
 <%# White content card.
     locals (all optional): title, icon (UiHelper icon name), aside (text pill on the right),
             aside_variant (pill variant for the aside, e.g. :pop; default soft green),
-            variant (:danger = red border and icon, for something that needs attention, e.g. missed tasks)
+            variant (:danger = red border and icon, for something that needs attention;
+                     :list = rows in one box with a hairline between them, e.g. components/list_row on Impact)
     usage (ERB):
       render "components/card", title: "Daily Tasks", icon: :checklist, aside: "3 of 5 done" do
         sm_progress 60, label: "Daily tasks"

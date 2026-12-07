@@ -149,4 +149,28 @@ RSpec.describe "Harvests", type: :request do
       end
     end
   end
+
+  # Laptops: Log harvest slides in from the right like the AI chat (side_panel_controller.js)
+  describe "the slide-in panel" do
+    before { sign_in user }
+
+    it "wraps the harvest form in the side panel's frame, once" do
+      planting
+
+      get new_harvest_path
+
+      expect(response.body.scan('<turbo-frame id="side_panel"').size).to eq(1)
+      expect(response.body).to match(/<turbo-frame id="side_panel"[^>]*target="_top"/)
+      expect(response.body).to include("harvest[weight_g]")
+    end
+
+    it "opens from the Log harvest buttons" do
+      planting
+
+      get today_path
+
+      log = response.body[/<a[^>]*href="#{Regexp.escape(new_harvest_path)}"[^>]*>/]
+      expect(log).to include("click-&gt;side-panel#open")
+    end
+  end
 end

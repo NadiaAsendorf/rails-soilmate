@@ -18,12 +18,14 @@ RSpec.describe "Profile", type: :request do
       expect(response.body).not_to include("user[weekly_minutes]", "user[current_password]")
     end
 
-    it "has the Spaces and Account sections" do
-      space = create(:space, user: user, name: "Sunny balcony")
+    # Spaces have their own page now (My spaces, in the avatar menu)
+    it "has the Account section, but no Spaces section" do
+      create(:space, user: user, name: "Sunny balcony")
 
       get profile_path
 
-      expect(response.body).to include("Sunny balcony", space_path(space), new_space_path, "Log out", "Delete account")
+      expect(response.body).to include("Log out", "Delete account")
+      expect(response.body).not_to include("Sunny balcony", new_space_path)
     end
   end
 

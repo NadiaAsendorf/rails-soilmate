@@ -4,7 +4,8 @@
     form doesn't change where it sits. %>
 <%# A page can give the chat context: content_for :ai_planting_id (e.g. the crop page) %>
 <% ai_params = content_for?(:ai_planting_id) ? { planting_id: content_for(:ai_planting_id) } : {} %>
-<%= button_to sm_ai_path, params: ai_params, class: "sm-fab",
+<%# On laptops side-panel#open loads the chat into the side panel instead (see layouts/application) %>
+<%= button_to sm_ai_path, params: ai_params, class: "sm-fab", form: { data: { action: "submit->side-panel#open" } },
                           aria: { label: (content_for?(:ai_label) ? content_for(:ai_label) : "Ask Soilmate AI") } do %>
   <%= sm_icon :sparkles, size: 24 %>
 <% end %>

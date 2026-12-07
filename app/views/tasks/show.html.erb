@@ -1,7 +1,7 @@
 <% content_for :title, "#{@task.title} · Soilmate" %>
 
 <main class="sm-page sm-page--under-topbar">
-  <%= render "components/topbar", subtitle: "Step-by-step", location: nil %>
+  <%= render "components/topbar", subtitle: "Step-by-step" %>
 
   <%= render "components/back_link", path: today_path, label: "Back to today" %>
   <%= render "components/screen_header", title: @task.title,

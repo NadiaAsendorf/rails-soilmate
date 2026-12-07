@@ -5,9 +5,23 @@ RSpec.describe TasksHelper, type: :helper do
   describe "#task_kind" do
     it "gives each kind of task an icon and a label" do
       expect(helper.task_kind(build(:task, kind: "watering"))).to eq([:droplet, "Watering"])
-      expect(helper.task_kind(build(:task, kind: "maintenance"))).to eq([:scissors, "Maintenance"])
+      expect(helper.task_kind(build(:task, kind: "maintenance"))).to eq([:wrench, "Maintenance"])
       expect(helper.task_kind(build(:task, kind: "weather_alert"))).to eq([:cloud, "Weather"])
       expect(helper.task_kind(build(:task, kind: "care"))).to eq([:sprout, "Care"])
+    end
+
+    # Scissors only mean picking (coral); maintenance has its own tool icon
+    it "gives picking tasks the harvest scissors" do
+      task = build(:task, kind: "care", title: "Is your basil ready to pick?")
+
+      expect(helper.task_kind(task)).to eq([:scissors, "Harvest"])
+      expect(helper.task_kind_key(task)).to eq("harvest")
+    end
+
+    # The card stays calm: only "Important" or "Weather alert", never the time of day
+    it "has no time-of-day badge" do
+      expect(helper.task_badge(build(:task, time_of_day: "morning"))).to eq([nil, nil])
+      expect(helper.task_badge(build(:task, priority: "important"))).to eq(["Important", :warn])
     end
 
     # Everything the shared task card needs, so Today and the crop page show tasks the same way
@@ -57,15 +71,23 @@ RSpec.describe TasksHelper, type: :helper do
       expect(helper.week_day_locals({ date: in_a_week, tasks: [] })[:title]).to eq(in_a_week.strftime("%A"))
     end
 
+    it "adds a coral scissors for a crop ready to pick that day" do
+      planting = create(:planting, crop: create(:crop, name: "Kale"), variety: nil)
+
+      locals = helper.week_day_locals({ date: date, tasks: [], ready: [planting] })
+
+      expect(locals[:kinds]).to eq([["harvest", :scissors, "Kale ready to pick"]])
+      expect(locals[:summary]).to eq("Kale ready to pick")
+    end
+
     it "has no summary for a day without tasks" do
       expect(helper.week_day_locals({ date: date, tasks: [] })[:summary]).to be_nil
     end
   end
 
-  it "adds a Skip button to a missed task's row" do
+  it "leaves the day out of a row's meta when the list is already grouped by day" do
     task = create(:task, due_on: Date.yesterday)
 
-    expect(helper.task_row_locals(task, skippable: true)[:skip_params]).to eq({ "task[status]" => "skipped" })
     expect(helper.task_row_locals(task, show_day: false)[:meta]).not_to include("Yesterday")
   end
 
@@ -97,13 +119,26 @@ RSpec.describe TasksHelper, type: :helper do
                                     milestones: [{ date: Date.new(2026, 12, 9), planting: planting }]), today: today
       )
 
-      expect(locals).to include(task_count: "3 tasks", summary: "3 tasks · 12 min")
-      expect(locals[:milestones].size).to eq(1)
+      expect(locals).to include(task_count: "3 tasks", summary: "3 tasks · 12 min", harvest: true)
     end
 
     it "has no task count for a week without tasks" do
       expect(helper.calendar_week_locals(week(Date.new(2026, 12, 7)), today: today))
         .to include(task_count: nil, summary: nil)
+    end
+  end
+
+  # Today's Missed rows: the crop's photo and "open=missed" so the fold stays open after ticking
+  describe "#missed_row_locals" do
+    it "adds the photo and keeps the Missed fold open, with no Skip" do
+      planting = create(:planting, crop: create(:crop, name: "Radish"))
+      task = create(:task, plan: planting.plan, planting: planting, due_on: Date.yesterday)
+
+      locals = helper.missed_row_locals(task)
+
+      expect(locals[:photo]).to be_present
+      expect(locals[:toggle_params]).to include("open" => "missed")
+      expect(locals).not_to have_key(:skip_params)
     end
   end
 end

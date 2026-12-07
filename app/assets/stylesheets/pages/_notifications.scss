@@ -7,8 +7,11 @@
 //   │         Bring pots inside…                   │
 //   └──────────────────────────────────────────────┘
 
-// The list of days (a turbo frame, also shown in the bell's panel)
+// The list of days (a turbo frame, also shown in the bell's panel). The panel's own frame needs the
+// class too: Turbo only swaps a frame's content, not its attributes.
 .sm-notif-list { display: flex; flex-direction: column; gap: var(--sm-gap); }
+// A date after another day's cards gets extra room, so it doesn't stick to the card above
+.sm-notif-day + .sm-notif-day { padding-top: var(--sm-gap-xs); }
 
 // ---------- One day ----------
 .sm-notif-day { display: flex; flex-direction: column; gap: var(--sm-gap-sm); }

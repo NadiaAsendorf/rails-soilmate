@@ -18,6 +18,15 @@ RSpec.describe MySpaceOverview do
     expect(second).to include(space: rooftop, plan: nil, planning_chat: nil)
   end
 
+  # The simplified layout picture for each space's card (GardenLayout), nil without crops
+  it "adds each space's layout picture" do
+    create(:planting, plan: balcony_plan, area_m2: 1)
+
+    first, second = overview[:spaces]
+    expect(first[:layout][:blocks].first[:area_m2]).to eq(1)
+    expect(second[:layout]).to be_nil
+  end
+
   it "finds the planning chat the plan was approved in" do
     chat = create(:chat, user: user, kind: "planning", space: balcony, plan: balcony_plan)
 

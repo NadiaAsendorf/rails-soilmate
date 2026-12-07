@@ -1,11 +1,16 @@
-<%# Glass top bar on the hero. Rendered by components/hero; rarely used alone. %>
-<header class="sm-topbar">
+<%# Glass top bar on the hero. Rendered by components/hero; rarely used alone.
+    See-through on the photo, green once the sheet scrolls under it (topbar_controller.js).
+    locals: subtitle, weather + city (optional: the weather pill next to the name). No location pill: it couldn't be clicked. %>
+<header class="sm-topbar" data-controller="topbar">
   <%= link_to root_path, class: "sm-topbar__brand" do %>
     <span class="sm-logo-mark"><%= sm_icon :sprout, stroke: 2.2 %></span>
     <span class="sm-topbar__name">
       <strong>Soilmate</strong>
       <% if subtitle.present? %><span><%= subtitle %></span><% end %>
     </span>
+  <% end %>
+  <% if local_assigns[:weather] %>
+    <%= render "components/weather_pill", weather: weather, city: city %>
   <% end %>
   <div class="sm-topbar__actions">
     <%# Main links (Today, My Space, Impact) for laptops and desktops.
@@ -18,9 +23,6 @@
           <% end %>
         <% end %>
       </nav>
-    <% end %>
-    <% if location.present? %>
-      <span class="sm-glass-pill"><%= sm_icon :building, size: 13 %><%= location %></span>
     <% end %>
     <% if user_signed_in? %>
       <%# Opens the notifications page. A lime badge shows how many are new since the last visit
@@ -60,7 +62,7 @@
                 <%= sm_icon :close, size: 16 %>
               </button>
             </div>
-            <%= turbo_frame_tag "notification_center", data: { notification_center_target: "frame" } do %>
+            <%= turbo_frame_tag "notification_center", class: "sm-notif-list", target: "_top", data: { notification_center_target: "frame" } do %>
               <p class="sm-text-sm sm-muted sm-flush">Loading…</p>
             <% end %>
           </div>
@@ -74,8 +76,9 @@
         </button>
         <ul class="dropdown-menu dropdown-menu-end sm-menu">
           <li><%= link_to "My plans", plans_path, class: "dropdown-item" %></li>
-          <li><%= link_to "My chats", chats_path, class: "dropdown-item" %></li>
+          <li><%= link_to "My spaces", spaces_path, class: "dropdown-item" %></li>
           <li><%= link_to "Profile", profile_path, class: "dropdown-item" %></li>
+          <li><%= link_to "My chats", chats_path, class: "dropdown-item" %></li>
           <li><%= button_to "Log out", destroy_user_session_path, method: :delete, class: "dropdown-item" %></li>
         </ul>
       </div>

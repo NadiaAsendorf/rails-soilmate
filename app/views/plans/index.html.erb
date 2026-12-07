@@ -1,7 +1,7 @@
 <% content_for :title, "My plans · Soilmate" %>
 
 <main class="sm-page sm-page--under-topbar">
-  <%= render "components/topbar", subtitle: "My plans", location: nil %>
+  <%= render "components/topbar", subtitle: "My plans" %>
   <%= render "components/back_link", path: (current_space ? space_path(current_space) : today_path), label: "My Space" %>
 
   <%= render "components/screen_header", title: "My plans" do %>
@@ -10,16 +10,14 @@
     <% end %>
   <% end %>
 
+  <%# One box, a row per plan like Impact's pickings: the title opens it, pencil and bin on the right %>
   <% if @plans.any? %>
-    <% @plans.each do |plan| %>
-      <%= render "components/card", title: plan.title, icon: :sprout, aside: plan.status.humanize do %>
-        <span class="sm-text-sm sm-muted"><%= plan.space.name %> · started <%= l(plan.starts_on || plan.created_at.to_date, format: "%-d %b %Y") %></span>
-        <div class="sm-row">
-          <%= link_to "Open", plan_path(plan), class: "sm-btn" %>
-          <%= link_to "Edit", edit_plan_path(plan), class: "sm-btn sm-btn--soft" %>
-          <%= button_to "Delete", plan_path(plan), method: :delete, class: "sm-btn sm-btn--soft",
-                        form: { data: { turbo_confirm: "Delete \"#{plan.title}\" and all its tasks?" } } %>
-        </div>
+    <%= render "components/card", variant: :list do %>
+      <% @plans.each do |plan| %>
+        <%= render "components/list_row", title: plan.title, path: plan_path(plan), icon: :sprout,
+                                          tag: plan.status.humanize, tag_variant: (plan.active? ? :pop : :outline),
+                                          meta: "#{plan.space.name} · started #{l(plan.starts_on || plan.created_at.to_date, format: '%-d %b %Y')}",
+                                          edit_path: edit_plan_path(plan), delete_path: plan_path(plan), item_name: "plan" %>
       <% end %>
     <% end %>
   <% else %>

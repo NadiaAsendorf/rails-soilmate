@@ -23,4 +23,25 @@ module SpacesHelper
   def space_choice_label(attribute, value)
     SPACE_CHOICE_LABELS.fetch(attribute)[value]
   end
+
+  # The layout picture's blocks (GardenLayout) with what components/garden_layout shows for each crop:
+  # its photo, its page, its stage and how far it has grown (crops: SpaceOverview's crops). Free stays plain.
+  def garden_layout_blocks(layout, crops)
+    by_id = crops.index_by { |crop| crop[:planting].id }
+    layout[:blocks].map do |block|
+      crop = by_id[block[:planting_id]]
+      next block if block[:free] || crop.nil?
+
+      planting = crop[:planting]
+      block.merge(photo: crop_photo(planting.crop), path: planting_path(planting),
+                  stage_text: stage_label(planting.stage), percent: crop[:percent])
+    end
+  end
+
+  # Everything components/garden_layout needs for one of My Space's cards (MySpaceOverview summary)
+  def garden_layout_locals(summary)
+    layout = summary[:layout]
+    { layout: layout.merge(blocks: garden_layout_blocks(layout, summary[:overview][:crops])),
+      id: "garden-#{summary[:space].id}", title: summary[:space].name }
+  end
 end

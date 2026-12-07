@@ -60,11 +60,11 @@ module NotificationsHelper
       link_text: "See what to do", path: task_path(task) }
   end
 
-  # "2 tasks waiting"
+  # "2 tasks waiting": opens Today's Missed card, already unfolded
   def missed_tasks_content(count)
     { icon: :clock, label: "Missed", title: "#{pluralize(count, 'task')} waiting",
       body: "Left over from the last few days.",
-      link_text: "Open Today", path: today_path }
+      link_text: "See the missed tasks", path: today_path(open: "missed", anchor: "missed") }
   end
 
   # "Cherry tomato is ready to pick", with a link that preselects the crop in the harvest form
@@ -78,13 +78,13 @@ module NotificationsHelper
   def todays_tasks_content(count, minutes)
     { icon: :checklist, label: "Today's care", title: "#{pluralize(count, 'care task')} today",
       body: minutes.positive? ? "About #{minutes} min in total." : "A few small things for your plants.",
-      link_text: "Open Today", path: today_path }
+      link_text: "See today's tasks", path: today_path(anchor: "todays-tasks") }
   end
 
   # "640 g harvested this week" + the CO2 it saved
   def weekly_harvest_content(weight_g, co2_saved_g)
     body = co2_saved_g.positive? ? "That saved about #{grams_short(co2_saved_g)} of CO₂." : "Keep it up!"
     { icon: :trending, label: "Your impact", title: "#{grams_short(weight_g)} harvested this week",
-      body: body, link_text: "See your impact", path: impact_path }
+      body: body, link_text: "See your recent pickings", path: impact_path(anchor: "recent-pickings") }
   end
 end

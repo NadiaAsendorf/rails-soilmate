@@ -42,19 +42,6 @@
   font-weight: 600;
   color: var(--sm-muted);
 }
-// A crop should be ready that week: a small coral dot (spark = a moment), calm even when most weeks have one
-.sm-week-chip { position: relative; }
-.sm-week-chip--harvest::after {
-  content: "";
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--sm-spark);
-}
-.sm-week-chip--harvest { padding-right: calc(var(--sm-gap-sm) + 6px); }
 .sm-week-chip--quiet:not([aria-selected="true"]) { opacity: 0.55; }
 
 // The chosen week
@@ -62,16 +49,16 @@
 .sm-week__head { display: flex; justify-content: space-between; gap: var(--sm-gap-sm); margin: 0; }
 .sm-week__dates { font-size: var(--sm-fs-sm); font-weight: 800; }
 .sm-week__meta { font-size: var(--sm-fs-2xs); color: var(--sm-muted); }
+// A crop ready that week: a plain row (no coral banner, it crowded the calendar); only the scissors are coral
 .sm-week__milestone {
   display: flex;
   align-items: center;
   gap: var(--sm-gap-sm);
-  padding: var(--sm-gap-xs);
-  border-radius: var(--sm-radius-sm);
-  background: var(--sm-spark-soft);
-  color: var(--sm-spark-ink);
+  padding: var(--sm-gap-xs) 0;
+  color: var(--sm-text);
   text-decoration: none;
-  &:hover { color: var(--sm-spark-ink); }
+  &:hover { color: var(--sm-accent-ink); }
 }
+.sm-week__scissors { display: inline-flex; flex-shrink: 0; color: var(--sm-spark); }
 .sm-week__photo { width: 32px; height: 32px; flex-shrink: 0; object-fit: cover; border-radius: var(--sm-radius-sm); }
 .sm-week__milestone-title { flex: 1; min-width: 0; font-size: var(--sm-fs-sm); font-weight: 700; }

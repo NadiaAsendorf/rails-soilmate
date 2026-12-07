@@ -29,7 +29,6 @@ module Users
     # Same data as ProfilesController#edit, for the Profile page shown after a failed update
     def set_profile_page
       @user = current_user
-      @spaces = current_user.spaces.order(:created_at)
       @crop_groups = Crop.by_group
     end
   end

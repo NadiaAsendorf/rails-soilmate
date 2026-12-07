@@ -19,6 +19,12 @@ class Task < ApplicationRecord
   validates :title, :due_on, presence: true
   validates :duration_min, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
 
+  # A task about picking the crop ("Is your basil ready to pick?", "Harvest the chard"):
+  # shown with the coral scissors instead of its kind's icon (TasksHelper#task_kind)
+  def harvest?
+    title.to_s.match?(/ready to pick|harvest/i)
+  end
+
   # Still pending from the last week (sowing, planting out, checks...), newest first
   scope :missed, lambda { |today = Date.today|
     pending.where(due_on: (today - MISSED_DAYS)...today).where.not(kind: SAME_DAY_KINDS).order(due_on: :desc, id: :asc)
