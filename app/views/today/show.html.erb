@@ -30,7 +30,7 @@
       <%# Today's tasks and, folded at the bottom, the missed ones: one box (rows with hairlines).
           id: the "today's tasks" notification jumps here. %>
       <div id="todays-tasks" class="sm-anchor"></div>
-      <%= render "components/card", title: "Today's Plant Care", variant: :list,
+      <%= render "components/card", title: "Today's Plant Care", variant: :list, foldable: "today-tasks",
                  aside: (@today[:remaining_count].zero? ? "All done" : "#{@today[:remaining_count]} to go"),
                  aside_variant: (@today[:remaining_count].zero? ? :pop : nil) do %>
         <% @today[:groups].each do |group| %>
