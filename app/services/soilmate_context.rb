@@ -23,13 +23,21 @@ class SoilmateContext
   end
 
   def to_prompt
-    [gardener_line, space_line, set_up_line, today_line, climate_line, cold_line].compact.join("\n")
+    [gardener_line, space_line, set_up_line, today_line, away_line, climate_line, cold_line].compact.join("\n")
   end
 
   private
 
   def today_line
     "Today is #{@today.strftime('%-d %B %Y')}."
+  end
+
+  # Away mode: so the AI doesn't plan sowing for days nobody is home
+  def away_line
+    return nil unless @user.away_dates
+
+    "Away from #{@user.away_from.strftime('%-d %B')} to #{@user.away_until.strftime('%-d %B %Y')} " \
+      "(no gardening those days)."
   end
 
   def gardener_line
@@ -54,7 +62,9 @@ class SoilmateContext
   end
 
   def growing_text
-    "grows in #{GROWING_TEXT[@space.growing_method]}" if @space.growing_method
+    return if @space.growing_methods.empty?
+
+    "grows in #{@space.growing_methods.map { |method| GROWING_TEXT[method] }.join(' and ')}"
   end
 
   def covered_text

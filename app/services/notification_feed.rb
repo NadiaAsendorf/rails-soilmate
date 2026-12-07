@@ -14,16 +14,18 @@
 class NotificationFeed
   WEEK_DAYS = 7 # the weekly summary covers today and the 6 days before
 
-  def initialize(plans, today: Date.today)
+  # away: the gardener's trip (User#away_dates): no missed tasks from it, no "today's tasks" during it
+  def initialize(plans, today: Date.today, away: nil)
     @plans = Array(plans)
     @today = today
+    @away = away
   end
 
   def call
     return [] if @plans.empty?
 
     # Same numbers as the Today screen: today's tasks, missed tasks and crops ready to pick
-    today = TodayOverview.new(@plans, today: @today).call
+    today = TodayOverview.new(@plans, today: @today, away: @away).call
 
     weather_alerts + missed_tasks(today) + ready_to_harvest(today) + todays_tasks(today) + weekly_harvest
   end
@@ -73,7 +75,7 @@ class NotificationFeed
   # One notification with today's tasks still to do (weather alerts have their own). New every day.
   def todays_tasks(today)
     tasks = today[:tasks].select { |task| task.pending? && !task.weather_alert? }
-    return [] if tasks.empty?
+    return [] if tasks.empty? || @away&.cover?(@today) # away: today's tasks are paused
 
     [{ kind: :todays_tasks, count: tasks.size, minutes: tasks.sum { |task| task.duration_min.to_i },
        urgent: false, at: @today.beginning_of_day }]

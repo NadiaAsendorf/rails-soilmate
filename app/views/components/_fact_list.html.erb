@@ -1,6 +1,8 @@
 <%# Compact list of facts, one row each: small icon tile, label (with an optional note), value on the right.
     Good in narrow cards where stat tiles would be too big (e.g. a space's size, sun, container).
-    locals: items (array of hashes: { icon:, label:, value:, note: (optional), note_variant: (optional :warn) })
+    locals: items (array of hashes: { icon:, label:, value:, note: (optional), note_variant: (optional :warn),
+                                      percent: (optional 0–100: a thin bar under the row, e.g. picked of expected),
+                                      percent_label: (the bar's name for screen readers) })
     usage (ERB):
       render "components/fact_list", items: [{ icon: :ruler, label: "Size", value: "6 m²" },
                                              { icon: :sun, label: "Sun", value: "6.5 h a day", note: "good for your crops" }]
@@ -16,6 +18,9 @@
         <% end %>
       </dt>
       <dd class="sm-facts__value"><%= item[:value] %></dd>
+      <% if item[:percent] %>
+        <dd class="sm-facts__bar"><%= sm_progress item[:percent], label: item[:percent_label] || item[:label], thin: true %></dd>
+      <% end %>
     </div>
   <% end %>
 </dl>

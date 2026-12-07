@@ -24,6 +24,18 @@ RSpec.describe "Today", type: :request do
     expect(response.body).not_to include("On Track")
   end
 
+  # On phones the tasks box can be folded away (to reach the calendar); a button in its header,
+  # handled by fold_controller.js, which remembers the choice across the page reloads
+  it "lets the tasks box fold on phones" do
+    create(:task, plan: plan, due_on: Date.today)
+
+    get root_path
+
+    box = response.body[%r{<section class="sm-card sm-card--list"[^>]*>.*?</section>}m]
+    expect(box).to include('data-controller="fold"', 'data-fold-key-value="today-tasks"',
+                           'data-action="fold#toggle"', 'aria-expanded="true"', 'data-fold-target="body"')
+  end
+
   # Ripe crops are in the notifications (with a Log harvest link) and Log harvest is at the top:
   # no separate Ready to pick card
   it "has no Ready to pick card" do
@@ -68,7 +80,7 @@ RSpec.describe "Today", type: :request do
 
       get root_path
 
-      missed = response.body[%r{<details id="missed".*?</details>\s*</section>}m]
+      missed = response.body[%r{<details id="missed".*?</details>\s*</div>\s*</section>}m]
       expect(missed).to include('aria-label="Mark as done: Sow the radishes"')
       expect(missed).not_to include("sm-task-row__actions", "Skip", %(value="skipped"))
     end
@@ -84,7 +96,8 @@ RSpec.describe "Today", type: :request do
       expect(body).to include('id="missed"', "Missed", "Sow the radishes")
       expect(body.index('id="missed"')).to be > body.index("Water the basil")
       expect(body[/<details id="missed"[^>]*>/]).to include("sm-fold")
-      box = body[%r{<section class="sm-card sm-card--list">.*?Today&#39;s Plant Care.*</details>\s*</section>}m]
+      box_pattern = %r{<section class="sm-card sm-card--list"[^>]*>.*?Today&#39;s Plant Care.*</details>\s*</div>}m
+      box = body[box_pattern]
       expect(box).to match(/Water the basil.*id="missed"/m)
       expect(body[/<details id="missed"[^>]*>/]).not_to include("open")
       expect(body).to include(task_path(missed))
@@ -217,6 +230,26 @@ RSpec.describe "Today", type: :request do
       expect(body).to include("Berlin Balcony", "Rooftop garden", "Water the basil", "Sow the radishes")
       expect(body.index("Berlin Balcony")).to be < body.index("Water the basil")
       expect(body.rindex("Rooftop garden")).to be < body.index("Sow the radishes")
+    end
+
+    # "2 to go" in the box's corner and "2 left" by the space said the same thing twice
+    it "doesn't repeat the count by the space's name when only one space has tasks today" do
+      rooftop_plan
+      2.times { create(:task, plan: plan, due_on: Date.today) }
+
+      get root_path
+
+      expect(response.body).to include("2 to go")
+      expect(response.body).not_to include("2 left")
+    end
+
+    it "counts each space's tasks when several spaces have tasks today" do
+      2.times { create(:task, plan: plan, due_on: Date.today) }
+      create(:task, plan: rooftop_plan, due_on: Date.today)
+
+      get root_path
+
+      expect(response.body).to include("3 to go", "2 left", "1 left")
     end
   end
 

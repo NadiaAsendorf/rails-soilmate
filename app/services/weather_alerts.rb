@@ -28,10 +28,11 @@ class WeatherAlerts
 
   private
 
-  # Crops outside: windowsill crops (no planting window, e.g. microgreens) grow indoors
+  # Crops outside: windowsill crops (no planting window, e.g. microgreens) grow indoors. Crops that are
+  # finished or died need no warning.
   def plantings
     @plantings ||= @plan.plantings.includes(:crop).reject do |planting|
-      planting.done? || planting.crop.sow_from_month.nil?
+      planting.done? || planting.died? || planting.crop.sow_from_month.nil?
     end
   end
 

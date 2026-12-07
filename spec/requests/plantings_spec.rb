@@ -57,29 +57,50 @@ RSpec.describe "Plantings", type: :request do
         side = response.body[/<div class="sm-split__side">.*?<div class="sm-split__main">/m]
         main = response.body[/<div class="sm-split__main">.*/m]
         expect(side).to include("About basil")
-        expect(side).not_to include(">Progress<", ">This season<", "sm-facts")
+        expect(side).not_to include(">Progress<", ">This season<", "sm-key-facts")
         expect(main).to include("Next steps", "sm-article", "Growing basil", "How much to plant")
         expect(main.index("Next steps")).to be < main.index("Growing basil")
       end
 
-      it "has the key numbers in the About box, without icons" do
+      # Icon rows like the rest of the app (components/fact_list): calendar, space, sun, temperature
+      it "has the key numbers in the About box as icon rows" do
+        get planting_path(planting)
+
+        about = response.body[%r{About basil</h2>.*?</section>}m]
+        expect(about).to include("sm-facts__icon", "First harvest", "Space", "Sun", "Happy at")
+        expect(about).not_to include("sm-key-facts", "sm-donut")
+      end
+
+      # Picked and expected side by side, with a bar: how much of this season's harvest is in
+      it "shows the harvest picked out of the expected one, with a bar" do
         create(:harvest, planting: planting, weight_g: 200)
 
         get planting_path(planting)
 
         about = response.body[%r{About basil</h2>.*?</section>}m]
-        expect(about).to include("sm-key-facts", "First harvest", "Expected harvest", "≈ 600 g", "Sun",
-                                 "Picked", "200 g")
-        expect(about).not_to include("sm-facts__icon", "sm-donut")
+        harvest = about[%r{<div class="sm-facts__row[^"]*">(?:(?!</div>).)*Harvest.*?</div>}m]
+        expect(harvest).to include("200 g", "of ≈ 600 g", "this season", 'aria-valuenow="33"')
+        expect(about).not_to include("Expected harvest", ">Picked<")
       end
 
       # Planted 30 days ago, first harvest in 50 days (factory): a bar counts the days
-      it "counts the days to the first harvest with a bar, with the stage update folded away" do
+      it "counts the days to the first harvest with a bar" do
         get planting_path(planting)
 
         about = response.body[%r{About basil</h2>.*?</section>}m]
         expect(about).to include("sm-progress", "50 days to go", "day 30 of 80")
-        expect(about).to match(%r{<details[^>]*>\s*<summary[^>]*>Update the stage</summary>.*sm-timeline--compact}m)
+      end
+
+      # One dropdown at the top of the About box, instead of the folded stage buttons: the stages, then
+      # how it's doing. It saves as soon as a choice is made (auto_submit_controller.js).
+      it "changes the stage or the plant's health with a dropdown in the About box" do
+        get planting_path(planting)
+
+        about = response.body[%r{About basil</h2>.*?</section>}m]
+        expect(about).to include('name="planting[status]"', 'data-action="change-&gt;auto-submit#submit"',
+                                 ">Seedling<", ">Ready to pick<", ">Has issues<", ">Died<")
+        expect(about).to match(/<option selected="selected" value="growing">/)
+        expect(about).not_to include("Update the stage", "sm-timeline")
       end
 
       # A page to really learn the crop, read like an article: a heading and a paragraph each
@@ -98,10 +119,12 @@ RSpec.describe "Plantings", type: :request do
         expect(article).not_to include("sm-guide", "sm-icon")
       end
 
-      it "keeps the growth timeline compact" do
+      it "says when the plant has issues, with a way to ask Soilmate about it" do
+        planting.update!(status: "struggling")
+
         get planting_path(planting)
 
-        expect(response.body).to include("sm-timeline--compact")
+        expect(response.body).to include("Has issues", "Ask Soilmate", chats_path(planting_id: planting.id))
       end
 
       it "starts with what to do next, open" do
@@ -183,6 +206,34 @@ RSpec.describe "Plantings", type: :request do
 
         expect(planting.reload).to be_harvesting
         expect(response).to redirect_to(planting_path(planting))
+      end
+
+      it "moves the planting to another stage from the dropdown" do
+        patch planting_path(planting), params: { planting: { status: "fruiting" } }
+
+        expect(planting.reload).to be_fruiting
+        expect(response).to redirect_to(planting_path(planting))
+      end
+
+      # Something's wrong: straight to a chat about this plant, so Soilmate can help
+      it "opens a chat about the plant when it has issues" do
+        patch planting_path(planting), params: { planting: { status: "struggling" } }
+
+        expect(planting.reload).to be_struggling
+        chat = Chat.find_by(planting: planting)
+        expect(response).to redirect_to(chat_path(chat))
+      end
+
+      # A funny "oh no", then something positive, once
+      it "says goodbye kindly when the plant died" do
+        patch planting_path(planting), params: { planting: { status: "died" } }
+
+        expect(planting.reload).to be_died
+        follow_redirect!
+        expect(response.body).to include('data-controller="celebration"', "Oh no", "Every gardener loses plants")
+
+        get planting_path(planting)
+        expect(response.body).not_to include("Oh no")
       end
 
       it "ignores an unknown stage" do

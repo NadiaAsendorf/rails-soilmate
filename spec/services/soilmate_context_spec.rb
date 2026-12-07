@@ -47,12 +47,18 @@ RSpec.describe SoilmateContext do
 
   describe "the set-up" do
     it "describes how the gardener grows, so the AI can fit the crops to it" do
-      space.update!(growing_method: "raised_bed", soil_depth: "deep", covered: true,
+      space.update!(growing_methods: %w[raised_bed], soil_depth: "deep", covered: true,
                     wind: "windy", water_access: "carry_water")
 
       expect(prompt).to include("Set-up: grows in a raised bed, deep soil (more than 40 cm), " \
                                 "covered (rain doesn't reach the plants), a very windy spot, " \
                                 "water has to be carried there.")
+    end
+
+    it "names every way the gardener grows" do
+      space.update!(growing_methods: %w[pots raised_bed])
+
+      expect(prompt).to include("Set-up: grows in pots and planters and a raised bed")
     end
 
     it "says the plants are indoors on a windowsill" do
@@ -74,5 +80,12 @@ RSpec.describe SoilmateContext do
 
     expect(text).to include("too cold outside", "indoors on a bright windowsill")
     expect(described_class.new(space, today: Date.new(2027, 6, 3)).to_prompt).not_to include("too cold outside")
+  end
+
+  # So the AI doesn't plan sowing for days the gardener is away
+  it "says when the gardener is away" do
+    space.user.update!(away_from: Date.new(2027, 7, 1), away_until: Date.new(2027, 7, 14))
+
+    expect(prompt).to include("Away from 1 July to 14 July 2027")
   end
 end

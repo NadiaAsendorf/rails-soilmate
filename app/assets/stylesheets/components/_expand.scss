@@ -22,7 +22,7 @@
 .sm-expand:not([open]) { gap: 0; }
 
 // A small fold inside a card (<details class="sm-fold">): a hairline, a green summary row with an arrow,
-// and the content below. Used for "Update the stage" on the crop page and "Shopping list" on My Space.
+// and the content below. Used for the missed tasks on Today and "Shopping list" on My Space.
 .sm-fold { border-top: var(--sm-border); }
 .sm-fold__summary {
   display: flex;

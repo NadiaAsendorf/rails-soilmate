@@ -20,6 +20,30 @@
 }
 
 .sm-card__head { display: flex; align-items: center; gap: var(--sm-gap-sm); }
+
+// Foldable card (foldable: "key", fold_controller.js): phones get a ▴ / ▾ button in the head.
+// The body adds no box of its own (display: contents), so the card's layout stays the same.
+.sm-card__body { display: contents; }
+.sm-card__fold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: -8px -8px -8px 0; // a big touch target without making the head taller
+  border: 0;
+  background: transparent;
+  color: var(--sm-accent-ink);
+  font-size: var(--sm-fs-h3);
+  cursor: pointer;
+  &::after { content: "▴"; }
+}
+.sm-card.is-folded .sm-card__fold::after { content: "▾"; }
+.sm-card.is-folded > .sm-card__body { display: none; }
+@media (min-width: $sm-bp-tablet) {
+  .sm-card__fold { display: none; }
+  .sm-card.is-folded > .sm-card__body { display: contents; }
+}
 .sm-card__title { font-size: var(--sm-fs-h3); }
 .sm-card__aside { margin-left: auto; }
 

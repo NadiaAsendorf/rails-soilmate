@@ -1,0 +1,40 @@
+// Confirm dialog (confirm_dialog_controller.js, SweetAlert2 with our classes): a white rounded card
+// over a dimmed page, Manrope, deep green action. SweetAlert's own colours are switched off.
+
+.swal2-container.swal2-backdrop-show { background: var(--sm-photo-tint); }
+
+.sm-dialog.swal2-popup {
+  width: 92vw;
+  max-width: var(--sm-form-max);
+  padding: var(--sm-card-pad);
+  border-radius: var(--sm-radius-card-lg);
+  background: var(--sm-surface);
+  color: var(--sm-text);
+  box-shadow: var(--sm-shadow-float);
+  font-family: var(--sm-font);
+}
+
+.sm-dialog__title.swal2-title {
+  padding: 0;
+  color: var(--sm-text);
+  font-size: var(--sm-fs-h2);
+  font-weight: var(--sm-heading-weight);
+  letter-spacing: var(--sm-heading-tracking);
+}
+
+.sm-dialog__text.swal2-html-container {
+  margin: var(--sm-gap-sm) 0 0;
+  padding: 0;
+  color: var(--sm-muted);
+  font-size: var(--sm-fs-body);
+  line-height: 1.5;
+}
+
+.sm-dialog__actions.swal2-actions {
+  gap: var(--sm-gap-sm);
+  margin-top: var(--sm-gap);
+  .sm-btn { margin: 0; }
+}
+
+// The spinner while saving: in the deep green of our actions
+.sm-dialog__loader.swal2-loader { border-color: var(--sm-accent) transparent var(--sm-accent) transparent; }

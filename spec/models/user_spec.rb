@@ -126,4 +126,27 @@ RSpec.describe User, type: :model do
       expect(build(:user, food_preferences: "tomatoes, Basil, pumpkins").other_food).to eq("pumpkins")
     end
   end
+
+  # Away mode: travelling from away_from to away_until, both days included
+  describe "away dates" do
+    let(:user) { build(:user, away_from: Date.new(2027, 7, 1), away_until: Date.new(2027, 7, 14)) }
+
+    it "is away on every day of the trip, and not before or after" do
+      expect(user.away_on?(Date.new(2027, 7, 1))).to be(true)
+      expect(user.away_on?(Date.new(2027, 7, 14))).to be(true)
+      expect(user.away_on?(Date.new(2027, 6, 30))).to be(false)
+      expect(user.away_on?(Date.new(2027, 7, 15))).to be(false)
+      expect(user.away_dates).to eq(Date.new(2027, 7, 1)..Date.new(2027, 7, 14))
+    end
+
+    it "is never away without dates" do
+      expect(build(:user).away_on?(Date.today)).to be(false)
+      expect(build(:user).away_dates).to be_nil
+    end
+
+    it "needs both dates, and the return after leaving" do
+      expect(build(:user, away_from: Date.today)).not_to be_valid
+      expect(build(:user, away_from: Date.today, away_until: Date.yesterday)).not_to be_valid
+    end
+  end
 end

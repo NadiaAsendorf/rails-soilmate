@@ -49,7 +49,8 @@ class ApplicationController < ActionController::Base
   def new_notifications_count
     return 0 if active_plans.empty?
 
-    @new_notifications_count ||= NotificationFeed.new(active_plans).new_count(current_user.notifications_seen_at)
+    @new_notifications_count ||= NotificationFeed.new(active_plans, away: current_user.away_dates)
+                                                 .new_count(current_user.notifications_seen_at)
   end
 
   # Devise pages (sign up, log in) and static pages need no authorization

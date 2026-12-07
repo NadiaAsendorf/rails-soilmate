@@ -1,8 +1,7 @@
 <%# The space form, used to add a space (spaces/new) and to edit it (spaces/edit).
-    Four cards: the space, how you grow, light & weather, photo. The set-up answers are optional
+    Three cards: the space, how you grow, light & weather (no photo: onboarding offers it). The set-up answers are optional
     ("Not sure" saves nothing); they decide which crops fit and which weather alerts make sense.
     locals: space (the Space), submit_label (button text, e.g. "Save my space") %>
-<% has_photo = space.photo.attached? && space.photo.persisted? %>
 
 <%= simple_form_for space do |f| %>
   <%= f.error_notification %>
@@ -20,9 +19,9 @@
   <% end %>
 
   <%= render "components/card", title: "How you grow", icon: :sprout do %>
-    <p class="sm-strong mb-2">What do your plants grow in?</p>
-    <%= render "components/choice_chips", name: "space[growing_method]", label: "Growing method",
-               options: space_choices(:growing_method, not_sure: true), selected: space.growing_method.to_s %>
+    <p class="sm-strong mb-2">What do your plants grow in? <span class="sm-muted">Pick all that apply</span></p>
+    <%= render "components/choice_chips", name: "space[growing_methods][]", label: "Growing methods", multiple: true,
+               options: space_choices(:growing_method), selected: space.growing_methods %>
 
     <p class="sm-strong mt-3 mb-1">How deep is the soil?</p>
     <p class="sm-text-sm mb-2">A normal flower pot is about 20 cm, a raised bed 40 cm or more.</p>
@@ -52,12 +51,6 @@
     <p class="sm-strong mt-3 mb-2">How windy is it?</p>
     <%= render "components/choice_chips", name: "space[wind]", label: "Wind",
                options: space_choices(:wind, not_sure: true), selected: space.wind.to_s %>
-  <% end %>
-
-  <%= render "components/card", title: "A photo of your space", icon: :camera do %>
-    <p class="sm-text-sm mb-3">Optional. Later Soilmate will use it for more precise advice.</p>
-    <%= render "components/photo_upload", f: f, photo: (url_for(space.photo) if has_photo),
-                                          errors: space.errors[:photo] %>
   <% end %>
 
   <%= f.button :submit, submit_label, class: "sm-btn--block sm-btn--lg mt-3" %>

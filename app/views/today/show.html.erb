@@ -30,16 +30,29 @@
       <%# Today's tasks and, folded at the bottom, the missed ones: one box (rows with hairlines).
           id: the "today's tasks" notification jumps here. %>
       <div id="todays-tasks" class="sm-anchor"></div>
-      <%= render "components/card", title: "Today's Plant Care", variant: :list,
+      <% if @away %>
+        <%# Away mode (Profile): today's tasks are paused %>
+        <%= render "components/card", title: "Enjoy your trip!", icon: :calendar, aside: "Away", aside_variant: :pop do %>
+          <p class="sm-text-sm sm-flush">
+            Back on <%= l(current_user.away_until, format: "%A %-d %B") %>. Your tasks are paused until then,
+            and a check on your plants waits for you the day after.
+          </p>
+          <%= link_to "Change your trip", profile_path, class: "sm-section-head__link" %>
+        <% end %>
+      <% else %>
+      <%= render "components/card", title: "Today's Plant Care", variant: :list, foldable: "today-tasks",
                  aside: (@today[:remaining_count].zero? ? "All done" : "#{@today[:remaining_count]} to go"),
                  aside_variant: (@today[:remaining_count].zero? ? :pop : nil) do %>
         <% @today[:groups].each do |group| %>
-          <%# Which space these tasks are for (only needed with several spaces) %>
+          <%# Which space these tasks are for (only needed with several spaces). Its own count only when
+              several spaces have tasks today: otherwise it would repeat the box's "to go". %>
           <% if several_spaces %>
             <div class="sm-row sm-row--between sm-today-group">
               <%= link_to group[:space].name, space_path(group[:space]), class: "sm-overline text-decoration-none" %>
-              <%= sm_pill (group[:remaining_count].zero? ? "All done" : "#{group[:remaining_count]} left"),
-                          variant: (group[:remaining_count].zero? ? :pop : nil) %>
+              <% if @today[:groups].size > 1 %>
+                <%= sm_pill (group[:remaining_count].zero? ? "All done" : "#{group[:remaining_count]} left"),
+                            variant: (group[:remaining_count].zero? ? :pop : nil) %>
+              <% end %>
             </div>
           <% end %>
 
@@ -71,6 +84,7 @@
             </div>
           </details>
         <% end %>
+      <% end %>
       <% end %>
 
       <%# Spaces that have no plan yet: one tap to make one %>

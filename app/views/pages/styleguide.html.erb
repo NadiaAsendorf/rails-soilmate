@@ -14,7 +14,8 @@
 <%= render "components/sheet" do %>
   <%= render "components/screen_header", title: "Good morning, Elena", badge: "Active plan" %>
 
-  <%= render "components/card", title: "Daily Tasks", icon: :checklist, aside: "3 of 5 done" do %>
+  <%# foldable: on phones the ▴ button in the head folds the card (fold_controller.js) %>
+  <%= render "components/card", title: "Daily Tasks", icon: :checklist, aside: "3 of 5 done", foldable: "styleguide-demo" do %>
     <%= sm_progress 60, label: "Daily tasks done" %>
     <span class="sm-text-sm sm-muted">Projected harvest: <strong style="color: var(--sm-text)">40 kg</strong> balcony greens</span>
   <% end %>
@@ -85,6 +86,12 @@
     <%= sm_pill "First harvest!", variant: :spark, size: :md %>
     <%= sm_pill "Lime stays for progress", variant: :pop %>
   </div>
+
+  <%= render "components/section_header", title: "Confirm dialog", subtitle: "Every data-turbo-confirm opens it (confirm_dialog_controller.js)" %>
+  <%= button_to "Try the dialog", styleguide_path, method: :get, class: "sm-btn",
+                form: { data: { turbo_confirm: "Your current plan “Spring basics” will be archived: its open tasks stop, and your harvests stay in your Impact.",
+                                confirm_title: "Start this plan?", confirm_button: "Yes, start it", confirm_cancel: "Not yet",
+                                confirm_loading: "Planting your plan…" } } %>
 
   <hr class="sg-divider">
   <h1 class="sm-h1">Component catalogue</h1>
@@ -209,17 +216,9 @@
     <%= render "components/fact_list", items: [
           { icon: :ruler, label: "Size", value: "6 m²" },
           { icon: :sun, label: "Sun", value: "6.5 h a day", note: "good for your crops" },
-          { icon: :sprout, label: "Growing in", value: "Pots & planters", note: "Medium soil" }
-        ] %>
-  <% end %>
-
-  <%= render "components/section_header", title: "Key facts", subtitle: "A box of numbers without icons (crop page About)" %>
-  <%= render "components/card", title: "About basil" do %>
-    <%= render "components/key_facts", items: [
-          { label: "First harvest", value: "≈ 12 Jan", note: "planted 3 Dec" },
-          { label: "Expected harvest", value: "≈ 600 g", note: "this season" },
-          { label: "Sun", value: "6 h a day", note: "your space gets less", note_variant: :warn },
-          { label: "Happy at", value: "15–30 °C" }
+          { icon: :sprout, label: "Growing in", value: "Pots & planters", note: "Medium soil" },
+          { icon: :scissors, label: "Harvest", value: "200 g", note: "of ≈ 600 g this season",
+            percent: 33, percent_label: "Picked of the expected harvest" }
         ] %>
   <% end %>
 
