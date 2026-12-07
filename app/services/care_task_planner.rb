@@ -40,7 +40,7 @@ class CareTaskPlanner
   private
 
   def plantings
-    @plantings ||= @plan.plantings.includes(:crop).reject(&:done?)
+    @plantings ||= @plan.plantings.includes(:crop).reject { |planting| planting.done? || planting.died? }
   end
 
   def save_tasks(tasks)

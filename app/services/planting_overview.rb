@@ -2,15 +2,12 @@
 #
 #   PlantingOverview.new(planting).call
 #   # => { percent: 50, days_left: 40, total_days: 80,
-#   #      timeline: [{ stage: "seedling", date:, state: :done }, ...],
 #   #      next_tasks: [...], next_tasks_by_day: [[date, [tasks]], ...],
 #   #      harvested_g: 500, expected_g: 4000, money_saved_cents: 350,
 #   #      impact: { actual: { harvest_g:, money_saved_cents:, co2_saved_g:, plastic_saved_g: }, expected: {...} },
 #   #      sun: { needed: 6, available: 6.5, ok: true },
 #   #      quantity: { plants: 9, spacing_cm: 20, text: "About 9 plants..." } (see PlantingQuantity) }
 class PlantingOverview
-  # When each stage roughly starts, as a share of the days from planting to first harvest
-  STAGE_STARTS = { "seedling" => 0.0, "growing" => 0.25, "fruiting" => 0.6, "harvesting" => 1.0 }.freeze
   NEXT_TASKS_SHOWN = 5
 
   def initialize(planting, today: Date.today)
@@ -21,7 +18,7 @@ class PlantingOverview
 
   def call
     {
-      percent: percent, days_left: days_left, total_days: total_days, timeline: timeline, sun: sun,
+      percent: percent, days_left: days_left, total_days: total_days, sun: sun,
       next_tasks: next_tasks, quantity: PlantingQuantity.new(@planting).call,
       next_tasks_by_day: next_tasks.group_by(&:due_on).to_a,
       harvested_g: harvests.sum(&:weight_g),
@@ -71,28 +68,6 @@ class PlantingOverview
       harvest_g: grams, money_saved_cents: per_kg.call(@crop.price_cents_per_kg),
       co2_saved_g: per_kg.call(@crop.co2_g_per_kg), plastic_saved_g: per_kg.call(@crop.plastic_g_per_kg)
     }
-  end
-
-  # Only fruiting crops (tomatoes, peppers...) have a fruiting stage
-  def stages
-    @crop.category == "fruit" ? STAGE_STARTS.keys : STAGE_STARTS.keys - ["fruiting"]
-  end
-
-  def timeline
-    current = stages.index(@planting.stage) || stages.size # "done" = all stages done
-    stages.each_with_index.map do |stage, index|
-      state = if index < current then :done
-              elsif index == current then :current
-              else :upcoming
-              end
-      { stage: stage, date: stage_date(stage), state: state }
-    end
-  end
-
-  def stage_date(stage)
-    return nil if planted_on.nil? || harvest_on.nil?
-
-    planted_on + ((harvest_on - planted_on) * STAGE_STARTS[stage]).round
   end
 
   def next_tasks
