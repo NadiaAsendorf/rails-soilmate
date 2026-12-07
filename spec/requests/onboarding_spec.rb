@@ -67,11 +67,11 @@ RSpec.describe "Onboarding", type: :request do
 
       it "asks what the plants grow in and saves it" do
         get onboarding_path("space")
-        expect(response.body).to include("space[growing_method]", "Raised bed", "Windowsill (indoors)")
+        expect(response.body).to include("space[growing_methods][]", "Raised bed", "Windowsill (indoors)")
 
-        patch onboarding_path("space"), params: { space: space_params.merge(growing_method: "raised_bed") }
+        patch onboarding_path("space"), params: { space: space_params.merge(growing_methods: %w[raised_bed pots]) }
 
-        expect(user.spaces.last.growing_method).to eq("raised_bed")
+        expect(user.spaces.last.growing_methods).to eq(%w[raised_bed pots]) # several at once
       end
 
       # A second visit edits the same space instead of creating another one

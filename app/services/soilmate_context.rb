@@ -62,7 +62,9 @@ class SoilmateContext
   end
 
   def growing_text
-    "grows in #{GROWING_TEXT[@space.growing_method]}" if @space.growing_method
+    return if @space.growing_methods.empty?
+
+    "grows in #{@space.growing_methods.map { |method| GROWING_TEXT[method] }.join(' and ')}"
   end
 
   def covered_text

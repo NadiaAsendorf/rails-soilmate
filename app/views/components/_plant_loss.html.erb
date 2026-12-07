@@ -1,0 +1,19 @@
+<%# A kind "oh no" after marking a plant as died: a joke, then something positive and a way forward.
+    Same dialog as the harvest thank-you (celebration_controller.js, .sm-celebration styles), no confetti.
+    locals: crop_name ("basil"), plan_path (where "Plan something new" posts: the space's planning chat) %>
+<dialog class="sm-celebration" data-controller="celebration" data-action="click->celebration#closeOnBackdrop"
+        aria-labelledby="plant-loss-title">
+  <div class="sm-celebration__card">
+    <span class="sm-icon-tile sm-plant-loss__icon"><%= sm_icon :sprout, size: 28 %></span>
+    <h2 id="plant-loss-title" class="sm-h2 sm-flush">Oh no, farewell <%= crop_name %>!</h2>
+    <p class="sm-text-sm sm-muted sm-flush">It has gone to the great compost heap in the sky.</p>
+    <p class="sm-text-sm sm-flush">
+      Every gardener loses plants, even the pros: it's how green thumbs grow. It will feed next year's soil,
+      and everything you picked stays in your Impact. Its open tasks are cleared.
+    </p>
+    <%= button_to plan_path, class: "sm-btn sm-btn--pop sm-btn--block" do %>
+      <%= sm_icon :sparkles %>Plan something new
+    <% end %>
+    <button type="button" class="sm-btn sm-btn--ghost sm-btn--block" data-action="celebration#close" autofocus>Thanks</button>
+  </div>
+</dialog>

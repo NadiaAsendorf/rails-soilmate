@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe PlanGenerator do
+  include ActiveJob::TestHelper
+
   let(:april) { Date.new(2027, 4, 10) }
   let(:user) { create(:user, food_preferences: "") }
   let(:space) { create(:space, user: user, name: "Berlin Balcony", area_m2: 6, sun_hours_per_day: 6.5) }
@@ -54,7 +56,9 @@ RSpec.describe PlanGenerator do
                                                             "Sow the lettuce")
     end
 
+    # The care is planned by a background job (CareTaskPlanJob)
     it "schedules watering every two days for the first week" do
+      perform_enqueued_jobs { plan }
       tomato_watering = plan.tasks.watering.where(planting: plan.plantings.find_by(crop: tomato))
 
       expect(tomato_watering.pluck(:due_on)).to include(april + 2, april + 4, april + 6)

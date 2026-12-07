@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe PlanBuilder do
+  include ActiveJob::TestHelper
+
   let(:april) { Date.new(2027, 4, 10) }
   let(:space) { create(:space, area_m2: 6) }
   let(:tomato) { create(:crop, name: "Tomato", days_to_harvest: 80, yield_g_per_m2: 4000) }
@@ -24,7 +26,19 @@ RSpec.describe PlanBuilder do
     expect(plan.plantings.find_by(crop: tomato).expected_harvest_on).to eq(april + 80)
   end
 
+  # Day 1 is ready at once; the weeks of care can take the AI half a minute, longer than Heroku
+  # lets a page load, so a background job plans them (CareTaskPlanJob)
+  it "saves the first day's tasks right away and plans the care in the background" do
+    expect { plan }.to have_enqueued_job(CareTaskPlanJob)
+
+    expect(plan.tasks.where(due_on: april).pluck(:title))
+      .to contain_exactly("Get your seeds and supplies", "Sow the tomato", "Sow the basil")
+    expect(plan.tasks.watering).to be_empty
+  end
+
   it "plans the first weeks of care, with step-by-step guides (CareTaskPlanner)" do
+    perform_enqueued_jobs { plan }
+
     first_day = plan.tasks.where(due_on: april).pluck(:title)
     expect(first_day).to contain_exactly("Get your seeds and supplies", "Sow the tomato", "Sow the basil")
     expect(plan.tasks.watering.count).to eq(2 * CareTaskRules::WATERING_DAYS.size)
