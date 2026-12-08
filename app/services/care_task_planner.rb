@@ -12,10 +12,12 @@
 # rules (CareTaskRules) use the crop's own guidance. Both return the same kind
 # of list, which is saved here.
 class CareTaskPlanner
-  def initialize(plan, today: Date.today, use_ai: true)
+  # plantings: only these crops (e.g. the ones added by PlanUpdater); all the plan's crops when nil
+  def initialize(plan, today: Date.today, use_ai: true, plantings: nil)
     @plan = plan
     @today = today
     @use_ai = use_ai
+    @only_plantings = plantings
   end
 
   def call
@@ -40,7 +42,8 @@ class CareTaskPlanner
   private
 
   def plantings
-    @plantings ||= @plan.plantings.includes(:crop).reject { |planting| planting.done? || planting.died? }
+    @plantings ||= (@only_plantings || @plan.plantings.includes(:crop))
+                   .reject { |planting| planting.done? || planting.died? }
   end
 
   def save_tasks(tasks)

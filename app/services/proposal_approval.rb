@@ -1,5 +1,7 @@
 # Turns the plan Soilmate proposed in a planning chat into a real Plan,
 # exactly as the gardener saw it, and links the chat to it.
+# "Change my plan" reopens the chat of the running plan: a newer proposal there updates that
+# same plan (PlanUpdater), so the crops already growing keep their stage and harvests.
 #
 #   plan = ProposalApproval.new(message).call
 class ProposalApproval
@@ -10,11 +12,20 @@ class ProposalApproval
   end
 
   def call
-    plan = PlanBuilder.new(@chat.space).call(
-      title: @proposal["title"], summary: @proposal["summary"], plantings: plantings
-    )
+    attributes = { title: @proposal["title"], summary: @proposal["summary"], plantings: plantings }
+    plan = if updating?
+             PlanUpdater.new(@chat.plan).call(**attributes)
+           else
+             PlanBuilder.new(@chat.space).call(**attributes)
+           end
     @chat.update!(plan: plan)
+    @message.update!(approved_at: Time.current)
     plan
+  end
+
+  # True when approving changes the chat's running plan instead of making a new one
+  def updating?
+    @chat.plan&.active? || false
   end
 
   private

@@ -28,4 +28,11 @@ RSpec.describe Message, type: :model do
       expect(build(:message, proposal: nil)).not_to be_proposal
     end
   end
+
+  describe "#approved?" do
+    it "is true once the gardener approved this proposal" do
+      expect(build(:message, approved_at: Time.current)).to be_approved
+      expect(build(:message, approved_at: nil)).not_to be_approved
+    end
+  end
 end

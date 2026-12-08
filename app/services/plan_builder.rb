@@ -14,6 +14,16 @@ class PlanBuilder
     crops.map { |crop| { crop: crop, area_m2: crop.fit_area(area) } }
   end
 
+  # A new planting's columns; also used by PlanUpdater for crops added to a running plan
+  def self.planting_attributes(crop, area_m2, today)
+    {
+      crop: crop,
+      area_m2: crop.fit_area(area_m2), # e.g. pea shoots: a couple of trays, not 2 m²
+      planted_on: today,
+      expected_harvest_on: today + crop.days_to_harvest.to_i
+    }
+  end
+
   def initialize(space, today: Date.today)
     @space = space
     @today = today
@@ -26,7 +36,7 @@ class PlanBuilder
     Plan.transaction do
       # Only one active plan per space: the new plan replaces the current one
       @space.plans.active.find_each(&:archived!)
-      plantings.each { |planting| build_planting(plan, planting[:crop], planting[:area_m2]) }
+      plantings.each { |wanted| plan.plantings.build(planting_attributes(wanted)) }
       plan.assign_attributes(PlanEstimates.new(plan).call)
       plan.save!
     end
@@ -39,12 +49,7 @@ class PlanBuilder
 
   private
 
-  def build_planting(plan, crop, area_m2)
-    plan.plantings.build(
-      crop: crop,
-      area_m2: crop.fit_area(area_m2), # e.g. pea shoots: a couple of trays, not 2 m²
-      planted_on: @today,
-      expected_harvest_on: @today + crop.days_to_harvest.to_i
-    )
+  def planting_attributes(wanted)
+    self.class.planting_attributes(wanted[:crop], wanted[:area_m2], @today)
   end
 end
