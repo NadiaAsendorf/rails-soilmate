@@ -69,7 +69,7 @@ class OnboardingController < ApplicationController
   def step_params
     case @step
     when "space"
-      params.fetch(:space, {}).permit(:name, :kind, :city, :latitude, :longitude,
+      params.fetch(:space, {}).permit(:name, :kind, :city, :latitude, :longitude, :country_code, :country_name,
                                       :area_m2, :sun_hours_per_day, :orientation, growing_methods: [])
     when "photo"
       params.fetch(:space, {}).permit(:photo)

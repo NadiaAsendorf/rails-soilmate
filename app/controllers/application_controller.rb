@@ -17,7 +17,7 @@ class ApplicationController < ActionController::Base
 
   # The space and active plan the tab-bar screens show: the space the user last
   # opened (remembered in the session), or else their first space.
-  helper_method :current_space, :current_plan, :active_plans, :new_notifications_count
+  helper_method :current_space, :current_plan, :active_plans, :new_notifications_count, :crops_to_review
 
   private
 
@@ -46,11 +46,22 @@ class ApplicationController < ActionController::Base
   # pending in any space (an old alert is out of date, so it doesn't count)
   # How many notifications are new since the user last opened the notifications page.
   # Shown as a number on the bell in the top bar. Worked out once per request.
+  # Admins count the crops waiting for review too, even without a plan.
   def new_notifications_count
-    return 0 if active_plans.empty?
+    return 0 if active_plans.empty? && !current_user.admin?
 
-    @new_notifications_count ||= NotificationFeed.new(active_plans, away: current_user.away_dates)
-                                                 .new_count(current_user.notifications_seen_at)
+    feed = NotificationFeed.new(active_plans, away: current_user.away_dates, admin: current_user.admin?)
+    @new_notifications_count ||= feed.new_count(current_user.notifications_seen_at)
+  end
+
+  # Crops the AI added that wait for an admin's review: shown in a dialog to admins
+  # (layouts/application). Empty for everyone else, or after "Later" until the next log in,
+  # unless the admin opened it from the bell's "Admin review" notification (review_crops=1).
+  def crops_to_review
+    return Crop.none unless user_signed_in? && current_user.admin?
+    return Crop.none if session[:crop_review_later] && params[:review_crops].blank?
+
+    @crops_to_review ||= Crop.pending.includes(:suggested_by, crop_regions: :region).order(:created_at)
   end
 
   # Devise pages (sign up, log in) and static pages need no authorization

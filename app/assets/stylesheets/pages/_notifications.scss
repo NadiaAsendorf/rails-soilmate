@@ -56,6 +56,7 @@
 .sm-notif-card--green  { --sm-notif-soft: var(--sm-accent-soft); --sm-notif-ink: var(--sm-accent-ink); } // Ready to pick
 .sm-notif-card--red    { --sm-notif-soft: var(--sm-danger-soft); --sm-notif-ink: var(--sm-danger); }     // Today's care, Missed
 .sm-notif-card--yellow { --sm-notif-soft: var(--sm-warn-soft);   --sm-notif-ink: var(--sm-warn-ink); }   // Your impact
+.sm-notif-card--terracotta { --sm-notif-soft: var(--sm-admin-soft); --sm-notif-ink: var(--sm-admin); } // Admin review (admins only)
 
 // The colour paints the icon and the label
 .sm-notif-card__icon { background: var(--sm-notif-soft); color: var(--sm-notif-ink); }

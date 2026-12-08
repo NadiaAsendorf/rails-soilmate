@@ -1,8 +1,10 @@
-<%# A plan Soilmate proposed in a planning chat.
+<%# A plan Soilmate proposed in a planning chat. Crops the AI added that aren't in our catalog yet
+    (proposal["new_crops"]) are marked "New" (coral pill: an AI moment).
     locals: message, latest (true = the newest proposal: shown in full with Approve;
             false = folded away as "Earlier version") %>
 <% proposal = message.proposal %>
 <% crop_list = proposal["crops"].map { |crop| "#{crop['name']} · #{square_metres(crop['area_m2'])}" } %>
+<% new_crops = proposal.fetch("new_crops", []).map { |crop| "#{new_crop_name(crop)} · #{square_metres(crop['area_m2'])}" } %>
 
 <% if latest %>
   <div class="sm-proposal">
@@ -11,7 +13,11 @@
     <p class="sm-text-sm sm-muted sm-flush"><%= proposal["summary"] %></p>
     <div class="sm-pill-group">
       <% crop_list.each do |crop| %><%= sm_pill crop, variant: :outline %><% end %>
+      <% new_crops.each do |crop| %><%= sm_pill "New: #{crop}", variant: :spark %><% end %>
     </div>
+    <% if new_crops.any? %>
+      <span class="sm-text-sm sm-muted">New crops are new to Soilmate too: we'll check them and paint them a photo.</span>
+    <% end %>
 
     <% if message.chat.plan %>
       <%= link_to "See your approved plan", plan_path(message.chat.plan), class: "sm-btn sm-btn--soft sm-btn--block" %>
@@ -26,6 +32,6 @@
 <% else %>
   <details class="sm-proposal sm-proposal--earlier">
     <summary class="sm-text-sm sm-muted">Earlier version: <%= proposal["title"] %></summary>
-    <p class="sm-text-sm sm-muted sm-flush"><%= crop_list.join(", ") %></p>
+    <p class="sm-text-sm sm-muted sm-flush"><%= (crop_list + new_crops).join(", ") %></p>
   </details>
 <% end %>

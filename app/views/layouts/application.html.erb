@@ -37,6 +37,11 @@
       <% end %>
     </div>
 
+    <%# Admins: the crops the AI added, waiting for a review (opens by itself) %>
+    <% if crops_to_review.any? %>
+      <%= render "components/crop_review", crops: crop_review_items(crops_to_review) %>
+    <% end %>
+
     <% if user_signed_in? %>
       <%# Phones: slides away while scrolling down, back when scrolling up (dock_controller.js) %>
       <div class="sm-dock" data-controller="dock">

@@ -116,4 +116,31 @@ RSpec.describe NotificationFeed do
 
     expect(kinds).to eq(%i[weather_alert missed_tasks ready_to_harvest todays_tasks weekly_harvest])
   end
+
+  # Admins also hear about the crops the AI added that wait for their review
+  describe "for admins" do
+    let!(:malabar) { create(:crop, :from_ai, name: "Malabar Spinach", created_at: Time.zone.local(2026, 5, 19, 9)) }
+    let!(:kohlrabi) { create(:crop, :from_ai, name: "Kohlrabi", created_at: Time.zone.local(2026, 5, 20, 8)) }
+
+    def admin_feed(plans = [plan])
+      described_class.new(plans, today: today, admin: true).call
+    end
+
+    it "counts the crops waiting for review, new when the latest one was added" do
+      create(:crop, :from_ai, status: "approved")
+
+      expect(admin_feed).to contain_exactly(
+        include(kind: :crops_to_review, names: ["Malabar Spinach", "Kohlrabi"], urgent: true,
+                at: Time.zone.local(2026, 5, 20, 8))
+      )
+    end
+
+    it "tells an admin even when they have no plan" do
+      expect(admin_feed([]).map { |notification| notification[:kind] }).to eq([:crops_to_review])
+    end
+
+    it "says nothing to gardeners who aren't admins" do
+      expect(feed).to eq([])
+    end
+  end
 end

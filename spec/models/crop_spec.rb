@@ -7,6 +7,77 @@ RSpec.describe Crop, type: :model do
 
   describe "associations" do
     it { should have_many(:plantings).dependent(:restrict_with_error) }
+    it { should have_many(:crop_regions).dependent(:destroy) }
+    it { should have_many(:regions).through(:crop_regions) }
+    it { should belong_to(:suggested_by).class_name("User").optional }
+    it { should have_one_attached(:photo) }
+  end
+
+  # Crops suggested by the AI wait for an admin's review
+  describe "review" do
+    it do
+      should define_enum_for(:status).with_values(pending: "pending", approved: "approved", rejected: "rejected")
+                                     .backed_by_column_of_type(:string).with_default("approved")
+    end
+
+    it do
+      should define_enum_for(:source).with_values(catalog: "catalog", ai: "ai")
+                                     .backed_by_column_of_type(:string).with_prefix.with_default("catalog")
+    end
+  end
+
+  # Which crops a space may be offered: the catalog everywhere, AI crops only in their regions
+  describe ".offered_for" do
+    let(:brazil) { create(:region, code: "BR") }
+    let(:germany) { create(:region, code: "DE") }
+    let(:gardener) { create(:user) }
+    let(:space) { create(:space, user: gardener, region: brazil) }
+
+    def ai_crop(status:, region:, suggested_by: create(:user))
+      create(:crop, :from_ai, status: status, suggested_by: suggested_by).tap do |crop|
+        create(:crop_region, crop: crop, region: region)
+      end
+    end
+
+    it "offers every approved catalog crop, wherever the space is" do
+      tomato = create(:crop)
+
+      expect(described_class.offered_for(space)).to include(tomato)
+    end
+
+    it "offers approved AI crops only in their regions" do
+      jambu = ai_crop(status: "approved", region: brazil)
+      kohlrabi = ai_crop(status: "approved", region: germany)
+
+      expect(described_class.offered_for(space)).to include(jambu)
+      expect(described_class.offered_for(space)).not_to include(kohlrabi)
+    end
+
+    it "offers a pending AI crop only to the gardener who added it" do
+      mine = ai_crop(status: "pending", region: brazil, suggested_by: gardener)
+      someone_elses = ai_crop(status: "pending", region: brazil)
+
+      expect(described_class.offered_for(space)).to include(mine)
+      expect(described_class.offered_for(space)).not_to include(someone_elses)
+    end
+
+    it "never offers a rejected crop" do
+      rejected = ai_crop(status: "rejected", region: brazil, suggested_by: gardener)
+
+      expect(described_class.offered_for(space)).not_to include(rejected)
+    end
+  end
+
+  describe "#growing_in" do
+    it "gives how the crop grows in a region, or nil without local data" do
+      region = create(:region)
+      crop = create(:crop)
+      local = create(:crop_region, crop: crop, region: region)
+
+      expect(crop.growing_in(region)).to eq(local)
+      expect(crop.growing_in(create(:region))).to be_nil
+      expect(crop.growing_in(nil)).to be_nil
+    end
   end
 
   describe "validations" do

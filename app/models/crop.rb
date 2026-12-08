@@ -2,6 +2,38 @@ class Crop < ApplicationRecord
   CATEGORIES = %w[veg leafy herb fruit].freeze
 
   has_many :plantings, dependent: :restrict_with_error
+  # How it grows in each region (local planting months). Catalog crops grow everywhere;
+  # crops the AI added are only offered in their regions.
+  has_many :crop_regions, dependent: :destroy
+  has_many :regions, through: :crop_regions
+  # The gardener whose approved plan added this crop (AI crops only)
+  belongs_to :suggested_by, class_name: "User", optional: true
+  # Photo made by the AI for new crops (CropPhotoJob); catalog crops use app/assets/images/crops/
+  has_one_attached :photo
+
+  # Crops the AI adds start "pending" until an admin approves them (Admin review modal)
+  enum :status, { pending: "pending", approved: "approved", rejected: "rejected" }, default: "approved", validate: true
+  # "catalog" = seeded by us; "ai" = added by the AI when a gardener approved a plan
+  enum :source, { catalog: "catalog", ai: "ai" }, prefix: true, default: "catalog", validate: true
+
+  # The crops a space may be offered:
+  # - approved catalog crops, everywhere;
+  # - approved AI crops, only in their regions;
+  # - a pending AI crop, only to the gardener who added it (so their plan keeps working).
+  # Rejected crops are never offered again.
+  def self.offered_for(space)
+    in_region = CropRegion.where(region_id: space.region_id).select(:crop_id)
+    catalog = source_catalog.approved
+    ai_here = source_ai.where(id: in_region)
+    catalog.or(ai_here.approved).or(ai_here.pending.where(suggested_by_id: space.user_id))
+  end
+
+  # How this crop grows in a region (CropRegion), or nil without local data
+  def growing_in(region)
+    return nil if region.nil?
+
+    crop_regions.find { |crop_region| crop_region.region_id == region.id }
+  end
 
   # What you put in the soil: seeds, young plants from a garden centre, garlic cloves,
   # seed potatoes, or a ready-made grow kit (mushrooms)

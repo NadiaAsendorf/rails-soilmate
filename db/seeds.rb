@@ -13,7 +13,8 @@ Harvest.destroy_all
 Planting.destroy_all
 Plan.destroy_all
 Space.destroy_all
-Crop.destroy_all
+Crop.destroy_all # also their regions (CropRegion)
+Region.destroy_all
 User.destroy_all
 
 puts "Creating #{CROP_CATALOG.size} crops..."
@@ -33,19 +34,24 @@ elena = User.create!(email: "elena@soilmate.com", password: "Soilmate123!", firs
 ana = User.create!(email: "ana@soilmate.com", password: "Soilmate123!", first_name: "Ana",
                    food_preferences: "herbs, tomatoes", weekly_minutes: 60,
                    care_style: "weekend_batch", household_adults: 2, household_kids: 0)
-bruno = User.create!(email: "bruno@soilmate.com", password: "Soilmate123!", first_name: "Bruno",
+# Bruno is an admin: when he logs in, a dialog asks him to review the crops the AI added
+bruno = User.create!(email: "bruno@soilmate.com", password: "Soilmate123!", first_name: "Bruno", admin: true,
                      food_preferences: "leafy greens, beans", weekly_minutes: 120,
                      care_style: "daily_ritual", household_adults: 2, household_kids: 1)
 
-elena_balcony = Space.create!(user: elena, name: "Berlin Balcony", kind: "balcony", city: "Berlin",
+# Regions are countries (ISO codes). In the app they come from the city drop list or CityLocator.
+germany = Region.for_code("DE", name: "Germany")
+brazil = Region.for_code("BR", name: "Brazil")
+
+elena_balcony = Space.create!(user: elena, region: germany, name: "Berlin Balcony", kind: "balcony", city: "Berlin",
                               latitude: 52.52, longitude: 13.40, area_m2: 6, sun_hours_per_day: 6.5,
                               orientation: "south", growing_methods: %w[pots], soil_depth: "medium",
                               covered: false, wind: "some_wind", water_access: "tap_nearby")
-ana_balcony = Space.create!(user: ana, name: "São Paulo Balcony", kind: "balcony", city: "São Paulo",
+ana_balcony = Space.create!(user: ana, region: brazil, name: "São Paulo Balcony", kind: "balcony", city: "São Paulo",
                             latitude: -23.55, longitude: -46.63, area_m2: 4, sun_hours_per_day: 5,
                             orientation: "north", growing_methods: %w[railing_boxes], soil_depth: "shallow",
                             covered: true, wind: "windy", water_access: "carry_water")
-bruno_garden = Space.create!(user: bruno, name: "Rio Backyard", kind: "garden", city: "Rio de Janeiro",
+bruno_garden = Space.create!(user: bruno, region: brazil, name: "Rio Backyard", kind: "garden", city: "Rio de Janeiro",
                              latitude: -22.91, longitude: -43.17, area_m2: 12, sun_hours_per_day: 7,
                              orientation: "east", growing_methods: %w[raised_bed], soil_depth: "deep",
                              covered: false, wind: "sheltered", water_access: "tap_nearby")
@@ -64,6 +70,46 @@ def seed_plan(space, title:, summary:, plantings:)
   plan
 end
 
+puts "Creating crops the AI added (waiting for Bruno's review)..."
+# In the app these come from a planning chat: the AI proposes a crop people grow in the
+# gardener's country, and CropCreator saves it when the plan is approved ("pending" until an
+# admin approves it, with its local planting months in CropRegion). No AI photo here, so the
+# seeds stay free: they show the forest photo until one is painted (CropPhotoJob).
+def seed_ai_crop(suggested_by:, region:, local:, **attributes)
+  crop = Crop.create!(attributes.merge(source: "ai", status: "pending", suggested_by: suggested_by))
+  crop.crop_regions.create!(region: region, **local)
+  crop
+end
+
+malabar = seed_ai_crop(
+  suggested_by: ana, region: brazil, name: "Malabar Spinach", category: "leafy", sun_hours_min: 4,
+  sow_from_month: 9, sow_to_month: 3, days_to_harvest: 60, min_temp_c: 12, max_temp_c: 38, min_depth_cm: 25,
+  spacing_cm: 30, yield_g_per_m2: 3000, price_cents_per_kg: 800, co2_g_per_kg: 1100, plastic_g_per_kg: 25,
+  start_with: "seeds", care_tip: "Give it a trellis or a string to climb: it grows fast in the heat.",
+  watch_out: "Snails love the young leaves.", ready_sign: "Leaves are as big as your palm and glossy.",
+  local: { sow_from_month: 9, sow_to_month: 3, days_to_harvest: 60,
+           local_tip: "Called bertalha in Brazil. Sow when the rains start; it loves heat and humidity." }
+)
+kohlrabi = seed_ai_crop(
+  suggested_by: elena, region: germany, name: "Kohlrabi", category: "veg", sun_hours_min: 5,
+  sow_from_month: 3, sow_to_month: 8, days_to_harvest: 55, min_temp_c: 2, max_temp_c: 28, min_depth_cm: 20,
+  spacing_cm: 25, yield_g_per_m2: 2500, price_cents_per_kg: 300, co2_g_per_kg: 900, plastic_g_per_kg: 20,
+  start_with: "seeds", care_tip: "Water evenly, or the bulbs split.",
+  watch_out: "Cabbage white caterpillars: check under the leaves.", ready_sign: "Bulbs are the size of a tennis ball.",
+  local: { sow_from_month: 3, sow_to_month: 8, days_to_harvest: 55,
+           local_tip: "A German favourite: sow every few weeks from March for a steady supply." }
+)
+
+# The same plant grows in more than one country, each with its OWN planting months and tip
+# (CropRegion). In the app this happens when the AI suggests the crop again in another country
+# (CropCreator adds the region instead of a second crop).
+india = Region.for_code("IN", name: "India")
+austria = Region.for_code("AT", name: "Austria")
+malabar.crop_regions.create!(region: india, sow_from_month: 6, sow_to_month: 8, days_to_harvest: 55,
+                             local_tip: "Called poi in India, where it comes from. Sow with the monsoon rains.")
+kohlrabi.crop_regions.create!(region: austria, sow_from_month: 4, sow_to_month: 7, days_to_harvest: 60,
+                              local_tip: "In the Alps sow from April, once the nights stay above freezing.")
+
 puts "Creating plans..."
 elena_plan = seed_plan(elena_balcony, title: "Winter windowsill",
                                       summary: "Quick greens on the windowsill while it's cold, and garlic for next summer.",
@@ -77,7 +123,9 @@ ana_plan = seed_plan(ana_balcony, title: "Balcony herbs and tomatoes",
                                   plantings: [
                                     { crop: crop.("Cherry Tomato"), variety: "Sungold", container: "20L grow bag", area_m2: 1, days_ago: 30, stage: "growing" },
                                     { crop: crop.("Basil"), variety: "Genovese", container: "pot", area_m2: 0.5, days_ago: 50, stage: "harvesting" },
-                                    { crop: crop.("Rocket"), container: "railing planter", area_m2: 1, days_ago: 20, stage: "growing" }
+                                    { crop: crop.("Rocket"), container: "railing planter", area_m2: 1, days_ago: 20, stage: "growing" },
+                                    # Added by the AI when Ana approved this plan (see above)
+                                    { crop: malabar, container: "railing planter", area_m2: 1, days_ago: 12, stage: "seedling" }
                                   ])
 bruno_plan = seed_plan(bruno_garden, title: "Backyard greens and beans",
                                      summary: "Salads and chard for the family, with climbing beans along the fence.",

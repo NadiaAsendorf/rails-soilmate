@@ -1,0 +1,49 @@
+<%# Review dialog for admins: the crops the AI added when gardeners approved their plans
+    (Crop status "pending"). Opens by itself (modal_controller.js) on every page until each crop is
+    approved or rejected, or the admin clicks "Later" (hidden until the next log in).
+    Terracotta (--sm-admin tokens): admin tools never look like the gardener's app.
+    locals: crops (from CropReviewsHelper#crop_review_items: { id:, name:, photo:, meta:, facts:, tips: })
+    usage (ERB): render "components/crop_review", crops: crop_review_items(crops_to_review)
+%>
+<dialog id="crop-review" class="sm-review" data-controller="modal" data-action="click->modal#closeOnBackdrop"
+        aria-labelledby="crop-review-title">
+  <div class="sm-review__card">
+    <div class="sm-review__head">
+      <span class="sm-overline">Admin review</span>
+      <h2 id="crop-review-title" class="sm-h2 sm-flush">New crops to check</h2>
+      <p class="sm-text-sm sm-flush">
+        Soilmate's AI added <%= pluralize(crops.size, "crop") %> when gardeners approved their plans.
+        Check the numbers, then approve each one for everyone in its region, or reject it.
+      </p>
+    </div>
+
+    <div class="sm-review__body">
+    <% crops.each do |crop| %>
+      <section class="sm-review__crop" aria-label="<%= crop[:name] %>">
+        <div class="sm-review__crop-head">
+          <%= image_tag crop[:photo], alt: "", class: "sm-review__photo" %>
+          <div>
+            <h3 class="sm-card__title sm-flush"><%= crop[:name] %></h3>
+            <span class="sm-text-sm sm-muted"><%= crop[:meta] %></span>
+          </div>
+        </div>
+
+        <%= render "components/fact_list", items: crop[:facts] %>
+        <% crop[:tips].each do |tip| %><p class="sm-text-sm sm-muted sm-flush"><%= tip %></p><% end %>
+
+        <div class="sm-review__actions">
+          <%= button_to "Reject", crop_review_path(crop[:id]), method: :patch, params: { decision: "rejected" },
+                                  class: "sm-btn sm-btn--outline", form: { data: { turbo_frame: "_top" } } %>
+          <%= button_to crop_review_path(crop[:id]), method: :patch, params: { decision: "approved" },
+                                                     class: "sm-btn sm-btn--pop", form: { data: { turbo_frame: "_top" } } do %>
+            <%= sm_icon :check %>Approve
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+
+    <%= button_to "Later", later_crop_reviews_path, class: "sm-btn sm-btn--ghost sm-btn--block sm-review__later",
+                                                    form: { data: { turbo_frame: "_top" } } %>
+    </div>
+  </div>
+</dialog>

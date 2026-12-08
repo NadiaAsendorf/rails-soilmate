@@ -101,9 +101,14 @@ module ScreensHelper
     [pluralize(adults, "adult"), (pluralize(kids, "kid") if kids.positive?)].compact.join(" and ")
   end
 
-  # The crop's own photo, or the forest photo until someone adds the file
+  # The crop's photo: the file in app/assets/images/crops/, else the AI photo of a crop the AI added
+  # (a path like "/rails/active_storage/..."), else the forest photo
   def crop_photo(crop)
-    crop.photo_filenames.find { |name| File.exist?(Rails.root.join("app/assets/images", name)) } || "forest.jpg"
+    file = crop.photo_filenames.find { |name| File.exist?(Rails.root.join("app/assets/images", name)) }
+    return file if file
+    return rails_blob_path(crop.photo, only_path: true) if crop.photo.attached?
+
+    "forest.jpg"
   end
 
   STAGE_PILLS = {

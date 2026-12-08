@@ -46,7 +46,9 @@ class CitySearch
       label: [place["name"], place["admin1"], place["country"]].compact_blank.uniq.join(", "),
       city: [place["name"], place["country"]].compact_blank.join(", "),
       latitude: place["latitude"],
-      longitude: place["longitude"]
+      longitude: place["longitude"],
+      country_code: place["country_code"], # "PT": the space's region
+      country_name: place["country"]
     }
   end
 end

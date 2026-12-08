@@ -2,18 +2,21 @@ import { Controller } from "@hotwired/stimulus"
 
 // City field with a drop list of suggestions (app/views/components/_city_field.html.erb).
 // As the user types, it asks our server (/cities?q=...) for matching cities around the
-// world and lists them under the field. Picking one fills in the city and its coordinates.
+// world and lists them under the field. Picking one fills in the city, its coordinates and its
+// country (the space's region).
 // Keyboard: arrow keys move through the list, Enter picks, Escape closes.
 export default class extends Controller {
-  static targets = ["input", "list", "latitude", "longitude"]
+  static targets = ["input", "list", "latitude", "longitude", "countryCode", "countryName"]
   static values = { url: String }
 
   // Runs on every key typed. Waits until the user stops typing for 300 ms, then searches,
   // so we don't send one request per letter.
   search() {
-    // The city was changed by hand, so the old coordinates no longer match it
+    // The city was changed by hand, so the old coordinates and country no longer match it
     this.latitudeTarget.value = ""
     this.longitudeTarget.value = ""
+    this.countryCodeTarget.value = ""
+    this.countryNameTarget.value = ""
 
     clearTimeout(this.timer)
     this.timer = setTimeout(() => this.fetchCities(), 300)
@@ -91,6 +94,8 @@ export default class extends Controller {
     this.inputTarget.value = city.city
     this.latitudeTarget.value = city.latitude
     this.longitudeTarget.value = city.longitude
+    this.countryCodeTarget.value = city.country_code || ""
+    this.countryNameTarget.value = city.country_name || ""
     this.close()
   }
 
