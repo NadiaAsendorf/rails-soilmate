@@ -2,9 +2,12 @@ default: &default
   dispatchers:
     - polling_interval: 1
       batch_size: 500
+  # Two jobs at a time is plenty: our jobs are a daily weather check, a daily care top-up and the
+  # AI care plan after a new plan. Each thread needs a database connection (see config/database.yml).
+  # `processes` is ignored when Solid Queue runs inside Puma in async mode (config/puma.rb).
   workers:
     - queues: "*"
-      threads: 3
+      threads: <%= ENV.fetch("JOB_THREADS", 2) %>
       processes: <%= ENV.fetch("JOB_CONCURRENCY", 1) %>
       polling_interval: 1
 

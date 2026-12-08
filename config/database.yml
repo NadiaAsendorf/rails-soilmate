@@ -86,6 +86,11 @@ test:
 #
 # Heroku: one database, given as DATABASE_URL (Rails reads it automatically). The job queue's tables
 # live in it too (db/migrate/*_create_solid_queue_tables.rb); the cache and Action Cable don't need one.
+#
+# Solid Queue runs as threads inside Puma (config/puma.rb), so Puma's 3 threads, the 2 job threads and
+# Solid Queue's own 5 threads share this pool: 12 leaves a little room (spec/config/solid_queue_in_puma_spec.rb).
+# Heroku's essential-0 database allows 20 connections, enough for this plus a `heroku run` console.
 production:
   <<: *default
   database: rails_soilmate_production
+  max_connections: <%= ENV.fetch("DB_POOL", 12) %>
