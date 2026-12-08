@@ -35,6 +35,17 @@ RSpec.describe CareTaskPlanner do
     end
   end
 
+  # A crop added to a running plan (PlanUpdater) gets its own first tasks, the others nothing new
+  it "plans only for the plantings it is given" do
+    mint = create(:planting, plan: plan, crop: create(:crop, name: "Mint"), planted_on: today)
+
+    described_class.new(plan, today: today, use_ai: false, plantings: [mint]).call
+
+    expect(plan.tasks.where(planting: planting)).to be_empty
+    expect(plan.tasks.where(planting: mint)).not_to be_empty
+    expect(plan.tasks.pluck(:title)).to include("Sow the mint")
+  end
+
   it "plans no care for a plant that died" do
     planting.update!(status: "died")
 

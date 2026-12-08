@@ -15,6 +15,11 @@ RSpec.describe SpacePolicy do
     expect(described_class.new(create(:user), space).update?).to be(false)
   end
 
+  it "lets only the owner delete a space" do
+    expect(described_class.new(owner, space).destroy?).to be(true)
+    expect(described_class.new(create(:user), space).destroy?).to be(false)
+  end
+
   it "scopes spaces to the user" do
     space
     create(:space)

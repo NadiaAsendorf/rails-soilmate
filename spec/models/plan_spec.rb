@@ -65,4 +65,15 @@ RSpec.describe Plan, type: :model do
       expect { second.save!(validate: false) }.to raise_error(ActiveRecord::RecordNotUnique)
     end
   end
+
+  describe "#growing_plantings" do
+    it "leaves out crops that are done or died" do
+      plan = create(:plan)
+      growing = create(:planting, plan: plan, stage: "growing")
+      create(:planting, plan: plan, stage: "done")
+      create(:planting, plan: plan, health: "died")
+
+      expect(plan.growing_plantings).to eq([growing])
+    end
+  end
 end

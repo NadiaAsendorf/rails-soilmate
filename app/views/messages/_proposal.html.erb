@@ -19,7 +19,8 @@
       <span class="sm-text-sm sm-muted">New crops are new to Soilmate too: we'll check them and paint them a photo.</span>
     <% end %>
 
-    <% if message.chat.plan %>
+    <%# Approved already: link to it. A newer proposal in the same chat ("Change my plan") can be approved again. %>
+    <% if message.approved? && message.chat.plan %>
       <%= link_to "See your approved plan", plan_path(message.chat.plan), class: "sm-btn sm-btn--soft sm-btn--block" %>
     <% else %>
       <%= button_to message_approval_path(message), class: "sm-btn sm-btn--pop sm-btn--block",

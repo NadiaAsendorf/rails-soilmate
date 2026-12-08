@@ -15,7 +15,8 @@
     </div>
   <% end %>
 
-  <%# One box, a row per space like My plans: the name opens My Space, the pencil edits the space %>
+  <%# One box, a row per space like My plans: the name opens My Space, the pencil edits the space,
+      the bin deletes it (after the confirm dialog) %>
   <% if @spaces.any? %>
     <%= render "components/card", variant: :list do %>
       <% @spaces.each do |space| %>
@@ -23,7 +24,8 @@
         <%= render "components/list_row", title: space.name, path: space_path(space), icon: :home,
                                           tag: (plan ? "Active plan" : "No plan yet"), tag_variant: (plan ? :pop : :outline),
                                           meta: [space_summary(space), plan&.title].compact.join(" · "),
-                                          edit_path: edit_space_path(space), item_name: "space" %>
+                                          edit_path: edit_space_path(space), delete_path: space_path(space), item_name: "space",
+                                          confirm: "Delete #{space.name}? Its plans, tasks and logged harvests go with it, so your Impact won't count them any more." %>
       <% end %>
     <% end %>
   <% else %>

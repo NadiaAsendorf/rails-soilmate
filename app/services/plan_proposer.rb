@@ -9,19 +9,29 @@
 #
 # The AI only chooses among crops that fit the space (CropFinder), plus up to 2 crops people grow
 # in the gardener's country that aren't in our catalog yet (new_crops: checked by CropSuggestion,
-# saved by CropCreator only when the plan is approved). If the AI is
+# saved by CropCreator only when the plan is approved; see PlanProposal). If the AI is
 # not available, a simple rule-based proposal is made instead, so planning
 # always works. Approving a proposal is done by PlanBuilder.
 # Liked food that can't be planted now is mentioned in the reply, with when it can.
 # A question ("what do I need to buy?") gets an answer without a new proposal.
+# "Change my plan": the AI is told which crops are growing in the active plan, those crops stay
+# allowed even out of season, and without AI a change keeps the plan instead of starting over.
 class PlanProposer
   MAX_CROPS = 5
+  MAX_NEW_CROPS = 3 # when changing a growing plan: up to this many on top of what's growing
+  NO_CROPS_REPLY = "No crops fit this space right now. Try again next month!".freeze
+  # Without AI while changing the running plan ("Change my plan")
+  KEEP_PLAN_REPLY = "I can't reach my AI brain right now, so I couldn't change your plan. It stays as it is. " \
+                    "Try again in a minute, or tick the crops you want in the crop picker.".freeze
 
   def initialize(chat, today: Date.today)
     @chat = chat
     @space = chat.space
     @today = today
-    @candidates = CropFinder.new(@space, today: today).call
+    @growing = @space.plans.active.first&.growing_plantings || []
+    # Crops that fit now, plus the ones already growing: those stay even when their sowing time is over
+    @candidates = (CropFinder.new(@space, today: today).call + @growing.map(&:crop)).uniq
+    @max_crops = [MAX_CROPS, @growing.size + MAX_NEW_CROPS].max # a full plan can still get more crops
   end
 
   def call(text = nil, crop_ids: [])
@@ -35,17 +45,17 @@ class PlanProposer
   private
 
   def answer_to(history, text)
-    if @candidates.empty?
-      return @chat.messages.create!(role: "assistant",
-                                    content: "No crops fit this space right now. Try again next month!")
-    end
+    return save_answer(NO_CROPS_REPLY, nil) if @candidates.empty?
 
     ai_answer = ask_ai(history, text)
     # A question about the plan: just the answer, the proposal above stays
     return save_answer(ai_answer["reply"], nil) if question_answer?(ai_answer)
 
-    proposal = ai_answer && proposal_from(ai_answer)
-    return save_answer(ai_answer["reply"], proposal) if proposal
+    proposal, left_out = ai_answer && checked_proposal(ai_answer)
+    return save_answer([ai_answer["reply"], left_out].compact.join(" "), proposal) if proposal
+
+    # Without the AI, a change to the running plan can't be understood: keep it rather than start over
+    return save_answer(KEEP_PLAN_REPLY, nil) if @chat.plan&.active? && @wished.empty?
 
     save_answer(fallback_reply, fallback_proposal)
   end
@@ -71,8 +81,8 @@ class PlanProposer
   end
 
   def instructions
-    notes = { liked_later: liked_later, shopping_list: shopping_list }
-    PlanningInstructions.new(@space, @candidates, max_crops: MAX_CROPS, today: @today, notes: notes).to_s
+    notes = { liked_later: liked_later, shopping_list: shopping_list, growing: @growing }
+    PlanningInstructions.new(@space, @candidates, max_crops: @max_crops, today: @today, notes: notes).to_s
   end
 
   # Food the gardener likes that doesn't fit now, with the reason: [[crop, "plant Mar–Jun"], ...]
@@ -97,39 +107,10 @@ class PlanProposer
     "#{message.content}\n[Proposed plan: #{crops.join(', ')}]"
   end
 
-  # --- Turning the AI answer into a safe proposal ---
-
-  def proposal_from(answer)
-    crops = Array(answer["crops"]).map { |item| [find_candidate(item["name"]), item["area_m2"]] }
-    crops += new_crops_from(answer)
-    crops = crops.reject { |crop, _area| crop.nil? }.uniq { |crop, _area| crop.name.downcase }.first(MAX_CROPS)
-    return nil if crops.empty?
-
-    PlanProposal.build(title: answer["title"].presence || default_title, summary: answer["summary"].to_s,
-                       plantings: areas_for(crops))
-  end
-
-  def find_candidate(name)
-    @candidates.find { |crop| crop.name.casecmp?(name.to_s.strip) }
-  end
-
-  # The new crops the AI added, as [crop_or_suggestion, area] pairs: valid ones, at most 2, and only
-  # when we know the space's country. A "new" crop we already have becomes that crop (if it fits now).
-  def new_crops_from(answer)
-    return [] if @space.region.nil?
-
-    CropSuggestion.valid_list(answer["new_crops"]).first(PlanningInstructions::MAX_NEW_CROPS).map do |suggestion|
-      [suggestion.known? ? find_candidate(suggestion.name) : suggestion, suggestion.area_m2]
-    end
-  end
-
-  # Keep the AI's areas only if they are all positive and fit in the space
-  def areas_for(crops_with_areas)
-    areas = crops_with_areas.map { |_crop, area| area.to_f }
-    fits = areas.all?(&:positive?) && areas.sum <= @space.planning_area_m2.to_f
-    return crops_with_areas.map { |crop, area| { crop: crop, area_m2: crop.fit_area(area.to_f) } } if fits
-
-    PlanBuilder.even_split(@space, crops_with_areas.map(&:first))
+  # Only crops that may go in, and a sentence for any the AI named that can't (PlanProposal)
+  def checked_proposal(answer)
+    PlanProposal.new(@space, @candidates, max_crops: @max_crops, today: @today)
+                .from_ai(answer, default_title: default_title)
   end
 
   # --- Without AI ---
@@ -137,7 +118,7 @@ class PlanProposer
   def fallback_proposal
     crops = @wished.presence || @candidates.first(PlanGenerator::MAX_CROPS)
     summary = "A starter plan with #{crops.map(&:name).sort.to_sentence}, picked for your sun and the season."
-    PlanProposal.build(title: default_title, summary: summary, plantings: PlanBuilder.even_split(@space, crops))
+    PlanProposal.build(default_title, summary, PlanBuilder.even_split(@space, crops))
   end
 
   def fallback_reply

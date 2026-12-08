@@ -24,6 +24,18 @@ RSpec.describe PlanningHelper, type: :helper do
       expect(data[:turbo_confirm]).not_to include("archived")
     end
 
+    # "Change my plan": the chat of the running plan updates it instead of archiving it
+    it "says the running plan is updated, keeping the growing crops, in its own chat" do
+      chat.update!(plan: create(:plan, space: space, title: "Spring basics", status: "active"))
+
+      data = helper.approval_confirm_data(message)
+
+      expect(data[:confirm_title]).to eq("Update your plan?")
+      expect(data[:turbo_confirm]).to include("“Spring basics”", "keep growing", "first tasks")
+      expect(data[:turbo_confirm]).not_to include("archived")
+      expect(data).to include(confirm_button: "Yes, update it", confirm_loading: "Updating your plan…")
+    end
+
     # While the plan is saved, the dialog shows a spinner with this text
     it "has a loading text and leaves the side panel when it's done" do
       expect(helper.approval_confirm_data(message)).to include(confirm_loading: "Planting your plan…",

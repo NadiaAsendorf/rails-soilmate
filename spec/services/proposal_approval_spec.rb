@@ -40,6 +40,29 @@ RSpec.describe ProposalApproval do
     expect(chat.reload.plan).to eq(approved_plan)
   end
 
+  it "remembers that this proposal was approved" do
+    plan
+
+    expect(message.reload).to be_approved
+  end
+
+  # "Change my plan" reopens the chat: a newer proposal updates the same plan (PlanUpdater)
+  it "updates the chat's active plan instead of starting a new one" do
+    first_plan = plan
+    cucumber = create(:crop, name: "Cucumber")
+    newer = create(:message, chat: chat, role: "assistant", content: "Added cucumber!", proposal: {
+                     "title" => "Sunny herbs and cucumber", "summary" => "Now with cucumber.",
+                     "crops" => message.proposal["crops"] + [{ "crop_id" => cucumber.id, "name" => "Cucumber",
+                                                               "area_m2" => 1.0 }]
+                   })
+
+    updated = described_class.new(newer).call
+
+    expect(updated).to eq(first_plan)
+    expect(updated.reload.title).to eq("Sunny herbs and cucumber")
+    expect(updated.plantings.map { |planting| planting.crop.name }).to contain_exactly("Tomato", "Basil", "Cucumber")
+  end
+
   it "skips crops that were deleted since the proposal" do
     message.proposal["crops"] << { "crop_id" => 999_999, "name" => "Gone", "area_m2" => 1 }
     message.save!

@@ -12,4 +12,9 @@ class Message < ApplicationRecord
   def proposal?
     proposal.present?
   end
+
+  # Set by ProposalApproval. An approved chat can get newer proposals ("Change my plan"), approved later.
+  def approved?
+    approved_at.present?
+  end
 end

@@ -20,9 +20,9 @@ Tips: one plant, close up, green and bright; the same style for all crops looks 
 | Mint | `mint.jpg` |  |
 | Coriander | `coriander.jpg` |  |
 | Dill | `dill.jpg` | Miansari66, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Fresh_Dill_Leaves.JPG), Public domain |
-| Thyme | `thyme.jpg` | Greenmars, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Flowering_thyme.JPG), CC BY-SA 3.0 |
-| Rosemary | `rosemary.jpg` | Margalob, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Rosemary_in_bloom.JPG), CC BY-SA 4.0 |
-| Oregano | `oregano.jpg` | Kolforn, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:2018-04-10_Oregano_plant,_(Origanum_vulgare),_Northrepps,_Cromer.JPG), CC BY-SA 4.0 |
+| Thyme | `thyme.jpg` |  |
+| Rosemary | `rosemary.jpg` |  |
+| Oregano | `oregano.jpg` |  |
 | Lettuce | `lettuce.jpg` |  |
 | Rocket | `rocket.jpeg` |  |
 | Baby Spinach | `baby-spinach.jpg` |  |
@@ -38,22 +38,22 @@ Tips: one plant, close up, green and bright; the same style for all crops looks 
 | Spring Onion | `spring-onion.jpg` |  |
 | Garlic | `garlic.jpg` |  |
 | Potato (grow bag) | `potato-grow-bag.jpg` |  |
-| Bush Beans | `bush-beans.jpg` | Josef Schlaghecken, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Buschbohnen_%C3%9Cberst%C3%A4ndiger_Bestand-2-Josef_Schlaghecken.jpg), CC BY-SA 4.0 |
-| Climbing Beans | `climbing-beans.jpg` | Kolforn, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:-2019-07-19_Runner_bean_plants_with_young_beans_(Phaseolus_coccineus),_Trimingham,_Norfolk_(2).JPG), CC BY-SA 4.0 |
+| Bush Beans | `bush-beans.jpg` |  |
+| Climbing Beans | `climbing-beans.jpg` |  |
 | Sugar Snap Peas | `sugar-snap-peas.jpg` | Brianga, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Sugar_Snap_Pea.JPG), CC BY-SA 3.0 |
-| Broad Beans | `broad-beans.jpg` | Josef Schlaghecken, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Dicke_Bohne_(Vicia_faba)_erntereife_H%C3%BClsen,_Josef_Schlaghecken.jpg), CC BY-SA 4.0 |
+| Broad Beans | `broad-beans.jpg` |  |
 | Cherry Tomato | `cherry-tomato.jpg` |  |
 | Chilli Pepper | `chilli-pepper.jpg` | Andy Mitchell, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Red_Chilli_Plant_(3955268035).jpg), CC BY-SA 2.0 |
 | Sweet Pepper | `sweet-pepper.jpg` | Jebulon, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Orange_bell-peppers_Rouffignac.jpg), CC0 |
 | Courgette | `courgette.jpg` | Jamain, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Courgette_J1.JPG), CC BY-SA 3.0 |
-| Snack Cucumber | `snack-cucumber.jpg` | Billjones94, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:A_cucumber_growing_on_plant_at_Howrah,_West_Bengal,_India.jpg), CC BY-SA 4.0 |
-| Aubergine | `aubergine.jpg` | Billjones94, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:An_eggplant_fruit_developing_on_the_plant_in_Howrah_district_of_West_Bengal,_India.jpg), CC BY-SA 4.0 |
-| Strawberries | `strawberries.jpg` | Steffen Bauer (SaatPilot), [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Fragaria_vesca_%27Ali_Baba%27_(alpine_strawberry),_fruit_(SaatPilot).jpg), CC BY 4.0 |
-| Blueberries | `blueberries.jpg` | Paul VanDerWerf, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Wild_Blueberry_Bush_(19456699639).jpg), CC BY 2.0 |
-| Raspberries | `raspberries.jpg` | hedera.baltica, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Raspberry_(52479964737).jpg), CC BY-SA 2.0 |
+| Snack Cucumber | `snack-cucumber.jpg` |  |
+| Aubergine | `aubergine.jpg` |  |
+| Strawberries | `strawberries.jpg` |  |
+| Blueberries | `blueberries.jpg` |  |
+| Raspberries | `raspberries.jpg` |  |
 | Rhubarb | `rhubarb.jpg` |  |
 | Sweetcorn | `sweetcorn.jpg` | Forest and Kim Starr, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Starr-120628-7715-Zea_mays-cv_Ilini_Xtra_Sweet_secondary_ear_still_on_plant-Hawea_Pl_Olinda-Maui_(25185717685).jpg), CC BY 3.0 US |
-| Oyster Mushrooms | `oyster-mushrooms.jpg` | author on the Commons page, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Pleurotus_ostreatus_JPG7.jpg), CC BY 3.0 |
+| Oyster Mushrooms | `oyster-mushrooms.jpg` |  |
 | Malabar Spinach | `malabar-spinach.jpg` | Joydeep, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Basella_alba_leaves_27052014.jpg), CC BY-SA 3.0 |
 | Kohlrabi | `kohlrabi.jpg` | unknown, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Brassica_oleracea_var._gongylodes_(kohlrabi).jpg), CC0 |
 

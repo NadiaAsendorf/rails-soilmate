@@ -106,6 +106,34 @@ RSpec.describe "Planning chats", type: :request do
       expect(response).to redirect_to(today_path)
     end
 
+    # "Change my plan" reopens this chat: a newer proposal can be approved and updates the same plan
+    it "saves a changed plan, so the new crop shows on My Space" do
+      post message_approval_path(proposal_message)
+      plan = chat.reload.plan
+      create(:crop, name: "Mint", sun_hours_min: 4, sow_from_month: 1, sow_to_month: 12)
+      post chat_messages_path(chat), params: { crop_ids: Crop.where(name: %w[Basil Mint]).ids },
+                                     headers: { "Accept" => "text/vnd.turbo-stream.html" }
+
+      get chat_path(chat)
+      expect(response.body).to include("Approve this plan", 'data-confirm-title="Update your plan?"')
+
+      expect { post message_approval_path(chat.latest_proposal_message) }.not_to change(Plan, :count)
+      expect(response).to redirect_to(space_path(space))
+      expect(plan.reload.plantings.map { |planting| planting.crop.name }).to contain_exactly("Basil", "Mint")
+
+      get space_path(space)
+      expect(response.body).to include("Mint")
+    end
+
+    it "shows the approved proposal as approved, without the button" do
+      post message_approval_path(proposal_message)
+
+      get chat_path(chat)
+
+      expect(response.body).to include("See your approved plan")
+      expect(response.body).not_to include("Approve this plan")
+    end
+
     it "does not let someone else approve it" do
       proposal_message
       sign_in create(:user)

@@ -1,10 +1,12 @@
 # The system prompt for a planning chat: how Soilmate should propose and
 # refine a plan, which crops it may use, and who the gardener is.
 #
-#   PlanningInstructions.new(space, candidates, max_crops: 5, notes: { liked_later:, shopping_list: }).to_s
+#   PlanningInstructions.new(space, candidates, max_crops: 5, notes: { liked_later:, shopping_list:, growing: }).to_s
 #
-# notes (both optional): liked food that can't be planted now ([[tomato, "plant Mar–Jun"]]) and the
-# current plan's shopping list (ShoppingList). ANSWER_SCHEMA is the shape of the AI's answer.
+# notes (all optional): liked food that can't be planted now ([[tomato, "plant Mar–Jun"]]), the
+# current proposal's shopping list (ShoppingList) and the plantings growing in the space's active plan
+# (Plan#growing_plantings, for "Change my plan").
+# ANSWER_SCHEMA is the shape of the AI's answer.
 class PlanningInstructions
   # new_plan is false when the gardener only asked a question (the plan stays as it is).
   # new_crops: crops from outside our catalog (only when the space's country is known)
@@ -30,8 +32,8 @@ class PlanningInstructions
     additionalProperties: false
   }.freeze
 
-  # The most crops from outside the catalog in one plan
-  MAX_NEW_CROPS = 2
+  # The most crops from outside our catalog the AI may add to one plan (new_crops)
+  MAX_AI_ADDED_CROPS = 2
 
   def initialize(space, candidates, max_crops:, today: Date.today, notes: {})
     @space = space
@@ -40,6 +42,7 @@ class PlanningInstructions
     @today = today
     @liked_later = notes.fetch(:liked_later, [])
     @shopping_list = notes[:shopping_list]
+    @growing = notes.fetch(:growing, [])
   end
 
   def to_s
@@ -58,6 +61,7 @@ class PlanningInstructions
       - Set new_plan to true when you propose or change the plan. When the gardener only
         asks a question (what to buy, how to sow...), answer it in the reply, set new_plan to false
         and repeat the current plan unchanged in title, summary and crops.
+      #{current_plan_line}
       #{liked_later_line}
       #{shopping_list_text}
 
@@ -66,6 +70,17 @@ class PlanningInstructions
   end
 
   private
+
+  # Without this the AI only sees the chat, which may not match what was really planted,
+  # and it suggested crops that were already growing
+  def current_plan_line
+    return "" if @growing.empty?
+
+    crops = @growing.map { |planting| "#{planting.crop.name} (#{planting.area_m2.to_f} m², #{planting.stage})" }
+    "- The gardener's plan is already growing now: #{crops.join(', ')}. Start from this plan: when they ask " \
+      "to add a crop, keep all of these and add crops that are NOT in this list. Only remove or swap a crop " \
+      "when they ask for it."
+  end
 
   # Liked food that can't be planted now: say it was considered, why not, and when
   def liked_later_line
@@ -91,7 +106,7 @@ class PlanningInstructions
   def new_crops_rule
     return "- new_crops is always an empty list." if @space.region.nil?
 
-    "- You may add up to #{MAX_NEW_CROPS} crops to new_crops that are NOT in the list above, only if people " \
+    "- You may add up to #{MAX_AI_ADDED_CROPS} crops to new_crops that are NOT in the list above, only if people " \
       "in #{@space.region.name} commonly grow them at home and they suit this space and the season now. " \
       "Count them in the crops and the area. Give the English name in name and the local name in local_name, " \
       "LOCAL planting months (null = any time), and prices in euro cents per kg. " \
