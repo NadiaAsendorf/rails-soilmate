@@ -15,6 +15,7 @@
 # allowed even out of season, and without AI a change keeps the plan instead of starting over.
 class PlanProposer
   MAX_CROPS = 5
+  MAX_NEW_CROPS = 3 # when changing a growing plan: up to this many on top of what's growing
   NO_CROPS_REPLY = "No crops fit this space right now. Try again next month!".freeze
   # Without AI while changing the running plan ("Change my plan")
   KEEP_PLAN_REPLY = "I can't reach my AI brain right now, so I couldn't change your plan. It stays as it is. " \
@@ -27,6 +28,7 @@ class PlanProposer
     @growing = @space.plans.active.first&.growing_plantings || []
     # Crops that fit now, plus the ones already growing: those stay even when their sowing time is over
     @candidates = (CropFinder.new(@space, today: today).call + @growing.map(&:crop)).uniq
+    @max_crops = [MAX_CROPS, @growing.size + MAX_NEW_CROPS].max # a full plan can still get more crops
   end
 
   def call(text = nil, crop_ids: [])
@@ -46,8 +48,8 @@ class PlanProposer
     # A question about the plan: just the answer, the proposal above stays
     return save_answer(ai_answer["reply"], nil) if question_answer?(ai_answer)
 
-    proposal = ai_answer && proposal_from(ai_answer)
-    return save_answer(ai_answer["reply"], proposal) if proposal
+    proposal, left_out = ai_answer && checked_proposal(ai_answer)
+    return save_answer([ai_answer["reply"], left_out].compact.join(" "), proposal) if proposal
 
     # Without the AI, a change to the running plan can't be understood: keep it rather than start over
     return save_answer(KEEP_PLAN_REPLY, nil) if @chat.plan&.active? && @wished.empty?
@@ -77,7 +79,7 @@ class PlanProposer
 
   def instructions
     notes = { liked_later: liked_later, shopping_list: shopping_list, growing: @growing }
-    PlanningInstructions.new(@space, @candidates, max_crops: MAX_CROPS, today: @today, notes: notes).to_s
+    PlanningInstructions.new(@space, @candidates, max_crops: @max_crops, today: @today, notes: notes).to_s
   end
 
   # Food the gardener likes that doesn't fit now, with the reason: [[crop, "plant Mar–Jun"], ...]
@@ -101,37 +103,10 @@ class PlanProposer
     "#{message.content}\n[Proposed plan: #{crops.join(', ')}]"
   end
 
-  # --- Turning the AI answer into a safe proposal ---
-
-  def proposal_from(answer)
-    crops = Array(answer["crops"]).map { |item| [find_candidate(item["name"]), item["area_m2"]] }
-    crops = crops.reject { |crop, _area| crop.nil? }.uniq(&:first).first(MAX_CROPS)
-    return nil if crops.empty?
-
-    build_proposal(answer["title"].presence || default_title, answer["summary"].to_s, areas_for(crops))
-  end
-
-  def find_candidate(name)
-    @candidates.find { |crop| crop.name.casecmp?(name.to_s.strip) }
-  end
-
-  # Keep the AI's areas only if they are all positive and fit in the space
-  def areas_for(crops_with_areas)
-    areas = crops_with_areas.map { |_crop, area| area.to_f }
-    fits = areas.all?(&:positive?) && areas.sum <= @space.planning_area_m2.to_f
-    return crops_with_areas.map { |crop, area| { crop: crop, area_m2: crop.fit_area(area.to_f) } } if fits
-
-    PlanBuilder.even_split(@space, crops_with_areas.map(&:first))
-  end
-
-  def build_proposal(title, summary, plantings)
-    {
-      "title" => title,
-      "summary" => summary,
-      "crops" => plantings.map do |planting|
-        { "crop_id" => planting[:crop].id, "name" => planting[:crop].name, "area_m2" => planting[:area_m2].to_f }
-      end
-    }
+  # Only crops that may go in, and a sentence for any the AI named that can't (PlanProposal)
+  def checked_proposal(answer)
+    PlanProposal.new(@space, @candidates, max_crops: @max_crops, today: @today)
+                .from_ai(answer, default_title: default_title)
   end
 
   # --- Without AI ---
@@ -139,7 +114,7 @@ class PlanProposer
   def fallback_proposal
     crops = @wished.presence || @candidates.first(PlanGenerator::MAX_CROPS)
     summary = "A starter plan with #{crops.map(&:name).sort.to_sentence}, picked for your sun and the season."
-    build_proposal(default_title, summary, PlanBuilder.even_split(@space, crops))
+    PlanProposal.build(default_title, summary, PlanBuilder.even_split(@space, crops))
   end
 
   def fallback_reply
