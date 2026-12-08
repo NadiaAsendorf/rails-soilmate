@@ -11,14 +11,22 @@
 # always works. Approving a proposal is done by PlanBuilder.
 # Liked food that can't be planted now is mentioned in the reply, with when it can.
 # A question ("what do I need to buy?") gets an answer without a new proposal.
+# "Change my plan": the AI is told which crops are growing in the active plan, those crops stay
+# allowed even out of season, and without AI a change keeps the plan instead of starting over.
 class PlanProposer
   MAX_CROPS = 5
+  NO_CROPS_REPLY = "No crops fit this space right now. Try again next month!".freeze
+  # Without AI while changing the running plan ("Change my plan")
+  KEEP_PLAN_REPLY = "I can't reach my AI brain right now, so I couldn't change your plan. It stays as it is. " \
+                    "Try again in a minute, or tick the crops you want in the crop picker.".freeze
 
   def initialize(chat, today: Date.today)
     @chat = chat
     @space = chat.space
     @today = today
-    @candidates = CropFinder.new(@space, today: today).call
+    @growing = @space.plans.active.first&.growing_plantings || []
+    # Crops that fit now, plus the ones already growing: those stay even when their sowing time is over
+    @candidates = (CropFinder.new(@space, today: today).call + @growing.map(&:crop)).uniq
   end
 
   def call(text = nil, crop_ids: [])
@@ -32,10 +40,7 @@ class PlanProposer
   private
 
   def answer_to(history, text)
-    if @candidates.empty?
-      return @chat.messages.create!(role: "assistant",
-                                    content: "No crops fit this space right now. Try again next month!")
-    end
+    return save_answer(NO_CROPS_REPLY, nil) if @candidates.empty?
 
     ai_answer = ask_ai(history, text)
     # A question about the plan: just the answer, the proposal above stays
@@ -43,6 +48,9 @@ class PlanProposer
 
     proposal = ai_answer && proposal_from(ai_answer)
     return save_answer(ai_answer["reply"], proposal) if proposal
+
+    # Without the AI, a change to the running plan can't be understood: keep it rather than start over
+    return save_answer(KEEP_PLAN_REPLY, nil) if @chat.plan&.active? && @wished.empty?
 
     save_answer(fallback_reply, fallback_proposal)
   end
@@ -68,7 +76,7 @@ class PlanProposer
   end
 
   def instructions
-    notes = { liked_later: liked_later, shopping_list: shopping_list }
+    notes = { liked_later: liked_later, shopping_list: shopping_list, growing: @growing }
     PlanningInstructions.new(@space, @candidates, max_crops: MAX_CROPS, today: @today, notes: notes).to_s
   end
 

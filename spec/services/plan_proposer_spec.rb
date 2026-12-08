@@ -72,6 +72,47 @@ RSpec.describe PlanProposer do
     end
   end
 
+  # "Change my plan" reopens the chat of the running plan
+  describe "changing the plan that is growing" do
+    let(:plan) { create(:plan, space: space, status: "active") }
+    # Sown last month, can't be sown in April any more
+    let(:pea_shoots) { create(:crop, name: "Pea Shoots", sun_hours_min: 2, sow_from_month: 1, sow_to_month: 3) }
+
+    before do
+      create(:planting, plan: plan, crop: pea_shoots, area_m2: 0.25, stage: "seedling")
+      create(:planting, plan: plan, crop: lettuce, area_m2: 2, stage: "growing")
+    end
+
+    it "tells the AI which crops are already growing" do
+      propose("Add another crop please")
+
+      expect(fake_chat).to have_received(:with_instructions)
+        .with(a_string_including("growing now: Pea Shoots (0.25 m², seedling), Lettuce (2.0 m², growing)"))
+    end
+
+    it "keeps a growing crop that is out of season now" do
+      ai_answer["crops"] = [{ "name" => "Pea Shoots", "area_m2" => 0.25 }, { "name" => "Lettuce", "area_m2" => 2 },
+                            { "name" => "Tomato", "area_m2" => 2 }]
+
+      _, answer = propose("Add tomatoes please")
+
+      expect(answer.proposal["crops"].map { |crop| crop["name"] }).to eq(["Pea Shoots", "Lettuce", "Tomato"])
+    end
+
+    it "keeps the plan as it is when the AI can't answer, instead of starting over" do
+      chat.update!(plan: plan) # approved in this chat
+      pea_shoots_only = [{ "crop_id" => pea_shoots.id, "name" => "Pea Shoots", "area_m2" => 0.25 }]
+      create(:message, chat: chat, role: "assistant", content: "Here's your plan", approved_at: Time.current,
+                       proposal: { "title" => "Mine", "summary" => "", "crops" => pea_shoots_only })
+      allow(fake_chat).to receive(:ask).and_raise(RubyLLM::ServiceUnavailableError)
+
+      _, answer = propose("Add another crop please")
+
+      expect(answer.proposal).to be_nil # the approved proposal above stays the newest one
+      expect(answer.content).to include("couldn't change your plan", "crop picker")
+    end
+  end
+
   describe "keeping the proposal realistic" do
     it "ignores crops that don't fit the space or that the AI made up" do
       create(:crop, name: "Pepper", sun_hours_min: 8, sow_from_month: 3, sow_to_month: 5)

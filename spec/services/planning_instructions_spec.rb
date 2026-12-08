@@ -31,6 +31,20 @@ RSpec.describe PlanningInstructions do
     expect(text).to include("Pea Shoots at most 0.25 m²")
   end
 
+  # "Change my plan": the AI must know what's already growing, or it suggests crops that are there
+  it "names the crops growing in the current plan and asks to keep them when adding" do
+    growing = [build(:planting, crop: build(:crop, name: "Pea Shoots"), area_m2: 0.25, stage: "seedling"),
+               build(:planting, crop: build(:crop, name: "Garlic"), area_m2: 1, stage: "growing")]
+    text = described_class.new(space, candidates, max_crops: 5, notes: { growing: growing }).to_s
+
+    expect(text).to include("growing now: Pea Shoots (0.25 m², seedling), Garlic (1.0 m², growing)",
+                            "keep all of these", "NOT in this list")
+  end
+
+  it "doesn't mention a current plan when there is none" do
+    expect(text).not_to include("growing now")
+  end
+
   # Food the gardener likes that can't go in now: the reply should say so, and when it can
   it "names liked crops that don't fit now, with the reason, and asks to mention them" do
     liked_later = [[build(:crop, name: "Cherry Tomato"), "plant Mar–Jun"]]
