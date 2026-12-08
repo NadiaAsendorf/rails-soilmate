@@ -13,6 +13,11 @@ class Plan < ApplicationRecord
   # New plans archive the previous one (PlanBuilder); the database enforces it too.
   validate :only_active_plan_in_space, if: :active?
 
+  # The crops still in the ground: done and died ones are history
+  def growing_plantings
+    plantings.includes(:crop).reject { |planting| planting.done? || planting.died? }
+  end
+
   private
 
   def only_active_plan_in_space

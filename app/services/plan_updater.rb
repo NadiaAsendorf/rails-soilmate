@@ -16,7 +16,7 @@ class PlanUpdater
 
   def call(title:, summary:, plantings:)
     added = Plan.transaction do
-      current = growing_plantings.index_by(&:crop_id)
+      current = @plan.growing_plantings.index_by(&:crop_id)
       new_ones = plantings.filter_map { |wanted| keep_or_add(current.delete(wanted[:crop].id), wanted) }
       current.each_value { |planting| take_out(planting) } # what's left was taken out of the plan
 
@@ -40,11 +40,6 @@ class PlanUpdater
     else
       @plan.plantings.create!(PlanBuilder.planting_attributes(crop, wanted[:area_m2], @today))
     end
-  end
-
-  # Crops still in the ground: done or died ones are history and never change
-  def growing_plantings
-    @plan.plantings.includes(:crop).reject { |planting| planting.done? || planting.died? }
   end
 
   def take_out(planting)
