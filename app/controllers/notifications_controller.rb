@@ -3,7 +3,8 @@ class NotificationsController < ApplicationController
   def index
     # Only the user's own active plans (PlanPolicy::Scope), so nobody sees someone else's garden
     plans = policy_scope(Plan).active.includes(:space)
-    notifications = NotificationFeed.new(plans, away: current_user.away_dates).call
+    # Admins also get the crops the AI added that wait for their review
+    notifications = NotificationFeed.new(plans, away: current_user.away_dates, admin: current_user.admin?).call
 
     # Grouped by the day each one appeared, newest day first: [[date, [notifications]], ...]
     # Inside a day, the feed's order is kept (urgent ones first).

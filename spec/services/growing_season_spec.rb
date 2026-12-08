@@ -69,4 +69,33 @@ RSpec.describe GrowingSeason do
       expect(described_class.new(latitude: 10, date: Date.new(2026, 12, 3))).not_to be_cold
     end
   end
+
+  # A crop with local data for the region (CropRegion) uses the LOCAL months as they are,
+  # with no hemisphere shift and no tropical shortcut: the region knows best
+  describe "with local months for the region" do
+    let(:brazil) { create(:region, code: "BR") }
+    let(:jambu) { create(:crop, sow_from_month: 4, sow_to_month: 6) }
+
+    before { create(:crop_region, crop: jambu, region: brazil, sow_from_month: 9, sow_to_month: 11) } # Sep–Nov
+
+    def local_season(date)
+      described_class.new(latitude: -8.05, date: date, region: brazil) # Recife: tropical
+    end
+
+    it "is plantable only in the local months" do
+      expect(local_season(Date.new(2027, 10, 1)).plantable?(jambu)).to be(true)
+      expect(local_season(Date.new(2027, 5, 1)).plantable?(jambu)).to be(false)
+    end
+
+    it "shows the local months" do
+      expect(local_season(Date.new(2027, 5, 1)).window_text(jambu)).to eq("Sep–Nov")
+    end
+
+    it "uses the catalog months in a region without local data" do
+      germany = create(:region, code: "DE")
+      season = described_class.new(latitude: 52.5, date: Date.new(2027, 5, 1), region: germany)
+
+      expect(season.plantable?(jambu)).to be(true) # April–June, as stored
+    end
+  end
 end

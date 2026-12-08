@@ -48,6 +48,11 @@ $sm-bp-split:  900px;  // My Space: space card columns, crops beside the calenda
   --sm-danger-soft:  #{$red-100}; // light red tile/pill, with --sm-danger as the text and icon colour
   --sm-info-soft:    #{$blue-100}; // light blue tile/pill (weather)
   --sm-info-ink:     #{$blue-700}; // blue text and icons on --sm-info-soft
+  // Admin only (the crop review dialog): terracotta, so it never looks like the gardener's app
+  --sm-admin:        #{$terracotta};
+  --sm-on-admin:     #{$white};
+  --sm-admin-soft:   #{$terracotta-50};
+  --sm-admin-ink:    #{$terracotta-800};
 
   // Dark floating nav
   --sm-nav-bg:       rgba(12, 30, 18, 0.80);

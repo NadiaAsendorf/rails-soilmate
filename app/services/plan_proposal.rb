@@ -2,17 +2,26 @@
 # only crops that may go in (candidates), at most max_crops, and areas that fit the space.
 # Crops the AI named that can't go in are left out, with a sentence saying why, so the reply
 # never claims a crop the plan doesn't show.
+# The AI may also add up to 2 crops people grow in the gardener's country that aren't in our catalog
+# (answer["new_crops"], checked by CropSuggestion): they go in "new_crops" with all their values,
+# and CropCreator saves them only when the plan is approved.
 #
 #   proposal, left_out = PlanProposal.new(space, candidates, max_crops: 5).from_ai(answer, default_title: "...")
-#   proposal # => { "title", "summary", "crops" => [{ "crop_id", "name", "area_m2" }] } or nil
+#   proposal # => { "title", "summary", "crops" => [{ "crop_id", "name", "area_m2" }],
+#   #             "new_crops" => [{ "name", "area_m2", ...CropSuggestion values }] (only when there are any) }
 #   left_out # => "Strawberries (plant Jun–Aug) can't go in the plan right now." or nil
 class PlanProposal
-  # { "title" => ..., "summary" => ..., "crops" => [...] } from [{ crop:, area_m2: }, ...]
+  # The JSON from [{ crop:, area_m2: }, ...]: catalog crops by id in "crops",
+  # new crops from the AI (CropSuggestion) in "new_crops"
   def self.build(title, summary, plantings)
-    crops = plantings.map do |planting|
+    catalog, new_ones = plantings.partition { |planting| planting[:crop].is_a?(Crop) }
+    crops = catalog.map do |planting|
       { "crop_id" => planting[:crop].id, "name" => planting[:crop].name, "area_m2" => planting[:area_m2].to_f }
     end
-    { "title" => title, "summary" => summary, "crops" => crops }
+    proposal = { "title" => title, "summary" => summary, "crops" => crops }
+    return proposal if new_ones.empty?
+
+    proposal.merge("new_crops" => new_ones.map { |item| item[:crop].to_h.merge("area_m2" => item[:area_m2].to_f) })
   end
 
   def initialize(space, candidates, max_crops:, today: Date.today)
@@ -28,7 +37,8 @@ class PlanProposal
       crop = find_candidate(item["name"])
       [crop, item["area_m2"]] if crop
     end
-    crops = crops.uniq(&:first).first(@max_crops)
+    crops += new_crops_from(answer)
+    crops = crops.uniq { |crop, _area| crop.name.downcase }.first(@max_crops)
     left_out = left_out_text(names - crops.map { |crop, _area| crop.name })
     return [nil, left_out] if crops.empty?
 
@@ -39,6 +49,18 @@ class PlanProposal
 
   def find_candidate(name)
     @candidates.find { |crop| crop.name.casecmp?(name.to_s.strip) }
+  end
+
+  # The new crops the AI added, as [crop_or_suggestion, area] pairs: valid ones, at most 2, and only
+  # when we know the space's country. A "new" crop we already have becomes that crop (if it fits now).
+  def new_crops_from(answer)
+    return [] if @space.region.nil?
+
+    suggestions = CropSuggestion.valid_list(answer["new_crops"]).first(PlanningInstructions::MAX_AI_ADDED_CROPS)
+    suggestions.filter_map do |suggestion|
+      crop = suggestion.known? ? find_candidate(suggestion.name) : suggestion
+      [crop, suggestion.area_m2] if crop
+    end
   end
 
   # Keep the AI's areas only if they are all positive and fit in the space

@@ -1,0 +1,73 @@
+// Admin review dialog (components/_crop_review): the crops the AI added, each with Approve / Reject.
+// Terracotta (--sm-admin tokens), so admin tools never look like the gardener's green app:
+//   ┌──────────────────────────────┐
+//   │ ADMIN REVIEW  (terracotta)   │  header band, white text
+//   ├──────────────────────────────┤
+//   │  [white crop card]           │  light terracotta ground
+//   │  [white crop card]           │
+//   │           Later              │
+//   └──────────────────────────────┘
+
+.sm-review {
+  width: 92vw;
+  max-width: 34rem;
+  max-height: 88vh;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sm-radius);
+  background: transparent;
+  &::backdrop { background: var(--sm-photo-tint); }
+}
+
+.sm-review__card {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--sm-radius);
+  border: 2px solid var(--sm-admin);
+  background: var(--sm-admin-soft);
+  box-shadow: var(--sm-shadow);
+  overflow: hidden; // keeps the header band inside the rounded corners
+}
+
+// Terracotta header band
+.sm-review__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sm-gap-xs);
+  padding: var(--sm-card-pad);
+  background: var(--sm-admin);
+  color: var(--sm-on-admin);
+
+  .sm-overline { color: var(--sm-on-admin); opacity: 0.85; }
+}
+
+.sm-review__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sm-gap);
+  padding: var(--sm-card-pad);
+}
+
+// One crop: a white card on the terracotta ground
+.sm-review__crop {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sm-gap-sm);
+  padding: var(--sm-card-pad);
+  border-radius: var(--sm-radius);
+  background: var(--sm-surface);
+  border: 1px solid var(--sm-admin);
+}
+.sm-review__crop-head { display: flex; align-items: center; gap: var(--sm-gap-sm); }
+.sm-review__photo {
+  width: 3.5rem;
+  height: 3.5rem;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: var(--sm-radius-sm);
+}
+
+// Reject on the left, Approve (the main action) on the right
+.sm-review__actions { display: flex; justify-content: flex-end; gap: var(--sm-gap-sm); }
+
+.sm-review__later { color: var(--sm-admin-ink); }

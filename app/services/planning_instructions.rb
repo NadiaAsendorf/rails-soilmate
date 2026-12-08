@@ -8,7 +8,8 @@
 # (Plan#growing_plantings, for "Change my plan").
 # ANSWER_SCHEMA is the shape of the AI's answer.
 class PlanningInstructions
-  # new_plan is false when the gardener only asked a question (the plan stays as it is)
+  # new_plan is false when the gardener only asked a question (the plan stays as it is).
+  # new_crops: crops from outside our catalog (only when the space's country is known)
   ANSWER_SCHEMA = {
     type: "object",
     properties: {
@@ -24,11 +25,15 @@ class PlanningInstructions
           required: %w[name area_m2],
           additionalProperties: false
         }
-      }
+      },
+      new_crops: { type: "array", items: CropSuggestion::SCHEMA }
     },
-    required: %w[reply new_plan title summary crops],
+    required: %w[reply new_plan title summary crops new_crops],
     additionalProperties: false
   }.freeze
+
+  # The most crops from outside our catalog the AI may add to one plan (new_crops)
+  MAX_AI_ADDED_CROPS = 2
 
   def initialize(space, candidates, max_crops:, today: Date.today, notes: {})
     @space = space
@@ -49,6 +54,7 @@ class PlanningInstructions
       #{perennials_line}
       #{max_area_line}
       - Choose 1 to #{@max_crops} crops. The areas together must not exceed #{area} m².
+      #{new_crops_rule}
       - The title is short; the summary is 2 sentences written to the gardener ("you").
       - The reply is plain text (no Markdown), 2 to 4 sentences, and ends by asking
         whether they want to approve the plan or change something.
@@ -93,6 +99,23 @@ class PlanningInstructions
       "  - #{item[:name]}: #{item[:amount]}#{" (#{item[:note]})" if item[:note]}"
     end
     "Shopping list for the current plan (use these amounts when asked what to buy):\n#{lines.join("\n")}"
+  end
+
+  # New crops from outside the catalog: only crops people really grow at home in the gardener's
+  # country, never one we already have under another name (cebolinha is Chives)
+  def new_crops_rule
+    return "- new_crops is always an empty list." if @space.region.nil?
+
+    "- You may add up to #{MAX_AI_ADDED_CROPS} crops to new_crops that are NOT in the list above, only if people " \
+      "in #{@space.region.name} commonly grow them at home and they suit this space and the season now. " \
+      "Count them in the crops and the area. Give the English name in name and the local name in local_name, " \
+      "LOCAL planting months (null = any time), and prices in euro cents per kg. " \
+      "Never add a crop we already have under another name. Crops we already have: #{known_crop_names}. " \
+      "Leave new_crops empty when the list above is enough."
+  end
+
+  def known_crop_names
+    Crop.order(:name).pluck(:name).join(", ")
   end
 
   # Lets the AI suggest crops that give a harvest every year (good for gardens and allotments)

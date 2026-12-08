@@ -69,4 +69,37 @@ RSpec.describe ProposalApproval do
 
     expect(plan.plantings.count).to eq(2)
   end
+
+  # A crop the AI added (not in our catalog yet) goes in the database only now, waiting for review
+  describe "new crops from the AI" do
+    let(:brazil) { create(:region, code: "BR") }
+    let(:malabar) do
+      { "name" => "Malabar Spinach", "category" => "leafy", "area_m2" => 1.5, "sun_hours_min" => 4,
+        "sow_from_month" => 1, "sow_to_month" => 12, "days_to_harvest" => 60, "min_temp_c" => 12,
+        "max_temp_c" => 38, "min_depth_cm" => 25, "spacing_cm" => 30, "yield_g_per_m2" => 3000,
+        "price_cents_per_kg" => 800, "start_with" => "seeds", "care_tip" => "Give it a trellis.",
+        "watch_out" => "Snails.", "ready_sign" => "Big leaves.", "local_tip" => "Grows all year." }
+    end
+
+    before do
+      space.update!(region: brazil)
+      message.proposal["new_crops"] = [malabar]
+      message.save!
+    end
+
+    it "saves the new crop for review and plants it in the plan" do
+      expect { plan }.to change(Crop, :count).by(1)
+
+      new_crop = Crop.find_by!(name: "Malabar Spinach")
+      expect(new_crop).to have_attributes(status: "pending", suggested_by: space.user)
+      expect(plan.plantings.map { |planting| [planting.crop, planting.area_m2] }).to include([new_crop, 1.5])
+    end
+
+    it "still makes the plan when the new crop can't be saved" do
+      message.proposal["new_crops"] = [malabar.merge("days_to_harvest" => 5000)]
+      message.save!
+
+      expect(plan.plantings.map(&:crop)).to eq([tomato, basil])
+    end
+  end
 end

@@ -50,6 +50,12 @@ Rails.application.routes.draw do
   # The bell in the top bar: weather alerts, missed tasks, crops to pick, today and the week
   resources :notifications, only: [:index]
 
+  # Admins review the crops the AI added (dialog when they log in, components/crop_review):
+  # PATCH /crop_reviews/:id with decision "approved" or "rejected"; POST /crop_reviews/later hides it
+  resources :crop_reviews, only: [:update] do
+    post :later, on: :collection
+  end
+
   # One crop in a plan: growth, guidance, next tasks, harvests. update = change its stage
   resources :plantings, only: [:show, :update]
 

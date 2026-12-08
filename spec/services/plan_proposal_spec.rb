@@ -54,4 +54,18 @@ RSpec.describe PlanProposal do
 
     expect(proposal["crops"].size).to eq(1)
   end
+
+  # Crops the AI adds that aren't in our catalog yet stay apart, with all their values, until approval
+  it "keeps new crops from the AI apart in new_crops" do
+    suggestion = CropSuggestion.new("name" => "Jambu", "days_to_harvest" => 50)
+
+    proposal = described_class.build("T", "S", [{ crop: tomato, area_m2: 2 }, { crop: suggestion, area_m2: 1 }])
+
+    expect(proposal["crops"].map { |crop| crop["name"] }).to eq(["Tomato"])
+    expect(proposal["new_crops"]).to eq([{ "name" => "Jambu", "days_to_harvest" => 50, "area_m2" => 1.0 }])
+  end
+
+  it "has no new_crops key when the AI added none" do
+    expect(described_class.build("T", "S", [{ crop: tomato, area_m2: 2 }])).not_to have_key("new_crops")
+  end
 end

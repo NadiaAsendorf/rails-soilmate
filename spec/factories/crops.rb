@@ -17,5 +17,11 @@ FactoryBot.define do
     spacing_cm { 50 }
     start_with { "seeds" }
     seeds_per_packet { 20 }
+
+    # A crop the AI suggested (see CropCreator)
+    trait :from_ai do
+      source { "ai" }
+      status { "pending" }
+    end
   end
 end

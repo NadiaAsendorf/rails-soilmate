@@ -15,13 +15,19 @@ class CropChoices
 
   def call
     labels = Crop::GROUPS.keys + ["Other"]
-    Crop.all.group_by(&:group).sort_by { |label, _crops| labels.index(label) }.map do |label, crops|
+    groups = offered_crops.group_by(&:group).sort_by { |label, _crops| labels.index(label) }
+    groups.map do |label, crops|
       choices = crops.map { |crop| choice(crop) }
       { label: label, crops: choices.sort_by { |item| [item[:reason] ? 1 : 0, item[:crop].name] } }
     end
   end
 
   private
+
+  # The catalog, plus crops the AI added for this region (Crop.offered_for)
+  def offered_crops
+    Crop.offered_for(@space).includes(:crop_regions)
+  end
 
   def choice(crop)
     { crop: crop, reason: @finder.reason_against(crop), liked: @space.user.likes?(crop) }

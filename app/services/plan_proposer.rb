@@ -4,9 +4,12 @@
 #   question, answer = PlanProposer.new(chat).call               # first proposal
 #   question, answer = PlanProposer.new(chat).call("No tomatoes") # refine it
 #   question, answer = PlanProposer.new(chat).call(nil, crop_ids: [3, 7]) # crops ticked in the crop picker
-#   answer.proposal # => { "title" => ..., "summary" => ..., "crops" => [{ "crop_id", "name", "area_m2" }] }
+#   answer.proposal # => { "title" => ..., "summary" => ..., "crops" => [{ "crop_id", "name", "area_m2" }],
+#   #                      "new_crops" => [{ "name", "area_m2", ...CropSuggestion values }] (only when there are any) }
 #
-# The AI only chooses among crops that fit the space (CropFinder). If the AI is
+# The AI only chooses among crops that fit the space (CropFinder), plus up to 2 crops people grow
+# in the gardener's country that aren't in our catalog yet (new_crops: checked by CropSuggestion,
+# saved by CropCreator only when the plan is approved; see PlanProposal). If the AI is
 # not available, a simple rule-based proposal is made instead, so planning
 # always works. Approving a proposal is done by PlanBuilder.
 # Liked food that can't be planted now is mentioned in the reply, with when it can.
@@ -99,7 +102,8 @@ class PlanProposer
   def history_text(message)
     return message.content unless message.proposal?
 
-    crops = message.proposal["crops"].map { |crop| "#{crop['name']} #{crop['area_m2']} m²" }
+    all = message.proposal["crops"] + message.proposal.fetch("new_crops", [])
+    crops = all.map { |crop| "#{crop['name']} #{crop['area_m2']} m²" }
     "#{message.content}\n[Proposed plan: #{crops.join(', ')}]"
   end
 

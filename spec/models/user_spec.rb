@@ -11,6 +11,11 @@ RSpec.describe User, type: :model do
     it { should have_many(:chats).dependent(:destroy) }
   end
 
+  # Admins review the crops the AI adds (Crop status "pending")
+  it "is not an admin unless set on purpose" do
+    expect(build(:user).admin?).to be(false)
+  end
+
   describe "enums" do
     it do
       should define_enum_for(:care_style)

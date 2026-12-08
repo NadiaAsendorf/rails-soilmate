@@ -37,6 +37,13 @@ RSpec.describe SoilmateContext do
     expect(described_class.new(space, today: Date.new(2027, 4, 10)).to_prompt).to include("tropical climate")
   end
 
+  # The country (region) helps the AI think of crops people grow there
+  it "names the country of the space" do
+    space.update!(region: create(:region, code: "BR", name: "Brazil"))
+
+    expect(prompt).to include("Country: Brazil (BR)")
+  end
+
   it "says 'unknown' instead of leaving gaps when details are missing" do
     user.update!(food_preferences: nil, weekly_minutes: nil)
     space.update!(sun_hours_per_day: nil, orientation: nil)

@@ -32,7 +32,7 @@ class ProfilesController < ApplicationController
   # The user and every crop by group (food chips). Spaces have their own page (spaces#index).
   def set_profile_page
     @user = current_user
-    @crop_groups = Crop.by_group
+    @crop_groups = Crop.source_catalog.by_group
   end
 
   # The only user fields this form may change (email and password live in Security, handled by Devise)

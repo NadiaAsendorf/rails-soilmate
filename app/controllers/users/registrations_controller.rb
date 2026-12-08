@@ -29,7 +29,7 @@ module Users
     # Same data as ProfilesController#edit, for the Profile page shown after a failed update
     def set_profile_page
       @user = current_user
-      @crop_groups = Crop.by_group
+      @crop_groups = Crop.source_catalog.by_group
     end
   end
 end

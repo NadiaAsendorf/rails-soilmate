@@ -10,7 +10,8 @@ module NotificationsHelper
     ready_to_harvest: :green,  # Ready to pick      --sm-accent-*
     todays_tasks: :red,        # Today's care       --sm-danger-*
     missed_tasks: :red,        # Missed             --sm-danger-*
-    weekly_harvest: :yellow    # Your impact        --sm-warn-*
+    weekly_harvest: :yellow,   # Your impact        --sm-warn-*
+    crops_to_review: :terracotta # Admin review    --sm-admin-* (admins only, like the review dialog)
   }.freeze
 
   def notification_tone(kind)
@@ -24,6 +25,7 @@ module NotificationsHelper
     when :ready_to_harvest then ready_to_harvest_content(notification[:planting])
     when :todays_tasks then todays_tasks_content(notification[:count], notification[:minutes])
     when :weekly_harvest then weekly_harvest_content(notification[:weight_g], notification[:co2_saved_g])
+    when :crops_to_review then crops_to_review_content(notification[:names])
     end
   end
 
@@ -86,5 +88,11 @@ module NotificationsHelper
     body = co2_saved_g.positive? ? "That saved about #{grams_short(co2_saved_g)} of CO₂." : "Keep it up!"
     { icon: :trending, label: "Your impact", title: "#{grams_short(weight_g)} harvested this week",
       body: body, link_text: "See your recent pickings", path: impact_path(anchor: "recent-pickings") }
+  end
+
+  # Admins: "2 new crops to check". Opens the review dialog, even after "Later" (review_crops=1).
+  def crops_to_review_content(names)
+    { icon: :sprout, label: "Admin review", title: "#{pluralize(names.size, 'new crop')} to check",
+      body: "Added by the AI: #{names.to_sentence}.", link_text: "Review them", path: root_path(review_crops: 1) }
   end
 end

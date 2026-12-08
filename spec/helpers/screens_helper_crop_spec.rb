@@ -18,6 +18,14 @@ RSpec.describe ScreensHelper, type: :helper do
       expect(helper.crop_photo(crop)).to eq("crops/rocket.jpeg")
     end
 
+    # Crops the AI added get a photo painted by the AI (CropPhotoPainter), saved with Active Storage
+    it "uses the AI photo of a crop the AI added, when there is no photo file" do
+      crop = create(:crop, :from_ai, name: "Jambu") # no file in app/assets/images/crops/
+      crop.photo.attach(io: StringIO.new("png"), filename: "jambu.png", content_type: "image/png")
+
+      expect(helper.crop_photo(crop)).to start_with("/rails/active_storage/").and end_with("jambu.png")
+    end
+
     it "falls back to the forest photo until someone adds the file" do
       expect(helper.crop_photo(build(:crop, name: "Moon Melon"))).to eq("forest.jpg")
     end
