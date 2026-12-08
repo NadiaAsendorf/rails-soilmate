@@ -57,7 +57,10 @@ Rails.application.routes.draw do
   end
 
   # One crop in a plan: growth, guidance, next tasks, harvests. update = change its stage
-  resources :plantings, only: [:show, :update]
+  resources :plantings, only: [:show, :update] do
+    # "Got it" on a lesson of the growing guide: PATCH /plantings/:planting_id/lessons/:key
+    resources :lessons, only: [:update], param: :key
+  end
 
   # Log a harvest; edit/delete one from Impact's recent harvests
   resources :harvests, only: [:new, :create, :edit, :update, :destroy]

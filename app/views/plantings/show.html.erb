@@ -1,4 +1,6 @@
 <% content_for :title, "#{planting_name(@planting)} · Soilmate" %>
+<%# "Got it" on a lesson reloads this page: morph it in place and keep the scroll position (like Today) %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
 <% crop = @planting.crop %>
 <% plan = @planting.plan %>
 <%# The floating AI button asks about this crop (see components/fab) %>
@@ -91,14 +93,16 @@
       <% end %>
     <% end %>
 
-    <%# The rest reads like a blog post: where it comes from, then how much to plant and how to grow it.
+    <%# The rest reads like a blog post: where it comes from, then the growing guide as a learning path
+        ("Got it" on each lesson, a badge at the end: components/learning_path).
         Too cold outside now (IndoorAdvice)? Said first, in an amber note. %>
     <% indoors = @overview[:indoors] %>
     <%= render "components/article", title: "Growing #{crop.name.downcase}",
                                      kicker: ("Comes from #{crop.origin}" if crop.origin.present?),
                                      lead: crop.story.presence,
                                      note: ({ title: "Grow it indoors for now", text: indoors[:text] } if indoors),
-                                     sections: crop_article_sections(crop, @overview[:quantity]) %>
+                                     sections: [],
+                                     learning: learning_path_locals(@planting, @lessons, just_earned: @lesson_badge.present?) %>
   </div>
   </div>
 <% end %>

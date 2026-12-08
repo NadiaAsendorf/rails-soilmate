@@ -229,6 +229,17 @@
                                    sections: [{ title: "How to sow", text: "Sow on the surface: it needs light to sprout." },
                                               { title: "Watering", text: "Water in the morning, at the base, never on the leaves." }] %>
 
+  <%= render "components/section_header", title: "Learning path", subtitle: "Crop page guide: Got it on each lesson, a badge at the end" %>
+  <%= render "components/article", title: "Growing basil", sections: [], learning: {
+        done: 1, total: 3, percent: 33, badge: nil, just_earned: false,
+        lessons: [
+          { key: "sow", title: "How to sow", text: "Sow on the surface: it needs light.", icon: :sprout, done: true, current: false, path: "#" },
+          { key: "watering", title: "Watering", text: "Water in the morning, at the base.", icon: :droplet, done: false, current: true, path: "#" },
+          { key: "ready", title: "Ready to pick when", text: "It has 3–4 pairs of leaves.", icon: :scissors, done: false, current: false, path: "#" }
+        ]
+      } %>
+  <%= render "components/learning_path", done: 3, total: 3, percent: 100, badge: "Basil expert", just_earned: false, lessons: [] %>
+
   <%= render "components/section_header", title: "Back link", subtitle: "Top left of every page that isn't a tab" %>
   <%= render "components/back_link", path: "#", label: "My Space" %>
 

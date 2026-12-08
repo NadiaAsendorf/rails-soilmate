@@ -116,7 +116,44 @@ RSpec.describe "Plantings", type: :request do
                                    "Good neighbours", "Loves tomatoes.",
                                    "In the kitchen", "Tear the leaves, don&#39;t chop them.",
                                    "How to keep it", "Freeze it as pesto in an ice cube tray.")
-        expect(article).not_to include("sm-guide", "sm-icon")
+        expect(article).to include("sm-learning") # the guide is a learning path (see below)
+      end
+
+      # The growing guide is a learning path: "Got it" on each lesson, a bar, a badge at the end
+      describe "the learning path" do
+        it "shows how many lessons are learned, the next one open, and a Got it button on each" do
+          planting.learn!("quantity")
+
+          get planting_path(planting)
+
+          path = response.body[%r{<div class="sm-learning" id="learning-path">.*?</ol>}m]
+          expect(path).to include("1 of 8 lessons", 'id="lesson-sow"')
+          expect(path).to match(/<li id="lesson-quantity" class="sm-lesson sm-lesson--done">/)
+          # The next lesson to learn is highlighted; every lesson stays open (nothing folds)
+          expect(path).to match(/<li id="lesson-sow" class="sm-lesson sm-lesson--current">/)
+          expect(path).not_to include("<details", "Up next") # the lime border and button are enough
+          expect(path).to include(%(action="#{planting_lesson_path(planting, 'sow')}"), "Got it")
+          expect(path).not_to include(%(action="#{planting_lesson_path(planting, 'quantity')}"))
+        end
+
+        # Got it: sprouts rain down the screen (sprout_rain_controller.js) and the page reloads in place
+        it "rains sprouts on Got it and keeps the scroll position when the page reloads" do
+          get planting_path(planting)
+
+          got_it = response.body[/<form[^>]*action="#{planting_lesson_path(planting, 'quantity')}"[^>]*>/]
+          expect(got_it).to include('data-controller="sprout-rain"', "submit-&gt;sprout-rain#rain")
+          expect(response.body).to include('<meta name="turbo-refresh-method" content="morph">',
+                                           '<meta name="turbo-refresh-scroll" content="preserve">')
+        end
+
+        it "shows the expert badge once every lesson is learned" do
+          planting.update!(learned_lessons: Planting::LESSONS)
+
+          get planting_path(planting)
+
+          expect(response.body).to include("Basil expert", "8 of 8 lessons")
+          expect(response.body).not_to include("Got it")
+        end
       end
 
       it "says when the plant has issues, with a way to ask Soilmate about it" do

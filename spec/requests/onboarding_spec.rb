@@ -23,6 +23,14 @@ RSpec.describe "Onboarding", type: :request do
   context "when logged in" do
     before { sign_in user }
 
+    # The progress bar grows from the previous step to this one (CSS animation, pages/_onboarding.scss)
+    it "starts the progress bar where the previous step left it" do
+      get onboarding_path("time") # step 2 of 5: from 20% to 40%
+
+      expect(response.body).to include("--sm-progress-from: 20%")
+      expect(response.body).to match(/sm-progress__fill" style="width: 40%"/)
+    end
+
     # Each step shows where you are and lets you skip it
     it "shows a step with its progress and a Skip option" do
       get onboarding_path("time")

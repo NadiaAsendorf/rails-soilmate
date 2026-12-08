@@ -17,8 +17,10 @@
       <%= link_to "I'll do this later", @finish_path, class: "sm-text-sm" %>
     </div>
 
-    <%# Progress bar: 33%, 66%, 100% %>
-    <%= sm_progress(@step_number * 100 / @total_steps, label: "Onboarding progress", thin: true) %>
+    <%# Progress bar: 20%, 40%... It grows from the previous step's width (--sm-progress-from, pages/_onboarding.scss) %>
+    <div class="sm-onboarding__progress" style="--sm-progress-from: <%= @previous_progress %>%">
+      <%= sm_progress(@progress, label: "Onboarding progress", thin: true) %>
+    </div>
 
     <%# @record is the user (food, time, household) or their space (space, photo): see OnboardingController#set_record %>
     <%= simple_form_for @record, url: onboarding_path(@step), method: :patch do |f| %>

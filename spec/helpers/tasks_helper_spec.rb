@@ -141,4 +141,16 @@ RSpec.describe TasksHelper, type: :helper do
       expect(locals).not_to have_key(:skip_params)
     end
   end
+
+  # The little celebration when a task is ticked done (task_done_controller.js)
+  describe "#task_done_form" do
+    it "plays it when marking a task done" do
+      expect(helper.task_done_form(false))
+        .to eq(data: { controller: "task-done", action: "submit->task-done#celebrate" })
+    end
+
+    it "doesn't when undoing a done task" do
+      expect(helper.task_done_form(true)).to eq({})
+    end
+  end
 end
