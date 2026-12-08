@@ -99,6 +99,34 @@ RSpec.describe PlanProposer do
       expect(answer.proposal["crops"].map { |crop| crop["name"] }).to eq(["Pea Shoots", "Lettuce", "Tomato"])
     end
 
+    # A full plan (5 crops) must still be able to grow: up to 3 more than what's already growing
+    it "lets the AI add crops to a plan that already has 5" do
+      %w[Basil Chives Mint].each do |name|
+        herb = create(:crop, name: name, sun_hours_min: 2, sow_from_month: 1, sow_to_month: 12)
+        create(:planting, plan: plan, crop: herb, area_m2: 0.5)
+      end
+      growing = ["Pea Shoots", "Lettuce", "Basil", "Chives", "Mint"].map { |name| { "name" => name, "area_m2" => 0.5 } }
+      ai_answer["crops"] = [*growing, { "name" => "Tomato", "area_m2" => 1 }]
+
+      _, answer = propose("Add one more crop please")
+
+      expect(fake_chat).to have_received(:with_instructions).with(a_string_including("Choose 1 to 8 crops"))
+      expect(answer.proposal["crops"].size).to eq(6)
+    end
+
+    # The AI said "I added strawberries" but they can't go in now: the reply must not claim it
+    it "says which crops the AI named can't go in now, and why" do
+      create(:crop, name: "Strawberries", sun_hours_min: 4, sow_from_month: 6, sow_to_month: 8)
+      ai_answer["reply"] = "I added strawberries!"
+      ai_answer["crops"] = [{ "name" => "Lettuce", "area_m2" => 2 }, { "name" => "Strawberries", "area_m2" => 1 }]
+
+      _, answer = propose("Add strawberries")
+
+      expect(answer.proposal["crops"].map { |crop| crop["name"] }).to eq(["Lettuce"])
+      expect(answer.content).to include("I added strawberries!",
+                                        "Strawberries (plant Jun–Aug) can't go in the plan right now.")
+    end
+
     it "keeps the plan as it is when the AI can't answer, instead of starting over" do
       chat.update!(plan: plan) # approved in this chat
       pea_shoots_only = [{ "crop_id" => pea_shoots.id, "name" => "Pea Shoots", "area_m2" => 0.25 }]
