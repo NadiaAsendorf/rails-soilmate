@@ -3,7 +3,8 @@
             meta (optional text), photo (optional asset/url), icon (optional: an icon tile instead of the photo),
             path (optional: makes the title a link, e.g. to the crop page),
             edit_path + delete_path (optional: small pencil and bin buttons, e.g. to fix a harvest),
-            item_name (optional: what the buttons change, for screen readers; default "item")
+            item_name (optional: what the buttons change, for screen readers; default "item"),
+            confirm (optional: the delete dialog's question; default "Delete this <item_name>?")
     Put several in one box: render "components/card", variant: :list do … end
 %>
 <article class="sm-list-row">
@@ -30,7 +31,7 @@
   <% if local_assigns[:delete_path] %>
     <%= button_to delete_path, method: :delete, class: "sm-btn sm-btn--soft sm-btn--icon", title: "Delete #{item_name}",
                                aria: { label: "Delete #{item_name}" },
-                               form: { class: "sm-list-row__form", data: { turbo_confirm: "Delete this #{item_name}?" } } do %>
+                               form: { class: "sm-list-row__form", data: { turbo_confirm: local_assigns.fetch(:confirm, "Delete this #{item_name}?") } } do %>
       <%= sm_icon :trash, size: 16 %>
     <% end %>
   <% end %>
