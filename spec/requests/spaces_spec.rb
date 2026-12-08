@@ -165,6 +165,49 @@ RSpec.describe "My Space", type: :request do
     end
   end
 
+  describe "deleting a space" do
+    it "deletes the space with its plans, tasks and harvests, and goes back to My spaces" do
+      planting = create(:planting, plan: plan)
+      create(:task, plan: plan, planting: planting)
+      create(:harvest, planting: planting)
+
+      expect { delete space_path(space) }
+        .to change(Space, :count).by(-1)
+        .and change(Plan, :count).by(-1)
+        .and change(Task, :count).by(-1)
+        .and change(Harvest, :count).by(-1)
+      expect(response).to redirect_to(spaces_path)
+      expect(response).to have_http_status(:see_other)
+      expect(flash[:notice]).to include(space.name)
+    end
+
+    it "moves Today and the tab bar to my other space" do
+      other = create(:space, user: user, name: "Allotment")
+      get space_path(space) # the deleted space was the current one
+
+      delete space_path(space)
+      get today_path
+
+      expect(response.body).to include(%(href="#{space_path(other)}"))
+    end
+
+    it "doesn't let me delete someone else's space" do
+      other = create(:space, name: "Not mine")
+
+      expect { delete space_path(other) }.not_to change(Space, :count)
+      expect(response).to redirect_to(root_path)
+    end
+
+    it "has a bin on My spaces that asks first and says what goes with it" do
+      space
+      get spaces_path
+
+      expect(response.body).to include(%(action="#{space_path(space)}"), 'name="_method" value="delete"',
+                                       "Delete space", "data-turbo-confirm")
+      expect(response.body).to include("Its plans, tasks and logged harvests go with it")
+    end
+  end
+
   describe "several spaces" do
     let!(:allotment) { create(:space, user: user, name: "Allotment", kind: "garden") }
 

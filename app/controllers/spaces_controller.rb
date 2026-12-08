@@ -1,5 +1,5 @@
 # My spaces list (index, from the avatar menu), My Space screen (show), adding a space (new/create)
-# and changing it (edit/update).
+# changing it (edit/update) and deleting it (destroy, from My spaces).
 class SpacesController < ApplicationController
   def index
     @spaces = policy_scope(Space).includes(:plans).order(:created_at)
@@ -47,6 +47,16 @@ class SpacesController < ApplicationController
     else
       render :edit, status: :unprocessable_entity
     end
+  end
+
+  # Deletes the space with its plans, tasks and harvests (see the has_many ... dependent: :destroy chain)
+  def destroy
+    @space = Space.find(params[:id])
+    authorize @space
+    @space.destroy
+    # Today and the tab bar then follow the user's first other space (ApplicationController#current_space)
+    session.delete(:space_id) if session[:space_id] == @space.id
+    redirect_to spaces_path, notice: "#{@space.name} deleted.", status: :see_other
   end
 
   private
