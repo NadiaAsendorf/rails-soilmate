@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_104353) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_110200) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -57,6 +57,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_104353) do
     t.index ["user_id"], name: "index_chats_on_user_id"
   end
 
+  create_table "crop_regions", force: :cascade do |t|
+    t.bigint "crop_id", null: false
+    t.bigint "region_id", null: false
+    t.integer "sow_from_month"
+    t.integer "sow_to_month"
+    t.integer "days_to_harvest"
+    t.text "local_tip"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["crop_id", "region_id"], name: "index_crop_regions_on_crop_id_and_region_id", unique: true
+    t.index ["crop_id"], name: "index_crop_regions_on_crop_id"
+    t.index ["region_id"], name: "index_crop_regions_on_region_id"
+  end
+
   create_table "crops", force: :cascade do |t|
     t.string "name"
     t.string "category"
@@ -91,6 +105,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_104353) do
     t.text "problems"
     t.text "preserving"
     t.integer "dry_days"
+    t.string "status", default: "approved", null: false
+    t.string "source", default: "catalog", null: false
+    t.bigint "suggested_by_id"
+    t.index ["suggested_by_id"], name: "index_crops_on_suggested_by_id"
   end
 
   create_table "guide_steps", force: :cascade do |t|
@@ -157,6 +175,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_104353) do
     t.string "health", default: "healthy", null: false
     t.index ["crop_id"], name: "index_plantings_on_crop_id"
     t.index ["plan_id"], name: "index_plantings_on_plan_id"
+  end
+
+  create_table "regions", force: :cascade do |t|
+    t.string "code", null: false
+    t.string "name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["code"], name: "index_regions_on_code", unique: true
   end
 
   create_table "solid_queue_batch_executions", force: :cascade do |t|
@@ -328,6 +354,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_104353) do
     t.string "growing_methods", default: [], null: false, array: true
     t.decimal "length_m", precision: 5, scale: 2
     t.decimal "width_m", precision: 5, scale: 2
+    t.bigint "region_id"
+    t.index ["region_id"], name: "index_spaces_on_region_id"
     t.index ["user_id"], name: "index_spaces_on_user_id"
   end
 
@@ -366,6 +394,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_104353) do
     t.datetime "notifications_seen_at"
     t.date "away_from"
     t.date "away_until"
+    t.boolean "admin", default: false, null: false
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
@@ -376,6 +405,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_104353) do
   add_foreign_key "chats", "plantings"
   add_foreign_key "chats", "spaces"
   add_foreign_key "chats", "users"
+  add_foreign_key "crop_regions", "crops"
+  add_foreign_key "crop_regions", "regions"
+  add_foreign_key "crops", "users", column: "suggested_by_id"
   add_foreign_key "guide_steps", "tasks"
   add_foreign_key "harvests", "plantings"
   add_foreign_key "messages", "chats"
@@ -390,6 +422,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_104353) do
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "spaces", "regions"
   add_foreign_key "spaces", "users"
   add_foreign_key "tasks", "plans"
   add_foreign_key "tasks", "plantings"

@@ -68,11 +68,10 @@ class SpacesController < ApplicationController
   end
 
   def space_params
-    # latitude and longitude are filled in by the city drop list (components/city_field)
+    # latitude, longitude and the country are filled in by the city drop list (components/city_field)
     # length_m and width_m come from the live garden's "Edit garden" form (they set area_m2, see Space)
-    params.require(:space).permit(:name, :kind, :city, :latitude, :longitude, :area_m2, :length_m, :width_m,
-                                  :sun_hours_per_day,
-                                  :orientation, :soil_depth, :covered, :wind, :water_access,
-                                  growing_methods: [])
+    params.require(:space).permit(:name, :kind, :city, :latitude, :longitude, :country_code, :country_name,
+                                  :area_m2, :length_m, :width_m, :sun_hours_per_day, :orientation, :soil_depth,
+                                  :covered, :wind, :water_access, growing_methods: [])
   end
 end

@@ -1,8 +1,10 @@
 # Finds a city's coordinates with Open-Meteo's free geocoding.
 #
-#   CityLocator.new("Berlin").call # => { latitude: 52.52, longitude: 13.41 }, or nil
+#   CityLocator.new("Berlin").call
+#   # => { latitude: 52.52, longitude: 13.41, country_code: "DE", country_name: "Germany" }, or nil
 #
-# The coordinates decide the season (GrowingSeason) and the weather alerts.
+# The coordinates decide the season (GrowingSeason) and the weather alerts; the country is the
+# space's region (which AI crops grow there).
 class CityLocator
   def initialize(city)
     @city = city.to_s.strip
@@ -15,7 +17,8 @@ class CityLocator
     first = Array(result["results"]).first
     return nil if first.nil?
 
-    { latitude: first["latitude"], longitude: first["longitude"] }
+    { latitude: first["latitude"], longitude: first["longitude"],
+      country_code: first["country_code"], country_name: first["country"] }
   rescue OpenMeteo::Error => e
     Rails.logger.warn("CityLocator: couldn't find #{@city} (#{e.message})")
     nil

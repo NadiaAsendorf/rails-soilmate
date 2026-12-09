@@ -10,6 +10,15 @@ module PlanningHelper
     end
   end
 
+  # A new crop from the AI in a proposal: "Malabar Spinach (Bertalha)", or just the name when the
+  # local name is the same or missing
+  def new_crop_name(crop)
+    local = crop["local_name"].to_s.strip
+    return crop["name"] if local.blank? || local.casecmp?(crop["name"].to_s)
+
+    "#{crop['name']} (#{local})"
+  end
+
   # The data for the Approve button's form: the dialog (confirm_dialog_controller.js) says what happens
   # to the space's current plan, then shows a spinner while the new one is saved.
   # _top: from the laptop side panel, Today replaces the whole page instead of loading inside the panel.

@@ -9,6 +9,7 @@ RSpec.describe Space, type: :model do
     it { should belong_to(:user) }
     it { should have_many(:plans).dependent(:destroy) }
     it { should have_many(:chats).dependent(:destroy) }
+    it { should belong_to(:region).optional }
   end
 
   describe "enums" do
@@ -216,6 +217,32 @@ RSpec.describe Space, type: :model do
       length, width = build(:space, kind: "windowsill", area_m2: nil).length_and_width
 
       expect(length * width).to be_within(0.1).of(Space::TYPICAL_AREA_M2["windowsill"])
+    end
+  end
+
+  # The region (country) decides which AI crops are offered and their local planting months
+  describe "region" do
+    it "goes in the region of the country picked from the city drop list" do
+      space = create(:space, city: "Recife, Brazil", country_code: "BR", country_name: "Brazil")
+
+      expect(space.region).to have_attributes(code: "BR", name: "Brazil")
+    end
+
+    it "finds the country with the city lookup when the city is typed by hand" do
+      locator = instance_double(CityLocator, call: { latitude: 35.68, longitude: 139.69,
+                                                     country_code: "JP", country_name: "Japan" })
+      allow(CityLocator).to receive(:new).and_return(locator)
+
+      space = create(:space, city: "Tokyo", latitude: nil, longitude: nil)
+
+      expect(space.region).to have_attributes(code: "JP", name: "Japan")
+    end
+
+    it "shares one region between all the spaces of a country" do
+      first = create(:space, country_code: "BR", country_name: "Brazil")
+      second = create(:space, country_code: "BR", country_name: "Brazil")
+
+      expect(second.region).to eq(first.region)
     end
   end
 end

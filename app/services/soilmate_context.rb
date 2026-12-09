@@ -23,7 +23,8 @@ class SoilmateContext
   end
 
   def to_prompt
-    [gardener_line, space_line, set_up_line, today_line, away_line, climate_line, cold_line].compact.join("\n")
+    lines = [gardener_line, space_line, country_line, set_up_line, today_line, away_line, climate_line, cold_line]
+    lines.compact.join("\n")
   end
 
   private
@@ -52,6 +53,13 @@ class SoilmateContext
     line = "Space: \"#{@space.name}\", a #{kind} of #{number(@space.area_m2)} m² in #{@space.city}"
     line += ", facing #{@space.orientation}" if @space.orientation.present?
     "#{line}, with #{sun} of direct sun a day."
+  end
+
+  # "Country: Brazil (BR)": helps the AI think of crops people grow there (nil when unknown)
+  def country_line
+    return nil if @space.region.nil?
+
+    "Country: #{@space.region.name} (#{@space.region.code})."
   end
 
   # How the user grows. Only the parts they told us; nil when we know nothing.

@@ -1,5 +1,6 @@
 # The user's notifications, built from data we already have (no notifications table):
 # weather alerts, missed tasks, crops ready to pick, today's tasks and the week's harvest.
+# Admins also hear about the crops the AI added that wait for their review.
 #
 #   NotificationFeed.new(current_user.plans.active).call
 #   # => [{ kind: :weather_alert, task: <Task>, urgent: true, at: <Time> },
@@ -8,6 +9,9 @@
 #   #     { kind: :todays_tasks, count: 3, minutes: 15, urgent: false, at: <Time> },
 #   #     { kind: :weekly_harvest, weight_g: 640, co2_saved_g: 900, urgent: false, at: <Time> }]
 #
+#   NotificationFeed.new(plans, admin: true).call # admins also get:
+#   # => [{ kind: :crops_to_review, names: ["Malabar Spinach"], urgent: true, at: <Time> }, ...]
+#
 # Urgent ones come first. :at is when the notification appeared: the bell counts the
 # ones that appeared after the user last opened the page (new_count).
 # The texts and links are in the view (notifications/_notification.html.erb).
@@ -15,19 +19,16 @@ class NotificationFeed
   WEEK_DAYS = 7 # the weekly summary covers today and the 6 days before
 
   # away: the gardener's trip (User#away_dates): no missed tasks from it, no "today's tasks" during it
-  def initialize(plans, today: Date.today, away: nil)
+  # admin: true adds the crops waiting for review (User#admin?)
+  def initialize(plans, today: Date.today, away: nil, admin: false)
     @plans = Array(plans)
     @today = today
     @away = away
+    @admin = admin
   end
 
   def call
-    return [] if @plans.empty?
-
-    # Same numbers as the Today screen: today's tasks, missed tasks and crops ready to pick
-    today = TodayOverview.new(@plans, today: @today, away: @away).call
-
-    weather_alerts + missed_tasks(today) + ready_to_harvest(today) + todays_tasks(today) + weekly_harvest
+    crops_to_review + garden_notifications
   end
 
   # How many notifications appeared after seen_at (when the user last opened the page).
@@ -40,6 +41,27 @@ class NotificationFeed
   end
 
   private
+
+  # Everything about the gardener's own plans
+  def garden_notifications
+    return [] if @plans.empty?
+
+    # Same numbers as the Today screen: today's tasks, missed tasks and crops ready to pick
+    today = TodayOverview.new(@plans, today: @today, away: @away).call
+
+    weather_alerts + missed_tasks(today) + ready_to_harvest(today) + todays_tasks(today) + weekly_harvest
+  end
+
+  # Admins: one notification for all the crops the AI added that wait for review.
+  # New when the latest of them was added.
+  def crops_to_review
+    return [] unless @admin
+
+    crops = Crop.pending.order(:created_at).to_a
+    return [] if crops.empty?
+
+    [{ kind: :crops_to_review, names: crops.map(&:name), urgent: true, at: crops.last.created_at }]
+  end
 
   # One notification per weather alert still to deal with (today or later). New when the alert was created.
   def weather_alerts

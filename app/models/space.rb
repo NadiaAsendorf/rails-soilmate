@@ -1,5 +1,7 @@
 class Space < ApplicationRecord
   belongs_to :user
+  # The country it is in ("BR", "JP"): decides which AI crops are offered and their local months
+  belongs_to :region, optional: true
   has_many :plans, dependent: :destroy
   has_many :chats, dependent: :destroy # planning chats for this space
 
@@ -42,6 +44,12 @@ class Space < ApplicationRecord
 
   # The size and the two sides must agree (see #sync_size_with_sides)
   before_validation :sync_size_with_sides
+
+  # The country picked from the city drop list (hidden fields), or found by CityLocator:
+  # saved as the space's region. Not columns, just what the form sends.
+  attr_accessor :country_code, :country_name
+
+  before_save :assign_region, if: -> { country_code.present? }
 
   # Typical growing room (m²) per kind of space, used when the gardener skipped the size
   TYPICAL_AREA_M2 = { "windowsill" => 0.5, "balcony" => 4, "terrace" => 8, "garden" => 20, "allotment" => 50 }.freeze
@@ -124,5 +132,10 @@ class Space < ApplicationRecord
   def locate_city
     location = CityLocator.new(city).call
     assign_attributes(location) if location
+  end
+
+  # "BR" + "Brazil" -> the Brazil region (created the first time someone in Brazil appears)
+  def assign_region
+    self.region = Region.for_code(country_code, name: country_name)
   end
 end

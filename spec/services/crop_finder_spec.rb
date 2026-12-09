@@ -18,6 +18,33 @@ RSpec.describe CropFinder do
     expect(find).to eq([tomato, lettuce])
   end
 
+  # Crops the AI added grow only in their regions; pending ones only for whoever added them
+  describe "crops the AI added" do
+    let(:brazil) { create(:region, code: "BR") }
+
+    def ai_crop(region, status: "approved")
+      create(:crop, :from_ai, status: status, sun_hours_min: 4).tap do |crop|
+        create(:crop_region, crop: crop, region: region, sow_from_month: 1, sow_to_month: 12)
+      end
+    end
+
+    it "offers them in their region, not elsewhere" do
+      space.update!(region: brazil)
+      jambu = ai_crop(brazil)
+      kohlrabi = ai_crop(create(:region, code: "DE"))
+
+      expect(find).to include(jambu)
+      expect(find).not_to include(kohlrabi)
+    end
+
+    it "doesn't offer someone else's crop that is still waiting for review" do
+      space.update!(region: brazil)
+      ai_crop(brazil, status: "pending")
+
+      expect(find).to be_empty
+    end
+  end
+
   it "flips the seasons for a space in the southern hemisphere" do
     space.update!(city: "Buenos Aires", latitude: -34.6)
     tomato = create(:crop, name: "Tomato", sun_hours_min: 6, sow_from_month: 4, sow_to_month: 6)

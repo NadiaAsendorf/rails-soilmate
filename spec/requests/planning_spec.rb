@@ -62,6 +62,18 @@ RSpec.describe "Planning chats", type: :request do
     end
   end
 
+  # A crop the AI added (not in our catalog yet) is shown with its local name and a "New" mark
+  it "shows the new crops of a proposal, marked as new" do
+    post space_planning_chats_path(space)
+    message = Chat.last.latest_proposal_message
+    message.proposal["new_crops"] = [{ "name" => "Malabar Spinach", "local_name" => "Bertalha", "area_m2" => 1.5 }]
+    message.save!
+
+    get chat_path(Chat.last)
+
+    expect(response.body).to include("Malabar Spinach (Bertalha) · 1.5 m²", "New")
+  end
+
   # The Approve button opens the Forest Glass dialog (confirm_dialog_controller.js), not the browser's grey box
   it "asks before approving with a dialog that explains what happens" do
     post space_planning_chats_path(space)

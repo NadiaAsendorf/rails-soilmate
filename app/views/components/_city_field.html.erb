@@ -1,5 +1,6 @@
 <%# City field with a drop list of cities from around the world (city_search_controller.js).
-    Picking a city also fills the hidden latitude and longitude fields (used by the weather alerts).
+    Picking a city also fills the hidden latitude and longitude fields (used by the weather alerts)
+    and the country (the space's region: which AI crops grow there).
     locals: f (the form builder of a Space form),
             list_id (optional, the drop list's id, default "city-options"; give each its own when a page has
                      several, e.g. My Space's Edit garden dialogs)
@@ -31,4 +32,7 @@
 
   <%= f.hidden_field :latitude, data: { city_search_target: "latitude" } %>
   <%= f.hidden_field :longitude, data: { city_search_target: "longitude" } %>
+  <%# The country, saved as the space's region (Space#country_code) %>
+  <%= f.hidden_field :country_code, data: { city_search_target: "countryCode" } %>
+  <%= f.hidden_field :country_name, data: { city_search_target: "countryName" } %>
 </div>

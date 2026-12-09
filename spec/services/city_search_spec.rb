@@ -5,7 +5,8 @@ RSpec.describe CitySearch do
   let(:api_body) do
     {
       results: [
-        { name: "Lisbon", admin1: "Lisbon District", country: "Portugal", latitude: 38.72509, longitude: -9.1498 },
+        { name: "Lisbon", admin1: "Lisbon District", country: "Portugal", country_code: "PT", latitude: 38.72509,
+          longitude: -9.1498 },
         { name: "Lisbon", admin1: "Ohio", country: "United States", latitude: 40.772, longitude: -80.76813 }
       ]
     }.to_json
@@ -17,14 +18,16 @@ RSpec.describe CitySearch do
     allow(Net::HTTP).to receive(:get_response).and_return(response)
   end
 
-  it "returns each city with its state, country and coordinates" do
+  it "returns each city with its state, country (name and code) and coordinates" do
     stub_api(body: api_body)
 
     expect(described_class.new("Lisb").call.first).to eq(
       label: "Lisbon, Lisbon District, Portugal",
       city: "Lisbon, Portugal",
       latitude: 38.72509,
-      longitude: -9.1498
+      longitude: -9.1498,
+      country_code: "PT",
+      country_name: "Portugal"
     )
   end
 

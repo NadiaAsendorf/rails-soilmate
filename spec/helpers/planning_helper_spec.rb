@@ -42,4 +42,13 @@ RSpec.describe PlanningHelper, type: :helper do
                                                                turbo_frame: "_top")
     end
   end
+
+  describe "#new_crop_name" do
+    it "adds the local name when it is different" do
+      expect(helper.new_crop_name("name" => "Malabar Spinach",
+                                  "local_name" => "Bertalha")).to eq("Malabar Spinach (Bertalha)")
+      expect(helper.new_crop_name("name" => "Jambu", "local_name" => "jambu")).to eq("Jambu")
+      expect(helper.new_crop_name("name" => "Jambu")).to eq("Jambu")
+    end
+  end
 end

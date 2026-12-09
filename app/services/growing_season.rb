@@ -9,13 +9,18 @@
 #   (December in Buenos Aires is like June in Berlin).
 # - Tropics (close to the equator): there is no cold season, so the month
 #   doesn't limit planting. Heat and rain do, which the AI takes into account.
+# - A crop with LOCAL months for the space's region (CropRegion, e.g. crops the AI added)
+#   uses those months as they are: they are already right for that place.
+#
+#   GrowingSeason.new(latitude: space.latitude, date: Date.today, region: space.region)
 class GrowingSeason
   TROPICS_LATITUDE = 23.5 # the tropics of Cancer and Capricorn, roughly
   SEASONS = %w[winter winter spring spring spring summer summer summer autumn autumn autumn winter].freeze
 
-  def initialize(latitude:, date: Date.today)
+  def initialize(latitude:, date: Date.today, region: nil)
     @latitude = latitude&.to_f
     @date = date
+    @region = region
   end
 
   def tropical?
@@ -27,6 +32,8 @@ class GrowingSeason
   end
 
   def plantable?(crop)
+    local = crop.growing_in(@region)
+    return local_plantable?(local) if local
     return true if tropical?
 
     from = crop.sow_from_month
@@ -47,6 +54,9 @@ class GrowingSeason
   # When the crop can be planted where the gardener lives, e.g. "Mar–Jun" (southern hemisphere:
   # six months later). nil for any-time crops.
   def window_text(crop)
+    local = crop.growing_in(@region)
+    return local_window_text(local) if local
+
     from = crop.sow_from_month
     to = crop.sow_to_month
     return nil if from.nil? || to.nil?
@@ -63,6 +73,21 @@ class GrowingSeason
   end
 
   private
+
+  # --- Local months (CropRegion): already right for the region, used as they are ---
+
+  def local_plantable?(local)
+    return true if local.sow_from_month.nil? || local.sow_to_month.nil? # any time there
+
+    in_window?(@date.month, local.sow_from_month, local.sow_to_month)
+  end
+
+  # "Sep–Nov", or nil when it can be planted any time there
+  def local_window_text(local)
+    return nil if local.sow_from_month.nil? || local.sow_to_month.nil?
+
+    [local.sow_from_month, local.sow_to_month].map { |month| Date::ABBR_MONTHNAMES[month] }.join("–")
+  end
 
   # The month as it would be in the northern hemisphere: June stays June in
   # Berlin, but December in Buenos Aires counts as June.

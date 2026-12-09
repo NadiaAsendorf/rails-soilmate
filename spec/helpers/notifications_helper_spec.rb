@@ -37,10 +37,11 @@ RSpec.describe NotificationsHelper, type: :helper do
       expect(helper.notification_tone(:todays_tasks)).to eq(:red)
       expect(helper.notification_tone(:missed_tasks)).to eq(:red)
       expect(helper.notification_tone(:weekly_harvest)).to eq(:yellow)
+      expect(helper.notification_tone(:crops_to_review)).to eq(:terracotta) # admin only, like the review dialog
     end
 
     it "has a colour for every kind the feed can send" do
-      kinds = %i[weather_alert missed_tasks ready_to_harvest todays_tasks weekly_harvest]
+      kinds = %i[weather_alert missed_tasks ready_to_harvest todays_tasks weekly_harvest crops_to_review]
 
       expect(NotificationsHelper::TONES.keys).to match_array(kinds)
     end
@@ -60,6 +61,17 @@ RSpec.describe NotificationsHelper, type: :helper do
       expect(helper.notification_content(kind: :todays_tasks, count: 1, minutes: 5)[:label]).to eq("Today's care")
       expect(helper.notification_content(kind: :weekly_harvest, weight_g: 100, co2_saved_g: 0)[:label])
         .to eq("Your impact")
+    end
+  end
+
+  # Admins: the crops the AI added, waiting for review. Opens the review dialog again, even after "Later".
+  describe "crops to review (admins)" do
+    it "names the crops and opens the review dialog" do
+      content = helper.notification_content(kind: :crops_to_review, names: ["Malabar Spinach", "Kohlrabi"])
+
+      expect(content).to include(label: "Admin review", title: "2 new crops to check",
+                                 body: "Added by the AI: Malabar Spinach and Kohlrabi.",
+                                 path: root_path(review_crops: 1))
     end
   end
 end

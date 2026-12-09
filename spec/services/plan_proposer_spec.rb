@@ -99,6 +99,34 @@ RSpec.describe PlanProposer do
       expect(answer.proposal["crops"].map { |crop| crop["name"] }).to eq(["Pea Shoots", "Lettuce", "Tomato"])
     end
 
+    # A full plan (5 crops) must still be able to grow: up to 3 more than what's already growing
+    it "lets the AI add crops to a plan that already has 5" do
+      %w[Basil Chives Mint].each do |name|
+        herb = create(:crop, name: name, sun_hours_min: 2, sow_from_month: 1, sow_to_month: 12)
+        create(:planting, plan: plan, crop: herb, area_m2: 0.5)
+      end
+      growing = ["Pea Shoots", "Lettuce", "Basil", "Chives", "Mint"].map { |name| { "name" => name, "area_m2" => 0.5 } }
+      ai_answer["crops"] = [*growing, { "name" => "Tomato", "area_m2" => 1 }]
+
+      _, answer = propose("Add one more crop please")
+
+      expect(fake_chat).to have_received(:with_instructions).with(a_string_including("Choose 1 to 8 crops"))
+      expect(answer.proposal["crops"].size).to eq(6)
+    end
+
+    # The AI said "I added strawberries" but they can't go in now: the reply must not claim it
+    it "says which crops the AI named can't go in now, and why" do
+      create(:crop, name: "Strawberries", sun_hours_min: 4, sow_from_month: 6, sow_to_month: 8)
+      ai_answer["reply"] = "I added strawberries!"
+      ai_answer["crops"] = [{ "name" => "Lettuce", "area_m2" => 2 }, { "name" => "Strawberries", "area_m2" => 1 }]
+
+      _, answer = propose("Add strawberries")
+
+      expect(answer.proposal["crops"].map { |crop| crop["name"] }).to eq(["Lettuce"])
+      expect(answer.content).to include("I added strawberries!",
+                                        "Strawberries (plant Jun–Aug) can't go in the plan right now.")
+    end
+
     it "keeps the plan as it is when the AI can't answer, instead of starting over" do
       chat.update!(plan: plan) # approved in this chat
       pea_shoots_only = [{ "crop_id" => pea_shoots.id, "name" => "Pea Shoots", "area_m2" => 0.25 }]
@@ -210,5 +238,75 @@ RSpec.describe PlanProposer do
     expect(answer).not_to be_proposal
     expect(answer.content).to eq("You need 1 packet of lettuce seeds.")
     expect(fake_chat).to have_received(:with_instructions).with(a_string_including("Shopping list")).at_least(:once)
+  end
+
+  # The AI may add crops people grow in the gardener's country that aren't in our catalog yet.
+  # They stay in the proposal JSON until the plan is approved (then CropCreator saves them).
+  describe "new crops from the AI" do
+    let(:brazil) { create(:region, code: "BR", name: "Brazil") }
+    let(:malabar) do
+      { "name" => "Malabar Spinach", "local_name" => "Bertalha", "category" => "leafy", "area_m2" => 1.5,
+        "sun_hours_min" => 4, "sow_from_month" => 1, "sow_to_month" => 12, "days_to_harvest" => 60,
+        "min_temp_c" => 12, "max_temp_c" => 38, "min_depth_cm" => 25, "spacing_cm" => 30,
+        "yield_g_per_m2" => 3000, "price_cents_per_kg" => 800, "start_with" => "seeds",
+        "care_tip" => "Give it a trellis.", "watch_out" => "Snails.", "ready_sign" => "Big leaves.",
+        "local_tip" => "Grows all year in the warmth." }
+    end
+
+    before do
+      space.update!(region: brazil)
+      ai_answer.merge!("crops" => [{ "name" => "Tomato", "area_m2" => 4 }], "new_crops" => [malabar])
+    end
+
+    it "keeps them in the proposal, next to the catalog crops" do
+      _, answer = propose
+
+      expect(answer.proposal["crops"]).to eq([{ "crop_id" => tomato.id, "name" => "Tomato", "area_m2" => 4.0 }])
+      expect(answer.proposal["new_crops"]).to contain_exactly(
+        a_hash_including("name" => "Malabar Spinach", "local_name" => "Bertalha", "area_m2" => 1.5)
+      )
+    end
+
+    it "tells the AI the country, and which crops already exist so it doesn't add them twice" do
+      propose
+
+      expect(fake_chat).to have_received(:with_instructions)
+        .with(a_string_including("Country: Brazil (BR)", "new_crops", "Tomato", "Lettuce"))
+    end
+
+    it "drops a new crop with made-up numbers" do
+      ai_answer["new_crops"] = [malabar.merge("days_to_harvest" => 5000)]
+
+      _, answer = propose
+
+      expect(answer.proposal).not_to have_key("new_crops")
+    end
+
+    it "uses the catalog crop when the 'new' crop is one we already have" do
+      ai_answer["new_crops"] = [malabar.merge("name" => "lettuce")]
+
+      _, answer = propose
+
+      expect(answer.proposal["crops"].map { |crop| crop["name"] }).to eq(%w[Tomato Lettuce])
+      expect(answer.proposal).not_to have_key("new_crops")
+    end
+
+    it "adds at most 2 new crops" do
+      ai_answer["new_crops"] = %w[Jambu Taioba Ora-pro-nobis].map do |name|
+        malabar.merge("name" => name, "area_m2" => 0.5)
+      end
+
+      _, answer = propose
+
+      expect(answer.proposal["new_crops"].size).to eq(2)
+    end
+
+    it "adds none when the space's country is unknown" do
+      space.update!(region: nil)
+
+      _, answer = propose
+
+      expect(answer.proposal).not_to have_key("new_crops")
+    end
   end
 end

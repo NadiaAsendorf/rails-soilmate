@@ -14,38 +14,49 @@ Tips: one plant, close up, green and bright; the same style for all crops looks 
 
 | Crop | File name | Credit |
 |---|---|---|
-| Basil | `basil.jpg` | |
-| Parsley | `parsley.jpg` | |
-| Chives | `chives.jpg` | |
-| Mint | `mint.jpg` | |
-| Coriander | `coriander.jpg` | |
-| Dill | `dill.jpg` | |
-| Thyme | `thyme.jpg` | |
-| Rosemary | `rosemary.jpg` | |
-| Oregano | `oregano.jpg` | |
-| Lettuce | `lettuce.jpg` | |
-| Rocket | `rocket.jpg` | |
-| Baby Spinach | `baby-spinach.jpg` | |
-| Swiss Chard | `swiss-chard.jpg` | |
-| Kale | `kale.jpg` | |
-| Pak Choi | `pak-choi.jpg` | |
-| Microgreens | `microgreens.jpg` | |
-| Garden Cress | `garden-cress.jpg` | |
-| Pea Shoots | `pea-shoots.jpg` | |
-| Radish | `radish.jpg` | |
-| Carrot | `carrot.jpg` | |
-| Beetroot | `beetroot.jpg` | |
-| Spring Onion | `spring-onion.jpg` | |
-| Garlic | `garlic.jpg` | |
-| Potato (grow bag) | `potato-grow-bag.jpg` | |
-| Bush Beans | `bush-beans.jpg` | |
-| Climbing Beans | `climbing-beans.jpg` | |
-| Sugar Snap Peas | `sugar-snap-peas.jpg` | |
-| Broad Beans | `broad-beans.jpg` | |
-| Cherry Tomato | `cherry-tomato.jpg` | |
-| Chilli Pepper | `chilli-pepper.jpg` | |
-| Sweet Pepper | `sweet-pepper.jpg` | |
-| Courgette | `courgette.jpg` | |
-| Snack Cucumber | `snack-cucumber.jpg` | |
-| Aubergine | `aubergine.jpg` | |
-| Strawberries | `strawberries.jpg` | |
+| Basil | `basil.jpg` |  |
+| Parsley | `parsley.jpg` |  |
+| Chives | `chives.jpg` |  |
+| Mint | `mint.jpg` |  |
+| Coriander | `coriander.jpg` |  |
+| Dill | `dill.jpg` | Miansari66, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Fresh_Dill_Leaves.JPG), Public domain |
+| Thyme | `thyme.jpg` |  |
+| Rosemary | `rosemary.jpg` |  |
+| Oregano | `oregano.jpg` |  |
+| Lettuce | `lettuce.jpg` |  |
+| Rocket | `rocket.jpeg` |  |
+| Baby Spinach | `baby-spinach.jpg` |  |
+| Swiss Chard | `swiss-chard.jpg` | Dietmar Rabich, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:M%C3%BCnster,_Botanischer_Garten,_Mangold_--_2019_--_7382.jpg), CC BY-SA 4.0 |
+| Kale | `kale.jpg` |  |
+| Pak Choi | `pak-choi.jpg` |  |
+| Microgreens | `microgreens.jpg` |  |
+| Garden Cress | `garden-cress.jpg` |  |
+| Pea Shoots | `pea-shoots.jpg` |  |
+| Radish | `radish.jpg` |  |
+| Carrot | `carrot.jpg` |  |
+| Beetroot | `beetroot.jpg` |  |
+| Spring Onion | `spring-onion.jpg` |  |
+| Garlic | `garlic.jpg` |  |
+| Potato (grow bag) | `potato-grow-bag.jpg` |  |
+| Bush Beans | `bush-beans.jpg` |  |
+| Climbing Beans | `climbing-beans.jpg` |  |
+| Sugar Snap Peas | `sugar-snap-peas.jpg` | Brianga, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Sugar_Snap_Pea.JPG), CC BY-SA 3.0 |
+| Broad Beans | `broad-beans.jpg` |  |
+| Cherry Tomato | `cherry-tomato.jpg` |  |
+| Chilli Pepper | `chilli-pepper.jpg` | Andy Mitchell, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Red_Chilli_Plant_(3955268035).jpg), CC BY-SA 2.0 |
+| Sweet Pepper | `sweet-pepper.jpg` | Jebulon, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Orange_bell-peppers_Rouffignac.jpg), CC0 |
+| Courgette | `courgette.jpg` | Jamain, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Courgette_J1.JPG), CC BY-SA 3.0 |
+| Snack Cucumber | `snack-cucumber.jpg` |  |
+| Aubergine | `aubergine.jpg` |  |
+| Strawberries | `strawberries.jpg` |  |
+| Blueberries | `blueberries.jpg` |  |
+| Raspberries | `raspberries.jpg` |  |
+| Rhubarb | `rhubarb.jpg` |  |
+| Sweetcorn | `sweetcorn.jpg` | Forest and Kim Starr, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Starr-120628-7715-Zea_mays-cv_Ilini_Xtra_Sweet_secondary_ear_still_on_plant-Hawea_Pl_Olinda-Maui_(25185717685).jpg), CC BY 3.0 US |
+| Oyster Mushrooms | `oyster-mushrooms.jpg` |  |
+| Malabar Spinach | `malabar-spinach.jpg` | Joydeep, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Basella_alba_leaves_27052014.jpg), CC BY-SA 3.0 |
+| Kohlrabi | `kohlrabi.jpg` | unknown, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Brassica_oleracea_var._gongylodes_(kohlrabi).jpg), CC0 |
+
+Photos from [Wikimedia Commons](https://commons.wikimedia.org) are free to use, but their licence (CC BY,
+CC BY-SA) asks us to name the author and link the source: keep the Credit column when you change a photo.
+Malabar Spinach and Kohlrabi are crops the AI added (they also get an AI photo, but a file here comes first).

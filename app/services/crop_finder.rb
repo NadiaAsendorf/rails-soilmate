@@ -18,7 +18,7 @@ class CropFinder
   end
 
   def call
-    crops = Crop.all.select { |crop| reason_against(crop).nil? }
+    crops = Crop.offered_for(@space).includes(:crop_regions).select { |crop| reason_against(crop).nil? }
     crops.sort_by { |crop| [liked?(crop) ? 0 : 1, crop.name] }
   end
 
@@ -62,7 +62,7 @@ class CropFinder
   end
 
   def season
-    @season ||= GrowingSeason.new(latitude: @space.latitude, date: @today)
+    @season ||= GrowingSeason.new(latitude: @space.latitude, date: @today, region: @space.region)
   end
 
   # 6.0 => "6", 5.5 => "5.5"
