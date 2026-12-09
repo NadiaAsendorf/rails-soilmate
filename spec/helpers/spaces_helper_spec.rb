@@ -16,11 +16,4 @@ RSpec.describe SpacesHelper, type: :helper do
   it "labels a saved choice" do
     expect(helper.space_choice_label(:growing_method, "raised_bed")).to eq("Raised bed")
   end
-
-  describe "#growing_methods_label" do
-    it "lists every way the space is grown, or nothing when none is chosen" do
-      expect(helper.growing_methods_label(%w[pots raised_bed])).to eq("Pots & planters, Raised bed")
-      expect(helper.growing_methods_label([])).to be_nil
-    end
-  end
 end

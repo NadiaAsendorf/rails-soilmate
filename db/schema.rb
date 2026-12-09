@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_104353) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -326,6 +326,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_100000) do
     t.string "wind"
     t.string "water_access"
     t.string "growing_methods", default: [], null: false, array: true
+    t.decimal "length_m", precision: 5, scale: 2
+    t.decimal "width_m", precision: 5, scale: 2
     t.index ["user_id"], name: "index_spaces_on_user_id"
   end
 

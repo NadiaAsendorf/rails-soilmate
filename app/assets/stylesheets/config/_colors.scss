@@ -29,6 +29,50 @@ $water-800:  #1D5A86; // text on water-100
 $white:      #FFFFFF;
 
 
+// Live garden drawing (My Space, components/_live_garden.scss): sky, city, wood, soil and fruit
+$sky-day-top:     #9FD3F2;
+$sky-day-bottom:  #E3F3FB;
+$sky-grey-top:    #A9B6BF;
+$sky-grey-bottom: #DCE3E7;
+$sky-rain-top:    #8996A0;
+$sky-rain-bottom: #C3CCD2;
+$sky-storm-top:   #5C6872;
+$sky-storm-bottom:#98A3AB;
+$cloud-storm:     #B4BEC5;
+$rain-night:      #A9C8EA;
+$sky-night-top:   #14223F;
+$sky-night-bottom:#3A4A73;
+$sun:             #FFC93C;
+$moon:            #F4EFD8;
+$cloud:           #FFFFFF;
+$cloud-grey:      #EEF1F3;
+$rain:            #5B8FC7;
+$city:            #B9C6CF;
+$city-night:      #26365A;
+$rail:            #2E5A3C;
+$wood:            #B98352;
+$wood-light:      #D4A06B;
+$wood-dark:       #8E5E36;
+$soil:            #4A3426;
+$soil-deep:       #33231A;
+$root:            #E8D3B0;
+$deck:            #E9DCC7;
+$deck-line:       #D6C5AA;
+$slab:            #C9BBA5;
+$slab-dark:       #B3A48D;
+$bulb:            #FFE07A;
+$fruit-red:       #E5483B;
+$fruit-yellow:    #F5C03C;
+$fruit-purple:    #6B3A7A;
+$fruit-pink:      #E8507A;
+$fruit-orange:    #F08A2C;
+$fruit-tan:       #C9A06A;
+$fruit-white:     #F6F3E8;
+$fruit-cream:     #EFE3C2;
+$fruit-green:     #6DB33F;
+$fruit-dark-green:#3F7D35;
+$fruit-blue:      #4A5FA8;
+
 // Bootstrap-facing aliases (consumed by _bootstrap_variables.scss)
 $red:        #B3261E;
 $red-100:    #FDE7E5; // danger-soft (light red behind red text and icons)

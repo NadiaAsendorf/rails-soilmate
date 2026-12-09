@@ -1,7 +1,8 @@
 <%# The top of a space's card on My Space (the crops follow below it, always visible): folded, it shows the
-    name, how many crops and how many are ready to pick. Opened: the space (photo, size, sun, container) with an
-    icon button to edit it, its layout picture (components/garden_layout), its active plan's name with icon buttons to edit the plan (its planning chat) and
-    delete it, then the plan's shopping list, folded. Estimates live on Impact, tasks on Today.
+    name, how many crops and how many are ready to pick. Opened: the space's own photo (when it has one) and its
+    active plan's name with "Change my plan" (its planning chat) and a Delete plan icon button.
+    The space's facts and editing it live in the live garden card under the card (spaces/_live_garden: its
+    "Edit garden" dialog, and the "Low sun" pill). Estimates live on Impact, tasks on Today.
     locals: summary (one of MySpaceOverview's spaces: { space:, plan:, overview:, planning_chat:, shopping_list: }),
             open (optional, true to start unfolded) %>
 <% space = summary[:space] %>
@@ -24,38 +25,10 @@
     <% end %>
   </summary>
 
-  <%# The space (photo, description, three facts) and its digital twin: side by side on laptops, stacked on phones %>
-  <div class="sm-space-details__overview">
-    <div class="sm-space-details__info">
-      <%# The space's own photo (onboarding or space form), when there is one %>
-      <% if space.photo.attached? && space.photo.persisted? %>
-        <%= image_tag space.photo, alt: "Photo of #{space.name}", class: "sm-space-details__photo" %>
-      <% end %>
-      <div class="sm-row sm-row--between">
-        <span class="sm-text-sm sm-muted"><%= space_description(space) %></span>
-        <%= link_to edit_space_path(space), class: "sm-btn sm-btn--soft sm-btn--icon", title: "Edit space",
-                                            aria: { label: "Edit #{space.name}" } do %><%= sm_icon :pencil %><% end %>
-      </div>
-
-      <%# The space in three facts: size, sun and what the plants grow in %>
-      <% sun = number_with_precision(space.sun_hours_per_day, precision: 1, strip_insignificant_zeros: true) %>
-      <%= render "components/fact_list", items: [
-            { icon: :ruler, label: "Size", value: (space.area_m2 ? square_metres(space.area_m2) : "Not set") },
-            { icon: :sun, label: "Sun", value: (sun ? "#{sun} h a day" : "Not set"),
-              note: (overview[:light_ok] ? "good for your crops" : "low for some crops"),
-              note_variant: (:warn unless overview[:light_ok]) },
-            { icon: :sprout, label: "Growing in", value: growing_methods_label(space.growing_methods) || "Not set",
-              note: ("#{space.soil_depth.humanize} soil" if space.soil_depth) }
-          ] %>
-    </div>
-
-    <%# The digital twin: a simplified picture of the space, a block per crop with its photo, sized by its area %>
-    <% if summary[:layout] %>
-      <div class="sm-space-details__twin">
-        <%= render "components/garden_layout", **garden_layout_locals(summary) %>
-      </div>
-    <% end %>
-  </div>
+  <%# The space's own photo (onboarding or space form), when there is one %>
+  <% if space.photo.attached? && space.photo.persisted? %>
+    <%= image_tag space.photo, alt: "Photo of #{space.name}", class: "sm-space-details__photo" %>
+  <% end %>
 
   <%# The plan's name, with Change my plan and Delete plan (without a plan, the card offers to make one) %>
   <% if plan %>

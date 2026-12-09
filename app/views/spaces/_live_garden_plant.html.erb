@@ -1,0 +1,44 @@
+<%# One crop in the live garden drawing: its family's drawing (inline SVG, so it sways in the wind and its fruit
+    moves), a red "!" bubble when it has a missed task (opens the task), or a coral "Pick me!" when it's ready.
+    Just picked (LiveGarden's picked:): no fruit and no bubble until it's ready again.
+    Tapping the plant opens a small card (the browser's popover) with what it needs and a link to the crop's page.
+    locals: plant (LiveGardenHelper#garden_plant_locals), copies (optional, how many plants to draw, default 1),
+            bubble (optional, false when the label already says "ready to pick", default true) %>
+<% family = plant[:family] %>
+<% id = plant[:popover_id] %>
+<% classes = ["sm-plant", "sm-plant--#{family[:key]}", "sm-plant--#{family[:height]}",
+              ("sm-plant--fruit-#{family[:fruit].to_s.dasherize}" if family[:fruit]),
+              ("sm-plant--no-fruit" unless plant[:fruiting]), ("sm-plant--ripe" if plant[:ready]), ("sm-plant--picked" if plant[:picked])].compact %>
+<div class="<%= classes.join(' ') %>"
+     style="--growth: <%= plant[:percent] %>; --sway-duration: <%= plant[:sway][:duration] %>s; --sway-delay: <%= plant[:sway][:delay] %>s">
+  <% if plant[:overdue] %>
+    <%# Behind on a task: a comic speech bubble with a red ! that opens the task %>
+    <%= link_to plant[:overdue][:path], class: "sm-plant__alert", title: "Missed: #{plant[:overdue][:title]}",
+                                        aria: { label: "Missed: #{plant[:overdue][:title]}" } do %><span aria-hidden="true">!</span><% end %>
+  <% elsif plant[:ready] && local_assigns.fetch(:bubble, true) %>
+    <span class="sm-plant__pick"><%= sm_icon :basket, size: 14 %><span class="sm-plant__pick-text">Pick me!</span></span>
+  <% end %>
+
+  <button type="button" class="sm-plant__button" popovertarget="<%= id %>" aria-label="<%= plant[:name] %>: what it needs">
+    <% local_assigns.fetch(:copies, 1).times do |copy| %>
+      <span class="sm-plant__sway" style="--copy: <%= copy %>"><%= garden_plant_svg(family[:svg]) %></span>
+    <% end %>
+  </button>
+
+  <div popover id="<%= id %>" class="sm-plant-card" role="dialog" aria-label="<%= plant[:name] %>">
+    <div class="sm-plant-card__head">
+      <h3 class="sm-plant-card__title"><%= plant[:name] %></h3>
+      <%= sm_pill plant[:stage].first, variant: plant[:stage].last %>
+      <button type="button" class="sm-btn sm-btn--soft sm-btn--icon sm-plant-card__close" popovertarget="<%= id %>"
+              popovertargetaction="hide" aria-label="Close"><%= sm_icon :close %></button>
+    </div>
+    <p class="sm-text-sm sm-muted sm-flush"><%= plant[:percent] %>% grown · <%= plant[:days_text] %></p>
+    <%= render "components/fact_list", items: plant[:needs] %>
+    <% if plant[:overdue] %>
+      <%= link_to plant[:overdue][:path], class: "sm-plant-card__missed" do %>
+        <%= sm_icon :alert, size: 16 %>Missed: <%= plant[:overdue][:title] %>
+      <% end %>
+    <% end %>
+    <%= link_to plant[:path], class: "sm-btn sm-btn--block" do %>All about <%= plant[:name].downcase %><%= sm_icon :arrow_right %><% end %>
+  </div>
+</div>

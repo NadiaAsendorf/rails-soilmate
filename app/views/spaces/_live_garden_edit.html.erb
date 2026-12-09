@@ -1,0 +1,70 @@
+<%# "Edit garden": a dialog over My Space (modal_controller.js) to change the space the live garden draws: what it
+    is, where and which way it faces (its description), its length and width (they set its size, see
+    Space#sync_size_with_sides), its sun hours, and what the plants grow in and how deep. Name, water, rain and wind
+    stay on the full space form ("More about this space"). Adding or removing crops goes through the plan: its
+    planning chat ("Change my plan"), or a new plan without one.
+    locals: space, plan (or nil), chat (the plan's planning chat, or nil) %>
+<% title_id = "garden-edit-title-#{space.id}" %>
+<% length, width = space.length_and_width %>
+<dialog class="sm-garden-edit" data-modal-target="dialog" data-action="click->modal#backdrop" aria-labelledby="<%= title_id %>">
+  <div class="sm-garden-edit__body">
+    <div class="sm-garden-edit__head">
+      <h2 class="sm-h3 sm-flush" id="<%= title_id %>">Edit garden</h2>
+      <button type="button" class="sm-btn sm-btn--soft sm-btn--icon" data-action="modal#close" aria-label="Close">
+        <%= sm_icon :close %>
+      </button>
+    </div>
+
+    <%= simple_form_for space, namespace: "garden_#{space.id}" do |f| %>
+      <p class="sm-strong mb-2">What kind of space is it?</p>
+      <%= render "components/choice_chips", name: "space[kind]", label: "Type of space",
+                 options: space_choices(:kind), selected: space.kind %>
+
+      <div class="mt-3"><%= render "components/city_field", f: f, list_id: "garden-#{space.id}-city-options" %></div>
+
+      <p class="sm-strong mb-2">Which way does it face?</p>
+      <%= render "components/choice_chips", name: "space[orientation]", label: "Facing",
+                 options: Space.orientations.keys.map { |side| [side.humanize, side] } + [["Not sure", ""]],
+                 selected: space.orientation.to_s %>
+
+      <p class="sm-strong mt-3 mb-2">Size</p>
+      <div class="sm-garden-edit__sides">
+        <%= f.input :length_m, label: "Length (m)", placeholder: format("%g", length),
+                               input_html: { min: 0.1, step: 0.1, inputmode: "decimal" } %>
+        <span class="sm-garden-edit__times" aria-hidden="true">×</span>
+        <%= f.input :width_m, label: "Width (m)", placeholder: format("%g", width),
+                              input_html: { min: 0.1, step: 0.1, inputmode: "decimal" } %>
+      </div>
+      <p class="sm-text-sm sm-muted">Only the part where plants can grow. Saving sets the size to length × width.</p>
+
+      <%= f.input :sun_hours_per_day, label: "Direct sun (hours a day)",
+                                      hint: "Count the hours the sun shines right on the plants.",
+                                      input_html: { min: 0, max: 24, step: 0.5, inputmode: "decimal" } %>
+
+      <p class="sm-strong mt-3 mb-2">What do your plants grow in?</p>
+      <%= render "components/choice_chips", name: "space[growing_methods][]", label: "Growing methods", multiple: true,
+                 options: space_choices(:growing_method), selected: space.growing_methods %>
+
+      <p class="sm-strong mt-3 mb-2">How deep is the soil?</p>
+      <%= render "components/choice_chips", name: "space[soil_depth]", label: "Soil depth",
+                 options: space_choices(:soil_depth, not_sure: true), selected: space.soil_depth.to_s %>
+
+      <%= f.button :submit, "Save garden", class: "sm-btn--block mt-3" %>
+    <% end %>
+
+    <div class="sm-garden-edit__crops">
+      <p class="sm-text-sm sm-muted sm-flush">Crops come from your plan: Soilmate keeps the ones growing and fits in the new ones.</p>
+      <% if plan %>
+        <%= link_to (chat ? chat_path(chat) : edit_plan_path(plan)), class: "sm-btn sm-btn--soft sm-btn--block" do %>
+          <%= sm_icon :sparkles %>Add or remove crops
+        <% end %>
+      <% else %>
+        <%= button_to space_planning_chats_path(space), class: "sm-btn sm-btn--soft sm-btn--block",
+                                                       data: { turbo_submits_with: "Soilmate is planning…" } do %>
+          <%= sm_icon :sparkles %>Add or remove crops
+        <% end %>
+      <% end %>
+      <%= link_to "More about this space", edit_space_path(space), class: "sm-garden-edit__more sm-text-sm" %>
+    </div>
+  </div>
+</dialog>

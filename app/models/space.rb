@@ -30,6 +30,8 @@ class Space < ApplicationRecord
 
   validates :name, :city, presence: true
   validates :area_m2, numericality: { greater_than: 0 }, allow_nil: true
+  # The two sides (metres), optional: they let My Space draw the space to scale (see #length_and_width)
+  validates :length_m, :width_m, numericality: { greater_than: 0, less_than: 1000 }, allow_nil: true
   validate :growing_methods_are_known
   validates :sun_hours_per_day, numericality: { in: 0..24 }, allow_nil: true
   validate :photo_is_an_image
@@ -38,8 +40,15 @@ class Space < ApplicationRecord
   # from the city, unless they were given on purpose (e.g. by the seeds or the city drop list)
   before_save :locate_city, if: :city_needs_locating?
 
+  # The size and the two sides must agree (see #sync_size_with_sides)
+  before_validation :sync_size_with_sides
+
   # Typical growing room (m²) per kind of space, used when the gardener skipped the size
   TYPICAL_AREA_M2 = { "windowsill" => 0.5, "balcony" => 4, "terrace" => 8, "garden" => 20, "allotment" => 50 }.freeze
+
+  # Typical shape per kind (how many times longer than wide), used to draw a space whose sides aren't set
+  TYPICAL_SHAPE = { "windowsill" => 4.0, "balcony" => 2.0, "terrace" => 1.5, "garden" => 1.5,
+                    "allotment" => 2.0 }.freeze
 
   def indoors?
     windowsill?
@@ -64,7 +73,32 @@ class Space < ApplicationRecord
     SOIL_DEPTH_CM[soil_depth]
   end
 
+  # [length, width] in metres for drawing the space: the saved sides, or else worked out from the size
+  # (or the typical size for its kind) with a typical shape, e.g. a 4 m² balcony => [2.8, 1.4]
+  def length_and_width
+    return [length_m.to_f, width_m.to_f] if length_m.present? && width_m.present?
+
+    ratio = TYPICAL_SHAPE.fetch(kind, 1.6)
+    width = Math.sqrt(planning_area_m2.to_f / ratio)
+    [(width * ratio).round(1), width.round(1)]
+  end
+
   private
+
+  # New sides set the size (length × width). A new size on its own (e.g. typed in the space form) no longer
+  # matches the old sides, so they're forgotten and the drawing works them out from the size again.
+  def sync_size_with_sides
+    if new_sides?
+      self.area_m2 = (length_m * width_m).round(2)
+    elsif will_save_change_to_area_m2? && persisted?
+      self.length_m = nil
+      self.width_m = nil
+    end
+  end
+
+  def new_sides?
+    (will_save_change_to_length_m? || will_save_change_to_width_m?) && length_m.to_f.positive? && width_m.to_f.positive?
+  end
 
   # Rails has no built-in validation for uploads, so we check the type and size ourselves
   def growing_methods_are_known

@@ -1,0 +1,57 @@
+<%# The sky behind the live garden drawing, from the weather there right now (LiveGarden's sky: and night:, from
+    the same WeatherNow answer as the weather pill in the top bar):
+    sun → sun and one small cloud; partly cloudy → sun and two clouds; cloudy → grey clouds; drizzle → a few
+    light drops; rain → a darker sky and drops; storm → the darkest sky and many drops; snow → falling flakes.
+    At night: the moon and a few stars instead of the sun (rain still falls).
+    The sun, the moon and each cloud are small drawings of their own, sized to the scene and kept in the top part
+    of the sky, so they never cover the plants. The colours come from the card's classes (sm-live-garden--rain,
+    --night…, components/_live_garden.scss).
+    locals: garden (LiveGarden result) %>
+<% sky = garden[:sky] %>
+<% grey = %i[cloud drizzle rain storm snow].include?(sky) %>
+<%# Clouds: [left %, top %, size] %>
+<% clouds = if grey then [[4, 3, 1], [26, 9, 0.75], [50, 2, 0.9], [74, 8, 0.7]]
+            elsif sky == :partly then [[6, 5, 1], [34, 2, 0.7]]
+            else [[8, 5, 0.9]]
+            end %>
+<% if garden[:night] %>
+  <svg class="sm-sky" viewBox="0 0 400 240" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false">
+    <g class="sm-sky__stars">
+      <% [[40, 30], [96, 62], [150, 22], [212, 48], [262, 18], [300, 70], [372, 104], [24, 92]].each do |x, y| %>
+        <circle cx="<%= x %>" cy="<%= y %>" r="1.3" />
+      <% end %>
+    </g>
+  </svg>
+  <svg class="sm-sky__body" viewBox="-10 -10 80 80" aria-hidden="true" focusable="false">
+    <%# A crescent: a full moon with a sky-coloured circle over one side %>
+    <g class="sm-sky__moon">
+      <circle cx="30" cy="30" r="20" />
+      <circle class="sm-sky__moon-shade" cx="40" cy="23" r="17" />
+    </g>
+  </svg>
+<% elsif !grey %>
+  <svg class="sm-sky__body" viewBox="-10 -10 80 80" aria-hidden="true" focusable="false">
+    <g class="sm-sky__sun">
+      <% 12.times do |ray| %>
+        <line x1="30" y1="2" x2="30" y2="-7" transform="rotate(<%= ray * 30 %> 30 30)" />
+      <% end %>
+      <circle cx="30" cy="30" r="20" />
+    </g>
+  </svg>
+<% end %>
+
+<% clouds.each do |left, top, size| %>
+  <svg class="sm-sky__cloud<%= ' sm-sky__cloud--grey' if grey %>" style="left: <%= left %>%; top: <%= top %>%; --size: <%= size %>"
+       viewBox="0 0 90 40" aria-hidden="true" focusable="false">
+    <path d="M8 38 A10 10 0 0 1 14 20 A16 16 0 0 1 44 10 A14 14 0 0 1 72 16 A11 11 0 0 1 82 38 Z" />
+  </svg>
+<% end %>
+
+<% drops = garden_drops(sky) %>
+<% if drops.any? %>
+  <div class="sm-sky__fall sm-sky__fall--<%= sky %>" aria-hidden="true">
+    <% drops.each do |left, delay| %>
+      <span class="sm-sky__drop" style="--x: <%= left %>%; --at: <%= delay %>"></span>
+    <% end %>
+  </div>
+<% end %>

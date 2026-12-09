@@ -1,7 +1,7 @@
 # The numbers the My Space screen shows for a space and its active plan.
 #
 #   SpaceOverview.new(space, plan).call
-#   # => { planted_m2: 4.2, planted_percent: 70, light_ok: true,
+#   # => { planted_m2: 4.2, planted_percent: 70,
 #   #      containers: [["Pot", 2]], crops: [{ planting:, percent:, days_left: }],
 #   #      ready_count: 1, upcoming_tasks: [...] }
 #
@@ -19,7 +19,6 @@ class SpaceOverview
     {
       planted_m2: planted_m2,
       planted_percent: planted_percent,
-      light_ok: light_ok?,
       containers: containers,
       crops: crops,
       ready_count: crops.count { |crop| crop[:days_left]&.zero? },
@@ -51,13 +50,6 @@ class SpaceOverview
     return 0 if @space.area_m2.to_f.zero?
 
     (planted_m2 * 100 / @space.area_m2.to_f).round.clamp(0, 100)
-  end
-
-  # Enough sun for every crop that has a minimum set
-  def light_ok?
-    return true if @space.sun_hours_per_day.nil?
-
-    plantings.all? { |planting| planting.crop.sun_hours_min.to_i <= @space.sun_hours_per_day }
   end
 
   # [["Pot", 2], ["Raised bed", 1]], most used first

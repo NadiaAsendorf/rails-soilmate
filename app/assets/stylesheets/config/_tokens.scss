@@ -152,6 +152,62 @@ $sm-bp-split:  900px;  // My Space: space card columns, crops beside the calenda
   --sm-safe-top:     env(safe-area-inset-top, 0px);
   --sm-safe-bottom:  env(safe-area-inset-bottom, 0px);
 
+  // Live garden (My Space, components/_live_garden.scss): the little drawing of a space
+  --sm-garden-sky-top:      #{$sky-day-top};
+  --sm-garden-sky-bottom:   #{$sky-day-bottom};
+  --sm-garden-grey-top:     #{$sky-grey-top};
+  --sm-garden-grey-bottom:  #{$sky-grey-bottom};
+  --sm-garden-rain-top:     #{$sky-rain-top};    // raining (or 70%+ chance): darker than cloudy
+  --sm-garden-rain-bottom:  #{$sky-rain-bottom};
+  --sm-garden-storm-top:    #{$sky-storm-top};   // a downpour or a thunderstorm: darker still
+  --sm-garden-storm-bottom: #{$sky-storm-bottom};
+  --sm-garden-cloud-storm:  #{$cloud-storm};
+  --sm-garden-rain-night:   #{$rain-night};      // drops stay visible on the night sky
+  --sm-garden-night-top:    #{$sky-night-top};
+  --sm-garden-night-bottom: #{$sky-night-bottom};
+  --sm-garden-sun:          #{$sun};
+  --sm-garden-moon:         #{$moon};
+  --sm-garden-star:         #{$moon};
+  --sm-garden-cloud:        #{$cloud};
+  --sm-garden-cloud-grey:   #{$cloud-grey};
+  --sm-garden-rain:         #{$rain};
+  --sm-garden-snow:         #{$white};
+  --sm-garden-city:         #{$city};
+  --sm-garden-city-night:   #{$city-night};
+  --sm-garden-rail:         #{$rail};
+  --sm-garden-wood:         #{$wood};
+  --sm-garden-wood-light:   #{$wood-light};
+  --sm-garden-wood-dark:    #{$wood-dark};
+  --sm-garden-soil:         #{$soil};
+  --sm-garden-soil-deep:    #{$soil-deep};
+  --sm-garden-root:         #{$root};
+  --sm-garden-on-soil:      #{rgba($white, 0.9)};
+  --sm-garden-divider:      #{rgba($root, 0.45)};
+  --sm-garden-deck:         #{$deck};
+  --sm-garden-deck-line:    #{$deck-line};
+  --sm-garden-slab:         #{$slab};
+  --sm-garden-slab-dark:    #{$slab-dark};
+  --sm-garden-bulb:         #{$bulb};
+  --sm-garden-glow:         drop-shadow(0 0 3px #{rgba($bulb, 0.9)});
+  --sm-garden-night-plants: brightness(0.78) saturate(0.85);
+  --sm-garden-label-shadow: 0 4px 14px rgba(19, 36, 26, 0.16);
+  --sm-garden-bubble-ink:   #{$white};
+  --sm-fruit-red:           #{$fruit-red};
+  --sm-fruit-yellow:        #{$fruit-yellow};
+  --sm-fruit-purple:        #{$fruit-purple};
+  --sm-fruit-pink:          #{$fruit-pink};
+  --sm-fruit-orange:        #{$fruit-orange};
+  --sm-fruit-tan:           #{$fruit-tan};
+  --sm-fruit-white:         #{$fruit-white};
+  --sm-fruit-cream:         #{$fruit-cream};
+  --sm-fruit-green:         #{$fruit-green};
+  --sm-fruit-dark-green:    #{$fruit-dark-green};
+  --sm-fruit-blue:          #{$fruit-blue};
+  --sm-fs-garden-label:     0.6875rem; // 11px  floating labels and meter values in the drawing
+  --sm-fs-garden-label-fluid: clamp(0.5625rem, 1.9cqw, 0.6875rem); // 9–11px: the 3D balcony's labels zoom with it
+  --sm-tap:                 44px;      // smallest tap target in the drawing (the "!", plants, close buttons)
+  --sm-fs-garden-alert:     1.125rem;  // 18px  the "!" in the missed-task bubble
+
   // Signed-out page (full-photo glass card, pages/_signed_out.scss)
   --sm-signed-out-ground:      #{$forest-950};
   --sm-signed-out-tint:        rgba(9, 30, 17, 0.55);

@@ -31,6 +31,21 @@ RSpec.describe HarvestCelebration do
     expect(celebrate(50)[:first]).to be(false)
   end
 
+  # "This season so far": the running totals of the active plans' harvests (ImpactCalculator's actual)
+  it "adds this season's running totals" do
+    celebrate(80)
+    result = celebrate(120) # 200 g in all: €8, 200 g CO₂, 30 g plastic
+
+    expect(result[:season]).to include(harvest_g: 200, money_saved_cents: 800, co2_saved_g: 200)
+  end
+
+  it "leaves archived plans out of this season" do
+    old_plan = create(:plan, space: plan.space, status: "archived")
+    create(:harvest, planting: create(:planting, plan: old_plan, crop: crop), weight_g: 500)
+
+    expect(celebrate(80)[:season][:harvest_g]).to eq(80)
+  end
+
   # Levels confused gardeners in the thank-you, so there are none
   it "has no gardener levels" do
     expect(celebrate(1_250).keys).not_to include(:level, :level_up)

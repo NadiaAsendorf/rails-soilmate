@@ -29,12 +29,6 @@ RSpec.describe SpaceOverview do
     expect(overview[:ready_count]).to eq(1)
   end
 
-  it "flags when a crop needs more sun than the space gets" do
-    create(:planting, plan: plan, crop: create(:crop, name: "Melon", sun_hours_min: 8))
-
-    expect(overview[:light_ok]).to be(false)
-  end
-
   it "lists the next pending tasks, soonest first" do
     later = create(:task, plan: plan, title: "Feed", due_on: today + 3)
     sooner = create(:task, plan: plan, title: "Water", due_on: today)

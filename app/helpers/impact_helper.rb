@@ -13,12 +13,29 @@ module ImpactHelper
     [(actual.to_i * 100.0 / expected).round, 100].min
   end
 
+  # Crops you pick several of, said in the plural ("your own cherry tomatoes"); the others stay as they are
+  CROP_PLURALS = {
+    "Cherry Tomato" => "cherry tomatoes", "Chilli Pepper" => "chilli peppers", "Sweet Pepper" => "sweet peppers",
+    "Aubergine" => "aubergines", "Radish" => "radishes", "Carrot" => "carrots", "Potato (grow bag)" => "potatoes",
+    "Spring Onion" => "spring onions", "Courgette" => "courgettes", "Snack Cucumber" => "snack cucumbers"
+  }.freeze
+
+  # "cherry tomatoes", "basil", "potatoes" (no "(grow bag)")
+  def harvest_crop_noun(crop_name)
+    CROP_PLURALS.fetch(crop_name) { crop_name.sub(/\s*\(.*\)\z/, "").downcase }
+  end
+
   # Locals for components/celebration, from HarvestCelebration
   def celebration_locals(celebration)
+    family = garden_family(celebration[:crop_name])
+    season = celebration[:season]
     {
-      message: "You picked #{grams_short(celebration[:weight_g])} of #{celebration[:crop_name].downcase}.",
+      title: "You just grew your own #{harvest_crop_noun(celebration[:crop_name])}",
+      drawing: { key: family[:key], svg: family[:svg], fruit: family[:fruit] },
       badge: ("First harvest!" if celebration[:first]),
-      items: celebration_items(celebration)
+      items: celebration_items(celebration),
+      season: "#{grams_short(season[:harvest_g])} picked · #{cents_as_euros(season[:money_saved_cents])} saved · " \
+              "#{grams_short(season[:co2_saved_g])} CO₂ avoided"
     }
   end
 
@@ -49,10 +66,12 @@ module ImpactHelper
 
   private
 
-  # What the harvest saved, with fun comparisons (like not driving 0.5 km)
+  # What was picked, then what it saved, with fun comparisons (like not driving 0.5 km)
   def celebration_items(celebration)
     km = number_with_precision(celebration[:car_km], precision: 1, strip_insignificant_zeros: true)
     [
+      { icon: :basket, label: "Picked",
+        value: "#{grams_short(celebration[:weight_g])} of #{harvest_crop_noun(celebration[:crop_name])}" },
       { icon: :coin, label: "Saved on groceries", value: cents_as_euros(celebration[:money_saved_cents]) },
       { icon: :leaf, label: "CO₂ avoided", value: "≈ #{grams_short(celebration[:co2_saved_g])}",
         note: "like not driving #{km} km" },

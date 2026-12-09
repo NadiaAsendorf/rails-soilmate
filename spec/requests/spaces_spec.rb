@@ -22,26 +22,22 @@ RSpec.describe "My Space", type: :request do
     expect(response.body).to match(banner)
   end
 
-  it "shows the sun hours in the page instead of in the photo banner" do
+  it "keeps the sun hours out of the photo banner (they're in the live garden's Edit garden form)" do
     get space_path(space)
 
-    expect(response.body).to include("6.5 h a day")
+    expect(response.body).to include('name="space[sun_hours_per_day]"', 'value="6.5"')
     expect(response.body).not_to include("sm-ring")
   end
 
-  # A simplified picture of the space in its card: a block per crop, sized by its area
-  it "draws a simple layout of the space inside its folding details" do
+  # The live garden card under it replaced the space's facts and the photo layout in the folding details
+  it "keeps only the plan in the folding details: no facts, no layout picture, no edit pencil" do
     create(:planting, plan: plan, crop: create(:crop, name: "Kale"), area_m2: 1, stage: "growing")
 
     get space_path(space)
 
     card = response.body[%r{<details class="sm-expand sm-space-details.*?</details>}m]
-    expect(card).to include("sm-garden", "<svg", "Kale", "1 m²", "Free")
-    # Laptops: the space's info on the left, the picture beside it on the right (.sm-space-details__overview)
-    side_by_side = /sm-space-details__overview.*sm-space-details__info.*Size.*sm-space-details__twin.*sm-garden/m
-    expect(card).to match(side_by_side)
-    # Each crop's own photo fills its block, which opens the crop's page and shows its stage
-    expect(card).to include("<image", planting_path(Planting.last), "Growing")
+    expect(card).to include(plan.title, "Change my plan", 'aria-label="Delete plan"')
+    expect(card).not_to include("sm-facts", "Size", "Growing in", "sm-garden", "Free", edit_space_path(space))
   end
 
   # One Log harvest button, top right: none on the crop cards
@@ -310,11 +306,12 @@ RSpec.describe "My Space", type: :request do
 
       details = response.body.scan(%r{<details class="sm-expand sm-space-details".*?</details>}m)
       expect(details.size).to eq(2)
-      expect(details.first).to include("Berlin Balcony", "6.5 h", plan.title)
+      expect(details.first).to include("Berlin Balcony", plan.title)
       expect(details.last).to include("Rooftop garden", "Rooftop salads")
       expect(details.map { |card| card[/<details[^>]*>/] }).to all(satisfy { |tag| !tag.include?("open") })
     end
 
+    # Edit space: the live garden's Edit garden dialog, which links to the full space form
     it "has Edit space and Edit plan in each space's card" do
       chat = create(:chat, user: user, kind: "planning", space: rooftop, plan: rooftop_plan)
 
@@ -325,7 +322,6 @@ RSpec.describe "My Space", type: :request do
       expect(response.body).to include(chat_path(chat), edit_plan_path(plan))
     end
 
-    # Size, sun and what the plants grow in as a compact fact list, instead of "x m² planted of y"
     it "shows the space's own photo in its card (the banner is the same on every main screen)" do
       space.photo.attach(fixture_file_upload("space.jpg", "image/jpeg"))
 
@@ -335,23 +331,12 @@ RSpec.describe "My Space", type: :request do
       expect(details).to include("sm-space-details__photo")
     end
 
-    it "shows the space's size, sun and container as facts" do
-      space.update!(area_m2: 6, sun_hours_per_day: 6.5, growing_methods: %w[pots raised_bed], soil_depth: "deep")
-
+    it "uses an icon button, with a label for screen readers, for deleting the plan" do
       get space_path(space)
 
       details = response.body[%r{<details class="sm-expand sm-space-details".*?</details>}m]
-      expect(details).to include("sm-facts", "Size", "6 m²", "Sun", "6.5 h a day", "Growing in",
-                                 "Pots &amp; planters, Raised bed", "Deep soil")
-      expect(details).not_to include("planted")
-    end
-
-    it "uses icon buttons, with labels for screen readers, for editing the space and deleting the plan" do
-      get space_path(space)
-
-      details = response.body[%r{<details class="sm-expand sm-space-details".*?</details>}m]
-      expect(details).to include('aria-label="Edit Berlin Balcony"', 'aria-label="Delete plan"', "sm-btn--icon")
-      expect(details).not_to match(/>\s*(Edit space|Delete plan)\s*</)
+      expect(details).to include('aria-label="Delete plan"', "sm-btn--icon")
+      expect(details).not_to match(/>\s*Delete plan\s*</)
     end
 
     # A pencil alone wasn't clear: changing the plan is spelled out, with the AI's sparkles

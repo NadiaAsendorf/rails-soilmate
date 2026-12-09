@@ -1,4 +1,5 @@
-// Thank-you dialog after logging a harvest (components/_celebration): planet, confetti, facts.
+// Congratulations dialog after logging a harvest (components/_celebration): the crop's live garden drawing
+// (bounces once), confetti, facts, this season so far, two buttons. Also the "oh no" dialog (components/_plant_loss).
 
 .sm-celebration {
   width: 92vw;
@@ -20,17 +21,49 @@
   background: var(--sm-surface);
   box-shadow: var(--sm-shadow);
   text-align: center;
+  max-height: 92vh; // small phones: the card scrolls instead of running off the screen
+  overflow-y: auto;
   animation: sm-celebration-pop var(--sm-duration) var(--sm-ease-out);
 }
 .sm-celebration__facts { width: 100%; text-align: left; }
 
-// The planet
-.sm-celebration__planet { width: 104px; height: 104px; animation: sm-celebration-bob 2.4s ease-in-out infinite; }
-.sm-celebration__sea { fill: var(--sm-water-soft); stroke: var(--sm-water-ink); stroke-width: 2; }
-.sm-celebration__land { fill: var(--sm-pop); }
-.sm-celebration__face { fill: var(--sm-text); }
-.sm-celebration__smile { fill: none; stroke: var(--sm-text); stroke-width: 3; stroke-linecap: round; }
-.sm-celebration__leaf { fill: var(--sm-accent); stroke: var(--sm-accent); stroke-width: 2; stroke-linecap: round; }
+// The crop's drawing: stands on its base and bounces once, right after the card pops in
+.sm-celebration__plant {
+  height: 112px;
+  transform-origin: 50% 100%;
+  animation: sm-celebration-bounce 900ms var(--sm-ease-out) 250ms 1 both;
+
+  svg { display: block; height: 100%; width: auto; max-width: 160px; overflow: visible; }
+}
+// "Congratulations!" over "You just grew your own basil"
+.sm-celebration__title-line {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--sm-fs-h3);
+  font-weight: 700;
+  color: var(--sm-accent-ink);
+}
+// This season so far: one soft line of running totals
+.sm-celebration__season {
+  width: 100%;
+  margin: 0;
+  padding: var(--sm-gap-xs) var(--sm-gap-sm);
+  border-radius: var(--sm-radius-sm);
+  background: var(--sm-accent-soft);
+  color: var(--sm-accent-ink);
+  font-size: var(--sm-fs-sm);
+
+  strong { display: block; font-size: var(--sm-fs-2xs); text-transform: uppercase; letter-spacing: 0.04em; }
+}
+// Keep growing + See my impact, side by side (stacked on the smallest phones)
+.sm-celebration__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sm-gap-xs);
+  width: 100%;
+
+  .sm-btn { flex: 1 1 9rem; justify-content: center; }
+}
 
 // Confetti falling behind the card
 .sm-celebration__confetti { position: absolute; inset: -40px 0 auto; height: 0; pointer-events: none; }
@@ -57,11 +90,14 @@
   from { transform: scale(0.9); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
 }
-@keyframes sm-celebration-bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
+@keyframes sm-celebration-bounce {
+  0% { transform: translateY(0) scale(1, 1); }
+  25% { transform: translateY(-14px) scale(0.97, 1.04); }
+  50% { transform: translateY(0) scale(1.04, 0.95); }
+  70% { transform: translateY(-4px) scale(1, 1); }
+  100% { transform: translateY(0) scale(1, 1); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sm-celebration__card, .sm-celebration__planet, .sm-celebration__bit { animation: none; }
+  .sm-celebration__card, .sm-celebration__plant, .sm-celebration__bit { animation: none; }
   .sm-celebration__confetti { display: none; }
 }

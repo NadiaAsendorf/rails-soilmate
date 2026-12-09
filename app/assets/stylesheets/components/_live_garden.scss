@@ -1,0 +1,715 @@
+// Live garden (My Space, spaces/_live_garden*.html.erb): a little drawing of a space under its card.
+// Two views: "Inside your planter" (side view cut open, drawn to scale; up to LiveGarden::PLANTER_MAX_CROPS crops,
+// and always on phones) and "Your mini balcony" (isometric 3D, more crops, tablets and laptops). The sky follows
+// the weather (sm-live-garden--sun / --partly / --cloud / --drizzle / --rain / --storm / --snow, plus --night). Motion is CSS only and very gentle: plants lean ±1.5° over 4–6 s,
+// fruit moves 1px, rain falls. All of it stops with prefers-reduced-motion.
+
+// ---------------------------------------------------------------- card head
+.sm-live-garden__head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--sm-gap-sm);
+}
+.sm-live-garden__titles { min-width: 0; }
+.sm-live-garden__titles .sm-card__title { margin: 0 0 2px; }
+.sm-live-garden__aside {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sm-gap-xs);
+}
+.sm-live-garden__live { display: inline-flex; align-items: center; gap: 6px; }
+.sm-live-garden__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--sm-radius-pill);
+  background: var(--sm-accent);
+  animation: sm-live-breathe 2.4s ease-in-out infinite;
+}
+.sm-live-garden__edit { margin-left: auto; }
+// Phones: when the row is full, the "Low sun" pill drops under it instead of the Edit button
+.sm-live-garden__low-sun { order: 1; }
+// Words that only fit on bigger screens: "Edit garden" from tablets, "Low sun for some crops" on laptops
+.sm-live-garden__more,
+.sm-live-garden__wide-text { display: none; }
+
+// The 3D balcony is for bigger screens; phones get the planter (and its title) instead
+.sm-live-garden__wide-only { display: none; }
+
+@media (min-width: $sm-bp-tablet) {
+  .sm-live-garden__head { grid-template-columns: auto 1fr auto; }
+  .sm-live-garden__aside { grid-column: auto; flex-wrap: nowrap; }
+  .sm-live-garden__low-sun { order: 0; }
+  .sm-live-garden__more { display: inline; }
+  .sm-live-garden__wide-only { display: block; }
+  .sm-live-garden__phone-only { display: none; }
+}
+
+@media (min-width: $sm-bp-wide) {
+  .sm-live-garden__wide-text { display: inline; }
+}
+
+// ---------------------------------------------------------------- the scene and its sky
+.sm-live-garden {
+  --sky-top: var(--sm-garden-sky-top);
+  --sky-bottom: var(--sm-garden-sky-bottom);
+  --city: var(--sm-garden-city);
+}
+.sm-live-garden--cloud,
+.sm-live-garden--snow {
+  --sky-top: var(--sm-garden-grey-top);
+  --sky-bottom: var(--sm-garden-grey-bottom);
+}
+.sm-live-garden--drizzle,
+.sm-live-garden--rain {
+  --sky-top: var(--sm-garden-rain-top);
+  --sky-bottom: var(--sm-garden-rain-bottom);
+}
+.sm-live-garden--storm {
+  --sky-top: var(--sm-garden-storm-top);
+  --sky-bottom: var(--sm-garden-storm-bottom);
+}
+.sm-live-garden--night {
+  --sky-top: var(--sm-garden-night-top);
+  --sky-bottom: var(--sm-garden-night-bottom);
+  --city: var(--sm-garden-city-night);
+  --rain: var(--sm-garden-rain-night);
+}
+
+.sm-live-garden__figure { margin: 0; }
+.sm-live-garden__scene {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--sm-radius-sm);
+  background: linear-gradient(var(--sky-top), var(--sky-bottom));
+  container-type: inline-size;
+}
+
+.sm-sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sm-sky__body {
+  position: absolute;
+  top: 5%;
+  right: 4%;
+  width: 13cqw;
+  min-width: 48px;
+  max-width: 96px;
+  height: auto;
+}
+.sm-sky__sun { fill: var(--sm-garden-sun); stroke: var(--sm-garden-sun); stroke-width: 3; stroke-linecap: round; }
+.sm-sky__moon { fill: var(--sm-garden-moon); }
+.sm-sky__moon-shade { fill: var(--sky-top); }
+.sm-sky__stars { fill: var(--sm-garden-star); }
+// Each cloud is its own little drawing, sized to the scene and kept in the top part of the sky
+.sm-sky__cloud {
+  position: absolute;
+  width: calc(var(--size) * 9cqw);
+  min-width: calc(var(--size) * 40px);
+  height: auto;
+  fill: var(--sm-garden-cloud);
+  opacity: 0.95;
+}
+.sm-sky__cloud--grey { fill: var(--sm-garden-cloud-grey); }
+.sm-live-garden--storm .sm-sky__cloud { fill: var(--sm-garden-cloud-storm); }
+.sm-live-garden--night .sm-sky__cloud { opacity: 0.25; }
+
+// Rain or snow: each drop is a full-height strip with the drop drawn at its bottom; sliding the strip down by its
+// own height takes the drop from the top of the sky to the ground.
+.sm-sky__fall {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sm-sky__drop {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  width: 2px;
+  height: 100%;
+  background: linear-gradient(transparent calc(100% - var(--streak, 12px)), var(--rain, var(--sm-garden-rain)) calc(100% - var(--streak, 12px)));
+  border-radius: var(--sm-radius-pill);
+  opacity: 0.7;
+  transform: translateY(calc(var(--at) * -70%));
+  animation: sm-fall 0.9s linear infinite;
+  animation-delay: calc(var(--at) * -1s);
+}
+// Drizzle: a few thin, slow, light drops. Storm: many long, fast ones.
+.sm-sky__fall--drizzle .sm-sky__drop { --streak: 8px; width: 1px; opacity: 0.5; animation-duration: 1.5s; }
+.sm-sky__fall--storm .sm-sky__drop { --streak: 18px; opacity: 0.85; animation-duration: 0.6s; }
+.sm-sky__fall--snow .sm-sky__drop {
+  width: 6px;
+  background: radial-gradient(circle at 50% calc(100% - 3px), var(--sm-garden-snow) 2.4px, transparent 3px);
+  opacity: 0.9;
+  animation-duration: 5s;
+  animation-delay: calc(var(--at) * -4s);
+}
+
+// ---------------------------------------------------------------- one plant (spaces/_live_garden_plant)
+// --plant-h is the tallest a full-grown plant gets in this view; it starts at 35% of that and grows with --growth.
+.sm-plant {
+  --plant-h: 60%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: calc(var(--plant-h) * (0.35 + var(--growth) * 0.0065));
+}
+.sm-plant--tall { --plant-h: 100%; }
+.sm-plant--medium { --plant-h: 72%; }
+.sm-plant--short { --plant-h: 48%; }
+
+.sm-plant__button {
+  display: flex;
+  min-width: var(--sm-tap);
+  min-height: var(--sm-tap);
+  align-items: flex-end;
+  justify-content: center;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: var(--sm-radius-sm);
+  -webkit-tap-highlight-color: transparent;
+
+  &:focus-visible { outline: 2px solid var(--sm-accent); outline-offset: 2px; }
+}
+.sm-plant__sway {
+  display: block;
+  height: 100%;
+  transform-origin: 50% 100%;
+  animation: sm-sway var(--sway-duration, 5s) ease-in-out infinite alternate;
+  animation-delay: calc(var(--sway-delay, 0s) - var(--copy, 0) * 0.8s);
+  & + & { margin-left: -18%; } // several plants in one box stand close together
+}
+.sm-plant__sway svg {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  overflow: visible;
+}
+.sm-live-garden--night .sm-plant__button { filter: var(--sm-garden-night-plants); }
+
+// Fruit: hidden until the crop fruits, its colour per crop, a 1px bob
+.sm-plant--no-fruit .garden-fruit { display: none; }
+.sm-plant--ripe.sm-plant--tomato .garden-fruit circle:first-child { fill: var(--fruit-color); }
+.sm-plant .garden-fruit {
+  transform-box: fill-box;
+  animation: sm-bob 3.2s ease-in-out infinite alternate;
+}
+
+$sm-fruit-colours: red, yellow, purple, pink, orange, tan, white, cream, green, dark-green, blue;
+@each $colour in $sm-fruit-colours {
+  .sm-plant--fruit-#{$colour} {
+    --fruit-color: var(--sm-fruit-#{$colour});
+    --root-color: var(--sm-fruit-#{$colour});
+    --bulb-color: var(--sm-fruit-#{$colour});
+  }
+}
+
+// Behind on a task: a comic speech bubble with a red "!" (a link to the task, a 44px tap target around it)
+.sm-plant__alert,
+.sm-plant__pick {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  z-index: 2;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  text-decoration: none;
+}
+.sm-plant__pick,
+.sm-plant__alert > span {
+  &::after { // the tail
+    content: "";
+    position: absolute;
+    top: calc(100% - 1px);
+    left: 50%;
+    border: 6px solid transparent;
+    border-top-color: inherit;
+    border-bottom: 0;
+    transform: translateX(-50%);
+  }
+}
+.sm-plant__alert {
+  bottom: 100%;
+  display: grid;
+  place-items: center;
+  width: var(--sm-tap);
+  height: var(--sm-tap);
+  color: var(--sm-danger);
+  transition: transform var(--sm-duration) var(--sm-ease-out);
+
+  &:hover { color: var(--sm-danger); }
+  &:active { transform: translateX(-50%) scale(0.94); }
+  &:focus-visible { outline: 2px solid var(--sm-accent); outline-offset: -4px; border-radius: var(--sm-radius-pill); }
+}
+.sm-plant__alert > span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--sm-danger);
+  border-radius: var(--sm-radius-pill);
+  background: var(--sm-surface);
+  color: var(--sm-danger);
+  font-size: var(--sm-fs-garden-alert);
+  font-weight: var(--sm-heading-weight);
+  line-height: 1;
+  box-shadow: var(--sm-garden-label-shadow);
+
+  &::after { border-top-color: var(--sm-danger); }
+}
+.sm-plant__pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px;
+  border-radius: var(--sm-radius-pill);
+  background: var(--sm-spark);
+  color: var(--sm-on-spark);
+  font-size: var(--sm-fs-2xs);
+  font-weight: 700;
+  box-shadow: var(--sm-spark-glow);
+
+  &::after { border-top-color: var(--sm-spark); }
+}
+// Phones: just the basket in the bubble (a narrow plant near the edge would cut the words off)
+.sm-plant__pick-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (min-width: $sm-bp-tablet) {
+  .sm-plant__pick { padding: 4px 9px; }
+  .sm-plant__pick-text { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+}
+
+// The plant's card (a native popover, so it sits above everything without JavaScript)
+.sm-plant-card {
+  width: calc(100vw - 2 * var(--sm-gutter));
+  max-width: 20rem;
+  max-height: calc(100dvh - 2 * var(--sm-gutter));
+  margin: auto;
+  padding: var(--sm-card-pad);
+  overflow-y: auto;
+  border: 0;
+  border-radius: var(--sm-radius);
+  background: var(--sm-surface);
+  color: var(--sm-text);
+  box-shadow: var(--sm-shadow-float);
+  font-family: var(--sm-font);
+  text-align: left;
+  flex-direction: column;
+  gap: var(--sm-gap-sm);
+
+  &:popover-open { display: flex; }
+  &::backdrop { background: var(--sm-photo-tint); }
+}
+.sm-plant-card__head { display: flex; align-items: center; gap: var(--sm-gap-xs); }
+.sm-plant-card__title { margin: 0; font-size: var(--sm-fs-h3); font-weight: var(--sm-heading-weight); }
+.sm-plant-card__close { margin-left: auto; }
+.sm-plant-card__close,
+.sm-garden-edit__head .sm-btn--icon { width: var(--sm-tap); height: var(--sm-tap); min-height: var(--sm-tap); flex: none; }
+.sm-plant-card__missed {
+  display: flex;
+  align-items: center;
+  gap: var(--sm-gap-xs);
+  padding: 8px 12px;
+  border-radius: var(--sm-radius-sm);
+  background: var(--sm-danger-soft);
+  color: var(--sm-danger);
+  font-size: var(--sm-fs-sm);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+// ---------------------------------------------------------------- "Inside your planter"
+.sm-live-garden__scene--planter { aspect-ratio: 1 / 1; }
+@media (min-width: $sm-bp-tablet) {
+  .sm-live-garden__scene--planter { aspect-ratio: 2 / 1; }
+}
+// Laptops: zoomed out, about 400px high on a full-width card
+@media (min-width: $sm-bp-wide) {
+  .sm-live-garden__scene--planter { aspect-ratio: 2.7 / 1; }
+}
+
+.sm-live-garden__city {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 38%;
+  width: 100%;
+  height: 24%;
+  fill: var(--city);
+}
+.sm-live-garden__railing {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 36%;
+  width: 100%;
+  height: 16%;
+  fill: var(--sm-garden-rail);
+  opacity: 0.85;
+}
+.sm-live-garden__deck {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 36%;
+  background: var(--sm-garden-deck);
+}
+
+// The planter: plants above, the box cut open below. Drawn to scale: --planter-width is its share
+// of the scene (PlanterLayout, 100 = PlanterLayout::FULL_WIDTH_M or more), centred, inside a 4% margin.
+// --soil is how deep the box is drawn (LiveGarden's soil:): shallower for railing boxes, deeper for a raised bed.
+// Phones draw it a little deeper (their scene is square), so the roots still show above the two-line label.
+// --planter-side: the wooden border on the planter's sides. The beds (roots, labels) sit inside it, so the plants
+// row is inset by the same amount: each plant then stands exactly above its roots.
+.sm-planter {
+  --soil: 28%;
+  --planter-side: 6px;
+  position: absolute;
+  top: 6%;
+  bottom: 4%;
+  left: calc(50% - var(--planter-width, 100) * 0.46%);
+  width: calc(var(--planter-width, 100) * 0.92%);
+}
+.sm-planter--soil-shallow { --soil: 24%; }
+.sm-planter--soil-deep { --soil: 33%; }
+@media (min-width: $sm-bp-tablet) {
+  .sm-planter { --soil: 23%; }
+  .sm-planter--soil-shallow { --soil: 19%; }
+  .sm-planter--soil-deep { --soil: 28%; }
+}
+// The plants keep their size and stand right on the soil, whatever its depth
+.sm-planter__plants {
+  position: absolute;
+  bottom: var(--soil);
+  left: var(--planter-side);
+  right: var(--planter-side);
+  height: 62%;
+}
+.sm-planter__slot {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-top: 34px; // room for the bubble over a full-grown plant
+}
+// The plant, centred in its part (its stem right above the roots); the meter hangs off its right side
+.sm-planter__stand {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 100%;
+}
+.sm-planter__box {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--soil);
+  overflow: hidden;
+  border: var(--planter-side) solid var(--sm-garden-wood);
+  border-top: 3px solid var(--sm-garden-wood-light); // the planter's rim
+  background: linear-gradient(var(--sm-garden-soil), var(--sm-garden-soil-deep));
+  box-shadow: inset 0 3px 0 var(--sm-garden-wood-dark);
+}
+.sm-planter__bed {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  & + & { border-left: 1px dashed var(--sm-garden-divider); }
+}
+// Fibrous roots (roots-fibrous.svg) from the stem down to just above the label: 40% size at the start, full
+// size when ready, scaled from the top centre so they grow downwards. No animation.
+.sm-planter__roots {
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  bottom: calc(2.6em + 6px); // the label's two lines stay clear
+  font-size: var(--sm-fs-garden-label);
+  color: var(--sm-garden-root);
+  opacity: 0.85;
+  transform: scale(calc(0.4 + var(--growth) * 0.006));
+  transform-origin: 50% 0;
+
+  svg { display: block; width: 100%; height: 100%; overflow: visible; }
+}
+.sm-planter__label {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  display: flex;
+  flex-direction: column;
+  color: var(--sm-garden-on-soil);
+  font-size: var(--sm-fs-garden-label);
+  line-height: 1.25;
+  text-align: center;
+
+  strong,
+  span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  strong { font-weight: 700; }
+}
+// Phones: the name and the % (no days to go); with many crops only the %. Bigger screens: name and days to go.
+.sm-planter__days { display: none; }
+.sm-planter__label .sm-planter__percent { overflow: visible; font-weight: 700; text-overflow: clip; }
+.sm-planter--crowded .sm-planter__label { left: 0; right: 0; }
+.sm-planter__label--ready .sm-planter__percent { color: var(--sm-spark); }
+.sm-planter--crowded .sm-planter__label strong { display: none; }
+@media (min-width: $sm-bp-tablet) {
+  .sm-planter__days { display: block; }
+  .sm-planter__percent { display: none; }
+  .sm-planter--crowded .sm-planter__label strong { display: block; }
+  // Plants keep their size on a short planter (they may reach over their neighbours a little)
+  .sm-planter .sm-plant__sway svg { max-width: none; }
+}
+.sm-planter__bed--free .sm-planter__label { opacity: 0.6; }
+
+// Growth meter beside each plant: an upright bar, coral at 100%
+.sm-meter {
+  position: absolute;
+  left: calc(100% + 2px);
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  height: 62%;
+  pointer-events: none;
+}
+@media (min-width: $sm-bp-tablet) {
+  .sm-meter { height: 70%; }
+}
+.sm-meter__value {
+  display: none; // phones: the % is in the soil, so it can't bump into the bubbles
+  padding: 1px 6px;
+  border-radius: var(--sm-radius-pill);
+  background: var(--sm-pop);
+  color: var(--sm-on-pop);
+  font-size: var(--sm-fs-garden-label);
+  font-weight: 700;
+}
+@media (min-width: $sm-bp-tablet) {
+  .sm-meter__value { display: block; }
+}
+.sm-meter__track {
+  position: relative;
+  flex: 1;
+  width: 6px;
+  overflow: hidden;
+  border-radius: var(--sm-radius-pill);
+  background: var(--sm-surface);
+  opacity: 0.9;
+}
+.sm-meter__fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--growth) * 1%);
+  border-radius: inherit;
+  background: var(--sm-accent);
+}
+.sm-meter--ready {
+  .sm-meter__value { background: var(--sm-spark); color: var(--sm-on-spark); }
+  .sm-meter__fill { background: var(--sm-spark); }
+}
+
+// Nothing growing yet: the one next step, over the empty planter
+.sm-live-garden__empty {
+  position: absolute;
+  top: 6%;
+  left: 0;
+  right: 0;
+  height: 56%;
+  display: grid;
+  place-items: center;
+}
+
+// ---------------------------------------------------------------- "Your mini balcony"
+.sm-iso__stage {
+  position: relative;
+  width: 100%;
+  max-width: calc(26rem * var(--scene-ratio)); // never taller than 26rem (about 400px)
+  margin: 0 auto;
+  aspect-ratio: var(--scene-ratio);
+  container-type: inline-size;
+}
+
+.sm-iso {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sm-iso__deck { fill: var(--sm-garden-deck); }
+.sm-iso__slab-left { fill: var(--sm-garden-slab); }
+.sm-iso__slab-right { fill: var(--sm-garden-slab-dark); }
+.sm-iso__tile { stroke: var(--sm-garden-deck-line); stroke-width: 1; }
+.sm-iso__rail { fill: none; stroke: var(--sm-garden-rail); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.sm-iso__lights circle { fill: var(--sm-garden-bulb); }
+.sm-live-garden--night .sm-iso__lights { filter: var(--sm-garden-glow); }
+.sm-iso__box-top { fill: var(--sm-garden-wood-light); }
+.sm-iso__box-left { fill: var(--sm-garden-wood); }
+.sm-iso__box-right { fill: var(--sm-garden-wood-dark); }
+.sm-iso__soil { fill: var(--sm-garden-soil); }
+
+// One box's plants and label, standing on its soil (x, y = the soil's centre)
+.sm-iso__spot {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+
+  .sm-plant { pointer-events: auto; }
+  .sm-plant--tall { --plant-h: 21cqw; }
+  .sm-plant--medium { --plant-h: 14cqw; }
+  .sm-plant--short { --plant-h: 10cqw; }
+}
+
+.sm-iso__label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+  min-width: 8em;
+  padding: 0.45em 0.7em;
+  border-radius: var(--sm-radius-sm);
+  background: var(--sm-surface);
+  color: var(--sm-text);
+  font-size: var(--sm-fs-garden-label-fluid); // zooms with the drawing
+  box-shadow: var(--sm-garden-label-shadow);
+  pointer-events: auto;
+}
+.sm-iso__label--ready {
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  background: var(--sm-spark);
+  color: var(--sm-on-spark);
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: var(--sm-spark-glow);
+}
+.sm-iso__label-row { display: flex; justify-content: space-between; gap: 0.6em; white-space: nowrap; }
+
+// Phones, many crops in the planter: the crops as a list under the drawing
+.sm-live-garden__legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sm-gap-xs);
+  margin: var(--sm-gap-sm) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--sm-fs-xs);
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 8px 10px;
+    border-radius: var(--sm-radius-sm);
+    background: var(--sm-bg);
+  }
+}
+.sm-live-garden__legend-row { display: flex; justify-content: space-between; gap: var(--sm-gap-xs); }
+.sm-live-garden__legend-days { color: var(--sm-muted); }
+.sm-live-garden__legend-item--ready { box-shadow: inset 0 0 0 2px var(--sm-spark); }
+@media (min-width: $sm-bp-tablet) {
+  .sm-live-garden__legend { display: none; }
+}
+
+// ---------------------------------------------------------------- "Edit garden" (a native <dialog>)
+.sm-garden-edit {
+  width: calc(100vw - 2 * var(--sm-gutter));
+  max-width: var(--sm-form-max);
+  max-height: calc(100dvh - 2 * var(--sm-gutter));
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+  border-radius: var(--sm-radius-card-lg);
+  background: var(--sm-surface);
+  color: var(--sm-text);
+  box-shadow: var(--sm-shadow-float);
+
+  &::backdrop { background: var(--sm-photo-tint); }
+  &[open] { animation: sm-dialog-in var(--sm-duration-slow) var(--sm-ease-out); }
+}
+.sm-garden-edit__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sm-gap-sm);
+  padding: var(--sm-card-pad);
+}
+.sm-garden-edit__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sm-gap-sm); }
+.sm-garden-edit__sides {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: var(--sm-gap-xs);
+}
+// Each input keeps simple_form's 1rem bottom margin, so the × sits that much higher
+.sm-garden-edit__times { padding-bottom: calc(1rem + 10px); color: var(--sm-muted); font-weight: 700; }
+.sm-garden-edit__crops {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sm-gap-sm);
+  padding-top: var(--sm-gap);
+  border-top: 1px solid var(--sm-divider);
+}
+.sm-garden-edit__more { align-self: center; color: var(--sm-accent); font-weight: 600; }
+
+// ---------------------------------------------------------------- motion
+@keyframes sm-sway {
+  from { transform: rotate(-1.5deg); }
+  to { transform: rotate(1.5deg); }
+}
+@keyframes sm-bob {
+  from { transform: translateY(0); }
+  to { transform: translateY(1px); }
+}
+@keyframes sm-fall {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(8%); }
+}
+@keyframes sm-live-breathe {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+@keyframes sm-dialog-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-plant__sway,
+  .sm-plant .garden-fruit,
+  .sm-sky__drop,
+  .sm-live-garden__dot,
+  .sm-garden-edit[open] { animation: none; }
+}

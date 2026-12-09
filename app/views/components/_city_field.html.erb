@@ -1,9 +1,12 @@
 <%# City field with a drop list of cities from around the world (city_search_controller.js).
     Picking a city also fills the hidden latitude and longitude fields (used by the weather alerts).
-    locals: f (the form builder of a Space form)
+    locals: f (the form builder of a Space form),
+            list_id (optional, the drop list's id, default "city-options"; give each its own when a page has
+                     several, e.g. My Space's Edit garden dialogs)
     usage (ERB): render "components/city_field", f: f
 %>
 <% errors = f.object.errors[:city] %>
+<% list_id = local_assigns.fetch(:list_id, "city-options") %>
 
 <div class="mb-3" data-controller="city-search" data-city-search-url-value="<%= cities_path %>">
   <%= f.label :city, "City", class: "form-label" %>
@@ -14,12 +17,12 @@
                      placeholder: "Start typing, e.g. Lisbon",
                      autocomplete: "off", # turns off the browser's own suggestions, we show ours
                      role: "combobox",
-                     aria: { autocomplete: "list", expanded: "false", controls: "city-options" },
+                     aria: { autocomplete: "list", expanded: "false", controls: list_id },
                      data: { city_search_target: "input",
                              action: "input->city-search#search keydown->city-search#navigate blur->city-search#close" } %>
 
     <%# The drop list, filled in by the Stimulus controller %>
-    <ul id="city-options" class="sm-city__list" role="listbox" aria-label="Cities" hidden
+    <ul id="<%= list_id %>" class="sm-city__list" role="listbox" aria-label="Cities" hidden
         data-city-search-target="list"></ul>
   </div>
 
