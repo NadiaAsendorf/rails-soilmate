@@ -51,4 +51,49 @@ RSpec.describe ImpactHelper, type: :helper do
       expect(items.first).to include(label: "Picked", value: "0.5 kg", note: "of 2 kg expected")
     end
   end
+
+  describe "#celebration_locals" do
+    before { helper.extend(ScreensHelper, GardenPlantsHelper) } # grams_short, garden_family
+
+    let(:celebration) do
+      { crop_name: "Cherry Tomato", weight_g: 50, money_saved_cents: 80, co2_saved_g: 40, plastic_saved_g: 30,
+        car_km: 0.3, punnets: 2, first: true,
+        season: { harvest_g: 1250, money_saved_cents: 480, co2_saved_g: 1300, plastic_saved_g: 90 } }
+    end
+
+    it "congratulates with the crop's name, plural when you pick several, and its live garden drawing" do
+      locals = helper.celebration_locals(celebration)
+
+      expect(locals[:title]).to eq("You just grew your own cherry tomatoes")
+      expect(locals[:drawing]).to include(svg: "tomato", fruit: :red)
+      expect(locals[:badge]).to eq("First harvest!")
+      expect(helper.celebration_locals(celebration.merge(crop_name: "Basil"))[:title])
+        .to eq("You just grew your own basil")
+    end
+
+    it "lists what was picked, the money (with cents), the CO₂ with the car and the plastic with punnets" do
+      items = helper.celebration_locals(celebration)[:items]
+
+      expect(items.map do |item|
+        item[:label]
+      end).to eq(["Picked", "Saved on groceries", "CO₂ avoided", "Plastic avoided"])
+      expect(items.map { |item| item[:value] }).to eq(["50 g of cherry tomatoes", "€0.80", "≈ 40 g", "≈ 30 g"])
+      expect(items[2][:note]).to eq("like not driving 0.3 km")
+      expect(items[3][:note]).to eq("about 2 plastic punnets")
+    end
+
+    it "sums up this season so far" do
+      expect(helper.celebration_locals(celebration)[:season])
+        .to eq("1.3 kg picked · €4.80 saved · 1.3 kg CO₂ avoided")
+    end
+  end
+
+  describe "#harvest_crop_noun" do
+    it "uses the plural for crops you pick several of, and drops the extra words in brackets" do
+      expect(helper.harvest_crop_noun("Cherry Tomato")).to eq("cherry tomatoes")
+      expect(helper.harvest_crop_noun("Potato (grow bag)")).to eq("potatoes")
+      expect(helper.harvest_crop_noun("Strawberries")).to eq("strawberries")
+      expect(helper.harvest_crop_noun("Pak Choi")).to eq("pak choi")
+    end
+  end
 end

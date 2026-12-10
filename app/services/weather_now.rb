@@ -2,7 +2,8 @@
 # (like the iPhone Weather app). From Open-Meteo, free and without a key.
 #
 #   WeatherNow.new(latitude: 52.52, longitude: 13.4).call
-#   # => { temp_c: 12, condition: "Partly cloudy", icon: :cloud_sun, high_c: 15, low_c: 6, rain_chance: 40 }
+#   # => { temp_c: 12, condition: "Partly cloudy", icon: :cloud_sun, code: 2, high_c: 15, low_c: 6,
+#   #      rain_chance: 40, day: true }
 #   # or nil when there are no coordinates or Open-Meteo can't be reached.
 #
 # The answer is kept for 30 minutes (Rails.cache), so the page doesn't wait for Open-Meteo
@@ -54,7 +55,7 @@ class WeatherNow
   # Asks Open-Meteo for the weather now and today's forecast, in the place's own time zone
   def fetch_answer
     OpenMeteo.get_json(OpenMeteo::FORECAST_URL, latitude: @latitude, longitude: @longitude,
-                                                current: "temperature_2m,weather_code",
+                                                current: "temperature_2m,weather_code,is_day",
                                                 daily: DAILY_VALUES.join(","), forecast_days: 1,
                                                 timezone: "auto")
   end
@@ -66,7 +67,9 @@ class WeatherNow
     condition, icon = self.class.condition_for(current.fetch("weather_code"))
 
     { temp_c: current.fetch("temperature_2m").round, condition: condition, icon: icon,
+      code: current.fetch("weather_code").to_i, # the WMO code (the live garden tells drizzle from a downpour)
       high_c: today.fetch("temperature_2m_max")[0].round, low_c: today.fetch("temperature_2m_min")[0].round,
-      rain_chance: today.fetch("precipitation_probability_max")[0].to_i }
+      rain_chance: today.fetch("precipitation_probability_max")[0].to_i,
+      day: current.fetch("is_day", 1) != 0 } # false once the sun has set there (the live garden's night sky)
   end
 end

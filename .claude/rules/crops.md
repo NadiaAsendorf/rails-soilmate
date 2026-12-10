@@ -5,6 +5,8 @@ paths:
   - "app/controllers/crop_reviews_controller.rb"
   - "app/views/components/_crop_review.html.erb"
   - "app/assets/images/crops/**"
+  - "app/assets/images/garden/**"
+  - "app/helpers/garden_plants_helper.rb"
   - "db/seeds.rb"
   - "db/seeds/**"
   - "spec/models/{crop,crop_region,region,crop_suggestion}_spec.rb"
@@ -21,6 +23,7 @@ Loaded only when working on the files above (see the rules index in CLAUDE.md).
 
 - **How much to plant**: crops have `spacing_cm`, `start_with` (seeds / young_plants / cloves / seed_potatoes, enum with prefix) and `seeds_per_packet`. `PlantingQuantity.new(planting).call` turns the planting's area into plants, seeds and packets plus a beginner sentence; the planting page shows it ("How much to plant") and `CareTaskRules` puts it in the sow / plant-out task.
 
+- **Live garden drawings**: every catalog crop has a plant family drawing in the live garden (`GardenPlantsHelper::CROP_FAMILIES`, SVGs in `app/assets/images/garden/`; a spec checks all 40 seeded crops). Crops the AI adds later aren't in that list and use the `generic` family, so they always get a drawing too.
 - **Crop photos**: `app/assets/images/crops/<crop-name-parameterized>.jpg` (`.jpeg`, `.png`, `.webp` also work; see the README there); `crop_photo(crop)` falls back to the forest photo. Stage pills use `stage_pill` / `stage_label` / `stage_variant` (seedling outline, growing green, fruiting amber, ready coral (spark), done dark).
 
 - **Indoors in winter**: `IndoorAdvice.new(planting, today:).call` returns `{ short:, text: }` when a tray crop (no sowing months) is on an outdoor space and `GrowingSeason#cold?` (Nov–Mar in the north, shifted in the south, never in the tropics). The planting page shows it as a pill and a "Grow it indoors for now" card (`PlantingOverview` `indoors:`), the sow task gets a "Bring it indoors" step, and `SoilmateContext` tells the AI.

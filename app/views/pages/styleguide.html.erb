@@ -263,19 +263,6 @@
   </div>
 <% end %>
 
-<%= render "components/section_header", title: "Garden layout", subtitle: "My Space: a block per crop, sized by its area" %>
-<%= render "components/card" do %>
-  <%= render "components/garden_layout", title: "Berlin Balcony", id: "garden-demo", layout: {
-        width: 100, height: 60, blocks: [
-          { name: "Microgreens", area_m2: 2, free: false, x: 0, y: 0, w: 50, h: 60,
-            photo: "crops/microgreens.jpg", path: "#", stage_text: "Ready to pick", percent: 100 },
-          { name: "Garlic", area_m2: 1, free: false, x: 50, y: 0, w: 50, h: 30,
-            photo: "forest.jpg", path: "#", stage_text: "Growing", percent: 45 },
-          { name: "Free", area_m2: 1, category: nil, free: true, x: 50, y: 30, w: 50, h: 30 }
-        ]
-      } %>
-<% end %>
-
 <%= render "components/sheet" do %>
   <%= render "components/section_header", title: "Split layout",
              subtitle: "Stacks on phones, two columns from 1024px" %>

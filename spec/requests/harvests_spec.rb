@@ -81,18 +81,43 @@ RSpec.describe "Harvests", type: :request do
         expect(flash[:celebrate_harvest]).to eq(Harvest.last.id) # My Space shows the thank-you
       end
 
-      # A little party on My Space: the planet says thank you, with what the harvest saved
+      # A little party on My Space: the crop's own drawing, what the harvest saved and the season so far
       it "celebrates the harvest once, with what it saved (no gardener level)" do
         post harvests_path, params: valid_params
         follow_redirect!
 
         body = response.body
-        expect(body).to include('data-controller="celebration"', "Well done!", "320 g of basil")
-        expect(body).to include("Saved on groceries", "CO₂ avoided", "Plastic avoided", "First harvest")
+        dialog = body[%r{<dialog class="sm-celebration".*?</dialog>}m]
+        expect(dialog).to include('data-controller="celebration"', "Congratulations!", "You just grew your own basil",
+                                  "garden-plant-svg", "320 g of basil", "First harvest")
+        expect(dialog).to match(/Picked.*Saved on groceries.*CO₂ avoided.*not driving.*Plastic avoided.*punnet/m)
+        expect(dialog).to include("This season so far", "picked", "saved")
+        expect(dialog).to include("Keep growing", "See my impact", impact_path)
+        expect(dialog).not_to include("sm-celebration__planet")
         expect(body).not_to include("Level:", "sm-celebration__level", "to the next level")
 
         get space_path(plan.space)
         expect(response.body).not_to include('data-controller="celebration"')
+      end
+
+      # Log harvest sits on Today, the crop's page and My Space: each ends on My Space with the thank-you
+      { "Today" => -> { root_path }, "a crop page" => -> { planting_path(planting) },
+        "My Space" => -> { space_path(plan.space) } }.each do |entry, page|
+        it "ends on My Space with the thank-you when logging from #{entry}" do
+          planting # the crop exists before opening the page
+          get instance_exec(&page)
+          link = response.body[%r{href="(/harvests/new[^"]*)"}, 1]
+          expect(link).to be_present
+
+          get CGI.unescapeHTML(link)
+          expect(response.body).to include('target="_top"') # the side panel's form leaves the panel
+
+          post harvests_path, params: valid_params
+          follow_redirect!
+
+          expect(request.path).to eq(space_path(plan.space))
+          expect(response.body).to include('<dialog class="sm-celebration"', "You just grew your own basil")
+        end
       end
 
       it "shows the form again when the weight is missing" do

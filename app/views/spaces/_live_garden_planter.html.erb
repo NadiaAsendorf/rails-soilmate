@@ -1,0 +1,103 @@
+<%# "Inside your planter": the space as one long planter seen from the side and cut open, with the sky, the city
+    and the railing behind it. Drawn to scale (PlanterLayout): a planter of PlanterLayout::FULL_WIDTH_M or more
+    fills the scene, a shorter one is narrower and centred; each crop's part follows its area. Plants keep their
+    size. Above the soil each crop's plant, centred in its part right above its roots, with a growth meter standing
+    beside it (it never pushes the plant aside); below, its fibrous roots (roots-fibrous.svg, 40% size at the
+    start, full size when ready, growing down from the stem), its name and its %. The soil is shallower for railing
+    boxes and deeper for a raised bed (LiveGarden's soil:). No measurements are shown. Without crops: the empty
+    planter and a button to add the first one.
+    Crowded (more than 3 crops): phones show only the % in the soil and list the crops under the drawing.
+    locals: garden (LiveGarden result), space, plan (or nil), chat (the plan's planning chat, or nil),
+            only (optional class: "sm-live-garden__phone-only" when the 3D balcony is shown on bigger screens) %>
+<% planter = garden[:planter] %>
+<% crops = garden[:crops] %>
+<% crowded = crops.size > 3 %>
+<figure class="sm-live-garden__figure <%= local_assigns[:only] %>">
+  <div class="sm-live-garden__scene sm-live-garden__scene--planter">
+    <%= render "spaces/live_garden_sky", garden: garden %>
+
+    <%# The city and the balcony railing behind the planter %>
+    <svg class="sm-live-garden__city" viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path d="M0 80V46h26V32h22v20h16V22h30v26h18V36h24v20h24V26h32v20h18V34h28v20h22V40h26V28h24v22h20V38h20v42z" />
+    </svg>
+    <svg class="sm-live-garden__railing" viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <% 0.step(400, 16) do |x| %><rect x="<%= x %>" y="4" width="2.4" height="36" /><% end %>
+      <rect x="0" y="0" width="400" height="5" rx="2" />
+    </svg>
+    <div class="sm-live-garden__deck" aria-hidden="true"></div>
+
+    <div class="sm-planter sm-planter--soil-<%= garden[:soil] %><%= ' sm-planter--crowded' if crowded %>" style="--planter-width: <%= planter[:width] %>">
+      <div class="sm-planter__plants">
+        <% crops.each_with_index do |crop, index| %>
+          <% plant = garden_plant_locals(crop, index: index, space_id: space.id) %>
+          <% slot = planter[:slots][index] %>
+          <div class="sm-planter__slot" style="left: <%= slot[:left] %>%; width: <%= slot[:width] %>%">
+            <%# The plant, centred in its part; the meter is placed just to its right, outside its width %>
+            <div class="sm-planter__stand">
+              <%= render "spaces/live_garden_plant", plant: plant %>
+              <%# How close it is to harvest: a thin upright bar, coral when it's ready %>
+              <div class="sm-meter<%= ' sm-meter--ready' if plant[:ready] %>" style="--growth: <%= plant[:percent] %>"
+                   role="img" aria-label="<%= plant[:name] %>: <%= plant[:percent] %>% grown">
+                <span class="sm-meter__value"><%= plant[:percent] %>%</span>
+                <span class="sm-meter__track"><span class="sm-meter__fill"></span></span>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+
+      <%# The planter cut open: soil, a bed per crop with its roots, then the free soil %>
+      <div class="sm-planter__box">
+        <% crops.each_with_index do |crop, index| %>
+          <% slot = planter[:slots][index] %>
+          <div class="sm-planter__bed" style="left: <%= slot[:left] %>%; width: <%= slot[:width] %>%">
+            <span class="sm-planter__roots" style="--growth: <%= crop[:percent].to_i %>" aria-hidden="true"><%= garden_roots_svg %></span>
+            <span class="sm-planter__label<%= ' sm-planter__label--ready' if crop[:ready] %>">
+              <strong><%= crop[:name] %></strong>
+              <span class="sm-planter__days"><%= garden_days_text(ready: crop[:ready], days_left: crop[:days_left], picked: crop[:picked]) %></span>
+              <%# Phones: the % lives here (the meter's tag above would bump into the bubbles) %>
+              <span class="sm-planter__percent"><%= crop[:percent].to_i %>%</span>
+            </span>
+          </div>
+        <% end %>
+        <% if planter[:free] && crops.any? %>
+          <div class="sm-planter__bed sm-planter__bed--free" style="left: <%= planter[:free][:left] %>%; width: <%= planter[:free][:width] %>%">
+            <span class="sm-planter__label"><span>Room to grow</span></span>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <% if crops.empty? %>
+      <%# Nothing growing: the empty planter waits, with the one next step %>
+      <div class="sm-live-garden__empty">
+        <% if plan %>
+          <%= link_to (chat ? chat_path(chat) : edit_plan_path(plan)), class: "sm-btn sm-btn--pop" do %>
+            <%= sm_icon :plus %>Add your first crop
+          <% end %>
+        <% else %>
+          <%= button_to space_planning_chats_path(space), class: "sm-btn sm-btn--pop",
+                                                         data: { turbo_submits_with: "Soilmate is planning…" } do %>
+            <%= sm_icon :plus %>Add your first crop
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <% if crowded %>
+    <%# Phones, many crops: the names and days to go as a list under the drawing (the soil only has room for %) %>
+    <ul class="sm-live-garden__legend">
+      <% crops.each do |crop| %>
+        <li class="<%= 'sm-live-garden__legend-item--ready' if crop[:ready] %>">
+          <span class="sm-live-garden__legend-row"><strong><%= crop[:name] %></strong><span><%= crop[:percent].to_i %>%</span></span>
+          <%= sm_progress crop[:percent], label: "#{crop[:name]} grown", thin: true %>
+          <span class="sm-live-garden__legend-days"><%= garden_days_text(ready: crop[:ready], days_left: crop[:days_left], picked: crop[:picked]) %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+  <figcaption class="visually-hidden">
+    <%= crops.any? ? "A planter with #{crops.map { |crop| "#{crop[:name]} #{crop[:percent].to_i}% grown" }.join(', ')}" : "An empty planter" %>
+  </figcaption>
+</figure>

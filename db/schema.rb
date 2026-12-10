@@ -353,6 +353,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_100000) do
     t.string "wind"
     t.string "water_access"
     t.string "growing_methods", default: [], null: false, array: true
+    t.decimal "length_m", precision: 5, scale: 2
+    t.decimal "width_m", precision: 5, scale: 2
     t.bigint "region_id"
     t.index ["region_id"], name: "index_spaces_on_region_id"
     t.index ["user_id"], name: "index_spaces_on_user_id"

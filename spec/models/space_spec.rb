@@ -178,6 +178,48 @@ RSpec.describe Space, type: :model do
     end
   end
 
+  # The two sides (metres) let My Space draw the space to scale (the live garden card)
+  describe "length and width" do
+    it "accepts positive sides, or none" do
+      expect(build(:space, length_m: 2.5, width_m: 1.6)).to be_valid
+      expect(build(:space, length_m: nil, width_m: nil)).to be_valid
+      expect(build(:space, length_m: 0, width_m: 1)).not_to be_valid
+      expect(build(:space, length_m: 2, width_m: -1)).not_to be_valid
+    end
+
+    it "sets the size from the two sides" do
+      space = create(:space, area_m2: 6, length_m: 2.5, width_m: 1.6)
+
+      expect(space.area_m2).to eq(4)
+    end
+
+    it "forgets the sides when only the size changes, so the drawing follows the new size" do
+      space = create(:space, length_m: 2.5, width_m: 1.6)
+
+      space.update!(area_m2: 10)
+
+      expect([space.length_m, space.width_m]).to eq([nil, nil])
+      expect(space.area_m2).to eq(10)
+    end
+
+    it "uses the saved sides for the drawing" do
+      expect(build(:space, length_m: 2.5, width_m: 1.6).length_and_width).to eq([2.5, 1.6])
+    end
+
+    it "works the sides out from the size with a typical shape when they're not set" do
+      length, width = build(:space, kind: "balcony", area_m2: 4).length_and_width
+
+      expect(length).to be > width
+      expect(length * width).to be_within(0.15).of(4)
+    end
+
+    it "works them out from the typical size when the size is not set either" do
+      length, width = build(:space, kind: "windowsill", area_m2: nil).length_and_width
+
+      expect(length * width).to be_within(0.1).of(Space::TYPICAL_AREA_M2["windowsill"])
+    end
+  end
+
   # The region (country) decides which AI crops are offered and their local planting months
   describe "region" do
     it "goes in the region of the country picked from the city drop list" do

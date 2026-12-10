@@ -1,0 +1,54 @@
+<%# The live garden card on My Space, under a space's card: the space as a little drawing that follows the crops
+    and the weather there right now. Up to LiveGarden::PLANTER_MAX_CROPS crops: "Inside your planter" (side view,
+    spaces/_live_garden_planter); more: "Your mini balcony" (3D, spaces/_live_garden_balcony); none: an empty planter.
+    Phones always get the planter (the 3D balcony is too small there). No measurements: the drawing is to scale.
+    Header: icon, title, a line under it, pills (crops ready; "Low sun" in amber when some crops want more sun
+    than the space gets, LiveGarden's low_sun:), "Live" and "Edit garden" (spaces/_live_garden_edit, a dialog
+    opened by modal_controller.js, which edits everything about the space the drawing shows).
+    locals: summary (one of MySpaceOverview's spaces: { space:, plan:, planning_chat:, garden: (LiveGarden) }) %>
+<% space = summary[:space] %>
+<% garden = summary[:garden] %>
+<% head = live_garden_head(garden, space) %>
+<section class="sm-card sm-live-garden <%= live_garden_sky_classes(garden) %>" data-controller="modal"
+         aria-label="Live garden of <%= space.name %>">
+  <div class="sm-live-garden__head">
+    <span class="sm-icon-tile"><%= sm_icon :sprout %></span>
+    <div class="sm-live-garden__titles">
+      <%# With the 3D balcony, phones get the planter (and its title) instead %>
+      <% [[head, ("sm-live-garden__wide-only" if head[:phone])], [head[:phone], "sm-live-garden__phone-only"]].each do |titles, only| %>
+        <% next if titles.nil? %>
+        <div class="<%= only %>">
+          <h2 class="sm-card__title"><%= titles[:title] %></h2>
+          <p class="sm-text-sm sm-muted sm-flush"><%= titles[:subtitle] %></p>
+        </div>
+      <% end %>
+    </div>
+    <div class="sm-live-garden__aside">
+      <% if head[:pill] %><%= sm_pill head[:pill], size: :md %><% end %>
+      <% if garden[:low_sun] %>
+        <%# Phones and tablets: "Low sun"; laptops spell it out. Which crops: the amber line in their popover %>
+        <span class="sm-pill sm-pill--md sm-pill--warn sm-live-garden__low-sun" title="Some crops want more sun than this space gets">
+          <%= sm_icon :sun, size: 14 %><span>Low sun<span class="sm-live-garden__wide-text"> for some crops</span></span>
+        </span>
+      <% end %>
+      <%# Live: the drawing follows the crops and the weather; the dot breathes (off with reduced motion) %>
+      <span class="sm-pill sm-pill--md sm-pill--pop sm-live-garden__live"><span class="sm-live-garden__dot" aria-hidden="true"></span>Live</span>
+      <button type="button" class="sm-btn sm-btn--soft sm-live-garden__edit" data-action="modal#open" aria-label="Edit garden">
+        <%= sm_icon :pencil %><span>Edit<span class="sm-live-garden__more"> garden</span></span>
+      </button>
+    </div>
+  </div>
+
+  <% if garden[:view] == :balcony %>
+    <%# Tablets and laptops: the 3D balcony. Phones: the planter, because the 3D gets too small there %>
+    <%= render "spaces/live_garden_balcony", garden: garden, space: space %>
+    <%= render "spaces/live_garden_planter", garden: garden, space: space, plan: summary[:plan],
+                                             chat: summary[:planning_chat], only: "sm-live-garden__phone-only" %>
+  <% else %>
+    <%= render "spaces/live_garden_planter", garden: garden, space: space, plan: summary[:plan],
+                                             chat: summary[:planning_chat] %>
+  <% end %>
+
+  <%= render "spaces/live_garden_edit", space: space, plan: summary[:plan], chat: summary[:planning_chat] %>
+</section>
+<!-- /live garden -->
