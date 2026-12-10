@@ -16,7 +16,7 @@ RSpec.describe "Live garden card", type: :request do
 
   def card
     get space_path(space)
-    response.body[%r{<section class="sm-card sm-live-garden.*?</section>\s*<!-- /live garden -->}m]
+    response.body[%r{<section class="sm-live-garden.*?</section>\s*<!-- /live garden -->}m]
   end
 
   # Phones have no hover, so the signs are explained in a popover opened by a ? button in the head
@@ -57,12 +57,14 @@ RSpec.describe "Live garden card", type: :request do
     expect(aside).to match(%r{<span class="sm-live-garden__live">.*LIVE</span>}m)
   end
 
-  it "sits under the space's card with its crops" do
+  # In the space's own card, so it's clear it belongs to that space, under the crops
+  it "sits inside the space's card, under its crops" do
     plant("Basil")
 
     get space_path(space)
 
-    expect(response.body).to match(/sm-space-card.*sm-crop-tile.*<section class="sm-card sm-live-garden/m)
+    in_card = %r{sm-space-card.*sm-crop-tile.*<section class="sm-live-garden.*<!-- /space card -->}m
+    expect(response.body).to match(in_card)
   end
 
   context "with up to #{LiveGarden::PLANTER_MAX_CROPS} crops" do

@@ -4,9 +4,10 @@
 <% any_plan = summaries.any? { |summary| summary[:plan] } %>
 <% crop_count = summaries.sum { |summary| summary[:overview][:crops].size } %>
 
-<%# My Space = all your spaces on one page, the one opened first on top. One card per space: its header at
-    the top (spaces/_head: name, crop count, plan pill and Change my plan; nothing folds), its crops, then the
-    shopping list. The calendar is on Today. Rings only on Today. %>
+<%# My Space = all your spaces on one page, the one opened first on top. One folding card per space (.sm-expand,
+    open at first; the arrow top right folds it down to its header): the header (spaces/_head: name and crop
+    count; inside, the plan pill and Change my plan), its crops, its live garden and the shopping list, so
+    everything about a space sits together. The calendar is on Today. Rings only on Today. %>
 <%= render "components/hero", subtitle: "My Space", short: true,
                               photo: banner_photo(:my_space) %>
 
@@ -24,11 +25,10 @@
   <% end %>
 
   <% summaries.each do |summary| %>
-    <section class="sm-card sm-space-card" aria-label="<%= summary[:space].name %>">
+    <details class="sm-card sm-expand sm-space-card" open aria-label="<%= summary[:space].name %>">
       <%= render "spaces/head", summary: summary %>
       <% if summary[:plan] %>
         <%= render "spaces/crop_tiles", crops: summary[:overview][:crops] %>
-        <% if summary[:shopping_list] %><%= render "spaces/shopping_list", list: summary[:shopping_list] %><% end %>
       <% else %>
         <%# No plan yet: straight into the planning chat for this space %>
         <p class="sm-text-sm sm-muted sm-flush">See which crops fit <%= summary[:space].name %> now, pick the ones you like and approve your plan.</p>
@@ -37,9 +37,11 @@
           <%= sm_icon :sparkles %>Plan it with Soilmate
         <% end %>
       <% end %>
-    </section>
-    <%# Under it: the space as a little animated drawing (planter or 3D balcony), with the weather there now %>
-    <%= render "spaces/live_garden", summary: summary %>
+      <%# The space as a little animated drawing (planter or 3D balcony), with the weather there now %>
+      <%= render "spaces/live_garden", summary: summary %>
+      <% if summary[:shopping_list] %><%= render "spaces/shopping_list", list: summary[:shopping_list] %><% end %>
+    </details>
+    <!-- /space card -->
   <% end %>
 <% end %>
 

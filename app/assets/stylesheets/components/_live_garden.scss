@@ -1,10 +1,16 @@
-// Live garden (My Space, spaces/_live_garden*.html.erb): a little drawing of a space under its card.
+// Live garden (My Space, spaces/_live_garden*.html.erb): a little drawing of a space inside its card.
 // Two views: "Inside your planter" (side view cut open, drawn to scale; up to LiveGarden::PLANTER_MAX_CROPS crops,
 // and always on phones) and "Your mini balcony" (isometric 3D, more crops, tablets and laptops). The sky follows
 // the weather (sm-live-garden--sun / --partly / --cloud / --drizzle / --rain / --storm / --snow, plus --night). Motion is CSS only and very gentle: plants lean ±1.5° over 4–6 s,
 // fruit moves 1px, rain falls. All of it stops with prefers-reduced-motion.
 
-// ---------------------------------------------------------------- card head
+// ---------------------------------------------------------------- head
+// Inside the space's card on My Space (pages/_my_space.scss adds the hairline above): head, drawing, buttons
+.sm-live-garden {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sm-gap-sm);
+}
 .sm-live-garden__head {
   display: grid;
   grid-template-columns: auto 1fr;

@@ -1,4 +1,4 @@
-<%# The live garden card on My Space, under a space's card: the space as a little drawing that follows the crops
+<%# The live garden on My Space, inside the space's card under its crops: the space as a little drawing that follows the crops
     and the weather there right now. Up to LiveGarden::PLANTER_MAX_CROPS crops: "Inside your planter" (side view,
     spaces/_live_garden_planter); more: "Your mini balcony" (3D, spaces/_live_garden_balcony); none: an empty planter.
     Phones always get the planter (the 3D balcony is too small there). No measurements: the drawing is to scale.
@@ -10,7 +10,7 @@
 <% space = summary[:space] %>
 <% garden = summary[:garden] %>
 <% head = live_garden_head(garden, space) %>
-<section class="sm-card sm-live-garden <%= live_garden_sky_classes(garden) %>" data-controller="modal"
+<section class="sm-live-garden <%= live_garden_sky_classes(garden) %>" data-controller="modal"
          aria-label="Live garden of <%= space.name %>">
   <div class="sm-live-garden__head">
     <span class="sm-icon-tile"><%= sm_icon :sprout %></span>
