@@ -72,3 +72,54 @@
     border-radius: var(--sm-radius-banner); // same rounded card as the sign up page
   }
 }
+
+// ---------- A little life (only when the device doesn't ask for reduced motion) ----------
+// Each step is a new page, so these play at every step:
+// - the dialog rises into place, then its parts appear one after another
+// - the progress bar grows from the previous step (--sm-progress-from, set in the view) to this one
+// - the sprout in the logo sways in the breeze
+// - a food chip pops when it's ticked
+@media (prefers-reduced-motion: no-preference) {
+  .sm-onboarding__dialog { animation: sm-onboarding-rise var(--sm-duration-celebrate) var(--sm-ease-out); }
+
+  .sm-onboarding__dialog form > * {
+    animation: sm-onboarding-fade-up var(--sm-duration-celebrate) var(--sm-ease-out) both;
+  }
+  @for $i from 1 through 8 {
+    .sm-onboarding__dialog form > :nth-child(#{$i}) { animation-delay: #{80 + $i * 70}ms; }
+  }
+
+  .sm-onboarding__progress .sm-progress__fill {
+    animation: sm-onboarding-progress calc(var(--sm-duration-celebrate) * 1.5) var(--sm-ease-out) 200ms both;
+  }
+
+  .sm-onboarding .sm-logo-mark svg {
+    transform-origin: 50% 90%;
+    animation: sm-sprout-sway 2.8s ease-in-out infinite;
+  }
+
+  .sm-onboarding .sm-chip__input:checked + .sm-chip__label {
+    animation: sm-chip-pop var(--sm-duration-slow) var(--sm-ease-bounce);
+  }
+}
+
+@keyframes sm-onboarding-rise {
+  from { opacity: 0; transform: translateY(32px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes sm-onboarding-fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes sm-onboarding-progress {
+  from { width: var(--sm-progress-from, 0%); }
+}
+@keyframes sm-sprout-sway {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
+}
+@keyframes sm-chip-pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}

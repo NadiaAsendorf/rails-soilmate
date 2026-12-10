@@ -1,0 +1,62 @@
+// Ticking a task done (task_done_controller.js adds .is-completing to the card and a .sm-burst
+// to the tick): the tick pops green, leaves and sparkles fly out, the card turns green and settles.
+// Then the page reloads with the task done. Nothing moves with "reduce motion" on (the controller
+// sends the form straight away).
+
+// The tick is the centre of the burst
+.sm-task__box,
+.sm-task-row__actions .sm-btn { position: relative; }
+
+.is-completing .sm-task__box {
+  background: var(--sm-accent);
+  border-color: var(--sm-accent);
+  svg { opacity: 1; }
+}
+
+// Bits flying out from the middle of the tick (each one gets --angle and --distance from the controller)
+.sm-burst {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.sm-burst__bit {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  opacity: 0;
+  transform: rotate(var(--angle)) translateY(0);
+}
+.sm-burst__bit--0 { background: var(--sm-accent); border-radius: 0 70% 0 70%; } // a little leaf
+.sm-burst__bit--1 { background: var(--sm-pop); border-radius: 50%; }            // lime sparkle
+.sm-burst__bit--2 { background: var(--sm-spark); border-radius: 50%; width: 6px; height: 6px; } // coral sparkle
+
+@media (prefers-reduced-motion: no-preference) {
+  .is-completing .sm-task__box { animation: sm-tick-pop var(--sm-duration-celebrate) var(--sm-ease-bounce); }
+  .sm-task.is-completing,
+  .sm-task-row-quick.is-completing,
+  .sm-task-row.is-completing { animation: sm-task-settle var(--sm-duration-celebrate) var(--sm-ease-out) forwards; }
+  .sm-burst__bit { animation: sm-burst-fly var(--sm-duration-celebrate) var(--sm-ease-out) forwards; }
+}
+
+@keyframes sm-tick-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.45); }
+  100% { transform: scale(1); }
+}
+
+// The card glows green for a moment, then shrinks a touch, as if it was put away
+@keyframes sm-task-settle {
+  0% { box-shadow: 0 0 0 0 var(--sm-accent-soft); }
+  35% { box-shadow: 0 0 0 6px var(--sm-accent-soft); background: var(--sm-accent-soft); }
+  100% { transform: scale(0.98); opacity: 0.7; background: var(--sm-accent-soft); }
+}
+
+@keyframes sm-burst-fly {
+  0% { opacity: 1; transform: rotate(var(--angle)) translateY(0) scale(1); }
+  100% { opacity: 0; transform: rotate(var(--angle)) translateY(calc(-1 * var(--distance))) scale(0.4); }
+}

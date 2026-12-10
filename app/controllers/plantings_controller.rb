@@ -5,6 +5,9 @@ class PlantingsController < ApplicationController
   def show
     @overview = PlantingOverview.new(@planting).call
     @plant_died = flash[:plant_died] # the "oh no" popup, once, right after marking it as died
+    # The growing guide as a learning path; the expert badge celebrates once, right after the last lesson
+    @lessons = CropLessons.new(@planting.crop, @overview[:quantity])
+    @lesson_badge = flash[:lesson_badge]
   end
 
   def update

@@ -442,4 +442,25 @@ RSpec.describe "Today", type: :request do
 
     expect(response.body[/<details id="missed"[^>]*>/]).to include("open")
   end
+
+  # Ticking a task plays a little celebration before the page reloads (task_done_controller.js):
+  # only when marking it done, not when undoing it
+  describe "the done celebration" do
+    it "is on the tick of a task still to do" do
+      create(:task, plan: plan, title: "Water the basil", due_on: Date.today)
+
+      get root_path
+
+      form = response.body[/<form[^>]*sm-task__form[^>]*>/]
+      expect(form).to include('data-controller="task-done"', "submit-&gt;task-done#celebrate")
+    end
+
+    it "isn't on the tick of a task already done (that one undoes it)" do
+      create(:task, plan: plan, title: "Water the basil", due_on: Date.today, status: "done")
+
+      get root_path
+
+      expect(response.body[/<form[^>]*sm-task__form[^>]*>/]).not_to include("task-done")
+    end
+  end
 end

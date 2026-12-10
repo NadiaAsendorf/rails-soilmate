@@ -15,8 +15,22 @@ class Planting < ApplicationRecord
 
   validates :area_m2, numericality: { greater_than: 0 }, allow_nil: true
 
+  # The lessons of the crop page's growing guide, in reading order (ScreensHelper#crop_lessons).
+  # learned_lessons holds the ones the gardener ticked "Got it".
+  LESSONS = %w[quantity sow watering problems ready companions kitchen keeping].freeze
+  validate :lessons_are_known
+
   # A plant that died needs no more care
   after_save :skip_open_tasks, if: -> { saved_change_to_health? && died? }
+
+  # "Got it" on a lesson of the growing guide (once, however often it's ticked)
+  def learn!(lesson)
+    update!(learned_lessons: (learned_lessons + [lesson.to_s]).uniq)
+  end
+
+  def learned?(lesson)
+    learned_lessons.include?(lesson.to_s)
+  end
 
   # What the crop page's dropdown shows: the stage while it's fine, else "struggling" or "died"
   def status
@@ -39,6 +53,11 @@ class Planting < ApplicationRecord
   end
 
   private
+
+  def lessons_are_known
+    unknown = learned_lessons - LESSONS
+    errors.add(:learned_lessons, "has unknown lessons: #{unknown.join(', ')}") if unknown.any?
+  end
 
   def skip_open_tasks
     tasks.pending.update_all(status: "skipped")

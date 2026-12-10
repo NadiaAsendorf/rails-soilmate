@@ -8,6 +8,15 @@ module TasksHelper
   }.freeze
 
   # Task badge: "Important" or "Weather alert" (amber). No time of day: it crowded the cards.
+  # The form options for a "done" tick or button: ticking a task still to do plays a little
+  # celebration before the page reloads (task_done_controller.js); undoing one doesn't.
+  #   button_to url, ..., form: task_done_form(done)
+  def task_done_form(done)
+    return {} if done
+
+    { data: { controller: "task-done", action: "submit->task-done#celebrate" } }
+  end
+
   def task_badge(task)
     return ["Weather alert", :warn] if task.weather_alert?
     return ["Important", :warn] if task.important?

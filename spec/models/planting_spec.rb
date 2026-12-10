@@ -87,4 +87,26 @@ RSpec.describe Planting, type: :model do
       expect(planting.display_name).to eq("Basil (Balcony garden)")
     end
   end
+
+  # The growing guide on the crop page is a learning path: "Got it" on each lesson
+  describe "lessons learned" do
+    let(:planting) { create(:planting) }
+
+    it "starts with nothing learned" do
+      expect(planting.learned_lessons).to eq([])
+      expect(planting.learned?("sow")).to be(false)
+    end
+
+    it "remembers a lesson once, however often it's ticked" do
+      planting.learn!("sow")
+      planting.learn!("sow")
+
+      expect(planting.reload.learned_lessons).to eq(["sow"])
+      expect(planting.learned?("sow")).to be(true)
+    end
+
+    it "only accepts the guide's lessons" do
+      expect { planting.learn!("flying") }.to raise_error(ActiveRecord::RecordInvalid)
+    end
+  end
 end

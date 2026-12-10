@@ -1,0 +1,59 @@
+<%# The crop page's growing guide as a learning path, like a little course:
+      YOUR LEARNING PATH                    3 of 8 lessons
+      ▓▓▓▓▓▓░░░░░░░░
+      🏅 Swiss chard expert  (once every lesson is learned; pops with sparkles right after the last one)
+      ✓ How much to plant                       Learned
+        About 48 plants, 25 cm apart…
+      ● How to sow                                       (highlighted: lime border, lime "Got it")
+        Each 'seed' is a small cluster…
+                                                [✓ Got it]   (lime on the highlighted lesson, soft on the others)
+    The highlighted lesson is the one after the lesson just learned (PlantingsHelper#learning_path_locals).
+    Every lesson stays open: nothing folds and nothing is locked, a beginner can read any of them.
+    "Got it" rains 🌱 down the screen (sprout_rain_controller.js); the page reloads in place (morph).
+    locals: lessons (array of { key:, title:, text:, icon:, done:, current:, path: }), done, total, percent,
+            badge (nil, or "Swiss chard expert" once all are learned), just_earned (true right after the last one)
+    Easiest from a planting: render "components/learning_path", **learning_path_locals(planting, lessons)
+%>
+<div class="sm-learning" id="learning-path">
+  <div class="sm-learning__head">
+    <span class="sm-overline">Your learning path</span>
+    <span class="sm-text-sm sm-muted"><%= done %> of <%= pluralize(total, "lesson") %></span>
+  </div>
+  <%= sm_progress(percent, label: "Lessons learned") %>
+
+  <% if badge %>
+    <%# Right after the last lesson it pops and sparkles (burst_controller.js), once %>
+    <div class="sm-learning__badge<%= ' sm-learning__badge--new' if just_earned %>"
+         <% if just_earned %>data-controller="burst"<% end %>>
+      <span class="sm-learning__medal"><%= sm_icon :sparkles, size: 22 %></span>
+      <span>
+        <strong class="sm-strong"><%= badge %></strong>
+        <span class="sm-text-sm sm-muted d-block">You've learned the whole growing guide.</span>
+      </span>
+    </div>
+  <% end %>
+
+  <ol class="sm-learning__lessons">
+    <% lessons.each do |lesson| %>
+      <li id="lesson-<%= lesson[:key] %>" class="sm-lesson<%= ' sm-lesson--done' if lesson[:done] %><%= ' sm-lesson--current' if lesson[:current] %>">
+        <div class="sm-lesson__head">
+          <span class="sm-lesson__icon"><%= sm_icon(lesson[:done] ? :check : lesson[:icon], size: 16, stroke: lesson[:done] ? 3 : 2) %></span>
+          <h3 class="sm-lesson__title"><%= lesson[:title] %></h3>
+          <% if lesson[:done] %>
+            <span class="sm-lesson__state"><%= sm_pill "Learned" %></span>
+          <% end %>
+        </div>
+        <p class="sm-lesson__text"><%= lesson[:text] %></p>
+        <% unless lesson[:done] %>
+          <div class="sm-lesson__actions">
+            <%= button_to lesson[:path], method: :patch,
+                                         class: "sm-btn #{lesson[:current] ? 'sm-btn--pop' : 'sm-btn--soft'}",
+                                         form: { data: { controller: "sprout-rain", action: "submit->sprout-rain#rain" } } do %>
+              <%= sm_icon :check, size: 16, stroke: 3 %>Got it
+            <% end %>
+          </div>
+        <% end %>
+      </li>
+    <% end %>
+  </ol>
+</div>

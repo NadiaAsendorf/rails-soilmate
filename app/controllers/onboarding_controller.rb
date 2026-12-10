@@ -36,6 +36,9 @@ class OnboardingController < ApplicationController
     @step = params[:step]
     @step_number = STEPS.index(@step) + 1
     @total_steps = STEPS.size
+    # The progress bar grows from the previous step to this one (20% -> 40%)
+    @progress = @step_number * 100 / @total_steps
+    @previous_progress = (@step_number - 1) * 100 / @total_steps
     @previous_path = onboarding_path(STEPS[@step_number - 2]) if @step_number > 1
     @next_path = next_path
     @finish_path = finish_path # used by "I'll do this later" (skip all steps)
