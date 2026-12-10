@@ -27,6 +27,16 @@ RSpec.describe "Harvests", type: :request do
         expect(response.body).not_to include("Not my kale")
       end
 
+      # The browser stops a typo before it's sent: 100 kg is more than any one picking
+      it "caps the weight field at 100 kg" do
+        planting
+
+        get new_harvest_path
+
+        field = response.body[/<input[^>]*name="harvest\[weight_g\]"[^>]*>/]
+        expect(field).to include('max="100000"')
+      end
+
       it "goes back to My Space" do
         planting
 
@@ -118,6 +128,14 @@ RSpec.describe "Harvests", type: :request do
           expect(request.path).to eq(space_path(plan.space))
           expect(response.body).to include('<dialog class="sm-celebration"', "You just grew your own basil")
         end
+      end
+
+      it "shows the form again, without crashing, when the weight is absurdly big" do
+        valid_params[:harvest][:weight_g] = "1000000000000000"
+
+        expect { post harvests_path, params: valid_params }.not_to change(Harvest, :count)
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.body).to include("must be less than or equal to 100000")
       end
 
       it "shows the form again when the weight is missing" do

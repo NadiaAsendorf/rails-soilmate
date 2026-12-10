@@ -2,8 +2,8 @@ Rails.application.routes.draw do
   # Our own registrations controller only changes where users go after sign up (the onboarding)
   devise_for :users, controllers: { registrations: "users/registrations" }
 
-  # Onboarding modal after sign up: /onboarding/food, /time, /household, /space and /photo
-  constraints(step: /food|time|household|space|photo/) do
+  # Onboarding modal after sign up: /onboarding/food, /time, /household and /space
+  constraints(step: /food|time|household|space/) do
     get "onboarding/:step", to: "onboarding#show", as: :onboarding
     patch "onboarding/:step", to: "onboarding#update"
   end

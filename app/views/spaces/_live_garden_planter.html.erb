@@ -71,15 +71,8 @@
     <% if crops.empty? %>
       <%# Nothing growing: the empty planter waits, with the one next step %>
       <div class="sm-live-garden__empty">
-        <% if plan %>
-          <%= link_to (chat ? chat_path(chat) : edit_plan_path(plan)), class: "sm-btn sm-btn--pop" do %>
-            <%= sm_icon :plus %>Add your first crop
-          <% end %>
-        <% else %>
-          <%= button_to space_planning_chats_path(space), class: "sm-btn sm-btn--pop",
-                                                         data: { turbo_submits_with: "Soilmate is planning…" } do %>
-            <%= sm_icon :plus %>Add your first crop
-          <% end %>
+        <%= plan_chat_button(space, plan, chat, "sm-btn sm-btn--pop") do %>
+          <%= sm_icon :plus %>Add your first crop
         <% end %>
       </div>
     <% end %>
