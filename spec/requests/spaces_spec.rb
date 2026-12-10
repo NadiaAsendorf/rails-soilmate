@@ -385,6 +385,16 @@ RSpec.describe "My Space", type: :request do
                                        new_space_path, "Add a space", new_plan_path, "New plan", "sm-back")
     end
 
+    # On phones the two buttons get their own row under the title (.sm-screen-head__actions)
+    it "puts Add a space and New plan together in the header's actions" do
+      create(:space, user: user)
+
+      get spaces_path
+
+      actions = response.body[%r{<div class="sm-screen-head__actions">.*?</div>}m]
+      expect(actions).to include(new_space_path, "Add a space", new_plan_path, "New plan")
+    end
+
     it "doesn't list other people's spaces" do
       create(:space, name: "Not mine")
 
