@@ -10,8 +10,11 @@ module ScreensHelper
     ["Good #{part_of_day}", name.presence].compact.join(", ")
   end
 
-  # "Spring Cycle". Seasons are flipped south of the equator.
+  # "Spring Cycle". Seasons are flipped south of the equator; in the tropics there's no cold season
+  # (GrowingSeason#tropical?), so "Year-round Cycle".
   def season_caption(space, date: Date.today)
+    return "Year-round Cycle" if GrowingSeason.new(latitude: space.latitude, date: date).tropical?
+
     month_index = date.month - 1
     month_index = (month_index + 6) % 12 if space.latitude.to_f.negative?
     "#{SEASONS[month_index]} Cycle"

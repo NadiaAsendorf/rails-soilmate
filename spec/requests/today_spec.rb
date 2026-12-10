@@ -15,6 +15,24 @@ RSpec.describe "Today", type: :request do
     expect(response.body[%r{<header class="sm-topbar".*?</header>}m]).not_to include("sm-glass-pill", "Balcony")
   end
 
+  # A new plan's weeks of care arrive ~20 s later (CareTaskPlanJob): Today says so and reloads itself
+  it "says the next weeks are being planned, and reloads, while a new plan's care is on its way" do
+    plan.update!(created_at: 10.seconds.ago)
+    create(:task, plan: plan, due_on: Date.today)
+
+    get root_path
+
+    expect(response.body).to include("Planning your next three weeks", 'data-controller="care-refresh"')
+  end
+
+  it "doesn't wait for anything once the care is planned" do
+    create(:task, plan: plan, due_on: Date.tomorrow)
+
+    get root_path
+
+    expect(response.body).not_to include("Planning your next three weeks", "care-refresh")
+  end
+
   # Ticked a task on another page, then went Back: the browser must ask again, not show an old copy
   it "is never shown from Turbo's saved copy" do
     plan
@@ -261,6 +279,20 @@ RSpec.describe "Today", type: :request do
 
       expect(response.body).to include("2 to go")
       expect(response.body).not_to include("2 left")
+    end
+
+    # Each space's tasks fold away under its name (open at first), the arrow on the right like every fold
+    it "folds each space's tasks under its name" do
+      plan.space.update!(name: "Berlin Balcony")
+      create(:task, plan: plan, title: "Water the basil", due_on: Date.today)
+      create(:task, plan: rooftop_plan, title: "Sow the radishes", due_on: Date.today)
+
+      get root_path
+
+      folds = response.body.scan(%r{<details class="sm-fold sm-today-group" open>.*?</details>}m)
+      expect(folds.size).to eq(2)
+      expect(folds.first).to match(%r{<summary class="sm-fold__summary">.*Berlin Balcony.*</summary>.*Water the basil}m)
+      expect(folds.last).to match(%r{<summary class="sm-fold__summary">.*Rooftop garden.*</summary>.*Sow the radishes}m)
     end
 
     it "counts each space's tasks when several spaces have tasks today" do

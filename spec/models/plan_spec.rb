@@ -5,6 +5,42 @@ RSpec.describe Plan, type: :model do
     expect(build(:plan)).to be_valid
   end
 
+  # The weeks of care come from a background job (CareTaskPlanJob) about 20 seconds after a plan is made:
+  # until then Today says so and reloads itself
+  describe "#care_pending?" do
+    let(:plan) { create(:plan, created_at: 30.seconds.ago) }
+
+    it "is true for a brand-new plan with only today's tasks" do
+      create(:task, plan: plan, due_on: Date.today)
+
+      expect(plan.care_pending?).to be(true)
+    end
+
+    it "is false once tasks after today are planned" do
+      create(:task, plan: plan, due_on: Date.tomorrow)
+
+      expect(plan.care_pending?).to be(false)
+    end
+
+    it "doesn't count a weather alert for tomorrow as planned care" do
+      create(:task, plan: plan, due_on: Date.tomorrow, kind: "weather_alert")
+
+      expect(plan.care_pending?).to be(true)
+    end
+
+    it "stops waiting after a few minutes (the job gave up or had nothing to plan)" do
+      plan.update!(created_at: (Plan::CARE_PLANNING_TIME + 1.minute).ago)
+
+      expect(plan.care_pending?).to be(false)
+    end
+
+    it "is false for an archived plan" do
+      plan.update!(status: "archived")
+
+      expect(plan.care_pending?).to be(false)
+    end
+  end
+
   describe "associations" do
     it { should belong_to(:space) }
     it { should have_one(:user).through(:space) }
