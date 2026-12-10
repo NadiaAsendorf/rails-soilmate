@@ -131,11 +131,12 @@ $sm-bp-split:  900px;  // My Space: space card columns, crops beside the calenda
   --sm-gap-sm:       0.625rem;  // 10px
   --sm-gap-xs:       0.375rem;  // 6px
   --sm-card-pad:     1rem;      // 16px
+  --sm-space-head-h: 48px;      // a space's header row on My Space (icon, name over crop count)
+  --sm-space-head-actions-w: 17rem; // room kept on that row for the plan pill and Change my plan
 
   // Radii
   --sm-radius:       26px;      // cards
   --sm-radius-sm:    14px;      // icon tiles, thumbnails, small badges
-  --sm-radius-xs:    6px;       // the live garden's LIVE badge (a broadcast sign, not a pill)
   --sm-radius-sheet: 30px;      // white sheet that overlaps the hero
   --sm-radius-pill:  999px;
 

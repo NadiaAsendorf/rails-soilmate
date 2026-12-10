@@ -26,28 +26,6 @@
   align-items: center;
   gap: var(--sm-gap-xs);
 }
-// LIVE: a small red broadcast sign (not a pill): white capitals and a white breathing dot, a bit smaller than the pills
-.sm-live-garden__live {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  flex-shrink: 0;
-  padding: 4px 8px;
-  border-radius: var(--sm-radius-xs);
-  background: var(--sm-danger);
-  color: var(--sm-on-danger);
-  font-size: var(--sm-fs-2xs);
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  line-height: 1.3;
-}
-.sm-live-garden__dot {
-  width: 6px;
-  height: 6px;
-  border-radius: var(--sm-radius-pill);
-  background: var(--sm-on-danger);
-  animation: sm-live-breathe 2.4s ease-in-out infinite;
-}
 // ?: a round grey button, as tall as the pills beside it (a medium pill: its text line plus 6px above and below)
 .sm-live-garden__help {
   width: calc(var(--sm-fs-pill) * 1.3 + 12px);
@@ -749,7 +727,7 @@ $sm-fruit-colours: red, yellow, purple, pink, orange, tan, white, cream, green, 
   line-height: 1.25;
   white-space: nowrap;
   box-shadow: var(--sm-garden-label-shadow);
-  transform: translate(-50%, 0.3em);
+  transform: translate(-50%, -50%); // centred on the box's front corner (IsoBoxes label_y)
   pointer-events: none;
 
   strong { font-weight: 700; }
@@ -836,10 +814,6 @@ $sm-fruit-colours: red, yellow, purple, pink, orange, tan, white, cream, green, 
   from { transform: translateY(-100%); }
   to { transform: translateY(8%); }
 }
-@keyframes sm-live-breathe {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.45; transform: scale(0.8); }
-}
 @keyframes sm-dialog-in {
   from { opacity: 0; transform: translateY(8px) scale(0.98); }
 }
@@ -848,7 +822,6 @@ $sm-fruit-colours: red, yellow, purple, pink, orange, tan, white, cream, green, 
   .sm-plant__sway,
   .sm-plant .garden-fruit,
   .sm-sky__drop,
-  .sm-live-garden__dot,
   .sm-sign__tap::after,
   .sm-garden-edit[open] { animation: none; }
 }

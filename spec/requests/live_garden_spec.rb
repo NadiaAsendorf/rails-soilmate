@@ -42,19 +42,19 @@ RSpec.describe "Live garden card", type: :request do
     expect(legend).not_to include("Red !", "Growth bar", "sm-guide-list")
   end
 
-  # The head's buttons are the size of its pills: ? first (grey), the red LIVE badge, "1 ready", then Edit space
-  it "lines up ?, LIVE, the ready pill and Edit space, all the pills' size" do
+  # The head's buttons are the size of its pills: ? first (grey), "1 ready", then Edit space. No LIVE badge.
+  it "lines up ?, the ready pill and Edit space, all the pills' size" do
     plant("Basil", stage: "harvesting", expected_harvest_on: Date.today)
 
     aside = card[%r{<div class="sm-live-garden__aside">.*?</div>}m]
-    order = ["What do the signs mean?", "sm-live-garden__live", "1 ready", "Edit space"].map do |text|
+    order = ["What do the signs mean?", "1 ready", "Edit space"].map do |text|
       aside.index(text)
     end
-    expect(order).to all(be_an(Integer)) # all four are there
+    expect(order).to all(be_an(Integer)) # all three are there
     expect(order).to eq(order.sort)
     expect(aside).to match(/class="sm-btn sm-btn--ghost sm-btn--sm sm-live-garden__help"/)
     expect(aside).to match(/class="sm-btn sm-btn--soft sm-btn--sm sm-live-garden__edit"/)
-    expect(aside).to match(%r{<span class="sm-live-garden__live">.*LIVE</span>}m)
+    expect(aside).not_to include("LIVE", "sm-live-garden__live")
   end
 
   # In the space's own card, so it's clear it belongs to that space, under the crops

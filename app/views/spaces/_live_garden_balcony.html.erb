@@ -2,8 +2,8 @@
     a railing with little lights along the two back edges and one planter box per crop with its plants on top.
     Labelled like the planter: the growth meter (upright bar, % on top) beside the plants (orange and "Pick me!" when
     it's harvest-ready;
-    a ready crop's spot comes to the front so it's never hidden), the name and days to go under the box
-    (IsoBoxes' label_y: its lowest front corner). Tablets and laptops only: phones get the planter
+    a ready crop's spot comes to the front so it's never hidden), the name and days to go on the box's front
+    (IsoBoxes' label_y: halfway up its front corner). Tablets and laptops only: phones get the planter
     (spaces/_live_garden_planter). No measurements: the floor has the real length × width shape.
     locals: garden (LiveGarden result, view :balcony), space %>
 <% balcony = garden[:balcony] %>
@@ -62,7 +62,7 @@
             </div>
           </div>
         </div>
-        <%# The name under the box, like the planter's label in the soil %>
+        <%# The name on the box's front, centred on its nearest corner %>
         <span class="sm-iso__name<%= ' sm-iso__name--ready' if plant[:ready] %>" style="left: <%= box[:x] %>%; top: <%= box[:label_y] %>%">
           <strong><%= plant[:name] %></strong>
           <span><%= garden_days_text(ready: crop[:ready], days_left: crop[:days_left], picked: crop[:picked]) %></span>

@@ -24,14 +24,11 @@
         </div>
       <% end %>
     </div>
-    <%# Everything here is the size of a medium pill: ? (grey), the red LIVE badge, "1 ready", Low sun, Edit space %>
+    <%# Everything here is the size of a medium pill: ? (grey), "1 ready", Low sun, Edit space %>
     <div class="sm-live-garden__aside">
       <%# What the signs mean: a native popover like the plants' cards (phones can't hover over the signs) %>
       <button type="button" class="sm-btn sm-btn--ghost sm-btn--sm sm-live-garden__help" popovertarget="live-garden-legend-<%= space.id %>"
               aria-label="What do the signs mean?"><span aria-hidden="true">?</span></button>
-      <%# LIVE, red like a live broadcast: the drawing follows the crops and the weather; the white dot breathes
-          (off with reduced motion) %>
-      <span class="sm-live-garden__live"><span class="sm-live-garden__dot" aria-hidden="true"></span>LIVE</span>
       <% if head[:pill] %><%= sm_pill head[:pill], size: :md %><% end %>
       <% if garden[:low_sun] %>
         <%# Phones and tablets: "Low sun"; laptops spell it out. Which crops: the amber line in their popover %>

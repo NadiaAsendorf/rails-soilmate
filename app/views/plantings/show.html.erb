@@ -1,6 +1,8 @@
 <% content_for :title, "#{planting_name(@planting)} · Soilmate" %>
 <%# "Got it" on a lesson reloads this page: morph it in place and keep the scroll position (like Today) %>
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<%# Its next steps can be ticked elsewhere: Back must load it again, not an old copy %>
+<% turbo_exempts_page_from_cache %>
 <% crop = @planting.crop %>
 <% plan = @planting.plan %>
 <%# The floating AI button asks about this crop (see components/fab) %>

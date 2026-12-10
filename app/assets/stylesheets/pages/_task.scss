@@ -1,0 +1,26 @@
+// A task's own page (tasks/show): ticked, a green "Done!" note above a quiet "Mark as not done", so clicking
+// Mark as done visibly changes the page. Not ticked, the lime button has the round tick of the task cards,
+// which pops with sparkles (task_done_controller.js, components/_task_done.scss) before the page reloads.
+.sm-task-page__done {
+  display: flex;
+  align-items: center;
+  gap: var(--sm-gap-sm);
+  padding: var(--sm-gap-sm) var(--sm-gap);
+  border-radius: var(--sm-radius);
+  background: var(--sm-accent-soft);
+  color: var(--sm-accent-ink);
+  font-size: var(--sm-fs-sm);
+}
+.sm-task-page__done-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--sm-radius-pill);
+  background: var(--sm-accent);
+  color: var(--sm-on-accent);
+}
+// The round tick inside the lime button: drawn in the button's text colour
+.sm-btn .sm-task__box { border-color: currentColor; }
