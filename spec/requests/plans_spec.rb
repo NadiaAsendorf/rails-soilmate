@@ -163,7 +163,8 @@ RSpec.describe "Plans", type: :request do
         plan.archived!
         get plan_path(plan)
 
-        expect(response.body).to include("this season", "of a year&#39;s veg", "for your household")
+        expect(response.body).to include("this season")
+        expect(response.body).not_to include("of a year&#39;s veg", "for your household")
         expect(response.body).to include("How are these estimated?", "Poore &amp; Nemecek")
         expect(response.body).not_to include("a year</span>")
       end

@@ -2,8 +2,8 @@ Rails.application.routes.draw do
   # Our own registrations controller only changes where users go after sign up (the onboarding)
   devise_for :users, controllers: { registrations: "users/registrations" }
 
-  # Onboarding modal after sign up: /onboarding/food, /time, /household and /space
-  constraints(step: /food|time|household|space/) do
+  # Onboarding modal after sign up: /onboarding/food, /time and /space
+  constraints(step: /food|time|space/) do
     get "onboarding/:step", to: "onboarding#show", as: :onboarding
     patch "onboarding/:step", to: "onboarding#update"
   end
@@ -23,7 +23,7 @@ Rails.application.routes.draw do
   # Living design-system reference (Forest Glass). Development only.
   get "styleguide", to: "pages#styleguide" if Rails.env.development?
 
-  # Personal AI context (food preferences, time, household): show is read-only, edit has the forms
+  # Personal AI context (food preferences, care style): show is read-only, edit has the forms
   resource :profile, only: [:show, :edit, :update]
   # Away mode (set on the Profile page): PATCH saves the dates, DELETE is "I'm back"
   resource :trip, only: [:update, :destroy]

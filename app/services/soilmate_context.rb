@@ -44,8 +44,7 @@ class SoilmateContext
   def gardener_line
     "Gardener: #{@user.first_name.presence || 'unknown'}. " \
       "Likes to eat: #{@user.food_preferences.presence || 'unknown'}. " \
-      "Time available: #{time_available}. " \
-      "Household: #{household}."
+      "Time available: #{time_available}."
   end
 
   def space_line
@@ -100,14 +99,6 @@ class SoilmateContext
     text = "#{@user.weekly_minutes} minutes a week"
     text += " (care style: #{@user.care_style.humanize.downcase})" if @user.care_style.present?
     text
-  end
-
-  def household
-    adults = @user.household_adults.to_i
-    kids = @user.household_kids.to_i
-    return "unknown" if adults.zero? && kids.zero?
-
-    "#{adults} #{'adult'.pluralize(adults)} and #{kids} #{'kid'.pluralize(kids)}"
   end
 
   def sun
