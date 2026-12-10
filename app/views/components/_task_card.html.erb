@@ -75,17 +75,7 @@
       <details class="sm-task__guide">
         <%# Just an arrow at the bottom right (CSS); the words are for screen readers %>
         <summary class="sm-task__guide-summary"><span class="visually-hidden">Show the steps</span></summary>
-        <ol class="sm-task__steps">
-          <% steps.each do |step| %>
-            <li>
-              <strong class="sm-strong"><%= step[:title] %></strong>
-              <% if step[:body].present? %><span class="sm-muted"><%= step[:body] %></span><% end %>
-              <% if step[:callout].present? %>
-                <span class="sm-task__callout"><%= sm_pill step[:callout], variant: (step[:warning] ? :warn : nil) %></span>
-              <% end %>
-            </li>
-          <% end %>
-        </ol>
+        <%= render "components/task_steps", steps: steps %>
       </details>
     <% elsif local_assigns[:path] %>
       <div class="sm-task__meta">

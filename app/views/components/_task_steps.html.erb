@@ -1,0 +1,14 @@
+<%# A task's step-by-step guide as a numbered list (inside components/task_card's and crop_task_card's fold).
+    locals: steps (a list of { title:, body:, callout:, warning: } hashes; see TasksHelper#task_steps)
+%>
+<ol class="sm-task__steps">
+  <% steps.each do |step| %>
+    <li>
+      <strong class="sm-strong"><%= step[:title] %></strong>
+      <% if step[:body].present? %><span class="sm-muted"><%= step[:body] %></span><% end %>
+      <% if step[:callout].present? %>
+        <span class="sm-task__callout"><%= sm_pill step[:callout], variant: (step[:warning] ? :warn : nil) %></span>
+      <% end %>
+    </li>
+  <% end %>
+</ol>

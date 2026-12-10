@@ -44,7 +44,8 @@ class TodayOverview
       plan_tasks = tasks.select { |task| task.plan_id == plan.id }
       next if plan_tasks.empty?
 
-      { space: plan.space, tasks: plan_tasks, remaining_count: plan_tasks.count { |task| !task.done? } }
+      { space: plan.space, tasks: plan_tasks, crops: per_crop(plan_tasks),
+        remaining_count: plan_tasks.count { |task| !task.done? } }
     end
   end
 
@@ -68,8 +69,16 @@ class TodayOverview
 
   # A crop's tasks side by side, crops A to Z, tasks without a crop last (sort_by keeps it stable with the index)
   def by_crop(tasks)
-    tasks.each_with_index.sort_by { |task, index| [task.planting ? 0 : 1, task.planting&.crop&.name.to_s, index] }
-         .map(&:first)
+    tasks.each_with_index.sort_by { |task, index| crop_order(task) + [index] }.map(&:first)
+  end
+
+  def crop_order(task)
+    [task.planting ? 0 : 1, task.planting&.crop&.name.to_s, task.planting_id.to_i]
+  end
+
+  # One list per crop (one card on Today), in the order above; a task without a crop is a list of its own
+  def per_crop(tasks)
+    tasks.chunk_while { |task, after| task.planting_id && task.planting_id == after.planting_id }.to_a
   end
 
   # What the task cards and rows show: steps, crop and space

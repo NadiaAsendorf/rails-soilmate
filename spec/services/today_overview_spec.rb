@@ -72,6 +72,17 @@ RSpec.describe TodayOverview do
       expect(overview[:groups].last[:tasks]).to include(sow)
     end
 
+    # One card per crop on Today: a space's tasks for the same crop together, a task without a crop on its own
+    it "puts each space's tasks for the same crop together" do
+      garlic = create(:planting, plan: balcony_plan, crop: create(:crop, name: "Garlic"), variety: nil)
+      water = create(:task, plan: balcony_plan, planting: garlic, due_on: today)
+      mulch = create(:task, plan: balcony_plan, planting: garlic, due_on: today)
+      tidy = create(:task, plan: balcony_plan, planting: nil, due_on: today)
+      sweep = create(:task, plan: balcony_plan, planting: nil, due_on: today)
+
+      expect(overview[:groups].first[:crops]).to eq([[water, mulch], [tidy], [sweep]])
+    end
+
     it "leaves out a space with nothing to do today" do
       create(:task, plan: rooftop_plan, due_on: today)
 

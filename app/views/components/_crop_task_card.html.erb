@@ -1,0 +1,63 @@
+<%# One card for a crop's tasks today (Today, when a space has several tasks for the same crop), e.g. Garlic:
+    water it and top up its mulch. Like components/task_card: the crop's photo, the crop as the title with the
+    minutes of all its tasks, each task's kind icon in the top right corner; then each task on its own line
+    with its own round tick (ticking one doesn't tick the others); one arrow at the bottom right opens every
+    task's steps, under that task's title. Crossed out once every task is done.
+    Easiest from tasks: render "components/crop_task_card", **crop_task_card_locals(tasks) (TodayHelper)
+    locals: title (the crop's name), tag_path (the planting page: the photo and title open it), photo,
+            minutes (all its tasks together), done (true when every task is done),
+            kinds (a list of [kind, icon, label], e.g. ["watering", :droplet, "Watering"]),
+            tasks (a list of { title:, description:, minutes:, done:, toggle_url:, toggle_params:, steps: })
+%>
+<article class="sm-task sm-task--crop<%= ' sm-task--done' if done %>">
+  <div class="sm-task__body">
+    <div class="sm-task__top">
+      <%= link_to tag_path, class: "sm-task__photo-link", aria: { label: "Open #{title}" } do %>
+        <%= image_tag photo, alt: "", class: "sm-task__photo" %>
+      <% end %>
+      <div class="sm-task__heading">
+        <h3 class="sm-task__title"><%= link_to title, tag_path, class: "sm-task__title-link" %></h3>
+        <% if minutes.positive? %>
+          <span class="sm-task__time"><%= sm_icon :clock, size: 14 %><%= pluralize(minutes, "min") %></span>
+        <% end %>
+      </div>
+      <div class="sm-task__corner">
+        <% kinds.each do |kind, icon, label| %>
+          <span class="sm-task__kind sm-task__kind--<%= kind %>" title="<%= label %>" aria-label="<%= label %>"
+                role="img"><%= sm_icon icon, size: 14 %></span>
+        <% end %>
+      </div>
+    </div>
+
+    <ul class="sm-task__subtasks">
+      <% tasks.each do |task| %>
+        <li class="sm-task__subtask<%= ' sm-task--done' if task[:done] %>">
+          <%= button_to task[:toggle_url], method: :patch, params: task[:toggle_params], class: "sm-task__check",
+                        form_class: "sm-task__form", form: task_done_form(task[:done]),
+                        aria: { label: (task[:done] ? "Mark as not done: " : "Mark as done: ") + task[:title],
+                                pressed: task[:done] } do %>
+            <span class="sm-task__box"><%= sm_icon :check, size: 15, stroke: 3 %></span>
+          <% end %>
+          <span class="sm-task__subtask-text">
+            <span class="sm-task__title"><%= task[:title] %></span>
+            <% if task[:description].present? %><span class="sm-task__desc"><%= task[:description] %></span><% end %>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+
+    <%# Every task's steps behind one arrow, each under its task's title (no JavaScript: <details>) %>
+    <% if tasks.any? { |task| task[:steps].present? } %>
+      <details class="sm-task__guide">
+        <summary class="sm-task__guide-summary"><span class="visually-hidden">Show the steps</span></summary>
+        <div class="sm-task__guides">
+          <% tasks.each do |task| %>
+            <% next if task[:steps].blank? %>
+            <p class="sm-task__guide-title"><%= task[:title] %></p>
+            <%= render "components/task_steps", steps: task[:steps] %>
+          <% end %>
+        </div>
+      </details>
+    <% end %>
+  </div>
+</article>

@@ -340,6 +340,29 @@ RSpec.describe "Today", type: :request do
     end
   end
 
+  # Two garlic tasks in one space: one card for the garlic, both icons top right, each task its own tick,
+  # their steps together behind one arrow
+  it "puts a crop's tasks together on one card" do
+    garlic = create(:planting, plan: plan, crop: create(:crop, name: "Garlic"), variety: nil)
+    water = create(:task, plan: plan, planting: garlic, kind: "watering", title: "Water the garlic", due_on: Date.today)
+    mulch = create(:task, plan: plan, planting: garlic, kind: "maintenance", title: "Top up the mulch",
+                          due_on: Date.today)
+    create(:guide_step, task: water, title: "Water at the base")
+    create(:guide_step, task: mulch, title: "Spread 3 cm of straw")
+
+    get root_path
+
+    cards = response.body.scan(%r{<article class="sm-task.*?</article>}m)
+    expect(cards.size).to eq(1)
+    card = cards.first
+    expect(card).to include("sm-task--crop", "Garlic", "Water the garlic", "Top up the mulch")
+    corner = card[%r{<div class="sm-task__corner">.*?</div>}m]
+    expect(corner).to match(/sm-task__kind--watering.*sm-task__kind--maintenance/m)
+    expect(card).to include(task_path(water), task_path(mulch))
+    steps = card[%r{<details class="sm-task__guide">.*</details>}m]
+    expect(steps).to match(/Water the garlic.*Water at the base.*Top up the mulch.*Spread 3 cm of straw/m)
+  end
+
   # A ticked card is crossed out already: no "Done" pill on it
   it "has no Done pill on a ticked task card" do
     create(:task, plan: plan, title: "Water the kale", due_on: Date.today, status: "done")

@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { burst } from "controllers/burst_controller"
 
-// A little celebration when a task is ticked done (components/_task_card, _task_row;
+// A little celebration when a task is ticked done (components/_task_card, _crop_task_card, _task_row;
 // TasksHelper#task_done_form adds this controller to the form). The tick pops, leaves and
 // sparkles burst out of it, the card turns green and settles; then the form is sent and the
 // page reloads like before. Styles: components/_task_done.scss; the burst: burst_controller.js.
@@ -21,7 +21,7 @@ export default class extends Controller {
     if (this.reducedMotion) return
 
     event.preventDefault()
-    const card = this.element.closest(".sm-task, .sm-task-row-quick, .sm-task-row") || this.element
+    const card = this.element.closest(".sm-task__subtask, .sm-task, .sm-task-row-quick, .sm-task-row") || this.element
     card.classList.add("is-completing")
     burst(this.element.querySelector(".sm-task__box") || event.submitter || this.element)
 
