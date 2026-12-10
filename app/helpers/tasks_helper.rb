@@ -67,11 +67,11 @@ module TasksHelper
   end
 
   # Locals for components/day (one day of the calendar): { date:, tasks:, ready: } from TaskCalendar.
-  # A crop ready to pick that day adds the coral scissors (named in its tooltip) and "Kale ready to pick".
+  # A crop ready to pick that day adds the coral scissors (named in its tooltip) and "Kale harvest-ready".
   def week_day_locals(day)
     tasks = day[:tasks]
     ready = Array(day[:ready])
-    ready_text = ("#{ready.map { |planting| planting_name(planting) }.to_sentence} ready to pick" if ready.any?)
+    ready_text = ("#{ready.map { |planting| planting_name(planting) }.to_sentence} harvest-ready" if ready.any?)
     {
       weekday: day[:date].strftime("%a"), day_number: day[:date].day,
       title: day_title(day[:date]),

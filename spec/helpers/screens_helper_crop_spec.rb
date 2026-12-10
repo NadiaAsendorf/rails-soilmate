@@ -49,7 +49,7 @@ RSpec.describe ScreensHelper, type: :helper do
       expect(helper.stage_pill("seedling")).to include("sm-pill--outline", "Seedling")
       expect(helper.stage_pill("growing")).to include("sm-pill", "Growing")
       expect(helper.stage_pill("fruiting")).to include("sm-pill--warn")
-      expect(helper.stage_pill("harvesting")).to include("sm-pill--spark", "Ready to pick")
+      expect(helper.stage_pill("harvesting")).to include("sm-pill--spark", "Harvest-ready")
       expect(helper.stage_pill("done")).to include("sm-pill--solid", "Done")
     end
   end

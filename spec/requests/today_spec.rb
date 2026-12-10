@@ -147,7 +147,7 @@ RSpec.describe "Today", type: :request do
 
       body = response.body
       expect(body).to include("Calendar", "Next 3 months", "This week", "Tomorrow", "Thin the radishes")
-      expect(body).to include("Feed the tomatoes", "Kale ready to pick")
+      expect(body).to include("Feed the tomatoes", "Kale harvest-ready")
       expect(body).not_to include("sm-week-chip--harvest") # no coral dot on the week: the day has the scissors
       expect(body.index("Water the basil")).to be < body.index("Calendar")
     end
@@ -160,7 +160,7 @@ RSpec.describe "Today", type: :request do
       get root_path
 
       expect(response.body).not_to include("sm-week__milestone")
-      expect(response.body).to match(/sm-task-row__icon--harvest[^>]*title="Kale ready to pick"/)
+      expect(response.body).to match(/sm-task-row__icon--harvest[^>]*title="Kale harvest-ready"/)
     end
 
     # Week chips on top: tap one to see that week's days (only the first is shown at first)

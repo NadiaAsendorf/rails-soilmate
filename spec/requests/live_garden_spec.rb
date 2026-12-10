@@ -91,6 +91,26 @@ RSpec.describe "Live garden card", type: :request do
       expect(card).not_to include("2.5 m", "1.6 m")
     end
 
+    # Like the planter: the % in a pill above the plant, the name and days to go under its box
+    it "puts each crop's % above its plants and its name under its box" do
+      balcony = card[%r{<figure class="sm-live-garden__figure sm-live-garden__wide-only">.*?</figure>}m]
+
+      expect(balcony.scan('class="sm-iso__percent').size).to eq(5)
+      expect(balcony).to match(%r{<span class="sm-iso__percent">\d+%</span>.*sm-plant__button}m)
+      expect(balcony.scan('class="sm-iso__name').size).to eq(5)
+      name_label = %r{sm-iso__name"[^>]*top: [\d.]+%.*?<strong>Carrot</strong>\s*<span>30 days to go</span>}m
+      expect(balcony).to match(name_label)
+      expect(balcony).not_to include("sm-iso__label", "sm-progress")
+    end
+
+    it "shows a ready crop's % in coral, with Pick me! like the planter" do
+      Planting.joins(:crop).find_by(crops: { name: "Basil" }).update!(stage: "harvesting")
+
+      balcony = card[%r{<figure class="sm-live-garden__figure sm-live-garden__wide-only">.*?</figure>}m]
+
+      expect(balcony).to include("sm-iso__percent--ready", "Pick me!", "Harvest-ready")
+    end
+
     # The 3D balcony is too small on a phone: the CSS shows this planter there instead
     it "also draws the planter for phones" do
       expect(card).to include("sm-live-garden__phone-only", "sm-live-garden__wide-only", "sm-planter--crowded")

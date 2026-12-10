@@ -503,8 +503,9 @@ $sm-fruit-colours: red, yellow, purple, pink, orange, tan, white, cream, green, 
 @media (min-width: $sm-bp-tablet) {
   .sm-meter { height: 70%; }
 }
-.sm-meter__value {
-  display: none; // phones: the % is in the soil, so it can't bump into the bubbles
+// The % pill: on the planter's meter and above the 3D balcony's plants (.sm-iso__percent)
+.sm-meter__value,
+.sm-iso__percent {
   padding: 1px 6px;
   border-radius: var(--sm-radius-pill);
   background: var(--sm-pop);
@@ -512,6 +513,7 @@ $sm-fruit-colours: red, yellow, purple, pink, orange, tan, white, cream, green, 
   font-size: var(--sm-fs-garden-label);
   font-weight: 700;
 }
+.sm-meter__value { display: none; } // phones: the % is in the soil, so it can't bump into the bubbles
 @media (min-width: $sm-bp-tablet) {
   .sm-meter__value { display: block; }
 }
@@ -533,8 +535,9 @@ $sm-fruit-colours: red, yellow, purple, pink, orange, tan, white, cream, green, 
   border-radius: inherit;
   background: var(--sm-accent);
 }
+.sm-iso__percent--ready,
+.sm-meter--ready .sm-meter__value { background: var(--sm-spark); color: var(--sm-on-spark); }
 .sm-meter--ready {
-  .sm-meter__value { background: var(--sm-spark); color: var(--sm-on-spark); }
   .sm-meter__fill { background: var(--sm-spark); }
 }
 
@@ -593,31 +596,29 @@ $sm-fruit-colours: red, yellow, purple, pink, orange, tan, white, cream, green, 
   .sm-plant--short { --plant-h: 10cqw; }
 }
 
-.sm-iso__label {
+// The name and days to go under each box (like the planter's labels in the soil): a small white chip, so it
+// reads on the floor and the boxes. Placed at the box's lowest front corner (IsoBoxes' label_y).
+.sm-iso__name {
+  position: absolute;
+  z-index: 20; // above every plant spot
   display: flex;
   flex-direction: column;
-  gap: 0.3em;
-  min-width: 8em;
-  padding: 0.45em 0.7em;
+  align-items: center;
+  padding: 0.2em 0.6em;
   border-radius: var(--sm-radius-sm);
   background: var(--sm-surface);
   color: var(--sm-text);
   font-size: var(--sm-fs-garden-label-fluid); // zooms with the drawing
-  box-shadow: var(--sm-garden-label-shadow);
-  pointer-events: auto;
-}
-.sm-iso__label--ready {
-  flex-direction: row;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-  background: var(--sm-spark);
-  color: var(--sm-on-spark);
-  font-weight: 700;
+  line-height: 1.25;
   white-space: nowrap;
-  box-shadow: var(--sm-spark-glow);
+  box-shadow: var(--sm-garden-label-shadow);
+  transform: translate(-50%, 0.3em);
+  pointer-events: none;
+
+  strong { font-weight: 700; }
+  span { color: var(--sm-muted); }
 }
-.sm-iso__label-row { display: flex; justify-content: space-between; gap: 0.6em; white-space: nowrap; }
+.sm-iso__name--ready span { color: var(--sm-spark-ink); font-weight: 700; }
 
 // Phones, many crops in the planter: the crops as a list under the drawing
 .sm-live-garden__legend {

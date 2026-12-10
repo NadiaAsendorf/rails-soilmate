@@ -72,10 +72,10 @@ module ScreensHelper
     end
   end
 
-  # "18 days to first harvest", "Ready to pick"
+  # "18 days to first harvest", "Harvest-ready"
   def harvest_eta(days_left)
     return "No harvest date yet" if days_left.nil?
-    return "Ready to pick" if days_left.zero?
+    return "Harvest-ready" if days_left.zero?
 
     "#{pluralize(days_left, 'day')} to first harvest"
   end
@@ -115,11 +115,11 @@ module ScreensHelper
     "seedling" => ["Seedling", :outline],
     "growing" => ["Growing", nil],
     "fruiting" => ["Fruiting", :warn],
-    "harvesting" => ["Ready to pick", :spark],
+    "harvesting" => ["Harvest-ready", :spark],
     "done" => ["Done", :solid]
   }.freeze
 
-  # "Seedling", "Ready to pick"...
+  # "Seedling", "Harvest-ready"...
   def stage_label(stage)
     STAGE_PILLS.fetch(stage.to_s, [stage.to_s.humanize]).first
   end
