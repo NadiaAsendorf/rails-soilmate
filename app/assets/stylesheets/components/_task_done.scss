@@ -39,6 +39,7 @@
   .is-completing .sm-task__box { animation: sm-tick-pop var(--sm-duration-celebrate) var(--sm-ease-bounce); }
   .sm-task.is-completing,
   .sm-task-row-quick.is-completing,
+  .sm-task__subtask.is-completing,
   .sm-task-row.is-completing { animation: sm-task-settle var(--sm-duration-celebrate) var(--sm-ease-out) forwards; }
   .sm-burst__bit { animation: sm-burst-fly var(--sm-duration-celebrate) var(--sm-ease-out) forwards; }
 }

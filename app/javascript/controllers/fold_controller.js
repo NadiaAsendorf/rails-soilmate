@@ -1,8 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Folds a card's content away on phones (components/card with foldable: "key"), e.g. Today's tasks
+// Folds a card's content away (components/card with foldable: "key"), e.g. Today's tasks
 // to reach the calendar. The choice is kept in the browser (localStorage) under the key, so it
-// stays folded when the page reloads after ticking a task. The CSS only hides it below 640px.
+// stays folded when the page reloads after ticking a task.
 export default class extends Controller {
   static targets = ["body", "button"]
   static values = { key: String }

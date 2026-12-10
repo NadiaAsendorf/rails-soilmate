@@ -25,6 +25,18 @@ RSpec.describe TodayOverview do
     expect(overview[:total_count]).to eq(1)
   end
 
+  # A crop's tasks side by side (Basil's watering next to its pinching), tasks without a crop last
+  it "orders today's tasks by crop" do
+    basil = create(:planting, plan: plan, crop: create(:crop, name: "Basil"), variety: nil)
+    tomato = create(:planting, plan: plan, crop: create(:crop, name: "Tomato"), variety: nil)
+    water_tomato = create(:task, plan: plan, planting: tomato, due_on: today)
+    tidy = create(:task, plan: plan, planting: nil, due_on: today)
+    water_basil = create(:task, plan: plan, planting: basil, due_on: today)
+    pinch_basil = create(:task, plan: plan, planting: basil, due_on: today)
+
+    expect(overview[:tasks]).to eq([water_basil, pinch_basil, water_tomato, tidy])
+  end
+
   it "adds up the minutes still to do today" do
     create(:task, plan: plan, due_on: today, duration_min: 5, status: "done")
     create(:task, plan: plan, due_on: today, duration_min: 10)
@@ -58,6 +70,17 @@ RSpec.describe TodayOverview do
       expect(overview[:groups].map { |group| group[:space] }).to eq([balcony, rooftop])
       expect(overview[:groups].first).to include(tasks: [water], remaining_count: 0)
       expect(overview[:groups].last[:tasks]).to include(sow)
+    end
+
+    # One card per crop on Today: a space's tasks for the same crop together, a task without a crop on its own
+    it "puts each space's tasks for the same crop together" do
+      garlic = create(:planting, plan: balcony_plan, crop: create(:crop, name: "Garlic"), variety: nil)
+      water = create(:task, plan: balcony_plan, planting: garlic, due_on: today)
+      mulch = create(:task, plan: balcony_plan, planting: garlic, due_on: today)
+      tidy = create(:task, plan: balcony_plan, planting: nil, due_on: today)
+      sweep = create(:task, plan: balcony_plan, planting: nil, due_on: today)
+
+      expect(overview[:groups].first[:crops]).to eq([[water, mulch], [tidy], [sweep]])
     end
 
     it "leaves out a space with nothing to do today" do

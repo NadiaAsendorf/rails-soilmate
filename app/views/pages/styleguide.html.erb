@@ -14,7 +14,7 @@
 <%= render "components/sheet" do %>
   <%= render "components/screen_header", title: "Good morning, Elena", badge: "Active plan" %>
 
-  <%# foldable: on phones the ▴ button in the head folds the card (fold_controller.js) %>
+  <%# foldable: the ▴ button on the right of the head folds the card (fold_controller.js) %>
   <%= render "components/card", title: "Daily Tasks", icon: :checklist, aside: "3 of 5 done", foldable: "styleguide-demo" do %>
     <%= sm_progress 60, label: "Daily tasks done" %>
     <span class="sm-text-sm sm-muted">Projected harvest: <strong style="color: var(--sm-text)">40 kg</strong> balcony greens</span>
@@ -27,13 +27,21 @@
              tag: "Basil & Chives", minutes: 5, done: true %>
   <%= render "components/task_card", title: "Foliar Spraying & Gentle Misting",
              description: "Space seedlings to 4cm distance in your rail box to allow root bulbs to swell.",
-             tag: "Cherry Belle", minutes: 10, badge: "Important", badge_variant: :warn, path: "#" %>
+             tag: "Cherry Belle", minutes: 10, path: "#" %>
   <%= render "components/task_card", title: "Airflow Pruning on Lower Vines",
              description: "Snip bottom yellowing leaves touching compost to prevent fungal issues.",
              tag: "San Marzano", minutes: 15, kind: "maintenance", kind_icon: :wrench, kind_label: "Maintenance",
              steps: [{ title: "Find the low leaves", body: "Look for yellow leaves touching the soil." },
                      { title: "Snip them off", body: "Cut close to the stem with clean scissors.",
                        callout: "Do it on a dry day", warning: false }] %>
+  <%# Several tasks for one crop today: one card, each task with its own tick, all the steps behind one arrow %>
+  <%= render "components/crop_task_card", title: "Garlic", tag_path: "#", photo: "crops/garlic.jpg", minutes: 15,
+             done: false,
+             kinds: [["watering", :droplet, "Watering"], ["maintenance", :wrench, "Maintenance"]],
+             tasks: [{ title: "Water the garlic", description: "At the base, when the top 2 cm feel dry.", done: true,
+                       toggle_url: "#", toggle_params: {}, steps: [{ title: "Check the soil" }] },
+                     { title: "Top up the mulch", done: false, toggle_url: "#", toggle_params: {},
+                       steps: [{ title: "Add a thin layer", body: "2–3 cm of straw." }] }] %>
   </div>
 
   <%= render "components/section_header", title: "Task rows", subtitle: "Calendar / Next steps / Missed" %>
@@ -65,7 +73,7 @@
       <%= render "components/week", id: "sg-week-1", dates: "7 Dec – 13 Dec", summary: "4 tasks · 12 min", hidden: true,
                  milestones: [{ title: "Garden Cress harvest-ready", meta: "≈ Sun 13 Dec", path: "#",
                                 photo: "crops/garden-cress.jpg" }] %>
-      <%= render "components/week", id: "sg-week-2", dates: "4 Jan – 10 Jan", hidden: true, empty_text: "Care not planned yet" %>
+      <%= render "components/week", id: "sg-week-2", dates: "4 Jan – 10 Jan", hidden: true, empty_text: "Planned soon: care is added three weeks ahead" %>
     </div>
   <% end %>
 

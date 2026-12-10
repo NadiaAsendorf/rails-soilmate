@@ -3,8 +3,8 @@
             aside_variant (pill variant for the aside, e.g. :pop; default soft green),
             variant (:danger = red border and icon, for something that needs attention;
                      :list = rows in one box with a hairline between them, e.g. components/list_row on Impact),
-            foldable (a key, e.g. "today-tasks": on phones a ▴/▾ button in the head folds the content away;
-                      fold_controller.js remembers it under that key. Tablets and laptops never fold.)
+            foldable (a key, e.g. "today-tasks": a ▴/▾ button on the right of the head folds the content away,
+                      on every screen; fold_controller.js remembers it under that key)
     usage (ERB):
       render "components/card", title: "Daily Tasks", icon: :checklist, aside: "3 of 5 done" do
         sm_progress 60, label: "Daily tasks"

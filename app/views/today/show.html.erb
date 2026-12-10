@@ -48,8 +48,13 @@
           <%# Cards as flat rows with hairlines; two columns from laptops up (.sm-task-grid) %>
           <% grid = capture do %>
             <div class="sm-task-grid">
-              <% group[:tasks].each do |task| %>
-                <%= render "components/task_card", **task_card_locals(task) %>
+              <%# One card per crop: a crop with several tasks today gets them together on one card %>
+              <% group[:crops].each do |tasks| %>
+                <% if tasks.size > 1 %>
+                  <%= render "components/crop_task_card", **crop_task_card_locals(tasks) %>
+                <% else %>
+                  <%= render "components/task_card", **task_card_locals(tasks.first) %>
+                <% end %>
               <% end %>
             </div>
           <% end %>

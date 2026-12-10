@@ -10,7 +10,8 @@
 <%= render "components/card", title: "Calendar", icon: :calendar, aside: "Next 3 months" do %>
   <p class="sm-text-sm sm-muted sm-flush">
     <% if planned_until %>
-      Daily care is planned until <%= planned_until.strftime("%-d %B") %>; harvest dates go further ahead.
+      Daily care is planned until <%= planned_until.strftime("%-d %B") %>: Soilmate plans it three weeks ahead
+      and adds the next days every night. Harvest dates go further ahead.
     <% else %>
       No care tasks planned yet; harvest dates show up here.
     <% end %>
@@ -33,13 +34,15 @@
           <div class="sm-calendar__weeks" role="tablist" aria-label="Weeks in <%= month[:name] %>">
             <% month[:weeks].each_with_index do |(week, locals), index| %>
               <% unplanned = planned_until.nil? || week[:starts_on] > planned_until %>
-              <%= render "components/week_chip", title: locals[:title], task_count: locals[:task_count],
+              <%# After the planned care: "Planned soon" (the nightly top-up adds it), not "No tasks" %>
+              <%= render "components/week_chip", title: locals[:title],
+                         task_count: locals[:task_count] || ("Planned soon" if unplanned && planned_until),
                          panel_id: "calendar-week-#{week_index + index}", selected: index.zero?,
                          quiet: unplanned && locals[:task_count].nil? && !locals[:harvest] %>
             <% end %>
           </div>
           <% month[:weeks].each_with_index do |(week, locals), index| %>
-            <% empty_text = planned_until && week[:starts_on] > planned_until ? "Care not planned yet" : "Nothing planned" %>
+            <% empty_text = planned_until && week[:starts_on] > planned_until ? "Planned soon: care is added three weeks ahead" : "Nothing planned" %>
             <%= render "components/week", **locals.except(:title, :task_count, :harvest),
                                           id: "calendar-week-#{week_index + index}",
                                           hidden: !index.zero?, empty_text: empty_text do %>

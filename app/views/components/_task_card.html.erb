@@ -53,11 +53,11 @@
           <span class="sm-task__time"><%= sm_icon :clock, size: 14 %><%= pluralize(minutes, "min") %></span>
         <% end %>
       </div>
-      <%# Top right: Done (or a weather alert), the crop tag (opens its page), then the kind's icon (unless it
-          already fills the photo tile) %>
-      <% badge = done ? "Done" : local_assigns[:badge].presence %>
+      <%# Top right: a weather alert, the crop tag (opens its page), then the kind's icon (unless it already
+          fills the photo tile). No "Done" pill: a ticked card is crossed out already. %>
+      <% badge = local_assigns[:badge].presence unless done %>
       <div class="sm-task__corner">
-        <% if badge %><%= sm_pill badge, variant: (local_assigns[:badge_variant] unless done) %><% end %>
+        <% if badge %><%= sm_pill badge, variant: local_assigns[:badge_variant] %><% end %>
         <% if local_assigns[:tag].present? %>
           <% if local_assigns[:tag_path] %>
             <%= link_to tag_path, class: "sm-task__tag-link", aria: { label: "Open #{tag}" } do %><%= sm_pill tag %><% end %>
@@ -75,17 +75,7 @@
       <details class="sm-task__guide">
         <%# Just an arrow at the bottom right (CSS); the words are for screen readers %>
         <summary class="sm-task__guide-summary"><span class="visually-hidden">Show the steps</span></summary>
-        <ol class="sm-task__steps">
-          <% steps.each do |step| %>
-            <li>
-              <strong class="sm-strong"><%= step[:title] %></strong>
-              <% if step[:body].present? %><span class="sm-muted"><%= step[:body] %></span><% end %>
-              <% if step[:callout].present? %>
-                <span class="sm-task__callout"><%= sm_pill step[:callout], variant: (step[:warning] ? :warn : nil) %></span>
-              <% end %>
-            </li>
-          <% end %>
-        </ol>
+        <%= render "components/task_steps", steps: steps %>
       </details>
     <% elsif local_assigns[:path] %>
       <div class="sm-task__meta">
