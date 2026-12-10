@@ -1,6 +1,19 @@
 require "rails_helper"
 
 RSpec.describe LiveGardenHelper, type: :helper do
+  # The "What do the signs mean?" popover: each sign of the drawing with an icon and a short explanation
+  describe "#live_garden_legend_items" do
+    it "explains the missed-task !, Pick me!, the growth meter, tapping a plant, low sun and the sky" do
+      items = helper.live_garden_legend_items
+
+      expect(items.map { |item| item[:title] })
+        .to eq(["Red !", "Pick me!", "Growth bar", "Tap a plant", "Low sun", "The sky"])
+      expect(items.first).to include(icon: :alert, variant: :warn)
+      expect(items.first[:text]).to include("missed task", "Tap the ! to open it")
+      expect(items).to all(include(:icon, :title, :text))
+    end
+  end
+
   describe "#garden_days_text" do
     it "says how long until the harvest" do
       expect(helper.garden_days_text(ready: false, days_left: 37)).to eq("37 days to go")

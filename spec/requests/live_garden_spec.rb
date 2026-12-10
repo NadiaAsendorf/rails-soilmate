@@ -19,6 +19,15 @@ RSpec.describe "Live garden card", type: :request do
     response.body[%r{<section class="sm-card sm-live-garden.*?</section>\s*<!-- /live garden -->}m]
   end
 
+  # Phones have no hover, so the signs are explained in a popover opened by a ? button in the head
+  it "explains what the signs mean behind a ? button" do
+    plant("Basil")
+
+    expect(card).to include('aria-label="What do the signs mean?"', %(popovertarget="live-garden-legend-#{space.id}"))
+    legend = response.body[%r{<div popover id="live-garden-legend-#{space.id}".*?</ul>}m]
+    expect(legend).to include("What the signs mean", "Red !", "missed task", "Growth bar")
+  end
+
   it "sits under the space's card with its crops" do
     plant("Basil")
 
