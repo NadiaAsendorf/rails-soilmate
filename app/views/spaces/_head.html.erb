@@ -24,9 +24,9 @@
       <% else %>
         <%= sm_pill "Active plan", variant: :pop, size: :md %>
       <% end %>
-      <%# Spelled out (a pencil alone wasn't clear), in the app's deep green (a normal action). Always a chat:
+      <%# Spelled out (a pencil alone wasn't clear), in soft green like Edit space and the Growing pill. Always a chat:
           it reopens the chat the plan was approved in, or starts one for a plan made without (a quick plan) %>
-      <%= plan_chat_button(space, plan, summary[:planning_chat], "sm-btn sm-btn--sm") do %>
+      <%= plan_chat_button(space, plan, summary[:planning_chat], "sm-btn sm-btn--soft sm-btn--sm") do %>
         <%= sm_icon :sparkles, size: 14 %>Change my plan
       <% end %>
     </div>
