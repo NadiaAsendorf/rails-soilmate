@@ -2,7 +2,7 @@
     opens to show the day's tasks (the block). A day without tasks says "Nothing planned".
     locals: weekday ("Wed"), day_number (4), title ("Tomorrow", "Friday"),
             kinds (array of [kind, icon, label], e.g. [["watering", :droplet, "Watering"]];
-                   "harvest" = the coral scissors, labelled "Kale ready to pick"),
+                   "harvest" = the coral scissors, labelled "Kale harvest-ready"),
             summary (optional: "2 tasks · 15 min"; nil = nothing planned),
             open (optional: true to always show the tasks, with no arrow toggle; My Space's calendar)
     Easiest from TodayOverview's week: render "components/day", **week_day_locals(day) do ... end (TasksHelper)

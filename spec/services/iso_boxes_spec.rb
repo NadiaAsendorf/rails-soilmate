@@ -22,6 +22,14 @@ RSpec.describe IsoBoxes do
     expect(boxes([0.1, 0.5, 5.0]).map { |box| box[:plants] }).to eq([1, 2, 3])
   end
 
+  # The crop's name sits under its box, like the planter's labels in the soil
+  it "says where the name goes: under the box's lowest front corner" do
+    boxes([0.5, 1.0, 0.3]).each do |box|
+      expect(box[:label_y]).to be_between(0, 100)
+      expect(box[:label_y]).to be > box[:y]
+    end
+  end
+
   it "places the plants inside the drawing" do
     boxes([0.5, 1.0, 0.3, 0.8, 0.4]).each do |box|
       expect(box[:x]).to be_between(0, 100)

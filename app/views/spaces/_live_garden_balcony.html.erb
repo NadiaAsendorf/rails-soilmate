@@ -1,8 +1,9 @@
 <%# "Your mini balcony": the whole space in isometric 3D at its real length × width (IsoBalcony): tiled floor,
     a railing with little lights along the two back edges and one planter box per crop with its plants on top.
-    Above each box a small floating label (name, % and growth bar; days to go are in the plant's popover, so the
-    labels of the zoomed-out drawing don't pile up; coral "ready to pick!" when it is; a ready
-    crop's spot comes to the front so its label is never hidden). Tablets and laptops only: phones get the planter
+    Labelled like the planter: the growth meter (upright bar, % on top) beside the plants (coral and "Pick me!" when
+    it's harvest-ready;
+    a ready crop's spot comes to the front so it's never hidden), the name and days to go under the box
+    (IsoBoxes' label_y: its lowest front corner). Tablets and laptops only: phones get the planter
     (spaces/_live_garden_planter). No measurements: the floor has the real length × width shape.
     locals: garden (LiveGarden result, view :balcony), space %>
 <% balcony = garden[:balcony] %>
@@ -51,16 +52,21 @@
         <% crop = garden[:crops][index] %>
         <% plant = garden_plant_locals(crop, index: index, space_id: space.id, view: :balcony) %>
         <div class="sm-iso__spot" style="left: <%= box[:x] %>%; top: <%= box[:y] %>%; width: <%= box[:w] %>%; z-index: <%= plant[:ready] ? boxes.size + 1 : box[:layer] + 1 %>">
-          <% if plant[:ready] %>
-            <span class="sm-iso__label sm-iso__label--ready"><%= sm_icon :basket, size: 14 %><%= plant[:name] %> · ready to pick!</span>
-          <% else %>
-            <span class="sm-iso__label">
-              <span class="sm-iso__label-row"><strong><%= plant[:name] %></strong><span><%= plant[:percent] %>%</span></span>
-              <%= sm_progress plant[:percent], label: "#{plant[:name]} grown", thin: true %>
-            </span>
-          <% end %>
-          <%= render "spaces/live_garden_plant", plant: plant, copies: box[:plants], bubble: false %>
+          <%# The plants with the planter's growth meter just to their right (the % on top, coral when ready) %>
+          <div class="sm-iso__stand">
+            <%= render "spaces/live_garden_plant", plant: plant, copies: box[:plants] %>
+            <div class="sm-meter<%= ' sm-meter--ready' if plant[:ready] %>" style="--growth: <%= plant[:percent] %>"
+                 role="img" aria-label="<%= plant[:name] %>: <%= plant[:percent] %>% grown">
+              <span class="sm-meter__value"><%= plant[:percent] %>%</span>
+              <span class="sm-meter__track"><span class="sm-meter__fill"></span></span>
+            </div>
+          </div>
         </div>
+        <%# The name under the box, like the planter's label in the soil %>
+        <span class="sm-iso__name<%= ' sm-iso__name--ready' if plant[:ready] %>" style="left: <%= box[:x] %>%; top: <%= box[:label_y] %>%">
+          <strong><%= plant[:name] %></strong>
+          <span><%= garden_days_text(ready: crop[:ready], days_left: crop[:days_left], picked: crop[:picked]) %></span>
+        </span>
       <% end %>
     </div>
   </div>

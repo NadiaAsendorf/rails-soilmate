@@ -10,9 +10,9 @@ module LiveGardenHelper
     { icon: :alert, variant: :warn, title: "Red !",
       text: "This crop has a missed task: something from the last few days is still to do. Tap the ! to open it." },
     { icon: :basket, variant: :pop, title: "Pick me!",
-      text: "Ready to pick. After you log a harvest it rests for a week (\"Just picked\") before it asks again." },
+      text: "Harvest-ready. After you log a harvest it rests for a week (\"Just picked\") before it asks again." },
     { icon: :trending, title: "Growth bar",
-      text: "The upright bar next to each plant fills up as it grows. Full and coral means ready to pick." },
+      text: "The upright bar next to each plant fills up as it grows. Full and coral means harvest-ready." },
     { icon: :sprout, title: "Stages",
       text: "Seedling (a tiny sprout), Growing, Fruiting (tomatoes, berries…), then Harvest-ready. They move on by " \
             "themselves with the days; you can pick one on the crop's page." },
@@ -28,10 +28,10 @@ module LiveGardenHelper
     LEGEND
   end
 
-  # "37 days to go", "Ready to pick"
+  # "37 days to go", "Harvest-ready"
   def garden_days_text(ready:, days_left:, picked: false)
     return "Just picked" if picked
-    return "Ready to pick" if ready
+    return "Harvest-ready" if ready
     return "Growing" if days_left.nil?
 
     "#{pluralize(days_left, 'day')} to go"

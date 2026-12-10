@@ -101,7 +101,7 @@ RSpec.describe "Plantings", type: :request do
 
         about = response.body[%r{About basil</h2>.*?</section>}m]
         expect(about).to include('name="planting[status]"', 'data-action="change-&gt;auto-submit#submit"',
-                                 ">Seedling<", ">Ready to pick<", ">Has issues<", ">Died<")
+                                 ">Seedling<", ">Harvest-ready<", ">Has issues<", ">Died<")
         expect(about).to match(/<option selected="selected" value="growing">/)
         expect(about).not_to include("Update the stage", "sm-timeline")
       end

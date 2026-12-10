@@ -19,7 +19,7 @@
       <span class="sm-text-sm sm-muted"><%= plan ? "#{pluralize(crop_count, 'crop')} · tap one for details" : "No plan yet" %></span>
     </span>
     <% if ready.positive? %>
-      <%= sm_pill "#{ready} ready to pick", variant: :spark %>
+      <%= sm_pill "#{ready} harvest-ready", variant: :spark %>
     <% elsif plan %>
       <%= sm_pill "Active plan", variant: :pop %>
     <% end %>

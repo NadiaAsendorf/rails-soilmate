@@ -52,7 +52,7 @@
         </div>
       <% end %>
       <div class="sm-stack sm-stack--sm">
-        <span class="sm-h3"><%= days_left&.positive? ? "#{pluralize(days_left, 'day')} to go" : "Ready to pick" %></span>
+        <span class="sm-h3"><%= days_left&.positive? ? "#{pluralize(days_left, 'day')} to go" : "Harvest-ready" %></span>
         <%= sm_progress @overview[:percent], label: "Days to the first harvest" %>
         <% if total_days&.positive? && days_left %>
           <span class="sm-text-sm sm-muted">
