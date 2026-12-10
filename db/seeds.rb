@@ -26,11 +26,18 @@ end
 crop = ->(name) { Crop.find_by!(name: name) }
 
 puts "Creating users and spaces..."
-# Three gardeners in three climates: Berlin (northern hemisphere, winter now),
-# São Paulo (southern hemisphere, seasons flipped) and Rio (tropical, no cold season)
+# Four gardeners in four climates: Berlin (northern hemisphere, winter now), São Paulo (southern
+# hemisphere, seasons flipped), Rio (tropical, no cold season) and Barichara, Colombia (tropical
+# highlands: a dry season and two rainy seasons). The two demo accounts have a history:
+# Elena started 3 months ago, Maria a year ago.
 elena = User.create!(email: "elena@soilmate.com", password: "Soilmate123!", first_name: "Elena",
                      food_preferences: "tomatoes, basil, salads", weekly_minutes: 25,
-                     care_style: "daily_ritual", household_adults: 2, household_kids: 0)
+                     care_style: "daily_ritual", household_adults: 2, household_kids: 0,
+                     created_at: Date.today - 92)
+maria = User.create!(email: "maria@soilmate.com", password: "Soilmate123!", first_name: "Maria",
+                     food_preferences: "tomatoes, beans, coriander, peppers, salads", weekly_minutes: 150,
+                     care_style: "weekend_batch", household_adults: 2, household_kids: 2,
+                     created_at: Date.today - 365)
 ana = User.create!(email: "ana@soilmate.com", password: "Soilmate123!", first_name: "Ana",
                    food_preferences: "herbs, tomatoes", weekly_minutes: 60,
                    care_style: "weekend_batch", household_adults: 2, household_kids: 0)
@@ -42,11 +49,25 @@ bruno = User.create!(email: "bruno@soilmate.com", password: "Soilmate123!", firs
 # Regions are countries (ISO codes). In the app they come from the city drop list or CityLocator.
 germany = Region.for_code("DE", name: "Germany")
 brazil = Region.for_code("BR", name: "Brazil")
+colombia = Region.for_code("CO", name: "Colombia")
 
 elena_balcony = Space.create!(user: elena, region: germany, name: "Berlin Balcony", kind: "balcony", city: "Berlin",
                               latitude: 52.52, longitude: 13.40, area_m2: 6, sun_hours_per_day: 6.5,
                               orientation: "south", growing_methods: %w[pots], soil_depth: "medium",
-                              covered: false, wind: "some_wind", water_access: "tap_nearby")
+                              covered: false, wind: "some_wind", water_access: "tap_nearby",
+                              created_at: Date.today - 92)
+# Maria, Barichara (Santander, 1,300 m): a vegetable patch in the ground behind the house and two raised
+# beds by the kitchen door
+maria_patch = Space.create!(user: maria, region: colombia, name: "Vegetable patch", kind: "garden", city: "Barichara",
+                            latitude: 6.63, longitude: -73.22, length_m: 6, width_m: 3, sun_hours_per_day: 7,
+                            orientation: "west", growing_methods: %w[in_ground], soil_depth: "deep",
+                            covered: false, wind: "some_wind", water_access: "tap_nearby",
+                            created_at: Date.today - 365)
+maria_beds = Space.create!(user: maria, region: colombia, name: "Kitchen raised beds", kind: "garden",
+                           city: "Barichara", latitude: 6.63, longitude: -73.22, length_m: 3, width_m: 2,
+                           sun_hours_per_day: 6, orientation: "east", growing_methods: %w[raised_bed],
+                           soil_depth: "deep", covered: false, wind: "sheltered", water_access: "tap_nearby",
+                           created_at: Date.today - 330)
 ana_balcony = Space.create!(user: ana, region: brazil, name: "São Paulo Balcony", kind: "balcony", city: "São Paulo",
                             latitude: -23.55, longitude: -46.63, area_m2: 4, sun_hours_per_day: 5,
                             orientation: "north", growing_methods: %w[railing_boxes], soil_depth: "shallow",
@@ -58,16 +79,46 @@ bruno_garden = Space.create!(user: bruno, region: brazil, name: "Rio Backyard", 
 
 # A plan with plantings that started some time ago, so progress bars and
 # harvests have something to show. Estimates come from PlanEstimates, like real plans.
-def seed_plan(space, title:, summary:, plantings:)
-  plan = Plan.create!(space: space, title: title, summary: summary, starts_on: Date.today - 40)
+# An archived plan (an earlier season) has its crops done.
+def seed_plan(space, title:, summary:, plantings:, starts_ago: 40, status: "active")
+  plan = Plan.create!(space: space, title: title, summary: summary, starts_on: Date.today - starts_ago,
+                      status: status, created_at: Date.today - starts_ago)
   plantings.each do |attributes|
-    days = attributes.delete(:days_ago)
+    days = attributes.delete(:days_ago) || starts_ago
     crop = attributes[:crop]
+    attributes = attributes.merge(stage: "done", stage_chosen: true) if status == "archived"
     plan.plantings.create!(attributes.merge(planted_on: Date.today - days,
                                             expected_harvest_on: Date.today - days + crop.days_to_harvest))
   end
   plan.update!(PlanEstimates.new(plan).call)
   plan
+end
+
+# How each crop is picked: every how many days, how many grams a picking (a plausible range for the
+# area in these plans) and at most how many pickings (a lettuce or a radish is picked once or twice)
+PICKING = {
+  "Cherry Tomato" => [4, 250..650, 20], "Courgette" => [5, 300..800, 12], "Climbing Beans" => [4, 150..380, 14],
+  "Bush Beans" => [5, 150..320, 8], "Snack Cucumber" => [4, 200..450, 12], "Sweet Pepper" => [7, 200..420, 8],
+  "Chilli Pepper" => [10, 50..140, 8], "Aubergine" => [7, 300..650, 8], "Sweetcorn" => [5, 500..900, 4],
+  "Lettuce" => [7, 150..320, 5], "Coriander" => [6, 30..80, 6], "Basil" => [6, 40..110, 10],
+  "Spring Onion" => [10, 100..240, 4], "Radish" => [6, 120..250, 3], "Swiss Chard" => [7, 200..420, 10],
+  "Kale" => [7, 150..320, 10], "Pak Choi" => [10, 250..480, 3], "Rocket" => [6, 60..140, 5],
+  "Baby Spinach" => [7, 80..180, 4]
+}.freeze
+HARVEST_DICE = Random.new(2026) # the same "random" weights every time the seeds run
+
+# Pickings from the day a crop is ready until `until_ago` days ago (the end of its season, or yesterday)
+def seed_harvests(planting, until_ago: 1)
+  every, grams, max_picks = PICKING.fetch(planting.crop.name)
+  day = planting.expected_harvest_on
+  last = Date.today - until_ago
+  picks = 0
+  while day <= last && picks < max_picks
+    Harvest.create!(planting: planting, harvested_on: day, weight_g: HARVEST_DICE.rand(grams).round(-1),
+                    created_at: day)
+    picks += 1
+    day += every
+  end
 end
 
 puts "Creating crops the AI added (waiting for Bruno's review)..."
@@ -135,10 +186,91 @@ bruno_plan = seed_plan(bruno_garden, title: "Backyard greens and beans",
                                        { crop: crop.("Climbing Beans"), container: "raised bed", area_m2: 4, days_ago: 35, stage: "growing" }
                                      ])
 
+# Elena's first season, 3 months ago: autumn salads in pots, picked through October and November
+elena_autumn = seed_plan(elena_balcony, title: "Autumn salads", status: "archived", starts_ago: 90,
+                                        summary: "Fast salads and radishes in pots before the frost.",
+                                        plantings: [
+                                          { crop: crop.("Radish"), container: "pot", area_m2: 0.5 },
+                                          { crop: crop.("Rocket"), container: "railing planter", area_m2: 1 },
+                                          { crop: crop.("Lettuce"), variety: "Oak leaf", container: "railing planter", area_m2: 1 },
+                                          { crop: crop.("Baby Spinach"), container: "pot", area_m2: 0.5 }
+                                        ])
+elena_autumn.plantings.each { |planting| seed_harvests(planting, until_ago: 41) }
+elena_autumn.plantings.find_by(crop: crop.("Radish")).harvests.order(:harvested_on).first
+            .update!(note: "My first harvest ever!")
+
+puts "Creating Maria's year in Barichara..."
+# A year of seasons: in the tropics anything grows in any month; the rains decide. Dry season last
+# December, the first rains from April, the second rains from September (now ending).
+patch_dry = seed_plan(maria_patch, title: "Dry season peppers", status: "archived", starts_ago: 360,
+                                   summary: "Peppers and aubergines that like the heat, watered at dawn.",
+                                   plantings: [
+                                     { crop: crop.("Chilli Pepper"), variety: "Ají dulce", container: "in the ground", area_m2: 2 },
+                                     { crop: crop.("Sweet Pepper"), container: "in the ground", area_m2: 4 },
+                                     { crop: crop.("Aubergine"), container: "in the ground", area_m2: 4 },
+                                     { crop: crop.("Bush Beans"), container: "in the ground", area_m2: 4 }
+                                   ])
+patch_rains = seed_plan(maria_patch, title: "First rains", status: "archived", starts_ago: 230,
+                                     summary: "Corn, beans and squash together, sown with the first rains.",
+                                     plantings: [
+                                       { crop: crop.("Sweetcorn"), container: "in the ground", area_m2: 5 },
+                                       { crop: crop.("Climbing Beans"), container: "in the ground", area_m2: 4 },
+                                       { crop: crop.("Courgette"), container: "in the ground", area_m2: 4 },
+                                       { crop: crop.("Cherry Tomato"), container: "in the ground", area_m2: 4 }
+                                     ])
+maria_patch_plan = seed_plan(maria_patch, title: "Second rains vegetables", starts_ago: 95,
+                                          summary: "Tomatoes, courgettes, beans and cucumbers for the family, sown " \
+                                                   "with the second rains.",
+                                          plantings: [
+                                            { crop: crop.("Cherry Tomato"), variety: "Chonto", container: "in the ground", area_m2: 4 },
+                                            { crop: crop.("Courgette"), container: "in the ground", area_m2: 3 },
+                                            { crop: crop.("Climbing Beans"), container: "in the ground", area_m2: 4 },
+                                            { crop: crop.("Snack Cucumber"), container: "in the ground", area_m2: 3 },
+                                            { crop: crop.("Sweet Pepper"), container: "in the ground", area_m2: 3, days_ago: 75 }
+                                          ])
+beds_herbs = seed_plan(maria_beds, title: "Herbs and salads", status: "archived", starts_ago: 330,
+                                   summary: "Everything for the kitchen a few steps from the door.",
+                                   plantings: [
+                                     { crop: crop.("Lettuce"), container: "raised bed", area_m2: 1.5 },
+                                     { crop: crop.("Coriander"), container: "raised bed", area_m2: 1 },
+                                     { crop: crop.("Basil"), container: "raised bed", area_m2: 1 },
+                                     { crop: crop.("Spring Onion"), container: "raised bed", area_m2: 1 },
+                                     { crop: crop.("Radish"), container: "raised bed", area_m2: 1 }
+                                   ])
+beds_greens = seed_plan(maria_beds, title: "Leafy greens", status: "archived", starts_ago: 200,
+                                    summary: "Chard, kale and pak choi to pick leaf by leaf.",
+                                    plantings: [
+                                      { crop: crop.("Swiss Chard"), container: "raised bed", area_m2: 2 },
+                                      { crop: crop.("Kale"), container: "raised bed", area_m2: 2 },
+                                      { crop: crop.("Pak Choi"), container: "raised bed", area_m2: 1 },
+                                      { crop: crop.("Rocket"), container: "raised bed", area_m2: 1 }
+                                    ])
+maria_beds_plan = seed_plan(maria_beds, title: "Kitchen beds", starts_ago: 65,
+                                        summary: "Salad, herbs and chard by the kitchen door.",
+                                        plantings: [
+                                          { crop: crop.("Lettuce"), variety: "Batavia", container: "raised bed", area_m2: 1.5 },
+                                          { crop: crop.("Basil"), container: "raised bed", area_m2: 1 },
+                                          { crop: crop.("Coriander"), container: "raised bed", area_m2: 1, days_ago: 45 },
+                                          { crop: crop.("Swiss Chard"), container: "raised bed", area_m2: 1.5 },
+                                          { crop: crop.("Spring Onion"), container: "raised bed", area_m2: 1 }
+                                        ])
+# Each earlier plan's season ends when the next one starts
+[[patch_dry, 230], [patch_rains, 95], [beds_herbs, 200], [beds_greens, 65]].each do |plan, ended_ago|
+  plan.plantings.each { |planting| seed_harvests(planting, until_ago: ended_ago) }
+end
+patch_dry.plantings.find_by(crop: crop.("Chilli Pepper")).harvests.order(:harvested_on).first
+         .update!(note: "First ají for the hogao")
+maria_patch_plan.plantings.each { |planting| seed_harvests(planting) }
+maria_beds_plan.plantings.each { |planting| seed_harvests(planting) }
+maria_patch_plan.plantings.find_by(crop: crop.("Cherry Tomato")).harvests.order(:harvested_on).first
+                .update!(note: "Sweet as candy, the kids ate them in the garden")
+
 puts "Creating tasks and guide steps..."
 # Three weeks of care with step-by-step guides, from the crops' own guidance.
 # use_ai: false keeps seeding fast, free and the same every time.
-[elena_plan, ana_plan, bruno_plan].each { |plan| CareTaskPlanner.new(plan, use_ai: false).call }
+[elena_plan, ana_plan, bruno_plan, maria_patch_plan, maria_beds_plan].each do |plan|
+  CareTaskPlanner.new(plan, use_ai: false).call
+end
 
 check = ana_plan.tasks.create!(planting: ana_plan.plantings.find_by(crop: crop.("Cherry Tomato")),
                                title: "Tie the tomato to its stake", due_on: Date.today, kind: "maintenance",
@@ -237,6 +369,18 @@ seed_weather_alert(bruno_plan, title: "Heavy rain tomorrow (32 mm): you may not 
 bruno_chard = bruno_plan.plantings.find_by(crop: crop.("Swiss Chard"))
 Harvest.create!(planting: bruno_chard, harvested_on: Date.today - 3, weight_g: 250, note: "First chard leaves")
 
+# Maria, Barichara (dry season starting): a hot dry spell, and the beans she meant to tie up
+seed_weather_alert(maria_patch_plan, title: "Hot, dry afternoon tomorrow (33 °C): water deeply at dawn",
+                                     due_on: Date.tomorrow, time_of_day: "morning",
+                                     steps: [["Water before 8 am",
+                                              "A slow, deep watering at the roots lasts through the heat."],
+                                             ["Mulch the beds",
+                                              "Dry grass or leaves over the soil keep the water in."]])
+seed_missed_task(maria_patch_plan, planting: maria_patch_plan.plantings.find_by(crop: crop.("Climbing Beans")),
+                                   title: "Guide the beans up their canes",
+                                   description: "Wind the loose shoots around the canes, the way they twist.",
+                                   days_ago: 2)
+
 puts "Done! #{User.count} users, #{Space.count} spaces, #{Crop.count} crops, #{Plan.count} plans, " \
      "#{Planting.count} plantings, #{Task.count} tasks, #{Harvest.count} harvests."
-puts "Log in as elena@, ana@ or bruno@soilmate.com with password Soilmate123!"
+puts "Log in as elena@, maria@, ana@ or bruno@soilmate.com with password Soilmate123!"

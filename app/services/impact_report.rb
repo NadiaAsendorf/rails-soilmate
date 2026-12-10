@@ -1,15 +1,16 @@
-# Actual harvest numbers for the Impact screen, computed from logged harvests.
-# (Expected yearly numbers are already stored on the plan as estimated_*.)
+# Actual harvest numbers for the Impact screen's monthly chart, computed from logged harvests of
+# all the gardener's plans: every space and earlier seasons too, so no month looks empty just because
+# it was picked in an archived plan. (Expected numbers are stored on the plans as estimated_*.)
 #
-#   ImpactReport.new(plan).call
+#   ImpactReport.new(user_plans).call
 #   # => { harvested_g: 14800, monthly_bars: [...6 months...], month_change_percent: 28,
 #   #      recent_harvests: [...] }
 class ImpactReport
   MONTHS_SHOWN = 6
   RECENT_COUNT = 3
 
-  def initialize(plan, today: Date.today)
-    @plan = plan
+  def initialize(plans, today: Date.today)
+    @plans = plans
     @today = today
   end
 
@@ -26,7 +27,7 @@ class ImpactReport
   private
 
   def harvests
-    @plan.harvests
+    Harvest.for_plans(@plans)
   end
 
   # The 1st of each of the last 6 months, oldest first

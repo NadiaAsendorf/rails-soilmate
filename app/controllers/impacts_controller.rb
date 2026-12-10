@@ -8,10 +8,11 @@ class ImpactsController < ApplicationController
     @actual, @expected, @all_time, @by_space = impact.values_at(:actual, :expected, :all_time, :by_space)
     @recent_harvests = recent_harvests(plans)
 
-    # For the Forest Glass hero, sheet copy and monthly chart (current space's active plan)
+    # For the Forest Glass hero and sheet copy (current space's active plan); the monthly chart counts
+    # every plan, like All time
     @space = current_space
     @plan = current_plan
-    @report = ImpactReport.new(@plan).call if @plan
+    @report = ImpactReport.new(plans).call if @plan
   end
 
   private

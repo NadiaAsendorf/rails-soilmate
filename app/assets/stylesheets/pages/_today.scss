@@ -1,8 +1,12 @@
 // Today (today/show): one full-width column. The weather strip, then one box (card variant :list) with today's
 // task cards in .sm-task-grid (components/_task.scss) and the missed tasks folded at its bottom, then the calendar.
 
-// With several spaces: the space's name above its tasks, with room above it
-.sm-today-group { padding-top: var(--sm-gap-sm); }
+// With several spaces: one fold per space (<details class="sm-fold sm-today-group">), its name and count in
+// the summary row, the arrow on the far right; the cards below with a little space, so nothing touches.
+.sm-today-group > .sm-fold__summary { color: var(--sm-text); }
+.sm-today-group__name { flex: 1; min-width: 0; }
+.sm-today-group > .sm-task-grid { padding-bottom: var(--sm-gap-sm); }
+.sm-card--list > .sm-today-group:first-child { border-top: 0; }
 
 // The missed fold's summary: "Missed" then the orange count, the arrow on the far right
 .sm-card--list > .sm-fold { margin-top: var(--sm-gap-xs); }

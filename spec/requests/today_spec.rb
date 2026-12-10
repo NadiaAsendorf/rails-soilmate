@@ -263,6 +263,20 @@ RSpec.describe "Today", type: :request do
       expect(response.body).not_to include("2 left")
     end
 
+    # Each space's tasks fold away under its name (open at first), the arrow on the right like every fold
+    it "folds each space's tasks under its name" do
+      plan.space.update!(name: "Berlin Balcony")
+      create(:task, plan: plan, title: "Water the basil", due_on: Date.today)
+      create(:task, plan: rooftop_plan, title: "Sow the radishes", due_on: Date.today)
+
+      get root_path
+
+      folds = response.body.scan(%r{<details class="sm-fold sm-today-group" open>.*?</details>}m)
+      expect(folds.size).to eq(2)
+      expect(folds.first).to match(%r{<summary class="sm-fold__summary">.*Berlin Balcony.*</summary>.*Water the basil}m)
+      expect(folds.last).to match(%r{<summary class="sm-fold__summary">.*Rooftop garden.*</summary>.*Sow the radishes}m)
+    end
+
     it "counts each space's tasks when several spaces have tasks today" do
       2.times { create(:task, plan: plan, due_on: Date.today) }
       create(:task, plan: rooftop_plan, due_on: Date.today)

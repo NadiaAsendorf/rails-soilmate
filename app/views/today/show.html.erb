@@ -46,24 +46,31 @@
                  aside: (@today[:remaining_count].zero? ? "All done" : "#{@today[:remaining_count]} to go"),
                  aside_variant: (@today[:remaining_count].zero? ? :pop : nil) do %>
         <% @today[:groups].each do |group| %>
-          <%# Which space these tasks are for (only needed with several spaces). Its own count only when
-              several spaces have tasks today: otherwise it would repeat the box's "to go". %>
-          <% if several_spaces %>
-            <div class="sm-row sm-row--between sm-today-group">
-              <%= link_to group[:space].name, space_path(group[:space]), class: "sm-overline text-decoration-none" %>
-              <% if @today[:groups].size > 1 %>
-                <%= sm_pill (group[:remaining_count].zero? ? "All done" : "#{group[:remaining_count]} left"),
-                            variant: (group[:remaining_count].zero? ? :pop : nil) %>
+          <%# Cards as flat rows with hairlines; two columns from laptops up (.sm-task-grid) %>
+          <% grid = capture do %>
+            <div class="sm-task-grid">
+              <% group[:tasks].each do |task| %>
+                <%= render "components/task_card", **task_card_locals(task) %>
               <% end %>
             </div>
           <% end %>
-
-          <%# Cards as flat rows with hairlines; two columns from laptops up (.sm-task-grid) %>
-          <div class="sm-task-grid">
-            <% group[:tasks].each do |task| %>
-              <%= render "components/task_card", **task_card_locals(task) %>
-            <% end %>
-          </div>
+          <%# With several spaces, each space's tasks fold away under its name (open at first, ▴ / ▾ like every
+              fold). Its own count only when several spaces have tasks today: otherwise it would repeat the
+              box's "to go". %>
+          <% if several_spaces %>
+            <details class="sm-fold sm-today-group" open>
+              <summary class="sm-fold__summary">
+                <span class="sm-overline sm-today-group__name"><%= group[:space].name %></span>
+                <% if @today[:groups].size > 1 %>
+                  <%= sm_pill (group[:remaining_count].zero? ? "All done" : "#{group[:remaining_count]} left"),
+                              variant: (group[:remaining_count].zero? ? :pop : nil) %>
+                <% end %>
+              </summary>
+              <%= grid %>
+            </details>
+          <% else %>
+            <%= grid %>
+          <% end %>
         <% end %>
 
         <% if @today[:tasks].empty? %>
