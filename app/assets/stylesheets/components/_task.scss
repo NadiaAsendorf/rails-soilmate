@@ -215,18 +215,18 @@
   padding: 0;
   list-style: none;
 }
-// A task's line: tick · title (and description) · its arrow on the right; opened, its steps wrap onto the
-// lines under it, lined up with the title
+// A task's line: tick · title (and description) · its arrow on the right. A grid, so its opened steps always
+// go on a row of their own under the title, however short the title is (the <details> is the second row)
 .sm-task__subtask {
   position: relative; // its arrow sits on its own line, not in the card's corner
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr); // the tick's column, then the title's
   align-items: center;
-  gap: 6px;
+  column-gap: 6px;
   .sm-task__check { margin-top: 0; }
   .sm-task__title { font-size: var(--sm-fs-sm); }
 }
-.sm-task__subtask-text { display: flex; flex: 1; flex-direction: column; min-width: 0; padding-right: 32px; }
-.sm-task__subtask-guide { display: contents; }
+.sm-task__subtask-text { display: flex; flex-direction: column; min-width: 0; padding-right: 32px; }
+.sm-task__subtask-guide { grid-column: 2; }
 .sm-task__subtask .sm-task__guide-summary { top: 8px; bottom: auto; right: -8px; }
-.sm-task__subtask .sm-task__steps { flex-basis: 100%; margin-left: 50px; }
+.sm-task__subtask .sm-task__steps { margin-top: var(--sm-gap-xs); }
