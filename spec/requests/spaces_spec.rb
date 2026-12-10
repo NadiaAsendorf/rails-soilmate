@@ -334,13 +334,14 @@ RSpec.describe "My Space", type: :request do
     end
 
     # A pencil alone wasn't clear: changing the plan is spelled out, with the AI's sparkles. It sits in the
-    # card's header next to the Active plan pill, small, in the AI's coral (like the floating ✨ button).
-    it "spells out Change my plan next to the Active plan pill, in the AI's colour" do
+    # card's header next to the Active plan pill, small, in the app's deep green (a normal action).
+    it "spells out Change my plan next to the Active plan pill, in deep green" do
       get space_path(space)
 
       head = response.body[%r{<header class="sm-space-head".*?</header>}m]
       actions = head[%r{<div class="sm-space-head__actions">.*?</div>}m]
-      expect(actions).to include("Active plan", "sm-btn--spark", "sm-btn--sm")
+      expect(actions).to include("Active plan", 'class="sm-btn sm-btn--sm"')
+      expect(actions).not_to include("sm-btn--spark")
       expect(actions).to match(%r{</svg>Change my plan}) # icon + words
       expect(head).not_to include('aria-label="Edit plan"')
     end
