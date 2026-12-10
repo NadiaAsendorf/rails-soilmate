@@ -113,7 +113,7 @@ RSpec.describe "Plantings", type: :request do
 
         get planting_path(sprouting)
 
-        expect(response.body).to include("Seedling · day 2 of 12", ">Follow the days (automatic)<")
+        expect(response.body).to include("Growing · day 2 of 12", ">Follow the days (automatic)<")
         expect(response.body).to match(/<option selected="selected" value="auto">/)
       end
 

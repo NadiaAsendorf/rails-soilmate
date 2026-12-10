@@ -45,13 +45,13 @@ RSpec.describe Planting, type: :model do
       build(:planting, crop: crop, planted_on: start, expected_harvest_on: start + 100, **attributes)
     end
 
-    it "is a seedling for the first quarter of the way" do
+    it "is a seedling for the first few days (under 5%)" do
       expect(planting_at(0).growth_stage(today)).to eq("seedling")
-      expect(planting_at(24).growth_stage(today)).to eq("seedling")
+      expect(planting_at(4).growth_stage(today)).to eq("seedling")
     end
 
     it "is growing after that" do
-      expect(planting_at(25).growth_stage(today)).to eq("growing")
+      expect(planting_at(5).growth_stage(today)).to eq("growing")
       expect(planting_at(80).growth_stage(today)).to eq("growing")
     end
 

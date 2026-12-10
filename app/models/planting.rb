@@ -10,8 +10,8 @@ class Planting < ApplicationRecord
        default: "seedling", validate: true
 
   # The stage follows the days like the growth bar (growth_stage), until the gardener picks one
-  # (stage_chosen). Seedling for the first quarter, fruiting from 60% for fruit crops, harvest-ready at 100%.
-  SEEDLING_UNTIL_PERCENT = 25
+  # (stage_chosen). Seedling for the first few days, fruiting from 60% for fruit crops, harvest-ready at 100%.
+  SEEDLING_UNTIL_PERCENT = 5
   FRUITING_FROM_PERCENT = 60
 
   # How it's doing, apart from how far it has grown: a plant with issues keeps its stage

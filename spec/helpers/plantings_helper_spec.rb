@@ -16,7 +16,7 @@ RSpec.describe PlantingsHelper, type: :helper do
 
   describe "#planting_badge with the stage the days give" do
     it "shows the stage from the days when nothing was picked by hand" do
-      planting = build(:planting, planted_on: Date.today - 5, expected_harvest_on: Date.today + 95)
+      planting = build(:planting, planted_on: Date.today - 2, expected_harvest_on: Date.today + 98)
 
       expect(helper.planting_badge(planting)).to eq(["Seedling", :outline])
     end
