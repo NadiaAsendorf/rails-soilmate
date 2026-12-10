@@ -41,7 +41,7 @@ heroku open --app soilmate-demo
 ```
 
 `db:seed` deletes **everything** first, so run it only on a brand-new app. On an app people already use, load or
-refresh the demo accounts with `demo:reset` instead: it replaces only elena@, maria@, ana@ and bruno@soilmate.com
+refresh the demo accounts with `demo:reset` instead: it replaces only elena@gmail.com and maria@gmail.com, deletes tatiana@gmail.com (signed up live in demos)
 (and adds catalog crops that are missing), and never touches other users:
 
 ```bash
@@ -111,5 +111,5 @@ heroku logs --tail --app soilmate-demo | grep memory_total
   dyno stays awake.
 - **Password reset emails** need an email service (e.g. SendGrid or Mailgun) set up in
   `config/environments/production.rb`; without one the emails aren't sent.
-- The seeds and `demo:reset` create the demo users (elena@, maria@, ana@, bruno@soilmate.com) with a known
+- The seeds and `demo:reset` create the demo users (elena@gmail.com, maria@gmail.com) with a known
   password (`Soilmate123!`). Fine for a demo, not for real users.

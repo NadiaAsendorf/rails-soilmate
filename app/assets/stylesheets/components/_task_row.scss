@@ -51,9 +51,16 @@
 .sm-task-row__icon--harvest { background: var(--sm-ripe-soft); color: var(--sm-ripe); }
 .sm-task-row__icon--weather_alert { background: var(--sm-warn-soft); color: var(--sm-warn-ink); }
 .sm-task-row__title { flex: 1; min-width: 0; font-size: var(--sm-fs-sm); font-weight: 700; }
-// With a crop tag (Today's Missed rows): the tag over the title, like the task cards
-.sm-task-row__text { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; flex: 1; min-width: 0; }
-.sm-task-row__tag { display: inline-flex; }
+// With a crop tag (Today's Missed rows): after the time, the kind's small icon then the crop's tag.
+// Phones: the title on its own line, the time, icon and tag under it. Tablet and up: one line.
+.sm-task-row__text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.sm-task-row__info { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sm-gap-xs); }
+.sm-task-row__end { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.sm-task-row__end .sm-pill { white-space: nowrap; }
+@media (min-width: $sm-bp-tablet) {
+  .sm-task-row__text { flex-direction: row; align-items: center; gap: var(--sm-gap-sm); }
+  .sm-task-row__info { flex-wrap: nowrap; margin-left: auto; }
+}
 .sm-task-row__meta { font-size: var(--sm-fs-2xs); color: var(--sm-muted); text-align: right; }
 .sm-task-row__body {
   display: flex;

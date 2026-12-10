@@ -16,9 +16,9 @@ User.destroy_all
 puts "Creating #{CROP_CATALOG.size} crops..."
 DemoAccounts.add_missing_catalog_crops # the whole catalog, on the empty database
 
-puts "Creating the demo gardeners: Elena, Maria, Ana and Bruno..."
+puts "Creating the demo gardeners: Elena and Maria..."
 DemoAccounts.new.call
 
 puts "Done! #{User.count} users, #{Space.count} spaces, #{Crop.count} crops, #{Plan.count} plans, " \
      "#{Planting.count} plantings, #{Task.count} tasks, #{Harvest.count} harvests."
-puts "Log in as elena@, maria@, ana@ or bruno@soilmate.com with password Soilmate123!"
+puts "Log in as elena@gmail.com or maria@gmail.com with password Soilmate123! (tatiana@gmail.com is free for the live sign-up)"

@@ -2,20 +2,31 @@ require "rails_helper"
 require Rails.root.join("db/seeds/demo_accounts")
 
 # The demo accounts can be loaded on Heroku (bin/rails demo:reset) without touching anyone else:
-# only elena@, maria@, ana@ and bruno@soilmate.com are replaced
+# only elena@ and maria@gmail.com are replaced, and tatiana@gmail.com (signed up live in the demo) is deleted
+# so the live sign-up works again. The old demo accounts (…@soilmate.com) go too.
 RSpec.describe DemoAccounts do
   let!(:someone) { create(:user, email: "real.gardener@example.com") }
   let!(:their_plan) { create(:plan, space: create(:space, user: someone)) }
 
   def demo_user(name)
-    User.find_by!(email: "#{name}@soilmate.com")
+    User.find_by!(email: "#{name}@gmail.com")
   end
 
-  it "creates the four demo gardeners, all with the demo password" do
+  it "creates Elena and Maria with short emails and the demo password" do
     described_class.reset!
 
-    expect(User.where(email: DemoAccounts::EMAILS).count).to eq(4)
+    expect(User.where(email: %w[elena@gmail.com maria@gmail.com]).count).to eq(2)
     expect(demo_user("maria").valid_password?("Soilmate123!")).to be(true)
+  end
+
+  # Tatiana signs up live during the demo: each reset frees her email again
+  it "deletes the live demo account, and the old demo accounts" do
+    create(:user, email: "tatiana@gmail.com")
+    create(:user, email: "bruno@soilmate.com")
+
+    described_class.reset!
+
+    expect(User.where(email: %w[tatiana@gmail.com bruno@soilmate.com])).to be_empty
   end
 
   it "gives Maria a year in Barichara: two spaces, past seasons and plenty of harvests" do
@@ -56,7 +67,7 @@ RSpec.describe DemoAccounts do
     first = Harvest.for_plans(demo_user("maria").plans).pluck(:weight_g).sort
     described_class.reset!
 
-    expect(User.where(email: DemoAccounts::EMAILS).count).to eq(4)
+    expect(User.where(email: DemoAccounts::EMAILS).count).to eq(2)
     expect(Harvest.for_plans(demo_user("maria").plans).pluck(:weight_g).sort).to eq(first)
     expect(someone.reload).to be_present
     expect(their_plan.reload).to be_active

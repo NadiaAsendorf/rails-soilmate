@@ -5,7 +5,8 @@
 // the summary row, the arrow on the far right; the cards below with a little space, so nothing touches.
 .sm-today-group > .sm-fold__summary { color: var(--sm-text); }
 .sm-today-group__name { flex: 1; min-width: 0; }
-.sm-today-group > .sm-task-grid { padding-bottom: var(--sm-gap-sm); }
+// Space under the cards before the next line (the next space's fold or Missed)
+.sm-card--list .sm-task-grid { padding-bottom: var(--sm-gap); }
 .sm-card--list > .sm-today-group:first-child { border-top: 0; }
 
 // The missed fold's summary: "Missed" then the orange count, the arrow on the far right

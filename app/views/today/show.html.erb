@@ -42,9 +42,8 @@
           <%= link_to "Change your trip", profile_path, class: "sm-section-head__link" %>
         <% end %>
       <% else %>
-      <%= render "components/card", title: "Today's Plant Care", variant: :list, foldable: "today-tasks",
-                 aside: (@today[:remaining_count].zero? ? "All done" : "#{@today[:remaining_count]} to go"),
-                 aside_variant: (@today[:remaining_count].zero? ? :pop : nil) do %>
+      <%# No count on the box: the ring in the photo already counts the day's tasks %>
+      <%= render "components/card", title: "Today's Plant Care", variant: :list, foldable: "today-tasks" do %>
         <% @today[:groups].each do |group| %>
           <%# Cards as flat rows with hairlines; two columns from laptops up (.sm-task-grid) %>
           <% grid = capture do %>

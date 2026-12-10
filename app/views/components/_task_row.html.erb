@@ -7,7 +7,8 @@
             quick_check (optional: a round tick in front of the row, like the task cards; it replaces the
                          "Mark as done" button, so the row only opens to its description and steps),
             photo (optional: the crop's photo, shown instead of the kind icon),
-            tag (optional: the crop's name, a small pill above the title like the task cards)
+            tag (optional: the crop's name, a small pill on the right after the kind's small icon, like the
+                 task cards' top right corner)
     Easiest from a task: render "components/task_row", **task_row_locals(task) (TasksHelper)
 %>
 <% done = local_assigns[:done] %>
@@ -30,14 +31,23 @@
       </span>
     <% end %>
     <% if local_assigns[:tag].present? %>
+      <%# Phones: the title, then a line with when, the kind's small icon and the crop's tag.
+          Tablet and up: all on one line (the wrappers step aside, display: contents). %>
       <span class="sm-task-row__text">
-        <span class="sm-task-row__tag"><%= sm_pill tag %></span>
         <span class="sm-task-row__title"><%= title %></span>
+        <span class="sm-task-row__info">
+          <span class="sm-task-row__meta"><%= meta %></span>
+          <span class="sm-task-row__end">
+            <span class="sm-task__kind sm-task__kind--<%= local_assigns[:kind] || 'care' %>" title="<%= local_assigns[:kind_label] %>"
+                  aria-label="<%= local_assigns[:kind_label] %>" role="img"><%= sm_icon local_assigns.fetch(:kind_icon, :sprout), size: 14 %></span>
+            <%= sm_pill tag %>
+          </span>
+        </span>
       </span>
     <% else %>
       <span class="sm-task-row__title"><%= title %></span>
+      <span class="sm-task-row__meta"><%= meta %></span>
     <% end %>
-    <span class="sm-task-row__meta"><%= meta %></span>
   </summary>
 
   <div class="sm-task-row__body">

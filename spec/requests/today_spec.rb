@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "Today", type: :request do
+  include ActiveSupport::Testing::TimeHelpers
+
   let(:user) { create(:user) }
   let(:plan) { create(:plan, space: create(:space, user: user)) }
 
@@ -137,8 +139,9 @@ RSpec.describe "Today", type: :request do
 
       get root_path
 
-      row = response.body[%r{<details id="missed".*?</details>\s*</div>}m]
-      expect(row).to match(%r{<span class="sm-task-row__tag">.*Radish.*</span>.*Thin the seedlings}m)
+      row = response.body[%r{<summary class="sm-task-row__summary">.*?</summary>}m]
+      # tick · photo · title … when · the kind's small icon · the crop's tag, on the right
+      expect(row).to match(/Thin the seedlings.*sm-task-row__meta.*sm-task__kind--care.*Radish/m)
     end
 
     # Like the daily task cards: a round tick first, then the crop's photo and one line that opens
@@ -213,6 +216,24 @@ RSpec.describe "Today", type: :request do
       expect(later_panel).to be_present
     end
 
+    # Calmer than one long strip of 13 weeks: a tab per month, then only that month's weeks (they wrap, no
+    # sideways scrolling), then the chosen week's days. The current month is open at first.
+    it "groups the weeks by month: a tab per month, each with its own week chips" do
+      travel_to Date.new(2026, 12, 10) do
+        create(:task, plan: plan, title: "Feed the tomatoes", due_on: Date.new(2027, 1, 20))
+
+        get root_path
+
+        months = response.body[%r{<div class="sm-segmented sm-calendar__months".*?</div>}m]
+        expect(months.scan('role="tab"').size).to eq(4) # December to March
+        expect(months).to match(/December.*January.*February.*March/m)
+        expect(months[/<button[^>]*aria-selected="true"[^>]*>.*?</m]).to include("December")
+        january = response.body[%r{<div id="calendar-month-1"[^>]*>.*?<!-- /month -->}m]
+        expect(january).to include("hidden", "sm-calendar__weeks", "Feed the tomatoes")
+        expect(response.body).not_to include("scroll-snap")
+      end
+    end
+
     it "says until when the daily care is planned" do
       create(:task, plan: plan, due_on: Date.today + 20)
 
@@ -270,15 +291,14 @@ RSpec.describe "Today", type: :request do
       expect(body.rindex("Rooftop garden")).to be < body.index("Sow the radishes")
     end
 
-    # "2 to go" in the box's corner and "2 left" by the space said the same thing twice
-    it "doesn't repeat the count by the space's name when only one space has tasks today" do
+    # The ring in the photo already counts the day's tasks: no "2 to go" on the box, no "2 left" for one space
+    it "has no count on the box, and none by the space's name when only one space has tasks today" do
       rooftop_plan
       2.times { create(:task, plan: plan, due_on: Date.today) }
 
       get root_path
 
-      expect(response.body).to include("2 to go")
-      expect(response.body).not_to include("2 left")
+      expect(response.body).not_to include("2 to go", "2 left")
     end
 
     # Each space's tasks fold away under its name (open at first), the arrow on the right like every fold
@@ -301,7 +321,8 @@ RSpec.describe "Today", type: :request do
 
       get root_path
 
-      expect(response.body).to include("3 to go", "2 left", "1 left")
+      expect(response.body).to include("2 left", "1 left")
+      expect(response.body).not_to include("3 to go")
     end
   end
 
@@ -313,9 +334,9 @@ RSpec.describe "Today", type: :request do
     expect(response.body).to include("sm-task__kind--watering")
   end
 
-  # Calm cards: the tags (crop, Important) in the top left above the title, no time of day,
-  # the kind as an icon only (its name is a tooltip, the guide says the rest)
-  it "keeps the task card calm: tags above the title, no time of day, kind icon only" do
+  # Calm cards: the crop's tag top right next to the kind's icon, no time of day, the kind as an icon only
+  # (its name is a tooltip, the guide says the rest)
+  it "keeps the task card calm: crop tag by the kind's icon, no time of day, kind icon only" do
     planting = create(:planting, plan: plan, crop: create(:crop, name: "Kale"), variety: nil)
     create(:task, plan: plan, planting: planting, kind: "watering", title: "Water the kale",
                   time_of_day: "morning", due_on: Date.today)
@@ -323,8 +344,7 @@ RSpec.describe "Today", type: :request do
     get root_path
 
     card = response.body[%r{<article class="sm-task.*?</article>}m]
-    expect(card).to match(/sm-task__tags.*Kale.*Water the kale/m)
-    expect(card[%r{<div class="sm-task__corner">.*?</div>}m]).to include("sm-task__kind--watering")
+    expect(card[%r{<div class="sm-task__corner">.*?</div>\s*</div>}m]).to match(/Kale.*sm-task__kind--watering/m)
     expect(card).not_to include("Morning")
     expect(card[%r{<span class="sm-task__kind[^>]*>.*?</span>}m]).not_to include("Watering<")
   end
@@ -390,8 +410,9 @@ RSpec.describe "Today", type: :request do
     expect(response.body).to match(banner["landing-cabbage"])
   end
 
-  # The crop tag top left, the kind's icon and Important top right, time next to the title, an arrow for the guide
-  it "lays out the task card: crop tag top left, kind and Important top right, time by the title" do
+  # The title and its time top left, the crop tag then the kind's icon top right (no Important pill: every card
+  # lines up the same), an arrow for the guide
+  it "lays out the task card: title and time on the left, crop tag and kind's icon top right" do
     planting = create(:planting, plan: plan, crop: create(:crop, name: "Garden Cress"), variety: nil)
     task = create(:task, plan: plan, planting: planting, kind: "care", priority: "important",
                          duration_min: 3, due_on: Date.today)
@@ -401,9 +422,9 @@ RSpec.describe "Today", type: :request do
 
     card = response.body[%r{<article class="sm-task.*?</article>}m]
     expect(card[%r{<div class="sm-task__heading">.*?</div>}m]).to include("3 mins")
-    expect(card[%r{<div class="sm-task__tags">.*?</div>}m]).to include("Garden Cress")
-    corner = card[%r{<div class="sm-task__corner">.*?</div>}m]
-    expect(corner).to match(/Important.*sm-task__kind--care/m) # the icon in the very corner
+    corner = card[%r{<div class="sm-task__corner">.*?</div>\s*</div>}m]
+    expect(corner).to match(/Garden Cress.*sm-task__kind--care/m) # the icon in the very corner
+    expect(card).not_to include("Important", "sm-task__tags")
   end
 
   # A new user lands on Today without a plan: one bright card that starts planning straight away
