@@ -10,7 +10,7 @@ RSpec.describe "Live garden card", type: :request do
 
   def plant(name, sun_hours_min: nil, **attributes)
     crop = create(:crop, name: name, **{ sun_hours_min: }.compact)
-    create(:planting, plan: plan, crop: crop, area_m2: 0.4, stage: "growing",
+    create(:planting, plan: plan, crop: crop, area_m2: 0.4, stage: "growing", stage_chosen: true,
                       planted_on: Date.today - 10, expected_harvest_on: Date.today + 30, **attributes)
   end
 
@@ -135,13 +135,13 @@ RSpec.describe "Live garden card", type: :request do
   end
 
   it "says Pick me! with a basket when a crop is ready" do
-    plant("Basil", stage: "harvesting")
+    plant("Basil", stage: "harvesting", stage_chosen: true)
 
     expect(card).to include("Pick me!", "sm-meter--ready")
   end
 
   it "takes the Pick me! away once the ready crop is picked, and shows it as just picked" do
-    basil = plant("Basil", stage: "harvesting")
+    basil = plant("Basil", stage: "harvesting", stage_chosen: true)
     create(:harvest, planting: basil, harvested_on: Date.today)
 
     html = card

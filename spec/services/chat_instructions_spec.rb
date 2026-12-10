@@ -5,7 +5,10 @@ RSpec.describe ChatInstructions do
   let(:user) { create(:user, first_name: "Elena") }
   let(:space) { create(:space, user: user, name: "Berlin Balcony") }
   let(:plan) { create(:plan, space: space, title: "Spring Cycle") }
-  let(:basil) { create(:planting, plan: plan, crop: create(:crop, name: "Basil"), planted_on: Date.new(2027, 3, 1)) }
+  let(:basil) do
+    create(:planting, plan: plan, crop: create(:crop, name: "Basil", category: "herb"),
+                      planted_on: Date.new(2027, 3, 1), expected_harvest_on: Date.new(2027, 7, 1))
+  end
 
   def instructions_for(chat)
     described_class.new(chat, today: today).to_s
@@ -29,11 +32,12 @@ RSpec.describe ChatInstructions do
     expect(text).to include("Elena", "Berlin Balcony")
   end
 
+  # The stage the days give (40 of 122 days: growing), not the "seedling" it started as
   it "lists what is growing in the active plan" do
     basil
     text = instructions_for(create(:chat, user: user))
 
-    expect(text).to include('Active plan "Spring Cycle"', "Basil (seedling, planted on 1 March 2027)")
+    expect(text).to include('Active plan "Spring Cycle"', "Basil (growing, planted on 1 March 2027)")
   end
 
   it "lists today's tasks" do

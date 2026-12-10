@@ -33,6 +33,58 @@ RSpec.describe Planting, type: :model do
     end
   end
 
+  # The stage follows the days, like the growth bar, until the gardener picks one
+  describe "#growth_stage" do
+    let(:today) { Date.new(2026, 6, 1) }
+    let(:leafy) { create(:crop, category: "leafy") }
+    let(:tomato) { create(:crop, category: "fruit") }
+
+    # A crop planted 100 days before its harvest, now `percent`% of the way there
+    def planting_at(percent, crop: leafy, **attributes)
+      start = today - percent
+      build(:planting, crop: crop, planted_on: start, expected_harvest_on: start + 100, **attributes)
+    end
+
+    it "is a seedling for the first few days (under 5%)" do
+      expect(planting_at(0).growth_stage(today)).to eq("seedling")
+      expect(planting_at(4).growth_stage(today)).to eq("seedling")
+    end
+
+    it "is growing after that" do
+      expect(planting_at(5).growth_stage(today)).to eq("growing")
+      expect(planting_at(80).growth_stage(today)).to eq("growing")
+    end
+
+    it "is fruiting from 60% for fruit crops (tomatoes, strawberries...)" do
+      expect(planting_at(59, crop: tomato).growth_stage(today)).to eq("growing")
+      expect(planting_at(60, crop: tomato).growth_stage(today)).to eq("fruiting")
+    end
+
+    it "is harvest-ready on its expected harvest day" do
+      expect(planting_at(100).growth_stage(today)).to eq("harvesting")
+      expect(planting_at(130, crop: tomato).growth_stage(today)).to eq("harvesting")
+    end
+
+    it "keeps a stage the gardener picked, and a finished crop" do
+      expect(planting_at(80, stage: "seedling", stage_chosen: true).growth_stage(today)).to eq("seedling")
+      expect(planting_at(10, stage: "done").growth_stage(today)).to eq("done")
+    end
+
+    it "stays a seedling without dates" do
+      expect(build(:planting, planted_on: nil).growth_stage(today)).to eq("seedling")
+    end
+  end
+
+  describe "#growth_percent" do
+    it "is how far it is from planting day to the expected harvest, 0 to 100" do
+      planting = build(:planting, planted_on: Date.new(2026, 6, 1), expected_harvest_on: Date.new(2026, 6, 11))
+
+      expect(planting.growth_percent(Date.new(2026, 6, 4))).to eq(30)
+      expect(planting.growth_percent(Date.new(2026, 7, 1))).to eq(100)
+      expect(build(:planting, expected_harvest_on: nil).growth_percent).to eq(0)
+    end
+  end
+
   # One dropdown on the crop page sets either the stage or the health (Planting#status=)
   describe "#status" do
     let(:planting) { create(:planting, stage: "growing") }
@@ -47,6 +99,21 @@ RSpec.describe Planting, type: :model do
 
       planting.update!(status: "died")
       expect(planting).to have_attributes(health: "died", stage: "growing", status: "died")
+    end
+
+    it "shows the stage the days give while nothing was picked" do
+      fresh = create(:planting, planted_on: Date.today - 40, expected_harvest_on: Date.today + 60)
+
+      expect(fresh.status).to eq("growing")
+    end
+
+    it "remembers a stage picked by hand, and goes back to following the days with auto" do
+      planting.update!(status: "fruiting")
+      expect(planting).to have_attributes(stage: "fruiting", stage_chosen: true)
+
+      planting.update!(status: "auto")
+      expect(planting.stage_chosen).to be(false)
+      expect(planting.status).to eq(planting.growth_stage)
     end
 
     it "is fine again when a stage is chosen" do

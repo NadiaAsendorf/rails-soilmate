@@ -47,10 +47,7 @@ class PlantingOverview
 
   # How far it is from planting day to the expected first harvest (0-100)
   def percent
-    return 0 if planted_on.nil? || harvest_on.nil?
-    return 100 if harvest_on <= planted_on
-
-    ((@today - planted_on).to_f * 100 / (harvest_on - planted_on)).round.clamp(0, 100)
+    @planting.growth_percent(@today)
   end
 
   def days_left

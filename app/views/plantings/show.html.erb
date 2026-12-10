@@ -23,7 +23,7 @@
   <% end %>
 
   <div class="sm-pill-group">
-    <%= stage_pill @planting.stage, size: :md unless @planting.died? %>
+    <%= stage_pill @planting.growth_stage, size: :md unless @planting.died? %>
     <% if (health = PlantingsHelper::HEALTH_PILLS[@planting.health]) %><%= sm_pill health.first, variant: health.last, size: :md %><% end %>
     <% if crop.perennial? %><%= sm_pill "Comes back every year", size: :md, variant: :pop %><% end %>
     <% if @overview[:indoors] %><%= sm_pill @overview[:indoors][:short], size: :md, variant: :warn %><% end %>
@@ -40,7 +40,7 @@
       <%# How far it has grown or how it's doing, saved as soon as it's chosen (Planting#status=) %>
       <%= form_with model: @planting, class: "sm-status-form", data: { controller: "auto-submit" } do |f| %>
         <%= f.label :status, "Status", class: "visually-hidden" %>
-        <%= f.select :status, grouped_options_for_select(planting_status_options, @planting.status), {},
+        <%= f.select :status, grouped_options_for_select(planting_status_options, planting_status_value(@planting)), {},
                      class: "sm-status-select", data: { action: "change->auto-submit#submit" } %>
       <% end %>
       <% if @planting.struggling? %>
@@ -56,7 +56,7 @@
         <%= sm_progress @overview[:percent], label: "Days to the first harvest" %>
         <% if total_days&.positive? && days_left %>
           <span class="sm-text-sm sm-muted">
-            <%= stage_label(@planting.stage) %> · day <%= total_days - days_left %> of <%= total_days %>
+            <%= stage_label(@planting.growth_stage) %> · day <%= total_days - days_left %> of <%= total_days %>
           </span>
         <% end %>
       </div>

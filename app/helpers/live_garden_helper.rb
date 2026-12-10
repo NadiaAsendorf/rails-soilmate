@@ -13,6 +13,9 @@ module LiveGardenHelper
       text: "Harvest-ready. After you log a harvest it rests for a week (\"Just picked\") before it asks again." },
     { icon: :trending, title: "Growth bar",
       text: "The upright bar next to each plant fills up as it grows. Full and coral means harvest-ready." },
+    { icon: :sprout, title: "Stages",
+      text: "Seedling (a tiny sprout), Growing, Fruiting (tomatoes, berries…), then Harvest-ready. They move on by " \
+            "themselves with the days; you can pick one on the crop's page." },
     { icon: :leaf, title: "Tap a plant",
       text: "See what it needs (sun, water, how far it has grown) and open its page." },
     { icon: :sun, title: "Low sun",

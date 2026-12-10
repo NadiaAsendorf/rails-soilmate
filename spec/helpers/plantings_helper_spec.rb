@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe PlantingsHelper, type: :helper do
   describe "#planting_badge" do
     it "shows the stage while the plant is fine, and its health when it isn't" do
-      planting = build(:planting, stage: "harvesting")
+      planting = build(:planting, stage: "harvesting", stage_chosen: true)
       expect(helper.planting_badge(planting)).to eq(["Harvest-ready", :spark])
 
       planting.health = "struggling"
@@ -11,6 +11,24 @@ RSpec.describe PlantingsHelper, type: :helper do
 
       planting.health = "died"
       expect(helper.planting_badge(planting)).to eq(["Died", :solid])
+    end
+  end
+
+  describe "#planting_badge with the stage the days give" do
+    it "shows the stage from the days when nothing was picked by hand" do
+      planting = build(:planting, planted_on: Date.today - 2, expected_harvest_on: Date.today + 98)
+
+      expect(helper.planting_badge(planting)).to eq(["Seedling", :outline])
+    end
+  end
+
+  describe "#planting_status_options" do
+    it "starts with Follow the days, then the stages and the health" do
+      options = helper.planting_status_options
+
+      expect(options["Growth"].first).to eq(["Follow the days (automatic)", "auto"])
+      expect(options["Growth"].map(&:last)).to include("seedling", "harvesting")
+      expect(options["How it's doing"].map(&:last)).to eq(%w[struggling died])
     end
   end
 

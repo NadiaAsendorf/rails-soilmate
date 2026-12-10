@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_09_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -174,6 +174,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_100000) do
     t.datetime "updated_at", null: false
     t.string "health", default: "healthy", null: false
     t.string "learned_lessons", default: [], null: false, array: true
+    t.boolean "stage_chosen", default: false, null: false
     t.index ["crop_id"], name: "index_plantings_on_crop_id"
     t.index ["plan_id"], name: "index_plantings_on_plan_id"
   end
@@ -353,9 +354,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_100000) do
     t.string "wind"
     t.string "water_access"
     t.string "growing_methods", default: [], null: false, array: true
+    t.bigint "region_id"
     t.decimal "length_m", precision: 5, scale: 2
     t.decimal "width_m", precision: 5, scale: 2
-    t.bigint "region_id"
     t.index ["region_id"], name: "index_spaces_on_region_id"
     t.index ["user_id"], name: "index_spaces_on_user_id"
   end

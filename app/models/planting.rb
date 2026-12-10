@@ -9,6 +9,11 @@ class Planting < ApplicationRecord
                  harvesting: "harvesting", done: "done" },
        default: "seedling", validate: true
 
+  # The stage follows the days like the growth bar (growth_stage), until the gardener picks one
+  # (stage_chosen). Seedling for the first few days, fruiting from 60% for fruit crops, harvest-ready at 100%.
+  SEEDLING_UNTIL_PERCENT = 5
+  FRUITING_FROM_PERCENT = 60
+
   # How it's doing, apart from how far it has grown: a plant with issues keeps its stage
   enum :health, { healthy: "healthy", struggling: "struggling", died: "died" },
        default: "healthy", validate: true
@@ -32,18 +37,37 @@ class Planting < ApplicationRecord
     learned_lessons.include?(lesson.to_s)
   end
 
-  # What the crop page's dropdown shows: the stage while it's fine, else "struggling" or "died"
-  def status
-    healthy? ? stage : health
+  # How far it is from planting day to the expected first harvest (0-100), like the growth bar
+  def growth_percent(today = Date.today)
+    return 0 if planted_on.nil? || expected_harvest_on.nil? || today < planted_on # not sown yet
+    return 100 if expected_harvest_on <= planted_on
+
+    ((today - planted_on).to_f * 100 / (expected_harvest_on - planted_on)).round.clamp(0, 100)
   end
 
-  # The crop page's dropdown sets either the health ("struggling", "died") or a stage, which
-  # also means the plant is fine again. Anything else is an unknown stage (the validation says so).
+  # The stage to show: the one picked by hand (or "done"), else the one the days give
+  def growth_stage(today = Date.today)
+    return stage if stage_chosen? || done?
+
+    stage_at(growth_percent(today))
+  end
+
+  # What the crop page's dropdown shows: the stage while it's fine, else "struggling" or "died"
+  def status
+    healthy? ? growth_stage : health
+  end
+
+  # The crop page's dropdown sets the health ("struggling", "died"), "auto" (follow the days again) or a
+  # stage picked by hand; both of those also mean the plant is fine again. Anything else is an unknown stage.
   def status=(value)
     if %w[struggling died].include?(value.to_s)
       self.health = value
+    elsif value.to_s == "auto"
+      self.stage_chosen = false
+      self.health = "healthy"
     else
       self.stage = value
+      self.stage_chosen = true
       self.health = "healthy"
     end
   end
@@ -53,6 +77,14 @@ class Planting < ApplicationRecord
   end
 
   private
+
+  def stage_at(percent)
+    if percent >= 100 then "harvesting"
+    elsif percent >= FRUITING_FROM_PERCENT && crop&.category == "fruit" then "fruiting"
+    elsif percent >= SEEDLING_UNTIL_PERCENT then "growing"
+    else "seedling"
+    end
+  end
 
   def lessons_are_known
     unknown = learned_lessons - LESSONS

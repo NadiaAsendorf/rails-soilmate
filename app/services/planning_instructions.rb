@@ -76,7 +76,7 @@ class PlanningInstructions
   def current_plan_line
     return "" if @growing.empty?
 
-    crops = @growing.map { |planting| "#{planting.crop.name} (#{planting.area_m2.to_f} m², #{planting.stage})" }
+    crops = @growing.map { |planting| "#{planting.crop.name} (#{planting.area_m2.to_f} m², #{planting.growth_stage})" }
     "- The gardener's plan is already growing now: #{crops.join(', ')}. Start from this plan: when they ask " \
       "to add a crop, keep all of these and add crops that are NOT in this list. Only remove or swap a crop " \
       "when they ask for it."
