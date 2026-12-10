@@ -106,6 +106,13 @@ RSpec.describe "My Space", type: :request do
     expect(response.body).not_to include("sm-calendar", "sm-day", "Water the basil")
   end
 
+  # Tasks ticked from here (the garden's red !) must show on Today, and Back must not bring an old copy
+  it "is never shown from Turbo's saved copy" do
+    get space_path(space)
+
+    expect(response.body).to include('<meta name="turbo-cache-control" content="no-cache">')
+  end
+
   # One card per space: its header, then its crops, its live garden and its shopping list, all together
   it "puts each space's crops and live garden inside its card, under its header" do
     create(:planting, plan: plan, crop: create(:crop, name: "Basil"))

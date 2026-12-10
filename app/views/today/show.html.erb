@@ -1,6 +1,8 @@
 <% content_for :title, "Today · Soilmate" %>
 <%# Ticking a task reloads Today: morph it in place and keep the scroll position %>
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<%# Tasks get ticked on other pages too (crop page, task page): Back must load Today again, not an old copy %>
+<% turbo_exempts_page_from_cache %>
 <%# Today covers the active plans of ALL the user's spaces (TodayOverview). With more than one,
     tasks are grouped under each space's name and ripe crops say which space they're in. %>
 <% several_spaces = @today && active_plans.size > 1 %>

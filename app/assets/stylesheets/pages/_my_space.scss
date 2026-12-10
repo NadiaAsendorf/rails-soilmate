@@ -8,8 +8,12 @@
 
 // --- Space card (spaces/_head) ------------------------------------------------------------------
 
-// One space's card: the header, then its crops
-.sm-space-card { gap: var(--sm-gap); }
+// One space's card: the header, then its crops, garden and shopping list. Inside a <details> the
+// content isn't spaced by the card's flex gap, so each part gets its own space above it.
+.sm-space-card { position: relative; gap: 0; }
+.sm-space-card > :not(summary) { margin-top: var(--sm-gap); }
+// Phones: the crops sit a little closer under their plan's pill and button
+.sm-space-card > .sm-space-head__actions + * { margin-top: var(--sm-gap-sm); }
 
 // Crop tiles inside a white card: a hairline instead of a shadow
 .sm-space-card .sm-crop-tile { box-shadow: none; border: var(--sm-border); }
@@ -17,19 +21,34 @@
 // Header (the card's <summary>): icon, name over the crop count, the fold arrow top right (.sm-expand);
 // open, a hairline under it. Folded, the card is only this row.
 .sm-space-head {
+  min-height: var(--sm-space-head-h);
   padding-bottom: var(--sm-gap);
   border-bottom: var(--sm-border);
-  &::after { align-self: flex-start; } // top right, also when the name wraps
 }
 .sm-space-card:not([open]) > .sm-space-head { padding-bottom: 0; border-bottom: 0; }
 .sm-space-head__name { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .sm-space-head__name .sm-card__title { flex: none; }
-// Under the header: the plan pill and Change my plan
+// The plan pill and Change my plan. Phones: under the header. Tablet and up: on the header's row, to the
+// right of the name and left of the fold arrow (they stay outside the <summary>, so a click on them doesn't
+// fold the card, and folded they're hidden with the rest).
 .sm-space-head__actions {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--sm-gap-xs);
+}
+@media (min-width: $sm-bp-tablet) {
+  .sm-space-card > .sm-space-head__actions {
+    position: absolute;
+    top: var(--sm-card-pad);
+    right: calc(var(--sm-card-pad) + var(--sm-fs-h3) + var(--sm-gap-sm)); // left of the arrow
+    height: calc(var(--sm-space-head-h) - var(--sm-gap)); // the header row without its space under it
+    margin: 0;
+    flex-wrap: nowrap;
+  }
+  .sm-space-card > .sm-space-head__actions + * { margin-top: var(--sm-gap); }
+  // Room for the pill and the button, so a long name never runs under them
+  .sm-space-card:has(> .sm-space-head__actions) .sm-space-head__name { margin-right: var(--sm-space-head-actions-w); }
 }
 
 // The live garden inside the space's card, under the crops: a hairline above it instead of its own card

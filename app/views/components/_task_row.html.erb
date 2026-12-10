@@ -6,7 +6,8 @@
             toggle_url + toggle_params (optional: the "Mark as done" button), done (boolean),
             quick_check (optional: a round tick in front of the row, like the task cards; it replaces the
                          "Mark as done" button, so the row only opens to its description and steps),
-            photo (optional: the crop's photo, shown instead of the kind icon)
+            photo (optional: the crop's photo, shown instead of the kind icon),
+            tag (optional: the crop's name, a small pill above the title like the task cards)
     Easiest from a task: render "components/task_row", **task_row_locals(task) (TasksHelper)
 %>
 <% done = local_assigns[:done] %>
@@ -28,7 +29,14 @@
         <%= sm_icon (done ? :check : local_assigns.fetch(:kind_icon, :sprout)), size: 16 %>
       </span>
     <% end %>
-    <span class="sm-task-row__title"><%= title %></span>
+    <% if local_assigns[:tag].present? %>
+      <span class="sm-task-row__text">
+        <span class="sm-task-row__tag"><%= sm_pill tag %></span>
+        <span class="sm-task-row__title"><%= title %></span>
+      </span>
+    <% else %>
+      <span class="sm-task-row__title"><%= title %></span>
+    <% end %>
     <span class="sm-task-row__meta"><%= meta %></span>
   </summary>
 

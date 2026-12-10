@@ -58,11 +58,13 @@ module TasksHelper
                           .merge(meta: meta)
   end
 
-  # Today's Missed rows: the crop's photo instead of the kind icon, and "open=missed" sent with the tick
-  # so the fold stays open after the page reloads (TasksController#update). Ticking is the only action.
+  # Today's Missed rows: the crop's photo instead of the kind icon, its name as a tag, and "open=missed"
+  # sent with the tick so the fold stays open after the page reloads (TasksController#update). Ticking is the
+  # only action.
   def missed_row_locals(task, show_space: false)
     locals = task_row_locals(task, show_space: show_space)
-    locals.merge(photo: task_card_locals(task)[:photo],
+    card = task_card_locals(task)
+    locals.merge(photo: card[:photo], tag: card[:tag],
                  toggle_params: locals[:toggle_params].to_h.merge("open" => "missed"))
   end
 

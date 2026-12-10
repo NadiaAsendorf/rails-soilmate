@@ -4,7 +4,7 @@
 #   IsoBoxes.new(projection, length_m: 2.5, width_m: 1.6, areas: [0.5, 1, 0.3]).call
 #   # => [{ top:, soil:, left_side:, right_side:,   # SVG polygon points
 #   #       x:, y:, w:,                             # where its plants stand, in % of the drawing
-#   #       label_y:,                               # where its name goes: under its lowest front corner, in %
+#   #       label_y:,                               # where its name goes: on the box's front corner, in %
 #   #       plants:, layer: }, ...]                 # how many plants to draw; layer 0 = furthest back
 class IsoBoxes
   BOX_FILL = 0.72         # a box takes this much of its grid cell
@@ -53,15 +53,16 @@ class IsoBoxes
     plant_x, plant_y = @projection.point(*center, box_height - 0.02)
     faces(center, size).merge(
       x: @projection.percent(plant_x, @projection.width), y: @projection.percent(plant_y, @projection.height),
-      label_y: front_corner_percent(center, size),
+      label_y: front_label_percent(center, size),
       w: @projection.span_percent(size.sum), plants: (area / PLANT_AREA_M2).round.clamp(1, 3), depth: center.sum
     )
   end
 
-  # The box's corner nearest to us, on the floor: the lowest point of the box in the drawing
-  def front_corner_percent(center, size)
+  # Halfway up the box's corner nearest to us: the name sits on the box itself. Under the box it
+  # hung over the box in front of it.
+  def front_label_percent(center, size)
     corner = center.zip(size).map { |middle, side| middle + (side / 2) }
-    @projection.percent(@projection.point(*corner, 0).last, @projection.height)
+    @projection.percent(@projection.point(*corner, box_height / 2).last, @projection.height)
   end
 
   # The faces we see: the top rim, the soil inside it and the two front sides

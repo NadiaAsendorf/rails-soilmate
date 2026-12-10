@@ -1,4 +1,6 @@
 <% content_for :title, "My Space · Soilmate" %>
+<%# The garden shows missed tasks and growth: Back must load it again, not an old copy %>
+<% turbo_exempts_page_from_cache %>
 <% summaries = @my_spaces[:spaces] %>
 <% several = summaries.size > 1 %>
 <% any_plan = summaries.any? { |summary| summary[:plan] } %>

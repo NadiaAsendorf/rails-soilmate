@@ -15,6 +15,15 @@ RSpec.describe "Today", type: :request do
     expect(response.body[%r{<header class="sm-topbar".*?</header>}m]).not_to include("sm-glass-pill", "Balcony")
   end
 
+  # Ticked a task on another page, then went Back: the browser must ask again, not show an old copy
+  it "is never shown from Turbo's saved copy" do
+    plan
+
+    get root_path
+
+    expect(response.body).to include('<meta name="turbo-cache-control" content="no-cache">')
+  end
+
   # The ring in the photo and the missed-tasks fold already show how it's going: no "On Track" pill
   it "has no On Track pill" do
     create(:task, plan: plan, due_on: Date.today)
@@ -101,6 +110,17 @@ RSpec.describe "Today", type: :request do
       expect(box).to match(/Water the basil.*id="missed"/m)
       expect(body[/<details id="missed"[^>]*>/]).not_to include("open")
       expect(body).to include(task_path(missed))
+    end
+
+    # Like the daily task cards, each missed task names its crop
+    it "labels each missed task with its crop" do
+      planting = create(:planting, plan: plan, crop: create(:crop, name: "Radish"))
+      create(:task, plan: plan, planting: planting, title: "Thin the seedlings", due_on: Date.yesterday)
+
+      get root_path
+
+      row = response.body[%r{<details id="missed".*?</details>\s*</div>}m]
+      expect(row).to match(%r{<span class="sm-task-row__tag">.*Radish.*</span>.*Thin the seedlings}m)
     end
 
     # Like the daily task cards: a round tick first, then the crop's photo and one line that opens

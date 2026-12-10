@@ -26,7 +26,22 @@
     <% end %>
   <% end %>
 
-  <%= button_to (@task.done? ? "Mark as not done" : "Mark as done"), task_path(@task), method: :patch,
+  <%# Ticked, the page reloads: a green "Done!" note and a quiet button, so it clearly changed.
+      Not ticked: the lime button pops with the tick's sparkles first (task_done_controller.js). %>
+  <% if @task.done? %>
+    <div class="sm-task-page__done" role="status">
+      <span class="sm-task-page__done-icon"><%= sm_icon :check, size: 20, stroke: 3 %></span>
+      <span><strong>Done!</strong> Nice work, this one is ticked off.</span>
+    </div>
+  <% end %>
+  <%= button_to task_path(@task), method: :patch,
                 params: { "task[status]" => (@task.done? ? "pending" : "done") },
-                class: "sm-btn sm-btn--lg sm-btn--block" %>
+                class: "sm-btn sm-btn--lg sm-btn--block #{@task.done? ? 'sm-btn--soft' : 'sm-btn--pop'}",
+                form: task_done_form(@task.done?) do %>
+    <% if @task.done? %>
+      Mark as not done
+    <% else %>
+      <span class="sm-task__box"><%= sm_icon :check, size: 18, stroke: 3 %></span>Mark as done
+    <% end %>
+  <% end %>
 </main>
