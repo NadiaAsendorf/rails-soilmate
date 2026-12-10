@@ -17,7 +17,10 @@ RSpec.describe "Plantings", type: :request do
                   problems: "Black leaves after cold nights: bring it in below 10 °C.",
                   preserving: "Freeze it as pesto in an ice cube tray.")
   end
-  let(:planting) { create(:planting, plan: plan, crop: basil, variety: "Genovese", stage: "growing", area_m2: 0.6) }
+  let(:planting) do
+    create(:planting, plan: plan, crop: basil, variety: "Genovese", stage: "growing",
+                      stage_chosen: true, area_m2: 0.6)
+  end
 
   it "sends visitors to the login page" do
     get planting_path(planting)
@@ -101,6 +104,17 @@ RSpec.describe "Plantings", type: :request do
                                  ">Seedling<", ">Ready to pick<", ">Has issues<", ">Died<")
         expect(about).to match(/<option selected="selected" value="growing">/)
         expect(about).not_to include("Update the stage", "sm-timeline")
+      end
+
+      # Nobody picked a stage: the page shows the one the days give, and the dropdown can go back to that
+      it "shows the stage the days give, with Follow the days in the dropdown" do
+        sprouting = create(:planting, plan: plan, crop: basil, planted_on: Date.today - 2,
+                                      expected_harvest_on: Date.today + 10)
+
+        get planting_path(sprouting)
+
+        expect(response.body).to include("Seedling · day 2 of 12", ">Follow the days (automatic)<")
+        expect(response.body).to match(/<option selected="selected" value="auto">/)
       end
 
       # A page to really learn the crop, read like an article: a heading and a paragraph each

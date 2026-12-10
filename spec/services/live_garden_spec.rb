@@ -7,7 +7,8 @@ RSpec.describe LiveGarden do
 
   def plant(name, sun_hours_min: nil, **attributes)
     create(:planting, plan: plan, crop: create(:crop, name: name, **{ sun_hours_min: }.compact), area_m2: 0.5,
-                      planted_on: today - 10, expected_harvest_on: today + 30, stage: "growing", **attributes)
+                      planted_on: today - 10, expected_harvest_on: today + 30,
+                      stage: "growing", stage_chosen: true, **attributes)
   end
 
   # The crops as SpaceOverview gives them (planting, growth % and days left)
@@ -73,7 +74,7 @@ RSpec.describe LiveGarden do
 
   # Right after a harvest: no more "Pick me!" and the fruit shows as picked, until it's ready again
   it "shows a crop as picked, not ready, for a few days after its harvest" do
-    basil = plant("Basil", stage: "harvesting")
+    basil = plant("Basil", stage: "harvesting", stage_chosen: true)
     create(:harvest, planting: basil, harvested_on: today - 1)
 
     expect(garden[:crops].first).to include(ready: false, picked: true)
@@ -81,7 +82,7 @@ RSpec.describe LiveGarden do
   end
 
   it "is ready to pick again once the regrowing days have passed" do
-    basil = plant("Basil", stage: "harvesting")
+    basil = plant("Basil", stage: "harvesting", stage_chosen: true)
     create(:harvest, planting: basil, harvested_on: today - LiveGarden::REGROW_DAYS)
 
     expect(garden[:crops].first).to include(ready: true, picked: false)
@@ -111,8 +112,8 @@ RSpec.describe LiveGarden do
   end
 
   it "knows which crops are seedlings and which are ready to pick" do
-    plant("Basil", stage: "harvesting")
-    plant("Rocket", stage: "seedling")
+    plant("Basil", stage: "harvesting", stage_chosen: true)
+    plant("Rocket", stage: "seedling", stage_chosen: true)
 
     crops = garden[:crops].index_by { |crop| crop[:name] }
     expect(crops["Basil"]).to include(ready: true, seedling: false)

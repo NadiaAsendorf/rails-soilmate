@@ -22,7 +22,7 @@ RSpec.describe TripPrep do
   end
 
   it "says the plants will be fine on their own on a short trip" do
-    create(:planting, plan: plan, crop: thyme, stage: "growing")
+    create(:planting, plan: plan, crop: thyme, stage: "growing", stage_chosen: true)
 
     result = prep(days: 5)
 
@@ -33,7 +33,7 @@ RSpec.describe TripPrep do
 
   # A tomato in a pot lasts 2 days, with a bottle or a wick about twice as long
   it "suggests watering tricks when the plants can make it with a little help" do
-    create(:planting, plan: plan, crop: tomato, stage: "growing")
+    create(:planting, plan: plan, crop: tomato, stage: "growing", stage_chosen: true)
 
     result = prep(days: 4)
 
@@ -44,8 +44,8 @@ RSpec.describe TripPrep do
   end
 
   it "asks for a plant sitter, and how often, when the trip is too long" do
-    create(:planting, plan: plan, crop: tomato, stage: "growing")
-    create(:planting, plan: plan, crop: thyme, stage: "growing")
+    create(:planting, plan: plan, crop: tomato, stage: "growing", stage_chosen: true)
+    create(:planting, plan: plan, crop: thyme, stage: "growing", stage_chosen: true)
 
     result = prep(days: 10)
 
@@ -58,7 +58,7 @@ RSpec.describe TripPrep do
   end
 
   it "suggests a drip watering kit for a very long trip" do
-    create(:planting, plan: plan, crop: tomato, stage: "growing")
+    create(:planting, plan: plan, crop: tomato, stage: "growing", stage_chosen: true)
 
     expect(prep(days: 21)[:tips].map { |tip| tip[:title] }).to include("Drip watering kit")
   end
@@ -66,20 +66,20 @@ RSpec.describe TripPrep do
   # Tiny roots dry out fast; in the ground and in winter the soil stays moist much longer
   describe "what changes how long a plant lasts" do
     it "halves it for seedlings" do
-      create(:planting, plan: plan, crop: thyme, stage: "seedling")
+      create(:planting, plan: plan, crop: thyme, stage: "seedling", stage_chosen: true)
 
       expect(prep(days: 8)[:verdict]).to eq(:with_tricks)
     end
 
     it "doubles it in the ground (a garden or an allotment)" do
       space.update!(kind: "garden")
-      create(:planting, plan: plan, crop: tomato, stage: "growing")
+      create(:planting, plan: plan, crop: tomato, stage: "growing", stage_chosen: true)
 
       expect(prep(days: 4)[:verdict]).to eq(:fine)
     end
 
     it "triples it in the cold months, but not indoors" do
-      create(:planting, plan: plan, crop: tomato, stage: "growing")
+      create(:planting, plan: plan, crop: tomato, stage: "growing", stage_chosen: true)
       expect(prep(from: Date.new(2027, 12, 1), days: 6)[:verdict]).to eq(:fine)
 
       space.update!(kind: "windowsill")
@@ -89,7 +89,7 @@ RSpec.describe TripPrep do
 
   it "suggests picking quick tray crops and sowing them again instead of watering them" do
     cress = create(:crop, name: "Garden Cress", category: "leafy", dry_days: 1, sow_from_month: nil, sow_to_month: nil)
-    create(:planting, plan: plan, crop: cress, stage: "growing")
+    create(:planting, plan: plan, crop: cress, stage: "growing", stage_chosen: true)
 
     result = prep(days: 7)
 
@@ -100,9 +100,9 @@ RSpec.describe TripPrep do
 
   it "leaves out crops that are done or died, and uses the category when a crop has no days" do
     create(:planting, plan: plan, crop: tomato, stage: "done")
-    create(:planting, plan: plan, crop: tomato, stage: "growing", health: "died")
+    create(:planting, plan: plan, crop: tomato, stage: "growing", stage_chosen: true, health: "died")
     create(:planting, plan: plan, crop: create(:crop, name: "Mystery herb", category: "herb", dry_days: nil),
-                      stage: "growing")
+                      stage: "growing", stage_chosen: true)
 
     result = prep(days: 2)
 
@@ -112,7 +112,7 @@ RSpec.describe TripPrep do
 
   it "moves pots away from the radiator indoors instead of into the shade" do
     space.update!(kind: "windowsill")
-    create(:planting, plan: plan, crop: thyme, stage: "growing")
+    create(:planting, plan: plan, crop: thyme, stage: "growing", stage_chosen: true)
 
     titles = prep(days: 3)[:tips].map { |tip| tip[:title] }
 

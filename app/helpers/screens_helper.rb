@@ -36,7 +36,7 @@ module ScreensHelper
   # "Planted 28 Apr • Growing"
   def planting_meta(planting)
     planted = "Planted #{l(planting.planted_on, format: '%-d %b')}" if planting.planted_on
-    [planted, planting.stage.humanize].compact.join(" • ")
+    [planted, stage_label(planting.growth_stage)].compact.join(" • ")
   end
 
   # 6.0 -> "6", 4.25 -> "4.3"

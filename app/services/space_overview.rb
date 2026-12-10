@@ -64,12 +64,7 @@ class SpaceOverview
   end
 
   def growth_percent(planting)
-    start = planting.planted_on
-    finish = planting.expected_harvest_on
-    return 0 if start.nil? || finish.nil?
-    return 100 if finish <= start
-
-    ((@today - start).to_f * 100 / (finish - start)).round.clamp(0, 100)
+    planting.growth_percent(@today)
   end
 
   def days_left(planting)

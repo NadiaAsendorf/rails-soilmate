@@ -33,8 +33,9 @@ RSpec.describe PlanningInstructions do
 
   # "Change my plan": the AI must know what's already growing, or it suggests crops that are there
   it "names the crops growing in the current plan and asks to keep them when adding" do
-    growing = [build(:planting, crop: build(:crop, name: "Pea Shoots"), area_m2: 0.25, stage: "seedling"),
-               build(:planting, crop: build(:crop, name: "Garlic"), area_m2: 1, stage: "growing")]
+    growing = [build(:planting, crop: build(:crop, name: "Pea Shoots"), area_m2: 0.25,
+                                stage: "seedling", stage_chosen: true),
+               build(:planting, crop: build(:crop, name: "Garlic"), area_m2: 1, stage: "growing", stage_chosen: true)]
     text = described_class.new(space, candidates, max_crops: 5, notes: { growing: growing }).to_s
 
     expect(text).to include("growing now: Pea Shoots (0.25 m², seedling), Garlic (1.0 m², growing)",

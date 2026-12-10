@@ -79,8 +79,8 @@ RSpec.describe PlanProposer do
     let(:pea_shoots) { create(:crop, name: "Pea Shoots", sun_hours_min: 2, sow_from_month: 1, sow_to_month: 3) }
 
     before do
-      create(:planting, plan: plan, crop: pea_shoots, area_m2: 0.25, stage: "seedling")
-      create(:planting, plan: plan, crop: lettuce, area_m2: 2, stage: "growing")
+      create(:planting, plan: plan, crop: pea_shoots, area_m2: 0.25, stage: "seedling", stage_chosen: true)
+      create(:planting, plan: plan, crop: lettuce, area_m2: 2, stage: "growing", stage_chosen: true)
     end
 
     it "tells the AI which crops are already growing" do

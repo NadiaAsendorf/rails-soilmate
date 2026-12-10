@@ -77,17 +77,18 @@ class LiveGarden
 
   def details(crop)
     planting = crop[:planting]
+    stage = planting.growth_stage(@today) # follows the days unless picked by hand
     picked = picked_recently?(planting)
-    ready = !picked && ready?(planting, crop[:days_left])
+    ready = !picked && ready?(stage, crop[:days_left])
     { planting: planting, crop: planting.crop, name: planting.crop.name, percent: crop[:percent],
-      days_left: crop[:days_left], ready: ready, picked: picked, seedling: planting.seedling? && !ready,
-      fruiting: !picked && (ready || planting.fruiting? || crop[:percent].to_i >= 60),
+      days_left: crop[:days_left], ready: ready, picked: picked, seedling: stage == "seedling" && !ready,
+      fruiting: !picked && (ready || stage == "fruiting" || crop[:percent].to_i >= 60),
       overdue_task: overdue_tasks[planting.id], low_sun: low_sun?(planting.crop) }
   end
 
-  # Marked ready to pick, or its expected harvest day has come
-  def ready?(planting, days_left)
-    planting.harvesting? || days_left&.zero? || false
+  # Harvest-ready: its stage says so or its expected harvest day has come
+  def ready?(stage, days_left)
+    stage == "harvesting" || days_left&.zero? || false
   end
 
   # Harvested in the last REGROW_DAYS days

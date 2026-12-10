@@ -8,7 +8,8 @@ RSpec.describe "My Space", type: :request do
   before { sign_in user }
 
   it "opens each crop's own page from its card, with a coloured stage" do
-    planting = create(:planting, plan: plan, crop: create(:crop, name: "Basil"), stage: "harvesting")
+    planting = create(:planting, plan: plan, crop: create(:crop, name: "Basil"), stage: "harvesting",
+                                 stage_chosen: true)
 
     get space_path(space)
 
@@ -31,7 +32,7 @@ RSpec.describe "My Space", type: :request do
 
   # The live garden card under it replaced the space's facts and the photo layout in the folding details
   it "keeps only the plan in the folding details: no facts, no layout picture, no edit pencil" do
-    create(:planting, plan: plan, crop: create(:crop, name: "Kale"), area_m2: 1, stage: "growing")
+    create(:planting, plan: plan, crop: create(:crop, name: "Kale"), area_m2: 1, stage: "growing", stage_chosen: true)
 
     get space_path(space)
 
@@ -42,7 +43,7 @@ RSpec.describe "My Space", type: :request do
 
   # One Log harvest button, top right: none on the crop cards
   it "has no Log harvest button on a ready crop's card" do
-    ready = create(:planting, plan: plan, crop: create(:crop, name: "Basil"), stage: "harvesting")
+    ready = create(:planting, plan: plan, crop: create(:crop, name: "Basil"), stage: "harvesting", stage_chosen: true)
 
     get space_path(space)
 

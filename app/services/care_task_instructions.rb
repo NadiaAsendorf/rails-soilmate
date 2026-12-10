@@ -51,7 +51,7 @@ class CareTaskInstructions
   def crop_line(planting)
     crop = planting.crop
     parts = ["#{crop.name}: #{planting.area_m2.to_f} m²#{" in a #{planting.container}" if planting.container.present?}",
-             planted(planting), planting.stage]
+             planted(planting), planting.growth_stage(@today)]
     parts << "first harvest around #{planting.expected_harvest_on.strftime('%-d %B')}" if planting.expected_harvest_on
     line = "- #{parts.join(', ')}."
     line += " Tip: #{crop.care_tip}" if crop.care_tip.present?

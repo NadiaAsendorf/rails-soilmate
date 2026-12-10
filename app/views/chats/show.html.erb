@@ -2,7 +2,7 @@
 <% content_for :side_panel_page, "chat" %>
 
 <% subtitle = if @chat.planting
-                "#{planting_name(@chat.planting)} in #{@chat.planting.plan.title} · #{@chat.planting.stage.humanize}"
+                "#{planting_name(@chat.planting)} in #{@chat.planting.plan.title} · #{stage_label(@chat.planting.growth_stage)}"
               elsif @chat.planning?
                 "Shape your plan with Soilmate, then approve the one you like"
               end %>

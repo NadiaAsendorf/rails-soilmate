@@ -72,7 +72,7 @@ class TripPrep
     days = crop.dry_days || DEFAULT_DRY_DAYS.fetch(crop.category, 2)
     days *= 2 if space.kind.in?(IN_GROUND_KINDS) # deep soil holds water much longer than a pot
     days *= 3 if cold_outdoors?(space)           # little sun and evaporation
-    days = (days / 2.0).ceil if planting.seedling? # tiny roots dry out fast
+    days = (days / 2.0).ceil if planting.growth_stage == "seedling" # tiny roots dry out fast
     days
   end
 

@@ -8,13 +8,20 @@ module PlantingsHelper
 
   # [text, variant] for a planting's badge: its health when it isn't fine, else its stage
   def planting_badge(planting)
-    HEALTH_PILLS.fetch(planting.health) { [stage_label(planting.stage), stage_variant(planting.stage)] }
+    HEALTH_PILLS.fetch(planting.health) { [stage_label(planting.growth_stage), stage_variant(planting.growth_stage)] }
   end
 
   # The crop page's dropdown (Planting#status=): the stages, then how it's doing
+  # "Follow the days" lets the stage move on by itself again (Planting#growth_stage) after one was picked
   def planting_status_options
-    { "Growth" => ScreensHelper::STAGE_PILLS.map { |stage, (label, _variant)| [label, stage] },
+    stages = ScreensHelper::STAGE_PILLS.map { |stage, (label, _variant)| [label, stage] }
+    { "Growth" => [["Follow the days (automatic)", "auto"]] + stages,
       "How it's doing" => HEALTH_PILLS.map { |health, (label, _variant)| [label, health] } }
+  end
+
+  # The dropdown's choice: "auto" while the stage follows the days and the plant is fine
+  def planting_status_value(planting)
+    planting.healthy? && !planting.stage_chosen? ? "auto" : planting.status
   end
 
   # An icon for each lesson of the growing guide (Planting::LESSONS)
