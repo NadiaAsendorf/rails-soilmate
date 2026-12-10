@@ -76,8 +76,8 @@ RSpec.describe TasksHelper, type: :helper do
 
       locals = helper.week_day_locals({ date: date, tasks: [], ready: [planting] })
 
-      expect(locals[:kinds]).to eq([["harvest", :scissors, "Kale ready to pick"]])
-      expect(locals[:summary]).to eq("Kale ready to pick")
+      expect(locals[:kinds]).to eq([["harvest", :scissors, "Kale harvest-ready"]])
+      expect(locals[:summary]).to eq("Kale harvest-ready")
     end
 
     it "has no summary for a day without tasks" do

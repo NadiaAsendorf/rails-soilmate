@@ -7,7 +7,7 @@ module NotificationsHelper
   # A new kind of notification needs a colour here (a spec checks every kind has one).
   TONES = {
     weather_alert: :blue,      # Weather            --sm-info-*
-    ready_to_harvest: :green,  # Ready to pick      --sm-accent-*
+    ready_to_harvest: :green,  # Harvest-ready      --sm-accent-*
     todays_tasks: :red,        # Today's care       --sm-danger-*
     missed_tasks: :red,        # Missed             --sm-danger-*
     weekly_harvest: :yellow,   # Your impact        --sm-warn-*
@@ -69,9 +69,9 @@ module NotificationsHelper
       link_text: "See the missed tasks", path: today_path(open: "missed", anchor: "missed") }
   end
 
-  # "Cherry tomato is ready to pick", with a link that preselects the crop in the harvest form
+  # "Cherry tomato is harvest-ready", with a link that preselects the crop in the harvest form
   def ready_to_harvest_content(planting)
-    { icon: :sprout, label: "Ready to pick", title: "#{planting_name(planting)} is ready to pick",
+    { icon: :sprout, label: "Harvest-ready", title: "#{planting_name(planting)} is harvest-ready",
       body: "#{planting.plan.space.name} · log the harvest to see your impact.",
       link_text: "Log harvest", path: new_harvest_path(planting_id: planting.id) }
   end

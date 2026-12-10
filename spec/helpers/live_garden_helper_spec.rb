@@ -18,7 +18,7 @@ RSpec.describe LiveGardenHelper, type: :helper do
     it "says how long until the harvest" do
       expect(helper.garden_days_text(ready: false, days_left: 37)).to eq("37 days to go")
       expect(helper.garden_days_text(ready: false, days_left: 1)).to eq("1 day to go")
-      expect(helper.garden_days_text(ready: true, days_left: 0)).to eq("Ready to pick")
+      expect(helper.garden_days_text(ready: true, days_left: 0)).to eq("Harvest-ready")
     end
   end
 

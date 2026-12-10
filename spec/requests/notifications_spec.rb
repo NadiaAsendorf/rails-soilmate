@@ -35,7 +35,7 @@ RSpec.describe "Notifications", type: :request do
 
       get notifications_path
 
-      expect(response.body).to include("ready to pick", new_harvest_path(planting_id: planting.id))
+      expect(response.body).to include("is harvest-ready", new_harvest_path(planting_id: planting.id))
     end
 
     it "shows today's tasks and the week's harvest" do
