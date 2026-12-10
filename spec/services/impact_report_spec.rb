@@ -42,6 +42,25 @@ RSpec.describe ImpactReport do
     expect(report[:month_change_percent]).to eq(50)
   end
 
+  it "makes the best month's bar full height and gives empty months a small stub" do
+    create(:harvest, planting: planting, harvested_on: Date.new(2026, 12, 3), weight_g: 1000)
+    create(:harvest, planting: planting, harvested_on: Date.new(2026, 10, 3), weight_g: 500)
+
+    bars = report[:monthly_bars]
+
+    expect(bars.last).to include(label: "Dec", grams: 1000, height: 100, current: true)
+    expect(bars[-3]).to include(label: "Oct", grams: 500, height: 50, current: false)
+    expect(bars[-2]).to include(label: "Nov", grams: 0, height: 8) # a small stub, so empty months still show
+  end
+
+  it "lists the most recent harvests first" do
+    create(:harvest, planting: planting, harvested_on: Date.new(2026, 12, 1), weight_g: 400)
+    create(:harvest, planting: planting, harvested_on: Date.new(2026, 12, 9), weight_g: 600)
+    create(:harvest, planting: planting, harvested_on: Date.new(2026, 10, 1), weight_g: 1000)
+
+    expect(report[:recent_harvests].map(&:weight_g)).to eq([600, 400, 1000])
+  end
+
   it "leaves out other gardeners' harvests" do
     create(:harvest, planting: create(:planting), harvested_on: Date.new(2026, 12, 1), weight_g: 700)
     plan
