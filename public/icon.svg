@@ -1,3 +1,10 @@
-<svg width="512" height="512" xmlns="http://www.w3.org/2000/svg">
-  <circle cx="256" cy="256" r="256" fill="red"/>
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <!-- Soilmate's logo mark (top left of every screen): the sprout on a lime circle.
+       Colours: $lime #B9F26B and $forest-900 #13241A; the sprout is UiHelper's :sprout icon drawn at this size.
+       icon.png (512 px) and favicon.ico (16, 32, 48 px) are made from this file with headless Chrome
+       (ImageMagick's own SVG renderer leaves the sprout out). -->
+  <circle cx="256" cy="256" r="256" fill="#B9F26B"/>
+  <path d="M256 362.7V256" fill="none" stroke="#13241A" stroke-width="29.3" stroke-linecap="round"/>
+  <path d="M256 256c0-53.3-40-80-93.3-80 0 53.3 40 80 93.3 80z" fill="none" stroke="#13241A" stroke-width="29.3" stroke-linejoin="round"/>
+  <path d="M256 256c0-53.3 40-80 93.3-80 0 53.3-40 80-93.3 80z" fill="none" stroke="#13241A" stroke-width="29.3" stroke-linejoin="round"/>
 </svg>
