@@ -5,6 +5,26 @@ module LiveGardenHelper
   # Raindrops (or snowflakes) for the sky: [left %, delay in s], spread out but always the same
   SKY_DROPS = Array.new(40) { |index| [((index * 37) + 7) % 100, ((index * 0.29) % 1.2).round(2)] }.freeze
 
+  # The "What do the signs mean?" popover (phones can't hover, so the signs need words somewhere)
+  LEGEND = [
+    { icon: :alert, variant: :warn, title: "Red !",
+      text: "This crop has a missed task: something from the last few days is still to do. Tap the ! to open it." },
+    { icon: :basket, variant: :pop, title: "Pick me!",
+      text: "Ready to pick. After you log a harvest it rests for a week (\"Just picked\") before it asks again." },
+    { icon: :trending, title: "Growth bar",
+      text: "The upright bar next to each plant fills up as it grows. Full and coral means ready to pick." },
+    { icon: :leaf, title: "Tap a plant",
+      text: "See what it needs (sun, water, how far it has grown) and open its page." },
+    { icon: :sun, title: "Low sun",
+      text: "Some crops want more sun than this space gets: they grow, but slower." },
+    { icon: :cloud_sun, title: "The sky",
+      text: "Shows the weather in your city right now: sun, clouds, rain, snow, and stars at night." }
+  ].freeze
+
+  def live_garden_legend_items
+    LEGEND
+  end
+
   # "37 days to go", "Ready to pick"
   def garden_days_text(ready:, days_left:, picked: false)
     return "Just picked" if picked
