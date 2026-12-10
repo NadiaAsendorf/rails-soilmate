@@ -82,9 +82,13 @@
 @media (prefers-reduced-motion: no-preference) {
   .sm-onboarding__dialog { animation: sm-onboarding-rise var(--sm-duration-celebrate) var(--sm-ease-out); }
 
+  // "backwards", not "both": a transform kept after the animation makes every field its own layer, and the
+  // fields below then paint over the city drop list. The end state is where the field sits anyway.
   .sm-onboarding__dialog form > * {
-    animation: sm-onboarding-fade-up var(--sm-duration-celebrate) var(--sm-ease-out) both;
+    animation: sm-onboarding-fade-up var(--sm-duration-celebrate) var(--sm-ease-out) backwards;
   }
+  // While a field is in use (e.g. the city list is open) it sits above the fields after it
+  .sm-onboarding__dialog form > :focus-within { position: relative; z-index: 5; }
   @for $i from 1 through 8 {
     .sm-onboarding__dialog form > :nth-child(#{$i}) { animation-delay: #{80 + $i * 70}ms; }
   }

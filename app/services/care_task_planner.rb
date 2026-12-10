@@ -26,8 +26,16 @@ class CareTaskPlanner
   end
 
   # The first day: get the supplies, then sow or plant (StartTasks). No AI, so it's quick.
+  # One supplies task per plan: while one is still to do, it moves to today instead of a second one
+  # (its shopping list is read live, so it lists the new crops too).
   def start
-    save_tasks(StartTasks.new(@plan, plantings, today: @today).call)
+    tasks = StartTasks.new(@plan, plantings, today: @today).call
+    open_supplies = @plan.tasks.pending.find_by(planting_id: nil, title: Task::SUPPLIES_TITLE)
+    if open_supplies
+      open_supplies.update!(due_on: @today)
+      tasks = tasks.reject { |task| task[:planting].nil? && task[:title] == Task::SUPPLIES_TITLE }
+    end
+    save_tasks(tasks)
   end
 
   # The weeks of care: the AI's (AiCareTasks), or the rules' when the AI has no answer
