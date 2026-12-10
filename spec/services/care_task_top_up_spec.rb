@@ -36,6 +36,17 @@ RSpec.describe CareTaskTopUp do
     expect(plan.tasks.where(due_on: today..).minimum(:due_on)).to eq(today)
   end
 
+  # A crop without a planting date (e.g. added by Change my plan) counts as "planted today" for StartTasks:
+  # the nightly top-up must still only add care, never another supplies or sowing task
+  it "never adds the first day's tasks, also for a crop without a planting date" do
+    create(:planting, plan: plan, crop: create(:crop, name: "Mint"), planted_on: nil)
+    create(:task, plan: plan, due_on: today)
+
+    top_up
+
+    expect(plan.tasks.pluck(:title).grep(/Sow|Plant|supplies/)).to be_empty
+  end
+
   it "doesn't add sowing tasks again" do
     create(:task, plan: plan, due_on: today)
 

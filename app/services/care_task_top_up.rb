@@ -17,6 +17,7 @@ class CareTaskTopUp
     return if last_day && last_day >= @today + LOOKAHEAD_DAYS
 
     start = [last_day ? last_day + 1 : @today, @today].max
-    CareTaskPlanner.new(@plan, today: start, use_ai: @use_ai).call
+    # Only care: buying and sowing belong to the plan's first day (or a crop added by Change my plan)
+    CareTaskPlanner.new(@plan, today: start, use_ai: @use_ai).care
   end
 end

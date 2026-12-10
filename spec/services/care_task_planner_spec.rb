@@ -27,6 +27,30 @@ RSpec.describe CareTaskPlanner do
       expect(plan.tasks.pluck(:title)).to contain_exactly("Get your seeds and supplies", "Sow the basil")
     end
 
+    # Changing a plan twice (or a crop added later) must not stack up "Get your seeds and supplies" cards:
+    # one stays, moved to the new day; its shopping list is read live, so it lists the new crops too
+    it "#start keeps one supplies task while it's still to do, moved to today" do
+      described_class.new(plan, today: today - 2, use_ai: false).start
+      mint = create(:planting, plan: plan, crop: create(:crop, name: "Mint"), planted_on: today)
+
+      described_class.new(plan, today: today, use_ai: false, plantings: [mint]).start
+
+      supplies = plan.tasks.where(title: Task::SUPPLIES_TITLE)
+      expect(supplies.count).to eq(1)
+      expect(supplies.first.due_on).to eq(today)
+      expect(plan.tasks.pluck(:title)).to include("Sow the mint")
+    end
+
+    it "#start adds a new supplies task once the last one is done (new seeds to buy)" do
+      described_class.new(plan, today: today - 2, use_ai: false).start
+      plan.tasks.where(title: Task::SUPPLIES_TITLE).update_all(status: "done")
+      mint = create(:planting, plan: plan, crop: create(:crop, name: "Mint"), planted_on: today)
+
+      described_class.new(plan, today: today, use_ai: false, plantings: [mint]).start
+
+      expect(plan.tasks.where(title: Task::SUPPLIES_TITLE).pending.count).to eq(1)
+    end
+
     it "#care saves the weeks of care without sowing again" do
       described_class.new(plan, today: today, use_ai: false).care
 
