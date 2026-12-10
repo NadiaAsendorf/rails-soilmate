@@ -65,7 +65,7 @@ RSpec.describe "My Space", type: :request do
 
     get space_path(space)
 
-    expect(response.body).to include("Active plan", edit_plan_path(plan))
+    expect(response.body).to include("Active plan", space_planning_chats_path(space, plan_id: plan.id))
     expect(response.body).not_to include("Balcony herbs", "≈ 6 kg", "How are these estimated?", "Water the basil")
   end
 
@@ -321,8 +321,9 @@ RSpec.describe "My Space", type: :request do
       get space_path(space)
 
       expect(response.body).to include(edit_space_path(space), edit_space_path(rooftop))
-      # Edit plan reopens the planning chat the plan was approved in, or the plan form for a quick plan
-      expect(response.body).to include(chat_path(chat), edit_plan_path(plan))
+      # Change my plan reopens the planning chat the plan was approved in, or starts one for it (a quick plan)
+      expect(response.body).to include(chat_path(chat), space_planning_chats_path(space, plan_id: plan.id))
+      expect(response.body).not_to include(edit_plan_path(plan))
     end
 
     # Deleting a plan lives in its chat or its form, next to Approve / Save, not on My Space

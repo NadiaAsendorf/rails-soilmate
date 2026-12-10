@@ -1,5 +1,17 @@
 # Planning a space: the crop picker and the shopping list as plain values for the components.
 module PlanningHelper
+  # "Change my plan", "Add or remove crops", "Add your first crop": always a planning chat, never the plain
+  # plan form. It reopens the plan's chat (chat, from MySpaceOverview), starts one for a plan made without a
+  # chat (plan_id: approving there updates the plan), or plans the space from scratch when there's no plan.
+  def plan_chat_button(space, plan, chat, classes, &)
+    content = capture(&)
+    return link_to(content, chat_path(chat), class: classes) if chat
+    return button_to(space_planning_chats_path(space, plan_id: plan.id), class: classes) { content } if plan
+
+    button_to(space_planning_chats_path(space), class: classes,
+                                                data: { turbo_submits_with: "Soilmate is planning…" }) { content }
+  end
+
   # CropChoices as plain values for components/crop_picker
   def crop_picker_groups(choices)
     choices.map do |group|

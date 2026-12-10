@@ -2,7 +2,12 @@ class Harvest < ApplicationRecord
   belongs_to :planting
 
   validates :harvested_on, presence: true
-  validates :weight_g, presence: true, numericality: { only_integer: true, greater_than: 0 }
+  # More than any one picking (100 kg); also keeps typos like 1000000000000000 out of the 4-byte column,
+  # which used to crash the save instead of showing a form error
+  MAX_WEIGHT_G = 100_000
+
+  validates :weight_g, presence: true,
+                       numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: MAX_WEIGHT_G }
 
   scope :for_plans, ->(plans) { joins(:planting).where(plantings: { plan_id: plans }) }
 

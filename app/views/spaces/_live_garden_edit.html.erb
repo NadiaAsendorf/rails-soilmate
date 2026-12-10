@@ -2,7 +2,7 @@
     is, where and which way it faces (its description), its length and width (they set its size, see
     Space#sync_size_with_sides), its sun hours, and what the plants grow in and how deep. Name, water, rain and wind
     stay on the full space form ("More about this space"). Adding or removing crops goes through the plan: its
-    planning chat ("Change my plan"), or a new plan without one.
+    planning chat (PlanningHelper#plan_chat_button: always a chat, never the plan form).
     locals: space, plan (or nil), chat (the plan's planning chat, or nil) %>
 <% title_id = "garden-edit-title-#{space.id}" %>
 <% length, width = space.length_and_width %>
@@ -54,15 +54,8 @@
 
     <div class="sm-garden-edit__crops">
       <p class="sm-text-sm sm-muted sm-flush">Crops come from your plan: Soilmate keeps the ones growing and fits in the new ones.</p>
-      <% if plan %>
-        <%= link_to (chat ? chat_path(chat) : edit_plan_path(plan)), class: "sm-btn sm-btn--soft sm-btn--block" do %>
-          <%= sm_icon :sparkles %>Add or remove crops
-        <% end %>
-      <% else %>
-        <%= button_to space_planning_chats_path(space), class: "sm-btn sm-btn--soft sm-btn--block",
-                                                       data: { turbo_submits_with: "Soilmate is planning…" } do %>
-          <%= sm_icon :sparkles %>Add or remove crops
-        <% end %>
+      <%= plan_chat_button(space, plan, chat, "sm-btn sm-btn--soft sm-btn--block") do %>
+        <%= sm_icon :sparkles %>Add or remove crops
       <% end %>
       <%= link_to "More about this space", edit_space_path(space), class: "sm-garden-edit__more sm-text-sm" %>
     </div>

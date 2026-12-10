@@ -28,6 +28,16 @@ class Chat < ApplicationRecord
     chats.first || chats.build(title: title_for(planting))
   end
 
+  # "Change my plan" for a plan made without a chat (a quick plan): Soilmate opens by naming what grows
+  # and asks what to change; the gardener's answer gets a proposal, and approving it updates this plan
+  def greet_plan_change!
+    crops = plan.growing_plantings.map { |planting| planting.crop.name }
+    growing = crops.any? ? " grows #{crops.to_sentence}" : " has no crops growing yet"
+    messages.create!(role: "assistant",
+                     content: "Your plan \"#{plan.title}\"#{growing}. What would you like to change? " \
+                              "You can add a crop, swap one or give one more room.")
+  end
+
   def latest_proposal_message
     messages.where.not(proposal: nil).last
   end

@@ -1,11 +1,12 @@
-# The onboarding modal shown after sign up: 5 short steps that fill in the profile and the first space.
+# The onboarding modal shown after sign up: 4 short steps that fill in the profile and the first space.
 # Every step is optional: the user can skip one step or all of them.
 class OnboardingController < ApplicationController
   # The steps, in order. Each one has a partial in app/views/onboarding/ (e.g. _food.html.erb)
-  STEPS = %w[food time household space photo].freeze
+  # (No photo step: nothing reads the space's photo yet; it can still be added on the space form.)
+  STEPS = %w[food time household space].freeze
 
   # Steps that save the user's space instead of the user
-  SPACE_STEPS = %w[space photo].freeze
+  SPACE_STEPS = %w[space].freeze
 
   before_action :set_step
   before_action :set_record
@@ -13,9 +14,6 @@ class OnboardingController < ApplicationController
   # GET /onboarding/:step: shows one step of the modal
   def show
     authorize @record, @record.new_record? ? :create? : :update?
-
-    # The photo belongs to a space, so without a space there is nothing to show
-    redirect_to finish_path if @step == "photo" && current_space.nil?
   end
 
   # PATCH /onboarding/:step: saves what the user chose and moves to the next step
@@ -36,7 +34,7 @@ class OnboardingController < ApplicationController
     @step = params[:step]
     @step_number = STEPS.index(@step) + 1
     @total_steps = STEPS.size
-    # The progress bar grows from the previous step to this one (20% -> 40%)
+    # The progress bar grows from the previous step to this one (25% -> 50%)
     @progress = @step_number * 100 / @total_steps
     @previous_progress = (@step_number - 1) * 100 / @total_steps
     @previous_path = onboarding_path(STEPS[@step_number - 2]) if @step_number > 1
@@ -53,12 +51,10 @@ class OnboardingController < ApplicationController
               end
   end
 
-  # The next step, or the end of the onboarding after the last step.
-  # The photo step is skipped when the user has no space to attach it to.
+  # The next step, or the end of the onboarding after the last step
   def next_path
     next_step = STEPS[@step_number]
     return finish_path if next_step.nil?
-    return finish_path if next_step == "photo" && current_space.nil?
 
     onboarding_path(next_step)
   end
@@ -74,8 +70,6 @@ class OnboardingController < ApplicationController
     when "space"
       params.fetch(:space, {}).permit(:name, :kind, :city, :latitude, :longitude, :country_code, :country_name,
                                       :area_m2, :sun_hours_per_day, :orientation, growing_methods: [])
-    when "photo"
-      params.fetch(:space, {}).permit(:photo)
     else
       params.fetch(:user, {}).permit(:weekly_minutes, :care_style, :household_adults, :household_kids, food_tags: [])
     end

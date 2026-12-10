@@ -21,6 +21,22 @@ RSpec.describe "Planning chats", type: :request do
       expect(response).to redirect_to(chat_path(chat))
     end
 
+    # Change my plan for a plan made without a chat (a quick plan, the demo plans): always a chat, never the form
+    it "starts a chat to change a plan that has none, which approving will update" do
+      plan = create(:plan, space: space, title: "Winter windowsill", status: "active")
+      create(:planting, plan: plan, crop: Crop.find_by(name: "Basil"))
+
+      expect { post space_planning_chats_path(space, plan_id: plan.id) }.to change(Chat, :count).by(1)
+
+      chat = Chat.last
+      expect(chat).to have_attributes(kind: "planning", space: space, plan: plan)
+      expect(chat.messages.last).to have_attributes(role: "assistant", proposal: nil)
+      expect(chat.messages.last.content).to include("Winter windowsill", "Basil", "What would you like to change?")
+      expect(response).to redirect_to(chat_path(chat))
+
+      expect { post space_planning_chats_path(space, plan_id: plan.id) }.not_to change(Chat, :count)
+    end
+
     it "does not plan someone else's space" do
       expect { post space_planning_chats_path(create(:space)) }.not_to change(Chat, :count)
       expect(response).to redirect_to(root_path)
