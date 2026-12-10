@@ -134,14 +134,4 @@ module ScreensHelper
     text, variant = STAGE_PILLS.fetch(stage.to_s, [stage.to_s.humanize, nil])
     sm_pill text, variant: variant, size: size
   end
-
-  # The crop page's article (components/article): how much to plant, then the guide in the order you
-  # grow it (sow, water, problems, harvest, neighbours, kitchen, keeping). Empty texts are left out.
-  def crop_article_sections(crop, quantity)
-    [
-      ["How much to plant", quantity&.dig(:text)], ["How to sow", crop.how_to_sow], ["Watering", crop.watering],
-      ["Watch out for", crop.problems.presence || crop.watch_out], ["Ready to pick when", crop.ready_sign],
-      ["Good neighbours", crop.companions], ["In the kitchen", crop.in_the_kitchen], ["How to keep it", crop.preserving]
-    ].filter_map { |title, text| { title: title, text: text } if text.present? }
-  end
 end

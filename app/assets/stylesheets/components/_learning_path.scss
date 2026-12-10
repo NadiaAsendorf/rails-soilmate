@@ -1,0 +1,133 @@
+// The crop page's growing guide as a learning path (components/_learning_path):
+// a progress bar, the expert badge at the end, then one lesson per section.
+//   ✓ How much to plant   Learned     (done: green tick, quieter title)
+//   ● How to sow                      (current: lime outline, lime "Got it" on the right;
+//                                      the lesson after the one just learned)
+//   ○ Watering                        (to learn: soft "Got it" on the right)
+// Every lesson stays open (nothing folds). "Got it" rains 🌱 down the screen (.sm-sprout-rain).
+
+.sm-learning { display: flex; flex-direction: column; gap: var(--sm-gap-sm); margin-top: var(--sm-gap-sm); }
+.sm-learning__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sm-gap-sm); }
+
+// "Swiss chard expert": a coral medal (a celebration moment), on a light lime ground
+.sm-learning__badge {
+  position: relative; // the burst of sparkles starts from here
+  display: flex;
+  align-items: center;
+  gap: var(--sm-gap-sm);
+  padding: var(--sm-gap-sm);
+  border-radius: var(--sm-radius-sm);
+  background: var(--sm-pop-soft);
+}
+.sm-learning__medal {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sm-spark);
+  color: var(--sm-on-spark);
+  box-shadow: var(--sm-spark-glow);
+}
+
+.sm-learning__lessons {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sm-gap-xs);
+}
+
+// ---------- One lesson ----------
+.sm-lesson {
+  border-radius: var(--sm-radius-sm);
+  background: var(--sm-bg);
+  border: 2px solid transparent;
+  transition: border-color var(--sm-duration) var(--sm-ease-out);
+}
+.sm-lesson--current { border-color: var(--sm-pop); }
+
+.sm-lesson__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sm-gap-sm);
+  padding: var(--sm-gap-sm) var(--sm-gap-sm) var(--sm-gap-xs);
+}
+.sm-lesson__icon {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sm-accent-soft);
+  color: var(--sm-accent-ink);
+}
+.sm-lesson__title { flex: 1; margin: 0; font-size: var(--sm-fs-item); }
+.sm-lesson__state { flex-shrink: 0; }
+
+.sm-lesson__text {
+  margin: 0;
+  padding: 0 var(--sm-gap-sm) var(--sm-gap-sm) calc(var(--sm-gap-sm) * 2 + 32px); // lined up with the title
+  font-size: var(--sm-fs-body);
+  line-height: 1.6;
+  color: var(--sm-muted);
+}
+// "Got it" on the right, under the text
+.sm-lesson__actions { display: flex; justify-content: flex-end; padding: 0 var(--sm-gap-sm) var(--sm-gap-sm); }
+
+// Learned: a green tick, a quieter title
+.sm-lesson--done {
+  .sm-lesson__icon { background: var(--sm-accent); color: var(--sm-on-accent); }
+  .sm-lesson__title { color: var(--sm-muted); }
+}
+
+// ---------- Sprout rain on "Got it" (sprout_rain_controller.js) ----------
+// Fixed over the whole screen, outside <body> (so the page's morph doesn't remove it), never clickable.
+// Each sprout gets --left, --size, --fall (duration), --delay and --spin from the controller.
+.sm-sprout-rain {
+  position: fixed;
+  inset: 0;
+  z-index: 60; // above everything, the dialogs included
+  pointer-events: none;
+  overflow: hidden;
+}
+.sm-sprout-rain__drop {
+  position: absolute;
+  top: -3rem;
+  left: var(--left);
+  font-size: var(--size);
+  line-height: 1;
+  animation: sm-sprout-fall var(--fall) ease-in var(--delay) both;
+}
+@keyframes sm-sprout-fall {
+  0% { transform: translateY(0) rotate(0); opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateY(calc(100vh + 6rem)) rotate(var(--spin)); opacity: 0; }
+}
+
+// ---------- A little life (not with "reduce motion") ----------
+@media (prefers-reduced-motion: no-preference) {
+  // The next lesson breathes gently, so the eye finds it
+  .sm-lesson--current { animation: sm-lesson-glow 2.4s ease-in-out infinite; }
+  // The badge pops in right after the last lesson (sparkles from burst_controller.js)
+  .sm-learning__badge--new { animation: sm-badge-pop var(--sm-duration-celebrate) var(--sm-ease-bounce); }
+  .sm-learning__badge--new .sm-learning__medal { animation: sm-medal-spin calc(var(--sm-duration-celebrate) * 1.5) var(--sm-ease-out); }
+}
+
+@keyframes sm-lesson-glow {
+  0%, 100% { box-shadow: 0 0 0 0 var(--sm-pop-soft); }
+  50% { box-shadow: 0 0 0 6px var(--sm-pop-soft); }
+}
+@keyframes sm-badge-pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes sm-medal-spin {
+  from { transform: rotate(-180deg) scale(0.4); }
+  to { transform: rotate(0) scale(1); }
+}

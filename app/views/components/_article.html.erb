@@ -1,8 +1,9 @@
-<%# Text to read, like a blog post: a title, an optional note, an intro, then a heading and a paragraph
+<%# Text to read, like a blog post (or, with learning:, a learning path): a title, an optional note, an intro, then a heading and a paragraph
     per section. No icons. Used for the crop page's growing guide.
     locals: title, sections (array of { title:, text: }),
             lead (optional intro paragraph), kicker (optional small line above the intro, e.g. "Comes from …"),
-            note (optional { title:, text: }: an amber box at the top, e.g. "Grow it indoors for now")
+            note (optional { title:, text: }: an amber box at the top, e.g. "Grow it indoors for now"),
+            learning (optional: components/learning_path locals; shown instead of the plain sections)
     usage (ERB):
       render "components/article", title: "Growing basil", lead: "Basil comes from tropical Asia.",
                                    sections: [{ title: "How to sow", text: "Sow on the surface: it needs light." }]
@@ -17,10 +18,14 @@
   <% end %>
   <% if local_assigns[:kicker].present? %><p class="sm-overline sm-flush"><%= kicker %></p><% end %>
   <% if local_assigns[:lead].present? %><p class="sm-article__lead"><%= lead %></p><% end %>
-  <% sections.each do |section| %>
-    <section class="sm-article__section">
-      <h3 class="sm-article__heading"><%= section[:title] %></h3>
-      <p class="sm-article__text"><%= section[:text] %></p>
-    </section>
+  <% if local_assigns[:learning] %>
+    <%= render "components/learning_path", **learning %>
+  <% else %>
+    <% sections.each do |section| %>
+      <section class="sm-article__section">
+        <h3 class="sm-article__heading"><%= section[:title] %></h3>
+        <p class="sm-article__text"><%= section[:text] %></p>
+      </section>
+    <% end %>
   <% end %>
 </article>

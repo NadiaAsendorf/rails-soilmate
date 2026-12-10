@@ -55,21 +55,4 @@ RSpec.describe ScreensHelper, type: :helper do
   end
 
   # The crop page's article: how much to plant first, then the guide in the order you grow it
-  describe "#crop_article_sections" do
-    let(:crop) { build(:crop, how_to_sow: "Sow thinly.", watering: "Keep moist.", problems: nil, watch_out: "Slugs.") }
-
-    it "starts with how much to plant, then each guide text that is filled in" do
-      quantity = { plants: 15, packets: 1, text: "About 15 plants, 20 cm apart: 1 packet." }
-
-      sections = helper.crop_article_sections(crop, quantity)
-
-      expect(sections.first).to eq(title: "How much to plant", text: "About 15 plants, 20 cm apart: 1 packet.")
-      expect(sections.map { |section| section[:title] }).to include("How to sow", "Watering", "Watch out for")
-      expect(sections.find { |section| section[:title] == "Watch out for" }[:text]).to eq("Slugs.")
-    end
-
-    it "skips how much to plant when it isn't known" do
-      expect(helper.crop_article_sections(crop, nil).first[:title]).to eq("How to sow")
-    end
-  end
 end
