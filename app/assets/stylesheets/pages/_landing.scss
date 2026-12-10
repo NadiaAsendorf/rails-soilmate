@@ -32,14 +32,16 @@
 .sm-landing__nav,
 .sm-landing__intro { z-index: 2; }
 
-// Top navigation (in the page flow, not fixed)
+// Top navigation (in the page flow, not fixed).
+// Phones and tablets: logo left, Log in / Sign up top right, the section links on a row below.
+// Laptops: one row, logo · links · buttons.
 .sm-landing__nav {
   position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 24px;
-  padding: 18px var(--sm-landing-gutter);
+  gap: 8px 12px;
+  padding: 14px var(--sm-landing-gutter) 6px;
   background: rgba(12, 30, 18, 0.10);
   backdrop-filter: blur(1.5px);
   -webkit-backdrop-filter: blur(1.5px);
@@ -53,14 +55,15 @@
   color: var(--sm-glass-text);
   text-decoration: none;
   &:hover { color: var(--sm-glass-text); }
-  .sm-logo-mark { width: 40px; height: 40px; }
+  .sm-logo-mark { width: 36px; height: 36px; }
   strong { font-size: var(--sm-fs-landing-brand); font-weight: var(--sm-heading-weight); }
 }
 .sm-landing__links {
+  order: 3; // below the logo and the buttons
+  flex-basis: 100%;
   display: flex;
   flex-wrap: wrap;
   gap: 4px 22px;
-  margin-left: auto;
   font-size: var(--sm-fs-landing-nav);
   font-weight: 600;
   a {
@@ -70,22 +73,30 @@
     &:hover { color: var(--sm-pop); }
   }
 }
-.sm-landing__auth { display: flex; gap: 10px; }
+.sm-landing__auth { display: flex; gap: 8px; margin-left: auto; }
 
 // Landing buttons build on .sm-btn; these set the design's exact sizes.
 .sm-landing__btn {
-  min-height: 44px;
+  min-height: var(--sm-tap);
   font-size: var(--sm-fs-landing-nav);
   line-height: 1;
 }
 .sm-landing__btn--login {
-  padding: 0 18px;
+  padding: 0 14px;
   background: transparent;
   border: var(--sm-glass-border-strong);
   color: var(--sm-glass-text);
   &:hover { color: var(--sm-glass-text); background: var(--sm-glass-bg-soft); filter: none; }
 }
-.sm-landing__btn--signup { padding: 0 20px; font-weight: var(--sm-heading-weight); text-shadow: none; }
+.sm-landing__btn--signup { padding: 0 16px; font-weight: var(--sm-heading-weight); text-shadow: none; }
+@media (min-width: $sm-bp-wide) {
+  .sm-landing__nav { gap: 12px 24px; padding: 18px var(--sm-landing-gutter); }
+  .sm-landing__brand .sm-logo-mark { width: 40px; height: 40px; }
+  .sm-landing__links { order: 0; flex-basis: auto; margin-left: auto; }
+  .sm-landing__auth { gap: 10px; margin-left: 0; }
+  .sm-landing__btn--login { padding: 0 18px; }
+  .sm-landing__btn--signup { padding: 0 20px; }
+}
 .sm-landing__btn--cta {
   min-height: 56px;
   gap: 10px;
