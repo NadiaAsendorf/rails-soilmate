@@ -37,7 +37,6 @@ class ProfilesController < ApplicationController
 
   # The only user fields this form may change (email and password live in Security, handled by Devise)
   def profile_params
-    params.require(:user).permit(:first_name, :care_style, :other_food,
-                                 :household_adults, :household_kids, liked_crops: [])
+    params.require(:user).permit(:first_name, :care_style, :other_food, liked_crops: [])
   end
 end

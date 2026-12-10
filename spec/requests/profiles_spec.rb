@@ -8,7 +8,7 @@ RSpec.describe "Profile", type: :request do
   # The profile opens read-only; the pencil leads to the form
   describe "GET /profile" do
     it "shows what Soilmate knows about me, without form fields, and a way to edit it" do
-      user.update!(food_preferences: "tomatoes, basil", household_adults: 2)
+      user.update!(food_preferences: "tomatoes, basil")
 
       get profile_path
 
@@ -39,8 +39,8 @@ RSpec.describe "Profile", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("What Soilmate knows about you", "Elena")
       expect(response.body).to include("user[care_style]", "user[liked_crops][]",
-                                       "user[other_food]", "user[household_adults]", "user[household_kids]")
-      expect(response.body).not_to include("user[weekly_minutes]")
+                                       "user[other_food]")
+      expect(response.body).not_to include("user[weekly_minutes]", "user[household_adults]", "user[household_kids]")
     end
 
     # Like onboarding, but with every crop Soilmate knows, by group, and a field for anything else
@@ -108,11 +108,10 @@ RSpec.describe "Profile", type: :request do
     end
 
     it "shows what's wrong when a value isn't valid" do
-      patch profile_path, params: { user: { household_adults: -1 } }
+      patch profile_path, params: { user: { care_style: "whenever" } }
 
-      expect(user.reload.household_adults).not_to eq(-1)
+      expect(user.reload.care_style).to eq("daily_ritual")
       expect(response).to have_http_status(:unprocessable_entity)
-      expect(response.body).to include("must be greater than or equal to 0")
     end
   end
 end

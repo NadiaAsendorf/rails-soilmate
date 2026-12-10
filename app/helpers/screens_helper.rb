@@ -95,15 +95,6 @@ module ScreensHelper
     BANNER_PHOTOS.fetch(screen)
   end
 
-  # "2 adults and 1 kid", or "Not set"
-  def household_text(user)
-    adults = user.household_adults.to_i
-    kids = user.household_kids.to_i
-    return "Not set" if adults.zero? && kids.zero?
-
-    [pluralize(adults, "adult"), (pluralize(kids, "kid") if kids.positive?)].compact.join(" and ")
-  end
-
   # The crop's photo: the file in app/assets/images/crops/, else the AI photo of a crop the AI added
   # (a path like "/rails/active_storage/..."), else the forest photo
   def crop_photo(crop)

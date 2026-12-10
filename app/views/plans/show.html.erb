@@ -16,7 +16,6 @@
       <%= render "components/stat", value: "≈ #{grams_as_kg(@plan.estimated_harvest_g)}", label: "harvest", sub: "this season" %>
       <%= render "components/stat", value: "≈ #{grams_as_kg(@plan.estimated_co2_saved_g)}", label: "CO₂ saved", sub: "this season" %>
       <%= render "components/stat", value: "≈ #{cents_as_euros(@plan.estimated_money_saved_cents)}", label: "saved", sub: "this season" %>
-      <%= render "components/stat", value: "≈ #{@plan.estimated_veg_share_percent.to_i}%", label: "of a year's veg", sub: "for your household" %>
     </div>
 
     <%= render "plans/estimates_note" %>

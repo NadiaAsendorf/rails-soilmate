@@ -15,8 +15,7 @@
   <%= render "components/card", title: "About you", icon: :sprout do %>
     <%= render "components/fact_list", items: [
           { icon: :sprout, label: "Name", value: @user.first_name.presence || "Not set" },
-          { icon: :sparkles, label: "Likes to eat", value: @user.food_preferences.presence || "Not set" },
-          { icon: :home, label: "At home", value: household_text(@user) }
+          { icon: :sparkles, label: "Likes to eat", value: @user.food_preferences.presence || "Not set" }
         ] %>
   <% end %>
 

@@ -25,10 +25,6 @@
       </fieldset>
       <%= f.input :other_food, label: "Anything else?", placeholder: "e.g. pumpkins, herbs for pasta",
                                hint: "Food that isn't in the list. Soilmate keeps it in mind." %>
-      <div class="row g-2">
-        <div class="col"><%= f.input :household_adults, label: "Adults at home", input_html: { min: 0 } %></div>
-        <div class="col"><%= f.input :household_kids, label: "Kids at home", input_html: { min: 0 } %></div>
-      </div>
     <% end %>
 
     <%= render "components/card", title: "Your care style", icon: :calendar do %>

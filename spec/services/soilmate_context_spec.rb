@@ -16,7 +16,7 @@ RSpec.describe SoilmateContext do
     expect(prompt).to include("Elena")
     expect(prompt).to include("tomatoes, basil")
     expect(prompt).to include("25 minutes a week")
-    expect(prompt).to include("2 adults and 1 kid")
+    expect(prompt).not_to include("Household", "2 adults") # not asked any more
   end
 
   it "describes the space" do

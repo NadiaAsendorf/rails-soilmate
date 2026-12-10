@@ -3,7 +3,7 @@
 class OnboardingController < ApplicationController
   # The steps, in order. Each one has a partial in app/views/onboarding/ (e.g. _food.html.erb)
   # (No photo step: nothing reads the space's photo yet; it can still be added on the space form.)
-  STEPS = %w[food time household space].freeze
+  STEPS = %w[food time space].freeze # no household step: nothing shows a share of its veg any more
 
   # Steps that save the user's space instead of the user
   SPACE_STEPS = %w[space].freeze
@@ -71,7 +71,7 @@ class OnboardingController < ApplicationController
       params.fetch(:space, {}).permit(:name, :kind, :city, :latitude, :longitude, :country_code, :country_name,
                                       :area_m2, :sun_hours_per_day, :orientation, growing_methods: [])
     else
-      params.fetch(:user, {}).permit(:weekly_minutes, :care_style, :household_adults, :household_kids, food_tags: [])
+      params.fetch(:user, {}).permit(:weekly_minutes, :care_style, food_tags: [])
     end
   end
 end

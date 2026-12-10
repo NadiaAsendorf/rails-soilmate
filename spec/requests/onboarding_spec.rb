@@ -25,10 +25,10 @@ RSpec.describe "Onboarding", type: :request do
 
     # The progress bar grows from the previous step to this one (CSS animation, pages/_onboarding.scss)
     it "starts the progress bar where the previous step left it" do
-      get onboarding_path("time") # step 2 of 4: from 25% to 50%
+      get onboarding_path("time") # step 2 of 3: from 33% to 66%
 
-      expect(response.body).to include("--sm-progress-from: 25%")
-      expect(response.body).to match(/sm-progress__fill" style="width: 50%"/)
+      expect(response.body).to include("--sm-progress-from: 33%")
+      expect(response.body).to match(/sm-progress__fill" style="width: 66%"/)
     end
 
     # Each step shows where you are and lets you skip it
@@ -36,7 +36,7 @@ RSpec.describe "Onboarding", type: :request do
       get onboarding_path("time")
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Step 2 of 4", "Skip", onboarding_path("household"))
+      expect(response.body).to include("Step 2 of 3", "Skip", onboarding_path("space"))
     end
 
     it "saves the chosen food tags and goes to the next step" do
@@ -50,13 +50,14 @@ RSpec.describe "Onboarding", type: :request do
       patch onboarding_path("time"), params: { user: { weekly_minutes: 60, care_style: "weekend_batch" } }
 
       expect(user.reload).to have_attributes(weekly_minutes: 60, care_style: "weekend_batch")
+      expect(response).to redirect_to(onboarding_path("space"))
     end
 
-    it "saves the household and goes to the space step" do
-      patch onboarding_path("household"), params: { user: { household_adults: 2, household_kids: 1 } }
+    # No "how many at home?" step: nothing shows a share of the household's veg any more
+    it "has no household step" do
+      get "/onboarding/household"
 
-      expect(user.reload).to have_attributes(household_adults: 2, household_kids: 1)
-      expect(response).to redirect_to(onboarding_path("space"))
+      expect(response).to have_http_status(:not_found)
     end
 
     describe "space step" do
