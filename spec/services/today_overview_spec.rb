@@ -25,6 +25,18 @@ RSpec.describe TodayOverview do
     expect(overview[:total_count]).to eq(1)
   end
 
+  # A crop's tasks side by side (Basil's watering next to its pinching), tasks without a crop last
+  it "orders today's tasks by crop" do
+    basil = create(:planting, plan: plan, crop: create(:crop, name: "Basil"), variety: nil)
+    tomato = create(:planting, plan: plan, crop: create(:crop, name: "Tomato"), variety: nil)
+    water_tomato = create(:task, plan: plan, planting: tomato, due_on: today)
+    tidy = create(:task, plan: plan, planting: nil, due_on: today)
+    water_basil = create(:task, plan: plan, planting: basil, due_on: today)
+    pinch_basil = create(:task, plan: plan, planting: basil, due_on: today)
+
+    expect(overview[:tasks]).to eq([water_basil, pinch_basil, water_tomato, tidy])
+  end
+
   it "adds up the minutes still to do today" do
     create(:task, plan: plan, due_on: today, duration_min: 5, status: "done")
     create(:task, plan: plan, due_on: today, duration_min: 10)

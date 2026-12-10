@@ -14,7 +14,7 @@
 <%= render "components/sheet" do %>
   <%= render "components/screen_header", title: "Good morning, Elena", badge: "Active plan" %>
 
-  <%# foldable: on phones the ▴ button in the head folds the card (fold_controller.js) %>
+  <%# foldable: the ▴ button on the right of the head folds the card (fold_controller.js) %>
   <%= render "components/card", title: "Daily Tasks", icon: :checklist, aside: "3 of 5 done", foldable: "styleguide-demo" do %>
     <%= sm_progress 60, label: "Daily tasks done" %>
     <span class="sm-text-sm sm-muted">Projected harvest: <strong style="color: var(--sm-text)">40 kg</strong> balcony greens</span>
@@ -65,7 +65,7 @@
       <%= render "components/week", id: "sg-week-1", dates: "7 Dec – 13 Dec", summary: "4 tasks · 12 min", hidden: true,
                  milestones: [{ title: "Garden Cress harvest-ready", meta: "≈ Sun 13 Dec", path: "#",
                                 photo: "crops/garden-cress.jpg" }] %>
-      <%= render "components/week", id: "sg-week-2", dates: "4 Jan – 10 Jan", hidden: true, empty_text: "Care not planned yet" %>
+      <%= render "components/week", id: "sg-week-2", dates: "4 Jan – 10 Jan", hidden: true, empty_text: "Planned soon: care is added three weeks ahead" %>
     </div>
   <% end %>
 

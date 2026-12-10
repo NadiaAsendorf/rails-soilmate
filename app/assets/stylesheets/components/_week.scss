@@ -5,13 +5,14 @@
 
 // Month tabs (a segmented control; the chosen tab is the green one, like the week chips)
 .sm-calendar__months .sm-segmented__option[aria-selected="true"] { background: var(--sm-accent); color: var(--sm-on-accent); }
-// One month's week chips: they wrap onto a second line instead of scrolling sideways (a mouse can't
-// scroll a strip without a scrollbar), 3 a row on phones, up to 6 on wider screens
+// One month's week chips share the row's width like the month tabs above (no gap on the right); they wrap
+// onto a second line on phones instead of scrolling sideways (a mouse can't scroll a strip without a scrollbar)
 .sm-calendar__weeks {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--sm-gap-xs);
 }
+.sm-calendar__weeks > .sm-week-chip { flex: 1 1 96px; }
 .sm-week-chip {
   flex-shrink: 0;
   display: flex;

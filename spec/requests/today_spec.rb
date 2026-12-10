@@ -53,9 +53,9 @@ RSpec.describe "Today", type: :request do
     expect(response.body).not_to include("On Track")
   end
 
-  # On phones the tasks box can be folded away (to reach the calendar); a button in its header,
+  # The tasks box can be folded away (to reach the calendar), on every screen; a ▴ button in its header,
   # handled by fold_controller.js, which remembers the choice across the page reloads
-  it "lets the tasks box fold on phones" do
+  it "lets the tasks box fold" do
     create(:task, plan: plan, due_on: Date.today)
 
     get root_path
@@ -234,12 +234,26 @@ RSpec.describe "Today", type: :request do
       end
     end
 
-    it "says until when the daily care is planned" do
+    it "says until when the daily care is planned, and that it's planned three weeks at a time" do
       create(:task, plan: plan, due_on: Date.today + 20)
 
       get root_path
 
       expect(response.body).to include("Daily care is planned until #{(Date.today + 20).strftime('%-d %B')}")
+      expect(response.body).to include("three weeks ahead", "every night")
+    end
+
+    # Weeks after the last planned day read "Planned soon", not "No tasks" (which looked like a bug)
+    it "calls the weeks after the planned care 'Planned soon'" do
+      travel_to Date.new(2026, 12, 10) do
+        create(:task, plan: plan, due_on: Date.new(2026, 12, 12))
+
+        get root_path
+
+        january = response.body[%r{<div id="calendar-month-1"[^>]*>.*?<!-- /month -->}m]
+        expect(january).to include("Planned soon")
+        expect(january).not_to include("No tasks")
+      end
     end
   end
 
@@ -324,6 +338,17 @@ RSpec.describe "Today", type: :request do
       expect(response.body).to include("2 left", "1 left")
       expect(response.body).not_to include("3 to go")
     end
+  end
+
+  # A ticked card is crossed out already: no "Done" pill on it
+  it "has no Done pill on a ticked task card" do
+    create(:task, plan: plan, title: "Water the kale", due_on: Date.today, status: "done")
+
+    get root_path
+
+    card = response.body[%r{<article class="sm-task sm-task--done.*?</article>}m]
+    expect(card).to include("Water the kale")
+    expect(card).not_to match(/sm-pill[^>]*>\s*Done/)
   end
 
   it "shows an icon for the kind of task (e.g. watering)" do

@@ -18,7 +18,7 @@ class TodayOverview
   end
 
   def call
-    tasks = todays_tasks.to_a
+    tasks = by_crop(todays_tasks.to_a)
     task_counts(tasks).merge(groups: groups(tasks), missed_tasks: missed_tasks,
                              ready_plantings: ready_plantings,
                              estimated_harvest_g: @plans.sum { |plan| plan.estimated_harvest_g.to_i })
@@ -64,6 +64,12 @@ class TodayOverview
   def todays_tasks
     tasks = Task.where(plan: @plans, due_on: @today).where.not(status: "skipped").where.not(kind: "weather_alert")
     with_details(tasks).order(:created_at)
+  end
+
+  # A crop's tasks side by side, crops A to Z, tasks without a crop last (sort_by keeps it stable with the index)
+  def by_crop(tasks)
+    tasks.each_with_index.sort_by { |task, index| [task.planting ? 0 : 1, task.planting&.crop&.name.to_s, index] }
+         .map(&:first)
   end
 
   # What the task cards and rows show: steps, crop and space
