@@ -2,17 +2,25 @@ require "rails_helper"
 
 RSpec.describe PlanterLayout do
   it "gives each crop a part of the planter as long as its area needs" do
-    # 1.6 m wide: 0.8 m² takes 0.5 m of the 2.5 m planter (20 %), 1.6 m² takes 1 m (40 %)
-    layout = described_class.new(length_m: 2.5, width_m: 1.6, areas: [0.8, 1.6]).call
+    # 1.6 m wide: 2.4 m² takes 1.5 m of the 2.5 m planter (60 %), 0.8 m² takes 0.5 m (20 %, raised to the 25 % minimum)
+    layout = described_class.new(length_m: 2.5, width_m: 1.6, areas: [2.4, 0.8]).call
 
-    expect(layout[:slots]).to eq([{ left: 0.0, width: 20.0 }, { left: 20.0, width: 40.0 }])
-    expect(layout[:free]).to eq(left: 60.0, width: 40.0)
+    expect(layout[:slots]).to eq([{ left: 0.0, width: 60.0 }, { left: 60.0, width: 25.0 }])
+    expect(layout[:free]).to eq(left: 85.0, width: 15.0)
+  end
+
+  # A few small crops on a big balcony were thin slivers on phones ("G…", "Mi") next to a huge "Room to grow"
+  it "lets the crops fill most of the planter, so their names fit on a phone" do
+    layout = described_class.new(length_m: 2.25, width_m: 1.5, areas: [0.1, 0.1, 0.1]).call
+
+    expect(layout[:slots].map { |slot| slot[:width] }).to all(eq(PlanterLayout::MIN_SLOT_PERCENT))
+    expect(layout[:free]).to eq(left: 75.0, width: 25.0)
   end
 
   it "keeps a tiny crop wide enough to draw" do
     layout = described_class.new(length_m: 4, width_m: 1, areas: [0.05, 2]).call
 
-    expect(layout[:slots].first[:width]).to eq(PlanterLayout::MIN_SLOT_PERCENT)
+    expect(layout[:slots].first[:width]).to be >= PlanterLayout::MIN_SLOT_PERCENT
   end
 
   it "shares the planter out when the crops need more than it has" do

@@ -13,8 +13,10 @@ class PlanterLayout
   FULL_WIDTH_M = 3.0
   # A tiny planter (a short windowsill) is still drawn at least this wide, or its plants wouldn't fit
   MIN_WIDTH_PERCENT = 20.0
-  # A crop never gets less than this share of the planter, or its drawing would be too thin to see
-  MIN_SLOT_PERCENT = 16.0
+  # A crop never gets less than this share of the planter, or its drawing and name would be too thin on a phone
+  # (16% made "G…" slivers). The planter holds up to 4 crops (LiveGarden::PLANTER_MAX_CROPS), so they still fit;
+  # with more (phones), `widths` shares the planter out.
+  MIN_SLOT_PERCENT = 25.0
 
   def initialize(length_m:, width_m:, areas:)
     @length = length_m.to_f
