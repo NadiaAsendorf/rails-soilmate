@@ -101,6 +101,18 @@
   justify-content: space-between;
   gap: 12px;
 }
+// Several buttons in the header (My spaces: Add a space, New plan): on phones they get their own row under
+// the title, side by side and the same width; from tablets they sit on the right of the title again.
+.sm-screen-head:has(> .sm-screen-head__actions) { flex-wrap: wrap; }
+.sm-screen-head__actions {
+  display: flex;
+  flex-basis: 100%;
+  gap: var(--sm-gap-sm);
+  > .sm-btn { flex: 1; }
+}
+@media (min-width: $sm-bp-tablet) {
+  .sm-screen-head__actions { flex-basis: auto; > .sm-btn { flex: none; } }
+}
 .sm-screen-head__sub { font-size: var(--sm-fs-sm); color: var(--sm-muted); margin-top: 3px; display: block; }
 .sm-section-head__caption { display: block; margin-top: 2px; }
 
