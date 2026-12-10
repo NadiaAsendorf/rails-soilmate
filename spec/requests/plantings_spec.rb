@@ -117,6 +117,14 @@ RSpec.describe "Plantings", type: :request do
         expect(response.body).to match(/<option selected="selected" value="auto">/)
       end
 
+      # Browsers draw their own arrow in their own place: ours sits inside the field, centred, the same everywhere
+      it "draws its own arrow inside the status field" do
+        get planting_path(planting)
+
+        field = response.body[%r{<span class="sm-select">.*?</span>\s*</span>}m]
+        expect(field).to include('class="sm-status-select"', "sm-select__arrow")
+      end
+
       # A page to really learn the crop, read like an article: a heading and a paragraph each
       it "teaches the whole crop in the growing article" do
         get planting_path(planting)

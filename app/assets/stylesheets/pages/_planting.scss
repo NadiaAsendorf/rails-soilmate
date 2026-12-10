@@ -2,17 +2,33 @@
 
 // The status dropdown at the top of the About box (stage or health, saves on change)
 .sm-status-form { align-self: flex-start; }
+// White, with our own arrow (.sm-select__arrow): the browser's own arrow is hidden (appearance: none)
+// because every browser drew it somewhere else
+.sm-select { position: relative; display: inline-flex; align-items: center; }
 .sm-status-select {
   min-height: 40px;
-  padding: 0 36px 0 14px;
+  padding: 0 40px 0 16px;
   border: var(--sm-border);
   border-radius: var(--sm-radius-pill);
-  background: var(--sm-accent-soft);
+  background: var(--sm-surface);
   color: var(--sm-accent-ink);
   font-family: inherit;
   font-size: var(--sm-fs-sm);
   font-weight: 700;
   cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+
+  &:focus { outline: none; }
+  &:focus-visible { outline: 2px solid var(--sm-accent); outline-offset: 2px; }
+}
+.sm-select__arrow {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--sm-accent-ink);
+  pointer-events: none; // a click on the arrow still opens the dropdown
 }
 // Has issues: a short line and the way to the chat about this plant
 .sm-status-help {
