@@ -25,7 +25,7 @@ class StartTasks
 
   def supplies_task
     list = ShoppingList.new(@plan.space, @plantings.map { |pl| { crop: pl.crop, area_m2: pl.area_m2 } }).call
-    task_for(nil, "Get your seeds and supplies", @today, "Everything you need before you sow, from your shopping list.",
+    task_for(nil, Task::SUPPLIES_TITLE, @today, "Everything you need before you sow, from your shopping list.",
              kind: "maintenance", priority: "important", time_of_day: "anytime", duration_min: 30, steps: [
                step("Seeds and plants", shopping_text(list[:plants])),
                step("Supplies", shopping_text(list[:supplies]),

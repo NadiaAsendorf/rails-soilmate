@@ -187,7 +187,7 @@ RSpec.describe "Today", type: :request do
       get root_path
 
       body = response.body
-      expect(body).to include("Calendar", "Next 3 months", "This week", "Tomorrow", "Thin the radishes")
+      expect(body).to include("Calendar", "This week", "Tomorrow", "Thin the radishes")
       expect(body).to include("Feed the tomatoes", "Kale harvest-ready")
       expect(body).not_to include("sm-week-chip--harvest") # no orange dot on the week: the day has the scissors
       expect(body.index("Water the basil")).to be < body.index("Calendar")
@@ -225,8 +225,8 @@ RSpec.describe "Today", type: :request do
         get root_path
 
         months = response.body[%r{<div class="sm-segmented sm-calendar__months".*?</div>}m]
-        expect(months.scan('role="tab"').size).to eq(4) # December to March
-        expect(months).to match(/December.*January.*February.*March/m)
+        expect(months.scan('role="tab"').size).to eq(2) # care planned until 20 January: no February or March
+        expect(months).to match(/December.*January/m)
         expect(months[/<button[^>]*aria-selected="true"[^>]*>.*?</m]).to include("December")
         january = response.body[%r{<div id="calendar-month-1"[^>]*>.*?<!-- /month -->}m]
         expect(january).to include("hidden", "sm-calendar__weeks", "Feed the tomatoes")
@@ -243,16 +243,16 @@ RSpec.describe "Today", type: :request do
       expect(response.body).to include("three weeks ahead", "every night")
     end
 
-    # Weeks after the last planned day read "Planned soon", not "No tasks" (which looked like a bug)
-    it "calls the weeks after the planned care 'Planned soon'" do
+    # Weeks after the planned care with nothing in them aren't shown, nor are months left empty; with one month
+    # left there are no month tabs
+    it "shows only the weeks and months that have something planned" do
       travel_to Date.new(2026, 12, 10) do
         create(:task, plan: plan, due_on: Date.new(2026, 12, 12))
 
         get root_path
 
-        january = response.body[%r{<div id="calendar-month-1"[^>]*>.*?<!-- /month -->}m]
-        expect(january).to include("Planned soon")
-        expect(january).not_to include("No tasks")
+        expect(response.body).not_to include("calendar-month-1", "Planned soon", "January", "sm-calendar__months")
+        expect(response.body).to include("This week")
       end
     end
   end
@@ -359,8 +359,24 @@ RSpec.describe "Today", type: :request do
     corner = card[%r{<div class="sm-task__corner">.*?</div>}m]
     expect(corner).to match(/sm-task__kind--watering.*sm-task__kind--maintenance/m)
     expect(card).to include(task_path(water), task_path(mulch))
-    steps = card[%r{<details class="sm-task__guide">.*</details>}m]
-    expect(steps).to match(/Water the garlic.*Water at the base.*Top up the mulch.*Spread 3 cm of straw/m)
+    # Each task opens to its own steps, right under it
+    subtasks = card.scan(%r{<li class="sm-task__subtask.*?</li>}m)
+    expect(subtasks.first).to match(/Water the garlic.*<details class="sm-task__guide.*Water at the base/m)
+    expect(subtasks.last).to match(/Top up the mulch.*<details class="sm-task__guide.*Spread 3 cm of straw/m)
+  end
+
+  # Nothing grows without the seeds: "Get your seeds and supplies" is the first card, and it opens to the
+  # plan's shopping list
+  it "puts the supplies task first, opening to the shopping list" do
+    basil = create(:planting, plan: plan, crop: create(:crop, name: "Basil"), variety: nil)
+    create(:task, plan: plan, planting: basil, title: "Sow the basil", due_on: Date.today)
+    create(:task, plan: plan, planting: nil, title: Task::SUPPLIES_TITLE, due_on: Date.today)
+
+    get root_path
+
+    cards = response.body.scan(%r{<article class="sm-task.*?</article>}m)
+    expect(cards.first).to include(Task::SUPPLIES_TITLE)
+    expect(cards.first[%r{<details class="sm-task__guide">.*</details>}m]).to include("Basil", "Watering can")
   end
 
   # A ticked card is crossed out already: no "Done" pill on it

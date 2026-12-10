@@ -56,7 +56,7 @@
   <% end %>
 
   <%= render "components/section_header", title: "Calendar: week chips and days", subtitle: "Today and My Space (shared/calendar)" %>
-  <%= render "components/card", title: "Calendar", icon: :calendar, aside: "Next 3 months" do %>
+  <%= render "components/card", title: "Calendar", icon: :calendar do %>
     <div class="sm-calendar" data-controller="tabs">
       <div class="sm-calendar__weeks" role="tablist" aria-label="Weeks">
         <%= render "components/week_chip", title: "This week", task_count: "2 tasks", panel_id: "sg-week-0", selected: true %>

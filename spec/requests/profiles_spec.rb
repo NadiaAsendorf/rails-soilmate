@@ -13,8 +13,10 @@ RSpec.describe "Profile", type: :request do
       get profile_path
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("What Soilmate knows about you", "Elena", "tomatoes, basil", "25 min a week",
+      expect(response.body).to include("What Soilmate knows about you", "Elena", "tomatoes, basil",
                                        "Daily ritual", user.email, edit_profile_path)
+      # No minutes a week: the plan isn't asked to fit a time
+      expect(response.body).not_to include("25 min a week", "Time for your plants", "weekly dedication")
       expect(response.body).not_to include("user[weekly_minutes]", "user[current_password]")
     end
 
@@ -36,8 +38,9 @@ RSpec.describe "Profile", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("What Soilmate knows about you", "Elena")
-      expect(response.body).to include("user[weekly_minutes]", "user[care_style]", "user[liked_crops][]",
+      expect(response.body).to include("user[care_style]", "user[liked_crops][]",
                                        "user[other_food]", "user[household_adults]", "user[household_kids]")
+      expect(response.body).not_to include("user[weekly_minutes]")
     end
 
     # Like onboarding, but with every crop Soilmate knows, by group, and a field for anything else
@@ -96,19 +99,20 @@ RSpec.describe "Profile", type: :request do
   end
 
   describe "PATCH /profile" do
-    it "saves my weekly time and care style" do
+    # The weekly time isn't on the profile any more (onboarding still asks it once)
+    it "saves my care style, not the weekly time" do
       patch profile_path, params: { user: { weekly_minutes: 45, care_style: "weekend_batch", first_name: "Lena" } }
 
-      expect(user.reload).to have_attributes(weekly_minutes: 45, care_style: "weekend_batch", first_name: "Lena")
+      expect(user.reload).to have_attributes(weekly_minutes: 25, care_style: "weekend_batch", first_name: "Lena")
       expect(response).to redirect_to(profile_path)
     end
 
     it "shows what's wrong when a value isn't valid" do
-      patch profile_path, params: { user: { weekly_minutes: 0 } }
+      patch profile_path, params: { user: { household_adults: -1 } }
 
-      expect(user.reload.weekly_minutes).to eq(25)
+      expect(user.reload.household_adults).not_to eq(-1)
       expect(response).to have_http_status(:unprocessable_entity)
-      expect(response.body).to include("must be greater than 0")
+      expect(response.body).to include("must be greater than or equal to 0")
     end
   end
 end

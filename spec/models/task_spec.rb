@@ -79,6 +79,14 @@ RSpec.describe Task, type: :model do
     end
   end
 
+  # The first task of a plan: buy the seeds and supplies (StartTasks)
+  describe "#supplies?" do
+    it "is true for the task to get the seeds and supplies" do
+      expect(build(:task, planting: nil, title: Task::SUPPLIES_TITLE)).to be_supplies
+      expect(build(:task, planting: nil, title: "Tidy the balcony")).not_to be_supplies
+    end
+  end
+
   describe ".missed" do
     let(:today) { Date.new(2026, 5, 20) }
 

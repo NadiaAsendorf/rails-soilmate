@@ -31,10 +31,7 @@
       </div>
     <% end %>
 
-    <%= render "components/card", title: "Your weekly dedication", icon: :clock do %>
-      <%= f.input :weekly_minutes, label: "Minutes a week for your plants",
-                                   hint: "Soilmate keeps your plan within this time.",
-                                   input_html: { min: 1, inputmode: "numeric" } %>
+    <%= render "components/card", title: "Your care style", icon: :calendar do %>
       <%= render "components/segmented", name: "user[care_style]", label: "Care style",
                  selected: @user.care_style,
                  options: [["Daily 3-min ritual", "daily_ritual"], ["Weekend batch care", "weekend_batch"]] %>

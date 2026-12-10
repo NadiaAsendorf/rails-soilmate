@@ -67,13 +67,20 @@ class TodayOverview
     with_details(tasks).order(:created_at)
   end
 
-  # A crop's tasks side by side, crops A to Z, tasks without a crop last (sort_by keeps it stable with the index)
+  # The supplies task first (nothing grows without the seeds), then a crop's tasks side by side, crops A to Z,
+  # other tasks without a crop last (sort_by keeps it stable with the index)
   def by_crop(tasks)
     tasks.each_with_index.sort_by { |task, index| crop_order(task) + [index] }.map(&:first)
   end
 
   def crop_order(task)
-    [task.planting ? 0 : 1, task.planting&.crop&.name.to_s, task.planting_id.to_i]
+    [crop_rank(task), task.planting&.crop&.name.to_s, task.planting_id.to_i]
+  end
+
+  def crop_rank(task)
+    return 0 if task.supplies?
+
+    task.planting ? 1 : 2
   end
 
   # One list per crop (one card on Today), in the order above; a task without a crop is a list of its own
