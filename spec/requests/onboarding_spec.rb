@@ -25,10 +25,10 @@ RSpec.describe "Onboarding", type: :request do
 
     # The progress bar grows from the previous step to this one (CSS animation, pages/_onboarding.scss)
     it "starts the progress bar where the previous step left it" do
-      get onboarding_path("time") # step 2 of 5: from 20% to 40%
+      get onboarding_path("time") # step 2 of 4: from 25% to 50%
 
-      expect(response.body).to include("--sm-progress-from: 20%")
-      expect(response.body).to match(/sm-progress__fill" style="width: 40%"/)
+      expect(response.body).to include("--sm-progress-from: 25%")
+      expect(response.body).to match(/sm-progress__fill" style="width: 50%"/)
     end
 
     # Each step shows where you are and lets you skip it
@@ -36,7 +36,7 @@ RSpec.describe "Onboarding", type: :request do
       get onboarding_path("time")
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Step 2 of 5", "Skip", onboarding_path("household"))
+      expect(response.body).to include("Step 2 of 4", "Skip", onboarding_path("household"))
     end
 
     it "saves the chosen food tags and goes to the next step" do
@@ -65,12 +65,12 @@ RSpec.describe "Onboarding", type: :request do
           area_m2: 4, sun_hours_per_day: 6, orientation: "south" }
       end
 
-      it "creates the user's first space and goes to the photo step" do
+      it "creates the user's first space and ends the onboarding on Today" do
         patch onboarding_path("space"), params: { space: space_params }
 
         expect(user.spaces.last).to have_attributes(name: "Sunny balcony", city: "Lisbon, Portugal",
                                                     latitude: 38.7, longitude: -9.1, orientation: "south")
-        expect(response).to redirect_to(onboarding_path("photo"))
+        expect(response).to redirect_to(today_path)
       end
 
       it "asks what the plants grow in and saves it" do
@@ -99,55 +99,20 @@ RSpec.describe "Onboarding", type: :request do
         expect(user.spaces.count).to eq(0)
       end
 
-      # Without a space there is nothing to photograph, so skipping ends the onboarding
-      it "skips the photo step when the user has no space" do
+      # The last step: skipping it without a space goes to the page to add one
+      it "has no photo step after it, and sends a user without a space to add one" do
         get onboarding_path("space")
 
-        expect(response.body).not_to include(onboarding_path("photo"))
+        expect(response.body).not_to include("/onboarding/photo", "Tap to upload photo")
         expect(response.body).to include(new_space_path)
       end
     end
 
-    describe "photo step" do
-      let!(:space) { create(:space, user: user) }
+    # The photo step is gone (nothing read the photo yet): the space is the last step
+    it "has no photo step any more" do
+      get "/onboarding/photo"
 
-      # Upload area: pick a file, or open the phone camera (capture="environment" = back camera)
-      it "offers to upload a photo or open the camera" do
-        get onboarding_path("photo")
-
-        expect(response.body).to include("Tap to upload photo", "Open camera", 'capture="environment"')
-      end
-
-      # Coming back to the step shows the photo already saved
-      it "shows the saved photo and offers to choose another one" do
-        space.photo.attach(fixture_file_upload("space.jpg", "image/jpeg"))
-
-        get onboarding_path("photo")
-
-        expect(response.body).to include("Tap to choose another photo", "space.jpg")
-      end
-
-      it "attaches the photo to the space and ends on Today" do
-        patch onboarding_path("photo"), params: { space: { photo: fixture_file_upload("space.jpg", "image/jpeg") } }
-
-        expect(space.reload.photo).to be_attached
-        expect(response).to redirect_to(today_path)
-      end
-
-      it "refuses a file that is not an image" do
-        patch onboarding_path("photo"), params: { space: { photo: fixture_file_upload("notes.txt", "text/plain") } }
-
-        expect(response).to have_http_status(:unprocessable_content)
-        expect(space.reload.photo).not_to be_attached
-      end
-
-      it "sends a user without a space to add one" do
-        space.destroy
-
-        get onboarding_path("photo")
-
-        expect(response).to redirect_to(new_space_path)
-      end
+      expect(response).to have_http_status(:not_found)
     end
 
     # Submitting with nothing chosen is fine: the step is optional

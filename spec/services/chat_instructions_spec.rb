@@ -32,6 +32,15 @@ RSpec.describe ChatInstructions do
     expect(text).to include("Elena", "Berlin Balcony")
   end
 
+  # Asked about nightclubs in Rotterdam, it should steer back to the garden instead of answering
+  it "only answers gardening questions and brings the gardener back on track" do
+    text = instructions_for(create(:chat, user: user))
+
+    expect(text).to include("Only answer questions about growing plants",
+                            "do not answer it", "one short friendly sentence",
+                            "ask what they would like to")
+  end
+
   # The stage the days give (40 of 122 days: growing), not the "seedling" it started as
   it "lists what is growing in the active plan" do
     basil

@@ -173,6 +173,8 @@
   line-height: 1.4;
   li > * { display: block; }
   .sm-task__callout { margin-top: 2px; }
+  // A tip is a whole sentence: let its pill wrap, or it runs out of the card on phones (calendar rows)
+  .sm-task__callout .sm-pill { max-width: 100%; white-space: normal; text-align: left; }
 }
 
 // Inside another card (crop page "Next steps"): flat tiles on a light background

@@ -13,6 +13,8 @@ RSpec.describe Harvest, type: :model do
     it { should validate_presence_of(:harvested_on) }
     it { should validate_presence_of(:weight_g) }
     it { should validate_numericality_of(:weight_g).only_integer.is_greater_than(0) }
+    # A typo like 1000000000000000 g used to crash the save (too big for the column): now it's a form error
+    it { should validate_numericality_of(:weight_g).is_less_than_or_equal_to(Harvest::MAX_WEIGHT_G) }
   end
 
   describe "what a harvest saved" do

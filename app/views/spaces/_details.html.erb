@@ -38,10 +38,10 @@
         <strong class="sm-strong"><%= plan.title %></strong>
       </span>
       <div class="sm-row">
-        <%# Spelled out (a pencil alone wasn't clear). It reopens the chat the plan was approved in;
-            a quick plan has no chat, so its form. %>
+        <%# Spelled out (a pencil alone wasn't clear). Always a chat: it reopens the chat the plan was approved
+            in, or starts one for a plan made without (a quick plan), never the plain form %>
         <% chat = summary[:planning_chat] %>
-        <%= link_to (chat ? chat_path(chat) : edit_plan_path(plan)), class: "sm-btn sm-btn--soft" do %>
+        <%= plan_chat_button(space, plan, chat, "sm-btn sm-btn--soft") do %>
           <%= sm_icon :sparkles %>Change my plan
         <% end %>
         <%= button_to plan_path(plan), method: :delete, class: "sm-btn sm-btn--soft sm-btn--icon", title: "Delete plan",
