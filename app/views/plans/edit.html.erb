@@ -7,13 +7,18 @@
   <%= render "components/screen_header", title: "Edit plan", subtitle: @plan.space.name %>
 
   <%= render "components/card" do %>
-    <%= simple_form_for @plan do |f| %>
+    <%= simple_form_for @plan, html: { id: "plan-form" } do |f| %>
       <%= f.error_notification %>
       <%= f.input :title %>
       <%= f.input :summary, as: :text, input_html: { rows: 3 } %>
       <%= f.input :status, collection: Plan.statuses.keys.map { |status| [status.humanize, status] },
                            include_blank: false, hint: "Only one plan per space can be active. Archived plans stay in your history." %>
-      <%= f.button :submit, "Save", class: "sm-btn--block" %>
     <% end %>
+    <%# Save and Delete plan side by side. Delete is its own little form, and forms can't sit inside each
+        other, so Save lives out here and points at the plan's form with form="plan-form". %>
+    <div class="sm-form-actions">
+      <button type="submit" form="plan-form" class="sm-btn">Save</button>
+      <%= render "plans/delete_button", plan: @plan %>
+    </div>
   <% end %>
 </main>

@@ -5,10 +5,10 @@ import { Controller } from "@hotwired/stimulus"
 // 1. By itself when the page loads: the controller sits on the <dialog> (e.g. components/_crop_review for admins).
 //      <dialog data-controller="modal" data-action="click->modal#closeOnBackdrop"> … </dialog>
 //
-// 2. From a button: the controller sits on a wrapper with a dialog target (the live garden's "Edit garden" form
+// 2. From a button: the controller sits on a wrapper with a dialog target (the live garden's "Edit space" form
 //    on My Space).
 //      <div data-controller="modal">
-//        <button data-action="modal#open">Edit garden</button>
+//        <button data-action="modal#open">Edit space</button>
 //        <dialog data-modal-target="dialog" data-action="click->modal#backdrop"> … <button data-action="modal#close"> </dialog>
 //      </div>
 //

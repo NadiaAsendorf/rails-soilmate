@@ -4,7 +4,7 @@ RSpec.describe PlantingsHelper, type: :helper do
   describe "#planting_badge" do
     it "shows the stage while the plant is fine, and its health when it isn't" do
       planting = build(:planting, stage: "harvesting", stage_chosen: true)
-      expect(helper.planting_badge(planting)).to eq(["Harvest-ready", :spark])
+      expect(helper.planting_badge(planting)).to eq(["Harvest-ready", :ripe])
 
       planting.health = "struggling"
       expect(helper.planting_badge(planting)).to eq(["Has issues", :warn])

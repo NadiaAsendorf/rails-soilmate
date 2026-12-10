@@ -62,6 +62,14 @@ h1, h2, h3, .sm-h1, .sm-h2, .sm-h3 {
 .sm-row--between { justify-content: space-between; }
 .sm-row--wrap { flex-wrap: wrap; } // buttons that may not fit on one line on a phone
 
+// The buttons under a form: Save (or Approve this plan) and Delete plan side by side, half the width each,
+// the same height. Used in the planning chat's proposal and on the plan form. button_to wraps its button in
+// a <form>, so the halves are the direct children and the buttons fill them.
+.sm-form-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sm-gap-sm); }
+.sm-form-actions > * { min-width: 0; }
+.sm-form-actions > :only-child { grid-column: 1 / -1; } // no plan yet in the chat: Approve alone, full width
+.sm-form-actions .sm-btn { width: 100%; padding: 0 12px; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }

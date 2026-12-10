@@ -29,13 +29,20 @@ $sm-bp-split:  900px;  // My Space: space card columns, crops beside the calenda
   --sm-pop:          #{$lime};       // AI, active nav, highlight badges
   --sm-on-pop:       #{$forest-900};
   --sm-pop-soft:     #{rgba($lime, 0.28)}; // light lime row
-  // Spark: a neon coral for *moments* only (AI button, ready to pick, celebrations), at most one per card.
+  // Spark: the neon coral is the AI's colour, and only the AI's: the floating ✨ button, Change my plan,
+  // Ask Soilmate, crops the AI added. Anything else that needs to stand out uses ripe (orange) below.
   // Never for normal buttons or body text; lime and deep green keep their jobs.
   --sm-spark:        #{$coral};
   --sm-on-spark:     #{$forest-900}; // dark text: white on coral is too weak to read
   --sm-spark-soft:   #{$coral-100};  // light coral row (calendar: ready to pick)
   --sm-spark-ink:    #{$coral-800};  // text on spark-soft
   --sm-spark-glow:   0 8px 24px #{rgba($coral, 0.45)};
+  // Ripe: orange for moments that aren't the AI: harvest-ready, Pick me!, harvest tasks, celebrations
+  --sm-ripe:         #{$tangerine};
+  --sm-on-ripe:      #{$forest-900};    // dark text reads well on orange
+  --sm-ripe-soft:    #{$tangerine-100};
+  --sm-ripe-ink:     #{$tangerine-800}; // text on ripe-soft
+  --sm-ripe-glow:    0 8px 24px #{rgba($tangerine, 0.45)};
   --sm-pop-glow:     0 12px 34px #{rgba($lime, 0.55)}; // neon call-to-action card
   --sm-warn-soft:    #{$amber-100};
   --sm-warn-ink:     #{$amber-800};
@@ -81,6 +88,7 @@ $sm-bp-split:  900px;  // My Space: space card columns, crops beside the calenda
   --sm-fs-item:      0.96875rem;// 15.5px list/card item title
   --sm-fs-body:      0.875rem;  // 14px
   --sm-fs-sm:        0.8125rem; // 13px  descriptions, meta
+  --sm-fs-pill:      0.78125rem;// 12.5px medium pills and the small button beside them (sm-btn--sm)
   --sm-fs-xs:        0.75rem;   // 12px  tags, chips
   --sm-fs-2xs:       0.71875rem;// 11.5px badges, top-bar pills
 
@@ -127,6 +135,7 @@ $sm-bp-split:  900px;  // My Space: space card columns, crops beside the calenda
   // Radii
   --sm-radius:       26px;      // cards
   --sm-radius-sm:    14px;      // icon tiles, thumbnails, small badges
+  --sm-radius-xs:    6px;       // the live garden's LIVE badge (a broadcast sign, not a pill)
   --sm-radius-sheet: 30px;      // white sheet that overlaps the hero
   --sm-radius-pill:  999px;
 

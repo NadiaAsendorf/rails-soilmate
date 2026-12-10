@@ -4,9 +4,9 @@
 <% any_plan = summaries.any? { |summary| summary[:plan] } %>
 <% crop_count = summaries.sum { |summary| summary[:overview][:crops].size } %>
 
-<%# My Space = all your spaces on one page, the one opened first on top. One card per space: its details
-    fold open at the top (spaces/_details: name and crop count; opened, the space, its plan's actions and the
-    shopping list) and its crops are always visible below. The calendar is on Today. Rings only on Today. %>
+<%# My Space = all your spaces on one page, the one opened first on top. One card per space: its header at
+    the top (spaces/_head: name, crop count, plan pill and Change my plan; nothing folds), its crops, then the
+    shopping list. The calendar is on Today. Rings only on Today. %>
 <%= render "components/hero", subtitle: "My Space", short: true,
                               photo: banner_photo(:my_space) %>
 
@@ -25,7 +25,7 @@
 
   <% summaries.each do |summary| %>
     <section class="sm-card sm-space-card" aria-label="<%= summary[:space].name %>">
-      <%= render "spaces/details", summary: summary %>
+      <%= render "spaces/head", summary: summary %>
       <% if summary[:plan] %>
         <%= render "spaces/crop_tiles", crops: summary[:overview][:crops] %>
         <% if summary[:shopping_list] %><%= render "spaces/shopping_list", list: summary[:shopping_list] %><% end %>

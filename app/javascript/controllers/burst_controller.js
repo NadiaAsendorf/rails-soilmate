@@ -16,7 +16,7 @@ export function burst(origin) {
 
   for (let i = 0; i < BITS; i++) {
     const bit = document.createElement("span")
-    bit.className = `sm-burst__bit sm-burst__bit--${i % 3}` // 3 kinds: leaf, lime sparkle, coral sparkle
+    bit.className = `sm-burst__bit sm-burst__bit--${i % 3}` // 3 kinds: leaf, lime sparkle, orange sparkle
     bit.style.setProperty("--angle", `${(360 / BITS) * i + Math.random() * 20}deg`)
     bit.style.setProperty("--distance", `${28 + Math.random() * 22}px`)
     cloud.appendChild(bit)

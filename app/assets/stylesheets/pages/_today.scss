@@ -4,6 +4,6 @@
 // With several spaces: the space's name above its tasks, with room above it
 .sm-today-group { padding-top: var(--sm-gap-sm); }
 
-// The missed fold's summary: "Missed" then the coral count, the arrow on the far right
+// The missed fold's summary: "Missed" then the orange count, the arrow on the far right
 .sm-card--list > .sm-fold { margin-top: var(--sm-gap-xs); }
 .sm-card--list > .sm-fold > .sm-fold__summary .sm-pill { margin-left: var(--sm-gap-xs); }

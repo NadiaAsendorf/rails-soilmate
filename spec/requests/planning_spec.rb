@@ -150,6 +150,24 @@ RSpec.describe "Planning chats", type: :request do
       expect(response.body).not_to include("Approve this plan")
     end
 
+    # Deleting a plan lives in its chat (not on My Space), next to the button that saves it
+    it "offers Delete plan next to the approved plan's button" do
+      post message_approval_path(proposal_message)
+
+      get chat_path(chat)
+
+      actions = response.body[%r{<div class="sm-form-actions">.*?</form>\s*</div>}m]
+      expect(actions).to include("See your approved plan", plan_path(chat.reload.plan), "Delete plan",
+                                 'data-turbo-confirm="Delete this plan and all its tasks?"')
+    end
+
+    it "has no Delete plan before the plan is approved" do
+      get chat_path(chat)
+
+      expect(response.body).to include("Approve this plan")
+      expect(response.body).not_to include("Delete plan")
+    end
+
     it "does not let someone else approve it" do
       proposal_message
       sign_in create(:user)
@@ -205,7 +223,7 @@ RSpec.describe "Planning chats", type: :request do
     expect(response.body).to include("Shopping list", "Basil", "of seeds", "Watering can")
   end
 
-  # The shopping list's header is always in sight (not hidden in the space's folding details),
+  # The shopping list's header is always in sight in the space's card (not inside its header),
   # and opens with a down arrow, closes with an up arrow
   it "keeps the shopping list's header visible in the space's card" do
     post space_planning_chats_path(space)
@@ -213,8 +231,8 @@ RSpec.describe "Planning chats", type: :request do
 
     get space_path(space)
 
-    details = response.body[%r{<details class="sm-expand sm-space-details".*?</details>}m]
-    expect(details).not_to include("Shopping list")
+    head = response.body[%r{<header class="sm-space-head".*?</header>}m]
+    expect(head).not_to include("Shopping list")
     expect(response.body).to include('<details class="sm-fold sm-space-card__shopping">')
   end
 end

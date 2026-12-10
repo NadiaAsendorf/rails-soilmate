@@ -42,6 +42,10 @@
 .sm-btn--outline { background: transparent; color: var(--sm-accent); box-shadow: inset 0 0 0 2px var(--sm-accent);
   &:hover { color: var(--sm-on-accent); background: var(--sm-accent); filter: none; } }
 .sm-btn--lg   { min-height: 58px; font-size: 0.96875rem; padding: 0 24px; }
+// Small: the same font and size as a medium pill (sm-pill--md), for an action beside one (My Space's
+// "Change my plan"). Its tap area is still 44px tall (the ::before below), so it's easy to hit on a phone.
+.sm-btn--sm   { position: relative; min-height: 0; padding: 6px 12px; gap: 4px; font-size: var(--sm-fs-pill); line-height: 1.3;
+  &::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: var(--sm-tap); transform: translateY(-50%); } }
 .sm-btn--block { display: flex; width: 100%; }
 // Full width on phones, its natural size from tablet up (e.g. "Log a harvest")
 .sm-btn--block-phone { display: flex; width: 100%; }

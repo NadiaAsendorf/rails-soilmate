@@ -35,7 +35,7 @@
             <%# The plant, centred in its part; the meter is placed just to its right, outside its width %>
             <div class="sm-planter__stand">
               <%= render "spaces/live_garden_plant", plant: plant %>
-              <%# How close it is to harvest: a thin upright bar, coral when it's ready %>
+              <%# How close it is to harvest: a thin upright bar, orange when it's ready %>
               <div class="sm-meter<%= ' sm-meter--ready' if plant[:ready] %>" style="--growth: <%= plant[:percent] %>"
                    role="img" aria-label="<%= plant[:name] %>: <%= plant[:percent] %>% grown">
                 <span class="sm-meter__value"><%= plant[:percent] %>%</span>

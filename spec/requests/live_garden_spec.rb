@@ -25,7 +25,36 @@ RSpec.describe "Live garden card", type: :request do
 
     expect(card).to include('aria-label="What do the signs mean?"', %(popovertarget="live-garden-legend-#{space.id}"))
     legend = response.body[%r{<div popover id="live-garden-legend-#{space.id}".*?</ul>}m]
-    expect(legend).to include("What the signs mean", "Red !", "missed task", "Growth bar")
+    expect(legend).to include("What the signs mean", "A task is waiting", "Orange means ready")
+  end
+
+  # Visual: each row shows the sign itself (the red !, the Pick me! tag, the bars...) and one short line,
+  # no names to learn
+  it "shows each sign itself next to a short line, without titles" do
+    plant("Basil")
+
+    get space_path(space)
+
+    legend = response.body[%r{<div popover id="live-garden-legend-#{space.id}".*?</ul>}m]
+    expect(legend).to include("sm-sign__alert", "sm-sign__pick", "Pick me!", "sm-sign__bar", "sm-sign__tap",
+                              "Low sun", "sm-sign__sky")
+    expect(legend.scan('class="sm-sign"').size).to eq(LiveGardenHelper::LEGEND.size)
+    expect(legend).not_to include("Red !", "Growth bar", "sm-guide-list")
+  end
+
+  # The head's buttons are the size of its pills: ? first (grey), the red LIVE badge, "1 ready", then Edit space
+  it "lines up ?, LIVE, the ready pill and Edit space, all the pills' size" do
+    plant("Basil", stage: "harvesting", expected_harvest_on: Date.today)
+
+    aside = card[%r{<div class="sm-live-garden__aside">.*?</div>}m]
+    order = ["What do the signs mean?", "sm-live-garden__live", "1 ready", "Edit space"].map do |text|
+      aside.index(text)
+    end
+    expect(order).to all(be_an(Integer)) # all four are there
+    expect(order).to eq(order.sort)
+    expect(aside).to match(/class="sm-btn sm-btn--ghost sm-btn--sm sm-live-garden__help"/)
+    expect(aside).to match(/class="sm-btn sm-btn--soft sm-btn--sm sm-live-garden__edit"/)
+    expect(aside).to match(%r{<span class="sm-live-garden__live">.*LIVE</span>}m)
   end
 
   it "sits under the space's card with its crops" do
@@ -105,7 +134,7 @@ RSpec.describe "Live garden card", type: :request do
       expect(balcony).not_to include("sm-iso__label", "sm-progress", "sm-iso__percent")
     end
 
-    it "shows a ready crop's meter in coral, with Pick me! like the planter" do
+    it "shows a ready crop's meter in orange, with Pick me! like the planter" do
       Planting.joins(:crop).find_by(crops: { name: "Basil" }).update!(stage: "harvesting")
 
       balcony = card[%r{<figure class="sm-live-garden__figure sm-live-garden__wide-only">.*?</figure>}m]
@@ -222,11 +251,12 @@ RSpec.describe "Live garden card", type: :request do
     expect(card).not_to include("sm-live-garden--night")
   end
 
-  describe "Edit garden" do
+  # It's called a space everywhere in the app, so the button and the dialog say "space", not "garden"
+  describe "Edit space" do
     it "opens a quick form for the length, width and what the plants grow in" do
       html = card
 
-      expect(html).to include("Edit garden", "<dialog", 'data-controller="modal"', space_path(space),
+      expect(html).to include("Edit space", "Save space", "<dialog", 'data-controller="modal"', space_path(space),
                               "space[length_m]", "space[width_m]", "space[growing_methods][]")
     end
 

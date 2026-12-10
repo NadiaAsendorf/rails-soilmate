@@ -5,23 +5,16 @@ module LiveGardenHelper
   # Raindrops (or snowflakes) for the sky: [left %, delay in s], spread out but always the same
   SKY_DROPS = Array.new(40) { |index| [((index * 37) + 7) % 100, ((index * 0.29) % 1.2).round(2)] }.freeze
 
-  # The "What do the signs mean?" popover (phones can't hover, so the signs need words somewhere)
+  # The "What do the signs mean?" popover (phones can't hover, so the signs need words somewhere).
+  # Each row shows the sign itself (spaces/_live_garden_legend draws it from :sign) and one short line.
   LEGEND = [
-    { icon: :alert, variant: :warn, title: "Red !",
-      text: "This crop has a missed task: something from the last few days is still to do. Tap the ! to open it." },
-    { icon: :basket, variant: :pop, title: "Pick me!",
-      text: "Harvest-ready. After you log a harvest it rests for a week (\"Just picked\") before it asks again." },
-    { icon: :trending, title: "Growth bar",
-      text: "The upright bar next to each plant fills up as it grows. Full and coral means harvest-ready." },
-    { icon: :sprout, title: "Stages",
-      text: "Seedling (a tiny sprout), Growing, Fruiting (tomatoes, berries…), then Harvest-ready. They move on by " \
-            "themselves with the days; you can pick one on the crop's page." },
-    { icon: :leaf, title: "Tap a plant",
-      text: "See what it needs (sun, water, how far it has grown) and open its page." },
-    { icon: :sun, title: "Low sun",
-      text: "Some crops want more sun than this space gets: they grow, but slower." },
-    { icon: :cloud_sun, title: "The sky",
-      text: "Shows the weather in your city right now: sun, clouds, rain, snow, and stars at night." }
+    { sign: :missed, text: "A task is waiting. Tap the ! to do it." },
+    { sign: :pick, text: "Ready to pick. After a harvest it rests a week." },
+    { sign: :growth, text: "Fills up as it grows. Orange means ready." },
+    { sign: :stages, text: "Sprout, growing, ready: it moves on by itself." },
+    { sign: :tap, text: "Tap a plant to see what it needs." },
+    { sign: :low_sun, text: "Wants more sun than it gets: grows slower." },
+    { sign: :sky, text: "The weather in your city, right now." }
   ].freeze
 
   def live_garden_legend_items

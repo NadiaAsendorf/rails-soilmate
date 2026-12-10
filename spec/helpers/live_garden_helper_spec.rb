@@ -1,22 +1,19 @@
 require "rails_helper"
 
 RSpec.describe LiveGardenHelper, type: :helper do
-  # The "What do the signs mean?" popover: each sign of the drawing with an icon and a short explanation
+  # The "What do the signs mean?" popover: each sign of the drawing shown as itself, with one short line
   describe "#live_garden_legend_items" do
-    it "explains the missed-task !, Pick me!, the growth meter, the stages, tapping a plant, low sun and the sky" do
+    it "shows the missed-task !, Pick me!, the growth bars, the stages, tapping a plant, low sun and the sky" do
       items = helper.live_garden_legend_items
 
-      expect(items.map { |item| item[:title] })
-        .to eq(["Red !", "Pick me!", "Growth bar", "Stages", "Tap a plant", "Low sun", "The sky"])
-      expect(items.first).to include(icon: :alert, variant: :warn)
-      expect(items.first[:text]).to include("missed task", "Tap the ! to open it")
-      expect(items).to all(include(:icon, :title, :text))
+      expect(items.map { |item| item[:sign] }).to eq(%i[missed pick growth stages tap low_sun sky])
+      expect(items).to all(include(:sign, :text))
+      expect(items.first[:text]).to eq("A task is waiting. Tap the ! to do it.")
     end
 
-    it "explains the stages and that they move on by themselves" do
-      stages = helper.live_garden_legend_items.find { |item| item[:title] == "Stages" }
-
-      expect(stages[:text]).to include("Seedling", "Growing", "Fruiting", "Harvest-ready", "by themselves")
+    # Short enough to read at a glance: the sign itself does the explaining
+    it "keeps every line short" do
+      expect(helper.live_garden_legend_items.map { |item| item[:text].length }).to all(be <= 50)
     end
   end
 

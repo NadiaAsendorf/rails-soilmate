@@ -15,7 +15,8 @@
   color: var(--sm-accent-ink);
 }
 .sm-pill--pop   { background: var(--sm-pop);       color: var(--sm-on-pop); }
-.sm-pill--spark { background: var(--sm-spark);     color: var(--sm-on-spark); }
+.sm-pill--spark { background: var(--sm-spark);     color: var(--sm-on-spark); } // the AI only (e.g. "New: Okra")
+.sm-pill--ripe  { background: var(--sm-ripe);      color: var(--sm-on-ripe); }  // harvest-ready, celebrations
 .sm-pill--warn  { background: var(--sm-warn-soft); color: var(--sm-warn-ink); }
 .sm-pill--danger { background: var(--sm-danger);   color: var(--sm-on-danger); } // missed tasks
 .sm-pill--solid { background: var(--sm-accent);    color: var(--sm-on-accent); }
@@ -27,6 +28,6 @@
   font-size: var(--sm-fs-sm);
   padding: 7px 12px;
 }
-.sm-pill--md { font-size: 0.78125rem; padding: 6px 12px; }
+.sm-pill--md { font-size: var(--sm-fs-pill); padding: 6px 12px; } // same size as sm-btn--sm
 .sm-pill--sm { font-size: 0.6875rem; padding: 2px 8px; }
 .sm-pill-group { display: flex; flex-wrap: wrap; gap: 8px; }

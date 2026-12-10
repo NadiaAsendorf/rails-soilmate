@@ -33,7 +33,7 @@
 }
 .sm-burst__bit--0 { background: var(--sm-accent); border-radius: 0 70% 0 70%; } // a little leaf
 .sm-burst__bit--1 { background: var(--sm-pop); border-radius: 50%; }            // lime sparkle
-.sm-burst__bit--2 { background: var(--sm-spark); border-radius: 50%; width: 6px; height: 6px; } // coral sparkle
+.sm-burst__bit--2 { background: var(--sm-ripe); border-radius: 50%; width: 6px; height: 6px; } // orange sparkle
 
 @media (prefers-reduced-motion: no-preference) {
   .is-completing .sm-task__box { animation: sm-tick-pop var(--sm-duration-celebrate) var(--sm-ease-bounce); }

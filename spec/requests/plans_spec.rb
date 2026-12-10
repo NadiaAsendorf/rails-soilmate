@@ -175,6 +175,17 @@ RSpec.describe "Plans", type: :request do
       end
     end
 
+    # A quick plan has no chat: Change my plan opens this form, with Save and Delete side by side
+    describe "GET /plans/:id/edit" do
+      it "has Save and Delete plan side by side" do
+        get edit_plan_path(plan)
+
+        actions = response.body[%r{<div class="sm-form-actions">.*</div>}m]
+        expect(actions).to include('form="plan-form"', "Save", plan_path(plan), "Delete plan",
+                                   'data-turbo-confirm="Delete this plan and all its tasks?"')
+      end
+    end
+
     describe "PATCH /plans/:id" do
       it "updates my plan" do
         patch plan_path(plan), params: { plan: { title: "Summer on the balcony" } }

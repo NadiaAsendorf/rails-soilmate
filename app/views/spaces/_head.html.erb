@@ -1,0 +1,34 @@
+<%# The top of a space's card on My Space (its crops follow below it): the space's name, how many crops, and
+    with a plan the "Active plan" (or "harvest-ready") pill and "Change my plan". Nothing folds: everything is
+    in sight. The space's facts and editing it live in the live garden card under the card (spaces/_live_garden:
+    its "Edit space" dialog). Deleting the plan lives next to Approve / Save in the plan's chat or form.
+    locals: summary (one of MySpaceOverview's spaces: { space:, plan:, overview:, planning_chat:, shopping_list: }) %>
+<% space = summary[:space] %>
+<% plan = summary[:plan] %>
+<% overview = summary[:overview] %>
+<% crop_count = overview[:crops].size %>
+<% ready = overview[:ready_count] %>
+
+<header class="sm-space-head">
+  <span class="sm-icon-tile"><%= sm_icon :home %></span>
+  <span class="sm-space-head__name">
+    <h2 class="sm-card__title"><%= space.name %></h2>
+    <span class="sm-text-sm sm-muted"><%= plan ? "#{pluralize(crop_count, 'crop')} · tap one for details" : "No plan yet" %></span>
+  </span>
+
+  <% if plan %>
+    <%# On phones the pill and the button drop under the name (pages/_my_space.scss) %>
+    <div class="sm-space-head__actions">
+      <% if ready.positive? %>
+        <%= sm_pill "#{ready} harvest-ready", variant: :ripe, size: :md %>
+      <% else %>
+        <%= sm_pill "Active plan", variant: :pop, size: :md %>
+      <% end %>
+      <%# Spelled out (a pencil alone wasn't clear), in the AI's coral like the floating ✨ button. Always a chat:
+          it reopens the chat the plan was approved in, or starts one for a plan made without (a quick plan) %>
+      <%= plan_chat_button(space, plan, summary[:planning_chat], "sm-btn sm-btn--spark sm-btn--sm") do %>
+        <%= sm_icon :sparkles, size: 14 %>Change my plan
+      <% end %>
+    </div>
+  <% end %>
+</header>

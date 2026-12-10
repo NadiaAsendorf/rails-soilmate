@@ -80,10 +80,10 @@
         { label: "Tomatoes, peppers & co", crops: [{ id: 3, name: "Cherry Tomato", reason: "plant Mar–Jun", liked: true }] }
       ] %>
 
-  <%= render "components/section_header", title: "Spark: neon coral for moments", subtitle: "AI button, ready to pick, celebrations" %>
+  <%= render "components/section_header", title: "Spark (coral) is the AI; ripe (orange) for moments", subtitle: "Coral: AI button, Change my plan, Ask Soilmate. Orange: harvest-ready, celebrations" %>
   <div class="sm-pill-group">
-    <%= sm_pill "Harvest-ready", variant: :spark %>
-    <%= sm_pill "First harvest!", variant: :spark, size: :md %>
+    <%= sm_pill "Harvest-ready", variant: :ripe %>
+    <%= sm_pill "First harvest!", variant: :ripe, size: :md %>
     <%= sm_pill "Lime stays for progress", variant: :pop %>
   </div>
 
@@ -100,7 +100,7 @@
   <%# ---------- Colour tokens ---------- %>
   <%= render "components/section_header", title: "Colour" %>
   <div class="sg-swatches">
-    <% %w[bg surface text muted accent accent-soft pop spark spark-soft warn-soft warn-ink track bar-soft nav-solid].each do |token| %>
+    <% %w[bg surface text muted accent accent-soft pop spark ripe ripe-soft warn-soft warn-ink track bar-soft nav-solid].each do |token| %>
       <div class="sg-swatch">
         <span class="sg-swatch__chip" style="background: var(--sm-<%= token %>)"></span>
         <span><%= token %></span>
@@ -259,7 +259,7 @@
     <%= render "components/crop_tile", title: "Basil", path: "#", percent: 40, eta: "30 days to first harvest",
                badge: "Growing", badge_variant: nil %>
     <%= render "components/crop_tile", title: "Cherry Belle Radish", path: "#", percent: 100, eta: "Harvest-ready",
-               badge: "Ready", badge_variant: :spark %>
+               badge: "Ready", badge_variant: :ripe %>
   </div>
 <% end %>
 

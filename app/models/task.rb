@@ -20,7 +20,7 @@ class Task < ApplicationRecord
   validates :duration_min, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
 
   # A task about picking the crop ("Is your basil ready to pick?", "Harvest the chard"):
-  # shown with the coral scissors instead of its kind's icon (TasksHelper#task_kind)
+  # shown with the orange scissors instead of its kind's icon (TasksHelper#task_kind)
   def harvest?
     title.to_s.match?(/ready to pick|harvest/i)
   end
