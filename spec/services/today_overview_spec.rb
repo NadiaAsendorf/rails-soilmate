@@ -37,6 +37,15 @@ RSpec.describe TodayOverview do
     expect(overview[:tasks]).to eq([water_basil, pinch_basil, water_tomato, tidy])
   end
 
+  # Nothing grows without them: buying the seeds and supplies comes before every crop
+  it "puts the supplies task first" do
+    basil = create(:planting, plan: plan, crop: create(:crop, name: "Basil"), variety: nil)
+    sow = create(:task, plan: plan, planting: basil, due_on: today)
+    supplies = create(:task, plan: plan, planting: nil, title: Task::SUPPLIES_TITLE, due_on: today)
+
+    expect(overview[:tasks]).to eq([supplies, sow])
+  end
+
   it "adds up the minutes still to do today" do
     create(:task, plan: plan, due_on: today, duration_min: 5, status: "done")
     create(:task, plan: plan, due_on: today, duration_min: 10)

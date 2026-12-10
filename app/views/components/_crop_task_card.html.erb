@@ -1,8 +1,8 @@
 <%# One card for a crop's tasks today (Today, when a space has several tasks for the same crop), e.g. Garlic:
     water it and top up its mulch. Like components/task_card: the crop's photo, the crop as the title with the
     minutes of all its tasks, each task's kind icon in the top right corner; then each task on its own line
-    with its own round tick (ticking one doesn't tick the others); one arrow at the bottom right opens every
-    task's steps, under that task's title. Crossed out once every task is done.
+    with its own round tick (ticking one doesn't tick the others) and its own arrow on the right that opens
+    its steps right under it. Crossed out once every task is done.
     Easiest from tasks: render "components/crop_task_card", **crop_task_card_locals(tasks) (TodayHelper)
     locals: title (the crop's name), tag_path (the planting page: the photo and title open it), photo,
             minutes (all its tasks together), done (true when every task is done),
@@ -42,22 +42,16 @@
             <span class="sm-task__title"><%= task[:title] %></span>
             <% if task[:description].present? %><span class="sm-task__desc"><%= task[:description] %></span><% end %>
           </span>
+          <%# This task's steps, folded under it (no JavaScript: <details>); the arrow sits on the task's line %>
+          <% if task[:steps].present? %>
+            <details class="sm-task__guide sm-task__subtask-guide">
+              <summary class="sm-task__guide-summary"><span class="visually-hidden">Show the steps for <%= task[:title] %></span></summary>
+              <%= render "components/task_steps", steps: task[:steps] %>
+            </details>
+          <% end %>
         </li>
       <% end %>
     </ul>
 
-    <%# Every task's steps behind one arrow, each under its task's title (no JavaScript: <details>) %>
-    <% if tasks.any? { |task| task[:steps].present? } %>
-      <details class="sm-task__guide">
-        <summary class="sm-task__guide-summary"><span class="visually-hidden">Show the steps</span></summary>
-        <div class="sm-task__guides">
-          <% tasks.each do |task| %>
-            <% next if task[:steps].blank? %>
-            <p class="sm-task__guide-title"><%= task[:title] %></p>
-            <%= render "components/task_steps", steps: task[:steps] %>
-          <% end %>
-        </div>
-      </details>
-    <% end %>
   </div>
 </article>

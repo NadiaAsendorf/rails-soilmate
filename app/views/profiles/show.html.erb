@@ -20,9 +20,9 @@
         ] %>
   <% end %>
 
-  <%= render "components/card", title: "Your weekly dedication", icon: :clock do %>
+  <%# No minutes a week here any more: only how they like to look after their plants %>
+  <%= render "components/card", title: "Your care style", icon: :calendar do %>
     <%= render "components/fact_list", items: [
-          { icon: :clock, label: "Time for your plants", value: (@user.weekly_minutes ? "#{@user.weekly_minutes} min a week" : "Not set") },
           { icon: :calendar, label: "Care style", value: @user.care_style&.humanize || "Not set" }
         ] %>
   <% end %>

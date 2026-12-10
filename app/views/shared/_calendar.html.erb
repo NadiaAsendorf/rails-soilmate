@@ -7,7 +7,8 @@
 %>
 <% planned_until = calendar[:planned_until] %>
 <% months = calendar_months(calendar) %>
-<%= render "components/card", title: "Calendar", icon: :calendar, aside: "Next 3 months" do %>
+<%# No "Next 3 months": only the weeks with something planned are shown (CalendarHelper#calendar_months) %>
+<%= render "components/card", title: "Calendar", icon: :calendar do %>
   <p class="sm-text-sm sm-muted sm-flush">
     <% if planned_until %>
       Daily care is planned until <%= planned_until.strftime("%-d %B") %>: Soilmate plans it three weeks ahead
@@ -17,14 +18,17 @@
     <% end %>
   </p>
   <div class="sm-calendar" data-controller="tabs">
-    <div class="sm-segmented sm-calendar__months" role="tablist" aria-label="Months">
-      <% months.each_with_index do |month, month_index| %>
-        <button type="button" class="sm-segmented__option" role="tab" aria-selected="<%= month_index.zero? %>"
-                aria-controls="calendar-month-<%= month_index %>" data-tabs-target="tab" data-action="tabs#select">
-          <%= month[:name] %>
-        </button>
-      <% end %>
+    <%# Month tabs only when there's more than one month to choose %>
+    <% if months.size > 1 %>
+      <div class="sm-segmented sm-calendar__months" role="tablist" aria-label="Months">
+        <% months.each_with_index do |month, month_index| %>
+          <button type="button" class="sm-segmented__option" role="tab" aria-selected="<%= month_index.zero? %>"
+                  aria-controls="calendar-month-<%= month_index %>" data-tabs-target="tab" data-action="tabs#select">
+            <%= month[:name] %>
+          </button>
+    <% end %>
     </div>
+    <% end %>
 
     <% week_index = 0 %>
     <% months.each_with_index do |month, month_index| %>
@@ -34,15 +38,15 @@
           <div class="sm-calendar__weeks" role="tablist" aria-label="Weeks in <%= month[:name] %>">
             <% month[:weeks].each_with_index do |(week, locals), index| %>
               <% unplanned = planned_until.nil? || week[:starts_on] > planned_until %>
-              <%# After the planned care: "Planned soon" (the nightly top-up adds it), not "No tasks" %>
+              <%# A week after the planned care is only shown for a crop ready to pick %>
               <%= render "components/week_chip", title: locals[:title],
-                         task_count: locals[:task_count] || ("Planned soon" if unplanned && planned_until),
+                         task_count: locals[:task_count] || ("Harvest-ready" if locals[:harvest]),
                          panel_id: "calendar-week-#{week_index + index}", selected: index.zero?,
                          quiet: unplanned && locals[:task_count].nil? && !locals[:harvest] %>
             <% end %>
           </div>
           <% month[:weeks].each_with_index do |(week, locals), index| %>
-            <% empty_text = planned_until && week[:starts_on] > planned_until ? "Planned soon: care is added three weeks ahead" : "Nothing planned" %>
+            <% empty_text = planned_until && week[:starts_on] > planned_until ? "Care is added three weeks ahead" : "Nothing planned" %>
             <%= render "components/week", **locals.except(:title, :task_count, :harvest),
                                           id: "calendar-week-#{week_index + index}",
                                           hidden: !index.zero?, empty_text: empty_text do %>
