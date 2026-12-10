@@ -1,7 +1,7 @@
 <%# One care task with a round check.
     locals: title, description, tag (crop/planter name), tag_path (optional: makes the tag a link, e.g. the crop page),
             minutes (integer),
-            done (boolean), badge (optional: "Important", "Weather alert"),
+            done (boolean), badge (optional: e.g. "Weather alert"),
             badge_variant (optional: :warn), toggle_url (PATCH target for the check),
             toggle_params (optional hash sent with the PATCH, e.g. { "task[status]" => "done" }),
             kind + kind_icon + kind_label (optional: the kind of task, e.g. "watering", :droplet, "Watering";
@@ -24,9 +24,9 @@
   <% else %>
     <span class="sm-task__check"><span class="sm-task__box"><%= sm_icon :check, size: 15, stroke: 3 %></span></span>
   <% end %>
-  <%# Layout: photo (or the kind's icon) · the crop tag in the top left, the title and its time under it ·
-      the kind's icon and "Important" in the top right corner; the description; an arrow at the bottom right
-      opens the steps %>
+  <%# Layout: photo (or the kind's icon) · the title and its time · top right the crop tag, then the kind's
+      icon in the very corner; the description; an arrow at the bottom right opens the steps. Every card
+      has the same top row, so cards side by side line up. %>
   <% steps = local_assigns[:steps] %>
   <% kind = local_assigns[:kind] || "care" %>
   <% kind_icon_tag = capture do %>
@@ -47,25 +47,24 @@
       <% elsif local_assigns[:kind_icon] %>
         <span class="sm-task__photo sm-task__photo--icon sm-task__kind--<%= kind %>"><%= sm_icon kind_icon, size: 20 %></span>
       <% end %>
-      <% if local_assigns[:tag].present? %>
-        <div class="sm-task__tags">
-          <% if local_assigns[:tag_path] %>
-            <%= link_to tag_path, class: "sm-task__tag-link", aria: { label: "Open #{tag}" } do %><%= sm_pill tag %><% end %>
-          <% else %>
-            <%= sm_pill tag %>
-          <% end %>
-        </div>
-      <% end %>
       <div class="sm-task__heading">
         <h3 class="sm-task__title"><%= title %></h3>
         <% if local_assigns[:minutes] %>
           <span class="sm-task__time"><%= sm_icon :clock, size: 14 %><%= pluralize(minutes, "min") %></span>
         <% end %>
       </div>
-      <%# Top right: Important (or Done), then the kind's icon (unless it already fills the photo tile) %>
+      <%# Top right: Done (or a weather alert), the crop tag (opens its page), then the kind's icon (unless it
+          already fills the photo tile) %>
       <% badge = done ? "Done" : local_assigns[:badge].presence %>
       <div class="sm-task__corner">
         <% if badge %><%= sm_pill badge, variant: (local_assigns[:badge_variant] unless done) %><% end %>
+        <% if local_assigns[:tag].present? %>
+          <% if local_assigns[:tag_path] %>
+            <%= link_to tag_path, class: "sm-task__tag-link", aria: { label: "Open #{tag}" } do %><%= sm_pill tag %><% end %>
+          <% else %>
+            <%= sm_pill tag %>
+          <% end %>
+        <% end %>
         <%= kind_icon_tag if local_assigns[:photo] %>
       </div>
     </div>

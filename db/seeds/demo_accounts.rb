@@ -12,7 +12,10 @@ require_relative "crop_dry_days" # CROP_DRY_DAYS: how long it lasts without wate
 #
 # #call reads top to bottom like the seed script it was; the helpers it uses are below it.
 class DemoAccounts
-  EMAILS = %w[elena@soilmate.com maria@soilmate.com ana@soilmate.com bruno@soilmate.com].freeze
+  EMAILS = %w[elena@gmail.com maria@gmail.com].freeze
+  # Signed up live during the demo (Tatiana), so each reset frees the email again; and the old demo accounts
+  LIVE_DEMO_EMAILS = %w[tatiana@gmail.com].freeze
+  OLD_EMAILS = %w[elena@soilmate.com maria@soilmate.com ana@soilmate.com bruno@soilmate.com].freeze
   PASSWORD = "Soilmate123!"
 
   # How each crop is picked: every how many days, how many grams a picking (a plausible range for the
@@ -40,7 +43,7 @@ class DemoAccounts
 
   def self.reset!
     add_missing_catalog_crops
-    users = User.where(email: EMAILS)
+    users = User.where(email: EMAILS + LIVE_DEMO_EMAILS + OLD_EMAILS)
     # The crops the AI added keep existing; they just lose their suggester until #call sets the new one
     Crop.where(suggested_by: users).update_all(suggested_by_id: nil)
     users.destroy_all
@@ -52,29 +55,20 @@ class DemoAccounts
     crop = ->(name) { Crop.find_by!(name: name) }
 
     puts "Creating users and spaces..."
-    # Four gardeners in four climates: Berlin (northern hemisphere, winter now), São Paulo (southern
-    # hemisphere, seasons flipped), Rio (tropical, no cold season) and Barichara, Colombia (tropical
-    # highlands: a dry season and two rainy seasons). The two demo accounts have a history:
-    # Elena started 3 months ago, Maria a year ago.
-    elena = User.create!(email: "elena@soilmate.com", password: PASSWORD, first_name: "Elena",
+    # Two gardeners in two climates, both with a history: Elena on a Berlin balcony (northern hemisphere,
+    # winter now) started 3 months ago; Maria in Barichara, Colombia (tropical highlands: a dry season and
+    # two rainy seasons) a year ago. A third, Tatiana, signs up live in the demo.
+    elena = User.create!(email: "elena@gmail.com", password: PASSWORD, first_name: "Elena",
                          food_preferences: "tomatoes, basil, salads", weekly_minutes: 25,
                          care_style: "daily_ritual", household_adults: 2, household_kids: 0,
                          created_at: Date.today - 92)
-    maria = User.create!(email: "maria@soilmate.com", password: PASSWORD, first_name: "Maria",
+    maria = User.create!(email: "maria@gmail.com", password: PASSWORD, first_name: "Maria",
                          food_preferences: "tomatoes, beans, coriander, peppers, salads", weekly_minutes: 150,
                          care_style: "weekend_batch", household_adults: 2, household_kids: 2,
                          created_at: Date.today - 365)
-    ana = User.create!(email: "ana@soilmate.com", password: PASSWORD, first_name: "Ana",
-                       food_preferences: "herbs, tomatoes", weekly_minutes: 60,
-                       care_style: "weekend_batch", household_adults: 2, household_kids: 0)
-    # Bruno is an admin: when he logs in, a dialog asks him to review the crops the AI added
-    bruno = User.create!(email: "bruno@soilmate.com", password: PASSWORD, first_name: "Bruno", admin: true,
-                         food_preferences: "leafy greens, beans", weekly_minutes: 120,
-                         care_style: "daily_ritual", household_adults: 2, household_kids: 1)
 
     # Regions are countries (ISO codes). In the app they come from the city drop list or CityLocator.
     germany = Region.for_code("DE", name: "Germany")
-    brazil = Region.for_code("BR", name: "Brazil")
     colombia = Region.for_code("CO", name: "Colombia")
 
     elena_balcony = Space.create!(user: elena, region: germany, name: "Berlin Balcony", kind: "balcony", city: "Berlin",
@@ -94,27 +88,17 @@ class DemoAccounts
                                sun_hours_per_day: 6, orientation: "east", growing_methods: %w[raised_bed],
                                soil_depth: "deep", covered: false, wind: "sheltered", water_access: "tap_nearby",
                                created_at: Date.today - 330)
-    ana_balcony = Space.create!(user: ana, region: brazil, name: "São Paulo Balcony", kind: "balcony", city: "São Paulo",
-                                latitude: -23.55, longitude: -46.63, area_m2: 4, sun_hours_per_day: 5,
-                                orientation: "north", growing_methods: %w[railing_boxes], soil_depth: "shallow",
-                                covered: true, wind: "windy", water_access: "carry_water")
-    bruno_garden = Space.create!(user: bruno, region: brazil, name: "Rio Backyard", kind: "garden", city: "Rio de Janeiro",
-                                 latitude: -22.91, longitude: -43.17, area_m2: 12, sun_hours_per_day: 7,
-                                 orientation: "east", growing_methods: %w[raised_bed], soil_depth: "deep",
-                                 covered: false, wind: "sheltered", water_access: "tap_nearby")
 
-
-
-    puts "Creating crops the AI added (waiting for Bruno's review)..."
+    puts "Creating crops the AI added (waiting for an admin's review)..."
 
     malabar = seed_ai_crop(
-      suggested_by: ana, region: brazil, name: "Malabar Spinach", category: "leafy", sun_hours_min: 4,
+      suggested_by: maria, region: colombia, name: "Malabar Spinach", category: "leafy", sun_hours_min: 4,
       sow_from_month: 9, sow_to_month: 3, days_to_harvest: 60, min_temp_c: 12, max_temp_c: 38, min_depth_cm: 25,
       spacing_cm: 30, yield_g_per_m2: 3000, price_cents_per_kg: 800, co2_g_per_kg: 1100, plastic_g_per_kg: 25,
       start_with: "seeds", care_tip: "Give it a trellis or a string to climb: it grows fast in the heat.",
       watch_out: "Snails love the young leaves.", ready_sign: "Leaves are as big as your palm and glossy.",
       local: { sow_from_month: 9, sow_to_month: 3, days_to_harvest: 60,
-               local_tip: "Called bertalha in Brazil. Sow when the rains start; it loves heat and humidity." }
+               local_tip: "Loves the warm, humid valleys: sow with the rains and give it a fence to climb." }
     )
     kohlrabi = seed_ai_crop(
       suggested_by: elena, region: germany, name: "Kohlrabi", category: "veg", sun_hours_min: 5,
@@ -148,22 +132,6 @@ class DemoAccounts
                                             { crop: crop.("Pea Shoots"), container: "seed tray", area_m2: 0.5, days_ago: 15, stage: "growing" },
                                             { crop: crop.("Garlic"), container: "railing planter", area_m2: 1, days_ago: 40, stage: "seedling" }
                                           ])
-    ana_plan = seed_plan(ana_balcony, title: "Balcony herbs and tomatoes",
-                                      summary: "Cherry tomatoes and herbs in pots, ready for summer salads and pesto.",
-                                      plantings: [
-                                        { crop: crop.("Cherry Tomato"), variety: "Sungold", container: "20L grow bag", area_m2: 1, days_ago: 30, stage: "growing" },
-                                        { crop: crop.("Basil"), variety: "Genovese", container: "pot", area_m2: 0.5, days_ago: 50, stage: "harvesting" },
-                                        { crop: crop.("Rocket"), container: "railing planter", area_m2: 1, days_ago: 20, stage: "growing" },
-                                        # Added by the AI when Ana approved this plan (see above)
-                                        { crop: malabar, container: "railing planter", area_m2: 1, days_ago: 12, stage: "seedling" }
-                                      ])
-    bruno_plan = seed_plan(bruno_garden, title: "Backyard greens and beans",
-                                         summary: "Salads and chard for the family, with climbing beans along the fence.",
-                                         plantings: [
-                                           { crop: crop.("Lettuce"), variety: "Romaine", container: "raised bed", area_m2: 3, days_ago: 10, stage: "seedling" },
-                                           { crop: crop.("Swiss Chard"), variety: "Rainbow", container: "raised bed", area_m2: 3, days_ago: 25, stage: "growing" },
-                                           { crop: crop.("Climbing Beans"), container: "raised bed", area_m2: 4, days_ago: 35, stage: "growing" }
-                                         ])
 
     # Elena's first season, 3 months ago: autumn salads in pots, picked through October and November
     elena_autumn = seed_plan(elena_balcony, title: "Autumn salads", status: "archived", starts_ago: 90,
@@ -247,30 +215,15 @@ class DemoAccounts
     puts "Creating tasks and guide steps..."
     # Three weeks of care with step-by-step guides, from the crops' own guidance.
     # use_ai: false keeps seeding fast, free and the same every time.
-    [elena_plan, ana_plan, bruno_plan, maria_patch_plan, maria_beds_plan].each do |plan|
+    [elena_plan, maria_patch_plan, maria_beds_plan].each do |plan|
       CareTaskPlanner.new(plan, use_ai: false).call
     end
 
-    check = ana_plan.tasks.create!(planting: ana_plan.plantings.find_by(crop: crop.("Cherry Tomato")),
-                                   title: "Tie the tomato to its stake", due_on: Date.today, kind: "maintenance",
-                                   description: "Loosely tie the main stem so it doesn't bend in the wind.",
-                                   tools_required: "soft string", priority: "important", time_of_day: "evening",
-                                   duration_min: 10)
-    GuideStep.create!(task: check, position: 1, title: "Find the main stem",
-                      body: "Follow the thickest stem up from the soil.")
-    GuideStep.create!(task: check, position: 2, title: "Tie a loose figure eight",
-                      body: "Loop the string around the stake and the stem in a figure eight, not tight.",
-                      callout_kind: "tip", callout_text: "Leave room for the stem to grow thicker.")
-
     puts "Creating harvests..."
-    ana_basil = ana_plan.plantings.find_by(crop: crop.("Basil"))
-    Harvest.create!(planting: ana_basil, harvested_on: Date.today - 9, weight_g: 40, note: "First basil harvest!")
-    Harvest.create!(planting: ana_basil, harvested_on: Date.today - 2, weight_g: 60, note: "Made pesto")
     elena_shoots = elena_plan.plantings.find_by(crop: crop.("Pea Shoots"))
     Harvest.create!(planting: elena_shoots, harvested_on: Date.today - 1, weight_g: 80, note: "On toast")
 
     puts "Creating notification examples..."
-
 
     # Elena, Berlin (winter): frost tonight, a forgotten task, microgreens ready to cut
     seed_weather_alert(elena_plan, title: "Cold night ahead (-2 °C): protect your garlic",
@@ -284,7 +237,6 @@ class DemoAccounts
                                  description: "Turn the trays so the shoots grow straight, not towards the window.",
                                  days_ago: 2)
     elena_microgreens.update!(stage: "harvesting") # ready to pick
-
 
     elena_shoots_planting = elena_plan.plantings.find_by(crop: crop.("Pea Shoots"))
     elena_garlic = elena_plan.plantings.find_by(crop: crop.("Garlic"))
@@ -304,26 +256,6 @@ class DemoAccounts
                                 time_of_day: "afternoon", duration_min: 10, priority: "important",
                                 steps: [["Add a thin layer", "Spread 2–3 cm of straw or leaves over the soil."],
                                         ["Keep it off the shoots", "Leave a little gap around each green shoot."]])
-
-    # Ana, São Paulo (summer): a hot day tomorrow and basil flowers she didn't pinch
-    seed_weather_alert(ana_plan, title: "Hot day tomorrow (34 °C): keep your cherry tomato and basil cool",
-                                 due_on: Date.tomorrow, time_of_day: "morning",
-                                 steps: [["Water early", "Water deeply in the early morning, before the heat."],
-                                         ["Give some shade",
-                                          "At midday, move pots into the shade or hang a light cloth over them."]])
-    seed_missed_task(ana_plan, planting: ana_basil, title: "Pinch off the basil flowers",
-                               description: "Flowers make the leaves bitter: pinch them off above a pair of leaves.",
-                               days_ago: 3)
-
-    # Bruno, Rio: heavy rain tomorrow and his first chard of the week
-    seed_weather_alert(bruno_plan, title: "Heavy rain tomorrow (32 mm): you may not need to water",
-                                   due_on: Date.tomorrow, time_of_day: "morning",
-                                   steps: [["Skip watering if the rain reaches them",
-                                            "Check whether your plants actually get rain before you skip it."],
-                                           ["Check the drainage",
-                                            "Make sure water can run out of the beds, so the roots don't sit in water."]])
-    bruno_chard = bruno_plan.plantings.find_by(crop: crop.("Swiss Chard"))
-    Harvest.create!(planting: bruno_chard, harvested_on: Date.today - 3, weight_g: 250, note: "First chard leaves")
 
     # Maria, Barichara (dry season starting): a hot dry spell, and the beans she meant to tie up
     seed_weather_alert(maria_patch_plan, title: "Hot, dry afternoon tomorrow (33 °C): water deeply at dawn",

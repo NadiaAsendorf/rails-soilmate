@@ -64,20 +64,29 @@
   column-gap: 10px;
   row-gap: 4px;
 }
+// Phones: the crop tag and the kind's icon on the top line on the right, the title under them, next to the
+// photo. Tablet and up: the title next to the photo, centred on it, the tag and icon top right.
 .sm-task__top > .sm-task__photo,
 .sm-task__photo-link { grid-column: 1; grid-row: 1 / span 2; }
-.sm-task__tags { grid-column: 2; display: flex; flex-wrap: wrap; gap: 4px; }
-// Without tags the title sits alone next to the photo, centred on it
-.sm-task__top:not(:has(.sm-task__tags)) > :is(.sm-task__photo, .sm-task__photo-link) { grid-row: 1; }
-.sm-task__heading { grid-column: 2; }
-// Top right corner: "Important" (or Done) and the kind's round icon
+.sm-task__heading { grid-column: 2 / span 2; grid-row: 2; }
+.sm-task__top:not(:has(.sm-task__corner > *)) > .sm-task__heading { grid-row: 1 / span 2; }
+// Top right corner: Done, the crop tag and the kind's round icon. The tag keeps to one line.
+.sm-task__corner .sm-pill { white-space: nowrap; }
 .sm-task__corner {
-  grid-column: 3;
+  grid-column: 2 / span 2;
   grid-row: 1;
+  justify-self: end;
   align-self: start;
   display: flex;
   align-items: center;
   gap: 4px;
+}
+// (after the corner's rule, so it wins on bigger screens)
+@media (min-width: $sm-bp-tablet) {
+  .sm-task__top > .sm-task__photo,
+  .sm-task__photo-link { grid-row: 1; }
+  .sm-task__heading { grid-column: 2; grid-row: 1; }
+  .sm-task__corner { grid-column: 3; }
 }
 // The crop's photo, small, before the title
 .sm-task__photo {

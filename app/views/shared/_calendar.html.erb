@@ -1,11 +1,12 @@
-<%# The calendar card under Today and on My Space: the next 3 months as a strip of week chips
-    (swipe sideways). Tapping a chip shows that week's days
-    (a orange scissors marks a day a crop should be ready), which open to the tasks. The first week is shown.
+<%# The calendar card under Today: the next 3 months, by month. A tab per month on top (the current month
+    chosen); under it only that month's week chips (they wrap onto a second line, no sideways scrolling);
+    tapping a chip shows that week's days (an orange scissors marks a day a crop should be ready), which open
+    to the tasks. Two tabs controllers (tabs_controller.js): the months, and inside each month its weeks.
     locals: calendar (TaskCalendar's result), show_space (boolean: name the space on each task),
-            days_open (optional: true to always show each day's tasks, without the arrow toggle; My Space)
+            days_open (optional: true to always show each day's tasks, without the arrow toggle)
 %>
 <% planned_until = calendar[:planned_until] %>
-<% weeks = calendar[:weeks].map { |week| [week, calendar_week_locals(week)] } %>
+<% months = calendar_months(calendar) %>
 <%= render "components/card", title: "Calendar", icon: :calendar, aside: "Next 3 months" do %>
   <p class="sm-text-sm sm-muted sm-flush">
     <% if planned_until %>
@@ -15,26 +16,46 @@
     <% end %>
   </p>
   <div class="sm-calendar" data-controller="tabs">
-    <div class="sm-calendar__weeks" role="tablist" aria-label="Weeks">
-      <% weeks.each_with_index do |(week, locals), index| %>
-        <% unplanned = planned_until.nil? || week[:starts_on] > planned_until %>
-        <%= render "components/week_chip", title: locals[:title], task_count: locals[:task_count],
-                   panel_id: "calendar-week-#{index}", selected: index.zero?,
-                   quiet: unplanned && locals[:task_count].nil? && !locals[:harvest] %>
+    <div class="sm-segmented sm-calendar__months" role="tablist" aria-label="Months">
+      <% months.each_with_index do |month, month_index| %>
+        <button type="button" class="sm-segmented__option" role="tab" aria-selected="<%= month_index.zero? %>"
+                aria-controls="calendar-month-<%= month_index %>" data-tabs-target="tab" data-action="tabs#select">
+          <%= month[:name] %>
+        </button>
       <% end %>
     </div>
-    <% weeks.each_with_index do |(week, locals), index| %>
-      <% empty_text = planned_until && week[:starts_on] > planned_until ? "Care not planned yet" : "Nothing planned" %>
-      <%= render "components/week", **locals.except(:title, :task_count, :harvest), id: "calendar-week-#{index}",
-                                    hidden: !index.zero?, empty_text: empty_text do %>
-        <% week[:days].each do |day| %>
-          <%= render "components/day", **week_day_locals(day), open: local_assigns[:days_open] do %>
-            <% day[:tasks].each do |task| %>
-              <%= render "components/task_row", **task_row_locals(task, show_space: show_space, show_day: false) %>
+
+    <% week_index = 0 %>
+    <% months.each_with_index do |month, month_index| %>
+      <div id="calendar-month-<%= month_index %>" class="sm-calendar__month" role="tabpanel"
+           data-tabs-target="panel"<%= " hidden" unless month_index.zero? %>>
+        <div class="sm-calendar" data-controller="tabs">
+          <div class="sm-calendar__weeks" role="tablist" aria-label="Weeks in <%= month[:name] %>">
+            <% month[:weeks].each_with_index do |(week, locals), index| %>
+              <% unplanned = planned_until.nil? || week[:starts_on] > planned_until %>
+              <%= render "components/week_chip", title: locals[:title], task_count: locals[:task_count],
+                         panel_id: "calendar-week-#{week_index + index}", selected: index.zero?,
+                         quiet: unplanned && locals[:task_count].nil? && !locals[:harvest] %>
+            <% end %>
+          </div>
+          <% month[:weeks].each_with_index do |(week, locals), index| %>
+            <% empty_text = planned_until && week[:starts_on] > planned_until ? "Care not planned yet" : "Nothing planned" %>
+            <%= render "components/week", **locals.except(:title, :task_count, :harvest),
+                                          id: "calendar-week-#{week_index + index}",
+                                          hidden: !index.zero?, empty_text: empty_text do %>
+              <% week[:days].each do |day| %>
+                <%= render "components/day", **week_day_locals(day), open: local_assigns[:days_open] do %>
+                  <% day[:tasks].each do |task| %>
+                    <%= render "components/task_row", **task_row_locals(task, show_space: show_space, show_day: false) %>
+                  <% end %>
+                <% end %>
+              <% end %>
             <% end %>
           <% end %>
-        <% end %>
-      <% end %>
+        </div>
+      </div>
+      <!-- /month -->
+      <% week_index += month[:weeks].size %>
     <% end %>
   </div>
 <% end %>

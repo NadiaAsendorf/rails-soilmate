@@ -18,10 +18,11 @@ RSpec.describe TasksHelper, type: :helper do
       expect(helper.task_kind_key(task)).to eq("harvest")
     end
 
-    # The card stays calm: only "Important" or "Weather alert", never the time of day
-    it "has no time-of-day badge" do
+    # The card stays calm: only "Weather alert", never the time of day or "Important"
+    it "has no time-of-day or Important badge" do
       expect(helper.task_badge(build(:task, time_of_day: "morning"))).to eq([nil, nil])
-      expect(helper.task_badge(build(:task, priority: "important"))).to eq(["Important", :warn])
+      expect(helper.task_badge(build(:task, priority: "important"))).to eq([nil, nil])
+      expect(helper.task_badge(build(:task, kind: "weather_alert"))).to eq(["Weather alert", :warn])
     end
 
     # Everything the shared task card needs, so Today and the crop page show tasks the same way

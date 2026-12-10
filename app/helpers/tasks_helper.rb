@@ -19,7 +19,6 @@ module TasksHelper
 
   def task_badge(task)
     return ["Weather alert", :warn] if task.weather_alert?
-    return ["Important", :warn] if task.important?
 
     [nil, nil]
   end

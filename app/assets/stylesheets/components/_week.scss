@@ -1,16 +1,16 @@
-// The calendar (shared/_calendar): a sideways strip of week chips (components/_week_chip) and,
+// The calendar (shared/_calendar): month tabs, that month's week chips (components/_week_chip, wrapping) and,
 // below it, the chosen week's panel (components/_week) with its ready crops and day rows.
 
 .sm-calendar { display: flex; flex-direction: column; gap: var(--sm-gap-sm); }
 
-// Week strip: scrolls sideways on phones, chips snap into place
+// Month tabs (a segmented control; the chosen tab is the green one, like the week chips)
+.sm-calendar__months .sm-segmented__option[aria-selected="true"] { background: var(--sm-accent); color: var(--sm-on-accent); }
+// One month's week chips: they wrap onto a second line instead of scrolling sideways (a mouse can't
+// scroll a strip without a scrollbar), 3 a row on phones, up to 6 on wider screens
 .sm-calendar__weeks {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
   gap: var(--sm-gap-xs);
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
-  &::-webkit-scrollbar { display: none; }
 }
 .sm-week-chip {
   flex-shrink: 0;
@@ -28,7 +28,6 @@
   text-align: left;
   white-space: nowrap;
   cursor: pointer;
-  scroll-snap-align: start;
   transition: background-color var(--sm-duration) var(--sm-ease-out), color var(--sm-duration) var(--sm-ease-out);
   &[aria-selected="true"] { background: var(--sm-accent); color: var(--sm-on-accent); }
   &[aria-selected="true"] .sm-week-chip__meta { color: var(--sm-nav-text); }
