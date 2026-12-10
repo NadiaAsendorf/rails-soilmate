@@ -115,13 +115,13 @@ RSpec.describe "Today", type: :request do
       expect(row.index("sm-task__check")).to be < row.index("<details")
     end
 
-    it "counts them with a small coral pill" do
+    it "counts them with a small orange pill" do
       create(:task, plan: plan, title: "Sow the radishes", due_on: Date.yesterday)
 
       get root_path
 
       missed = response.body[%r{<details id="missed".*?</summary>}m]
-      expect(missed).to include("1 task", "sm-pill--spark")
+      expect(missed).to include("1 task", "sm-pill--ripe")
       expect(missed).not_to include("sm-card--danger")
     end
 
@@ -148,12 +148,12 @@ RSpec.describe "Today", type: :request do
       body = response.body
       expect(body).to include("Calendar", "Next 3 months", "This week", "Tomorrow", "Thin the radishes")
       expect(body).to include("Feed the tomatoes", "Kale harvest-ready")
-      expect(body).not_to include("sm-week-chip--harvest") # no coral dot on the week: the day has the scissors
+      expect(body).not_to include("sm-week-chip--harvest") # no orange dot on the week: the day has the scissors
       expect(body.index("Water the basil")).to be < body.index("Calendar")
     end
 
-    # No harvest banners: the day itself gets a coral scissors icon
-    it "marks the day a crop is ready to pick with a coral scissors icon, no banner" do
+    # No harvest banners: the day itself gets a orange scissors icon
+    it "marks the day a crop is ready to pick with a orange scissors icon, no banner" do
       create(:planting, plan: plan, crop: create(:crop, name: "Kale"), variety: nil,
                         expected_harvest_on: Date.today + 3)
 

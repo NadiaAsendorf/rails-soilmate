@@ -68,13 +68,13 @@
           <p class="sm-text-sm sm-muted sm-flush">No care tasks today. Enjoy your plants!</p>
         <% end %>
 
-        <%# Missed tasks, folded, with a coral count (the spark colour).
+        <%# Missed tasks, folded, with a orange count (the ripe colour).
             Waterings and weather alerts are never missed: they only matter on their day. %>
         <% if @today[:missed_tasks].any? %>
           <details id="missed" class="sm-fold sm-anchor"<%= " open" if @missed_open %>>
             <summary class="sm-fold__summary">
               <%= sm_icon :clock, size: 16 %>Missed
-              <%= sm_pill pluralize(@today[:missed_tasks].size, "task"), variant: :spark %>
+              <%= sm_pill pluralize(@today[:missed_tasks].size, "task"), variant: :ripe %>
             </summary>
             <p class="sm-text-sm sm-muted sm-flush">Still worth doing. Already done it, or no longer needed? Tick it or skip it.</p>
             <div>

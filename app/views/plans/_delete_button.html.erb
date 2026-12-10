@@ -1,0 +1,7 @@
+<%# "Delete plan" with the confirm dialog, next to the button that saves the plan: in its planning chat
+    (messages/_proposal, next to Approve) and on its form (plans/edit, next to Save).
+    locals: plan %>
+<%= button_to plan_path(plan), method: :delete, class: "sm-btn sm-btn--ghost",
+              form: { data: { turbo_confirm: "Delete this plan and all its tasks?" } } do %>
+  <%= sm_icon :trash, size: 16 %>Delete plan
+<% end %>

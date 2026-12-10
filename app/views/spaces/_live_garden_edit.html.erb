@@ -1,4 +1,4 @@
-<%# "Edit garden": a dialog over My Space (modal_controller.js) to change the space the live garden draws: what it
+<%# "Edit space": a dialog over My Space (modal_controller.js) to change the space the live garden draws: what it
     is, where and which way it faces (its description), its length and width (they set its size, see
     Space#sync_size_with_sides), its sun hours, and what the plants grow in and how deep. Name, water, rain and wind
     stay on the full space form ("More about this space"). Adding or removing crops goes through the plan: its
@@ -9,7 +9,7 @@
 <dialog class="sm-garden-edit" data-modal-target="dialog" data-action="click->modal#backdrop" aria-labelledby="<%= title_id %>">
   <div class="sm-garden-edit__body">
     <div class="sm-garden-edit__head">
-      <h2 class="sm-h3 sm-flush" id="<%= title_id %>">Edit garden</h2>
+      <h2 class="sm-h3 sm-flush" id="<%= title_id %>">Edit space</h2>
       <button type="button" class="sm-btn sm-btn--soft sm-btn--icon" data-action="modal#close" aria-label="Close">
         <%= sm_icon :close %>
       </button>
@@ -49,7 +49,7 @@
       <%= render "components/choice_chips", name: "space[soil_depth]", label: "Soil depth",
                  options: space_choices(:soil_depth, not_sure: true), selected: space.soil_depth.to_s %>
 
-      <%= f.button :submit, "Save garden", class: "sm-btn--block mt-3" %>
+      <%= f.button :submit, "Save space", class: "sm-btn--block mt-3" %>
     <% end %>
 
     <div class="sm-garden-edit__crops">

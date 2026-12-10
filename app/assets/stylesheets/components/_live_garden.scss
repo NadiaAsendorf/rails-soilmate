@@ -20,18 +20,38 @@
   align-items: center;
   gap: var(--sm-gap-xs);
 }
-.sm-live-garden__live { display: inline-flex; align-items: center; gap: 6px; }
+// LIVE: a small red broadcast sign (not a pill): white capitals and a white breathing dot, a bit smaller than the pills
+.sm-live-garden__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  padding: 4px 8px;
+  border-radius: var(--sm-radius-xs);
+  background: var(--sm-danger);
+  color: var(--sm-on-danger);
+  font-size: var(--sm-fs-2xs);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+}
 .sm-live-garden__dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: var(--sm-radius-pill);
-  background: var(--sm-accent);
+  background: var(--sm-on-danger);
   animation: sm-live-breathe 2.4s ease-in-out infinite;
+}
+// ?: a round grey button, as tall as the pills beside it (a medium pill: its text line plus 6px above and below)
+.sm-live-garden__help {
+  width: calc(var(--sm-fs-pill) * 1.3 + 12px);
+  height: calc(var(--sm-fs-pill) * 1.3 + 12px);
+  padding: 0;
 }
 .sm-live-garden__edit { margin-left: auto; }
 // Phones: when the row is full, the "Low sun" pill drops under it instead of the Edit button
 .sm-live-garden__low-sun { order: 1; }
-// Words that only fit on bigger screens: "Edit garden" from tablets, "Low sun for some crops" on laptops
+// Words that only fit on bigger screens: "Edit space" from tablets, "Low sun for some crops" on laptops
 .sm-live-garden__more,
 .sm-live-garden__wide-text { display: none; }
 
@@ -276,13 +296,13 @@ $sm-fruit-colours: red, yellow, purple, pink, orange, tan, white, cream, green, 
   gap: 4px;
   padding: 7px;
   border-radius: var(--sm-radius-pill);
-  background: var(--sm-spark);
-  color: var(--sm-on-spark);
+  background: var(--sm-ripe);
+  color: var(--sm-on-ripe);
   font-size: var(--sm-fs-2xs);
   font-weight: 700;
-  box-shadow: var(--sm-spark-glow);
+  box-shadow: var(--sm-ripe-glow);
 
-  &::after { border-top-color: var(--sm-spark); }
+  &::after { border-top-color: var(--sm-ripe); }
 }
 // Phones: just the basket in the bubble (a narrow plant near the edge would cut the words off)
 .sm-plant__pick-text {
@@ -336,6 +356,114 @@ $sm-fruit-colours: red, yellow, purple, pink, orange, tan, white, cream, green, 
   font-weight: 700;
   text-decoration: none;
 }
+
+// ---------------------------------------------------------------- Legend ("What the signs mean")
+// spaces/_live_garden_legend: each row = the sign itself, small (left column), and one short line
+.sm-sign-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.sm-sign {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  align-items: center;
+  gap: var(--sm-gap-sm);
+  padding: 12px 0;
+  border-top: var(--sm-border);
+
+  &:first-child { border-top: 0; padding-top: 4px; }
+}
+.sm-sign__sample { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; }
+.sm-sign__text { font-size: var(--sm-fs-sm); line-height: 1.4; }
+
+// The red ! bubble, like the one over a plant
+.sm-sign__alert {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--sm-danger);
+  border-radius: var(--sm-radius-pill);
+  background: var(--sm-surface);
+  color: var(--sm-danger);
+  font-weight: var(--sm-heading-weight);
+  line-height: 1;
+  box-shadow: var(--sm-garden-label-shadow);
+
+  &::after { // the tail
+    content: "";
+    position: absolute;
+    top: calc(100% - 1px);
+    left: 50%;
+    border: 5px solid transparent;
+    border-top-color: var(--sm-danger);
+    border-bottom: 0;
+    transform: translateX(-50%);
+  }
+}
+// The orange Pick me! tag
+.sm-sign__pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 8px;
+  border-radius: var(--sm-radius-pill);
+  background: var(--sm-ripe);
+  color: var(--sm-on-ripe);
+  font-size: var(--sm-fs-2xs);
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: var(--sm-ripe-glow);
+}
+// Two growth bars: half grown (green) and full (orange)
+.sm-sign__bar {
+  position: relative;
+  width: 7px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: var(--sm-radius-pill);
+  background: var(--sm-track);
+}
+.sm-sign__fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--growth) * 1%);
+  border-radius: inherit;
+  background: var(--sm-accent);
+}
+.sm-sign__bar--ready .sm-sign__fill { background: var(--sm-ripe); }
+// Sprout › leaf › basket (orange: ready)
+.sm-sign__stages { display: inline-flex; align-items: center; gap: 2px; color: var(--sm-accent); }
+.sm-sign__then { color: var(--sm-muted); font-weight: 700; }
+.sm-sign__ready { color: var(--sm-ripe); }
+// A plant with a ring that keeps pulsing, like a finger tapping it
+.sm-sign__tap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--sm-radius-pill);
+  background: var(--sm-accent-soft);
+  color: var(--sm-accent);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--sm-accent);
+    border-radius: inherit;
+    animation: sm-sign-tap 1.8s var(--sm-ease-out) infinite;
+  }
+}
+@keyframes sm-sign-tap {
+  0% { opacity: 0.8; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+// The sky: sun, cloud, rain, snow
+.sm-sign__sky { display: inline-flex; align-items: center; gap: 3px; color: var(--sm-muted); }
+.sm-sign__sky .sm-icon:first-child { color: var(--sm-warn-ink); }
+.sm-sign__sky .sm-icon:nth-child(3) { color: var(--sm-water-ink); }
 
 // ---------------------------------------------------------------- "Inside your planter"
 .sm-live-garden__scene--planter { aspect-ratio: 1 / 1; }
@@ -476,7 +604,7 @@ $sm-fruit-colours: red, yellow, purple, pink, orange, tan, white, cream, green, 
 .sm-planter__days { display: none; }
 .sm-planter__label .sm-planter__percent { overflow: visible; font-weight: 700; text-overflow: clip; }
 .sm-planter--crowded .sm-planter__label { left: 0; right: 0; }
-.sm-planter__label--ready .sm-planter__percent { color: var(--sm-spark); }
+.sm-planter__label--ready .sm-planter__percent { color: var(--sm-ripe); }
 .sm-planter--crowded .sm-planter__label strong { display: none; }
 @media (min-width: $sm-bp-tablet) {
   .sm-planter__days { display: block; }
@@ -487,7 +615,7 @@ $sm-fruit-colours: red, yellow, purple, pink, orange, tan, white, cream, green, 
 }
 .sm-planter__bed--free .sm-planter__label { opacity: 0.6; }
 
-// Growth meter beside each plant: an upright bar, coral at 100%
+// Growth meter beside each plant: an upright bar, orange at 100%
 .sm-meter {
   position: absolute;
   left: calc(100% + 2px);
@@ -535,9 +663,9 @@ $sm-fruit-colours: red, yellow, purple, pink, orange, tan, white, cream, green, 
   border-radius: inherit;
   background: var(--sm-accent);
 }
-.sm-meter--ready .sm-meter__value { background: var(--sm-spark); color: var(--sm-on-spark); }
+.sm-meter--ready .sm-meter__value { background: var(--sm-ripe); color: var(--sm-on-ripe); }
 .sm-meter--ready {
-  .sm-meter__fill { background: var(--sm-spark); }
+  .sm-meter__fill { background: var(--sm-ripe); }
 }
 
 // Nothing growing yet: the one next step, over the empty planter
@@ -621,7 +749,7 @@ $sm-fruit-colours: red, yellow, purple, pink, orange, tan, white, cream, green, 
   strong { font-weight: 700; }
   span { color: var(--sm-muted); }
 }
-.sm-iso__name--ready span { color: var(--sm-spark-ink); font-weight: 700; }
+.sm-iso__name--ready span { color: var(--sm-ripe-ink); font-weight: 700; }
 
 // Phones, many crops in the planter: the crops as a list under the drawing
 .sm-live-garden__legend {
@@ -644,12 +772,12 @@ $sm-fruit-colours: red, yellow, purple, pink, orange, tan, white, cream, green, 
 }
 .sm-live-garden__legend-row { display: flex; justify-content: space-between; gap: var(--sm-gap-xs); }
 .sm-live-garden__legend-days { color: var(--sm-muted); }
-.sm-live-garden__legend-item--ready { box-shadow: inset 0 0 0 2px var(--sm-spark); }
+.sm-live-garden__legend-item--ready { box-shadow: inset 0 0 0 2px var(--sm-ripe); }
 @media (min-width: $sm-bp-tablet) {
   .sm-live-garden__legend { display: none; }
 }
 
-// ---------------------------------------------------------------- "Edit garden" (a native <dialog>)
+// ---------------------------------------------------------------- "Edit space" (a native <dialog>)
 .sm-garden-edit {
   width: calc(100vw - 2 * var(--sm-gutter));
   max-width: var(--sm-form-max);
@@ -715,5 +843,6 @@ $sm-fruit-colours: red, yellow, purple, pink, orange, tan, white, cream, green, 
   .sm-plant .garden-fruit,
   .sm-sky__drop,
   .sm-live-garden__dot,
+  .sm-sign__tap::after,
   .sm-garden-edit[open] { animation: none; }
 }

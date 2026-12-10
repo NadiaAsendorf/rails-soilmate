@@ -5,7 +5,7 @@
             badge_variant (optional: :warn), toggle_url (PATCH target for the check),
             toggle_params (optional hash sent with the PATCH, e.g. { "task[status]" => "done" }),
             kind + kind_icon + kind_label (optional: the kind of task, e.g. "watering", :droplet, "Watering";
-                   kind picks the colour, "harvest" = coral scissors; a round icon in the top right corner,
+                   kind picks the colour, "harvest" = orange scissors; a round icon in the top right corner,
                    the label is its tooltip; see TasksHelper#task_kind),
     Easiest from a task: render "components/task_card", **task_card_locals(task) (ScreensHelper)
             path (optional: link to the step-by-step guide page),

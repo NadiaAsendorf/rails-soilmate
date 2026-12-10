@@ -5,7 +5,7 @@
 .sm-crop-picker__group legend { margin-bottom: var(--sm-gap-xs); }
 .sm-crop-picker__label { flex-direction: column; align-items: flex-start; justify-content: center; padding: 4px 14px; }
 .sm-crop-picker__name { display: inline-flex; align-items: center; gap: 4px; }
-.sm-crop-picker__name .sm-icon, .sm-crop-picker__liked-key { color: var(--sm-spark); }
+.sm-crop-picker__name .sm-icon, .sm-crop-picker__liked-key { color: var(--sm-ripe); }
 .sm-crop-picker__liked-key { display: inline-flex; vertical-align: middle; }
 .sm-crop-picker__reason { font-size: var(--sm-fs-2xs); font-weight: 600; color: var(--sm-muted); }
 // Can't go in now: faded, not clickable

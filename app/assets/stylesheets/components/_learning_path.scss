@@ -9,7 +9,7 @@
 .sm-learning { display: flex; flex-direction: column; gap: var(--sm-gap-sm); margin-top: var(--sm-gap-sm); }
 .sm-learning__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sm-gap-sm); }
 
-// "Swiss chard expert": a coral medal (a celebration moment), on a light lime ground
+// "Swiss chard expert": a orange medal (a celebration moment), on a light lime ground
 .sm-learning__badge {
   position: relative; // the burst of sparkles starts from here
   display: flex;
@@ -27,9 +27,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--sm-spark);
-  color: var(--sm-on-spark);
-  box-shadow: var(--sm-spark-glow);
+  background: var(--sm-ripe);
+  color: var(--sm-on-ripe);
+  box-shadow: var(--sm-ripe-glow);
 }
 
 .sm-learning__lessons {

@@ -125,10 +125,10 @@
   color: var(--sm-accent-ink);
 }
 // Colour per kind: care and maintenance green (default above), watering blue, weather amber,
-// harvest (picking) coral: the scissors only mean picking
+// harvest (picking) orange: the scissors only mean picking
 .sm-task__kind--watering { background: var(--sm-water-soft); color: var(--sm-water-ink); }
 .sm-task__kind--weather_alert { background: var(--sm-warn-soft); color: var(--sm-warn-ink); }
-.sm-task__kind--harvest { background: var(--sm-spark-soft); color: var(--sm-spark); }
+.sm-task__kind--harvest { background: var(--sm-ripe-soft); color: var(--sm-ripe); }
 // The crop tag opens the crop's page
 .sm-task__tag-link { text-decoration: none; }
 .sm-task__photo-link {

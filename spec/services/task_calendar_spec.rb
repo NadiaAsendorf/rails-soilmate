@@ -42,7 +42,7 @@ RSpec.describe TaskCalendar do
     expect(weeks.first[:milestones]).to be_empty
   end
 
-  # The calendar marks the day itself (a coral scissors), even a day without care tasks
+  # The calendar marks the day itself (a orange scissors), even a day without care tasks
   it "lists the crops ready to pick on their day" do
     cress = create(:planting, plan: plan, expected_harvest_on: today + 10)
 

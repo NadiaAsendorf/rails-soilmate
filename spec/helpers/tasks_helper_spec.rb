@@ -10,7 +10,7 @@ RSpec.describe TasksHelper, type: :helper do
       expect(helper.task_kind(build(:task, kind: "care"))).to eq([:sprout, "Care"])
     end
 
-    # Scissors only mean picking (coral); maintenance has its own tool icon
+    # Scissors only mean picking (orange); maintenance has its own tool icon
     it "gives picking tasks the harvest scissors" do
       task = build(:task, kind: "care", title: "Is your basil ready to pick?")
 
@@ -71,7 +71,7 @@ RSpec.describe TasksHelper, type: :helper do
       expect(helper.week_day_locals({ date: in_a_week, tasks: [] })[:title]).to eq(in_a_week.strftime("%A"))
     end
 
-    it "adds a coral scissors for a crop ready to pick that day" do
+    it "adds a orange scissors for a crop ready to pick that day" do
       planting = create(:planting, crop: create(:crop, name: "Kale"), variety: nil)
 
       locals = helper.week_day_locals({ date: date, tasks: [], ready: [planting] })

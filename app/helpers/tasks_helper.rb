@@ -4,7 +4,7 @@ module TasksHelper
   TASK_KINDS = {
     "watering" => [:droplet, "Watering"], "maintenance" => [:wrench, "Maintenance"],
     "weather_alert" => [:cloud, "Weather"], "care" => [:sprout, "Care"],
-    "harvest" => [:scissors, "Harvest"] # not a Task kind: picking tasks (Task#harvest?), coral
+    "harvest" => [:scissors, "Harvest"] # not a Task kind: picking tasks (Task#harvest?), orange
   }.freeze
 
   # Task badge: "Important" or "Weather alert" (amber). No time of day: it crowded the cards.
@@ -24,7 +24,7 @@ module TasksHelper
     [nil, nil]
   end
 
-  # Which colour and icon a task gets: its kind, or "harvest" for picking tasks (coral scissors)
+  # Which colour and icon a task gets: its kind, or "harvest" for picking tasks (orange scissors)
   def task_kind_key(task)
     task.harvest? ? "harvest" : task.kind
   end
@@ -67,7 +67,7 @@ module TasksHelper
   end
 
   # Locals for components/day (one day of the calendar): { date:, tasks:, ready: } from TaskCalendar.
-  # A crop ready to pick that day adds the coral scissors (named in its tooltip) and "Kale harvest-ready".
+  # A crop ready to pick that day adds the orange scissors (named in its tooltip) and "Kale harvest-ready".
   def week_day_locals(day)
     tasks = day[:tasks]
     ready = Array(day[:ready])
@@ -88,7 +88,7 @@ module TasksHelper
   end
 
   # Locals for one week of the calendar (from TaskCalendar): the chip (components/week_chip:
-  # title + task count, harvest: the coral dot) and the panel (components/week: dates, summary)
+  # title + task count, harvest: the orange dot) and the panel (components/week: dates, summary)
   def calendar_week_locals(week, today: Date.today)
     {
       title: week_title(week[:starts_on], week[:ends_on], today), dates: week_dates(week[:starts_on], week[:ends_on]),

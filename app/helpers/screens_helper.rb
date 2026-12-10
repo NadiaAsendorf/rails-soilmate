@@ -115,7 +115,7 @@ module ScreensHelper
     "seedling" => ["Seedling", :outline],
     "growing" => ["Growing", nil],
     "fruiting" => ["Fruiting", :warn],
-    "harvesting" => ["Harvest-ready", :spark],
+    "harvesting" => ["Harvest-ready", :ripe],
     "done" => ["Done", :solid]
   }.freeze
 

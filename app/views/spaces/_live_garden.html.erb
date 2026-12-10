@@ -4,7 +4,7 @@
     Phones always get the planter (the 3D balcony is too small there). No measurements: the drawing is to scale.
     Header: icon, title, a line under it, pills (crops ready; "Low sun" in amber when some crops want more sun
     than the space gets, LiveGarden's low_sun:), "Live", a "?" that explains the signs (a popover with
-    LiveGardenHelper#live_garden_legend_items) and "Edit garden" (spaces/_live_garden_edit, a dialog
+    spaces/_live_garden_legend) and "Edit space" (spaces/_live_garden_edit, a dialog
     opened by modal_controller.js, which edits everything about the space the drawing shows).
     locals: summary (one of MySpaceOverview's spaces: { space:, plan:, planning_chat:, garden: (LiveGarden) }) %>
 <% space = summary[:space] %>
@@ -24,7 +24,14 @@
         </div>
       <% end %>
     </div>
+    <%# Everything here is the size of a medium pill: ? (grey), the red LIVE badge, "1 ready", Low sun, Edit space %>
     <div class="sm-live-garden__aside">
+      <%# What the signs mean: a native popover like the plants' cards (phones can't hover over the signs) %>
+      <button type="button" class="sm-btn sm-btn--ghost sm-btn--sm sm-live-garden__help" popovertarget="live-garden-legend-<%= space.id %>"
+              aria-label="What do the signs mean?"><span aria-hidden="true">?</span></button>
+      <%# LIVE, red like a live broadcast: the drawing follows the crops and the weather; the white dot breathes
+          (off with reduced motion) %>
+      <span class="sm-live-garden__live"><span class="sm-live-garden__dot" aria-hidden="true"></span>LIVE</span>
       <% if head[:pill] %><%= sm_pill head[:pill], size: :md %><% end %>
       <% if garden[:low_sun] %>
         <%# Phones and tablets: "Low sun"; laptops spell it out. Which crops: the amber line in their popover %>
@@ -32,13 +39,8 @@
           <%= sm_icon :sun, size: 14 %><span>Low sun<span class="sm-live-garden__wide-text"> for some crops</span></span>
         </span>
       <% end %>
-      <%# Live: the drawing follows the crops and the weather; the dot breathes (off with reduced motion) %>
-      <span class="sm-pill sm-pill--md sm-pill--pop sm-live-garden__live"><span class="sm-live-garden__dot" aria-hidden="true"></span>Live</span>
-      <%# What the signs mean: a native popover like the plants' cards (phones can't hover over the signs) %>
-      <button type="button" class="sm-btn sm-btn--soft sm-btn--icon sm-live-garden__help" popovertarget="live-garden-legend-<%= space.id %>"
-              aria-label="What do the signs mean?"><span aria-hidden="true">?</span></button>
-      <button type="button" class="sm-btn sm-btn--soft sm-live-garden__edit" data-action="modal#open" aria-label="Edit garden">
-        <%= sm_icon :pencil %><span>Edit<span class="sm-live-garden__more"> garden</span></span>
+      <button type="button" class="sm-btn sm-btn--soft sm-btn--sm sm-live-garden__edit" data-action="modal#open" aria-label="Edit space">
+        <%= sm_icon :pencil, size: 14 %><span>Edit<span class="sm-live-garden__more"> space</span></span>
       </button>
     </div>
   </div>
@@ -63,5 +65,5 @@
     <button type="button" class="sm-btn sm-btn--soft sm-btn--icon sm-plant-card__close" popovertarget="live-garden-legend-<%= space.id %>"
             popovertargetaction="hide" aria-label="Close"><%= sm_icon :close %></button>
   </div>
-  <%= render "components/guide_list", items: live_garden_legend_items %>
+  <%= render "spaces/live_garden_legend", items: live_garden_legend_items %>
 </div>
