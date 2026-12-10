@@ -11,3 +11,29 @@
 // The missed fold's summary: "Missed" then the orange count, the arrow on the far right
 .sm-card--list > .sm-fold { margin-top: var(--sm-gap-xs); }
 .sm-card--list > .sm-fold > .sm-fold__summary .sm-pill { margin-left: var(--sm-gap-xs); }
+
+// A new plan's weeks of care are on their way (Plan#care_pending?): a soft green note with a small spinner
+// above the calendar, until care_refresh_controller.js reloads the page with them
+.sm-care-pending {
+  display: flex;
+  align-items: center;
+  gap: var(--sm-gap-sm);
+  padding: var(--sm-gap-sm) var(--sm-gap);
+  border-radius: var(--sm-radius);
+  background: var(--sm-accent-soft);
+  color: var(--sm-accent-ink);
+  font-size: var(--sm-fs-sm);
+}
+.sm-care-pending__spinner {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--sm-radius-pill);
+  border: 3px solid var(--sm-accent);
+  border-right-color: transparent;
+  animation: sm-care-spin 0.9s linear infinite;
+}
+@keyframes sm-care-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .sm-care-pending__spinner { animation: none; }
+}

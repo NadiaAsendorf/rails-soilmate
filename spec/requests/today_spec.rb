@@ -15,6 +15,24 @@ RSpec.describe "Today", type: :request do
     expect(response.body[%r{<header class="sm-topbar".*?</header>}m]).not_to include("sm-glass-pill", "Balcony")
   end
 
+  # A new plan's weeks of care arrive ~20 s later (CareTaskPlanJob): Today says so and reloads itself
+  it "says the next weeks are being planned, and reloads, while a new plan's care is on its way" do
+    plan.update!(created_at: 10.seconds.ago)
+    create(:task, plan: plan, due_on: Date.today)
+
+    get root_path
+
+    expect(response.body).to include("Planning your next three weeks", 'data-controller="care-refresh"')
+  end
+
+  it "doesn't wait for anything once the care is planned" do
+    create(:task, plan: plan, due_on: Date.tomorrow)
+
+    get root_path
+
+    expect(response.body).not_to include("Planning your next three weeks", "care-refresh")
+  end
+
   # Ticked a task on another page, then went Back: the browser must ask again, not show an old copy
   it "is never shown from Turbo's saved copy" do
     plan

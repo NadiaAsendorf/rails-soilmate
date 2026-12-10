@@ -105,6 +105,15 @@
       <% end %>
 
       <%# The next 3 months, week by week %>
+      <%# A new plan's next weeks arrive about 20 seconds after it's made: say so, and reload the page every few
+          seconds (care_refresh_controller.js) until they're here %>
+      <% if @care_pending %>
+        <div class="sm-care-pending" role="status" data-controller="care-refresh">
+          <span class="sm-care-pending__spinner" aria-hidden="true"></span>
+          <span><strong>Planning your next three weeks of care…</strong> This takes about half a minute; the
+            calendar fills in by itself.</span>
+        </div>
+      <% end %>
       <%= render "shared/calendar", calendar: @calendar, show_space: several_spaces %>
     </div>
 

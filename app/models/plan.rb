@@ -13,6 +13,18 @@ class Plan < ApplicationRecord
   # New plans archive the previous one (PlanBuilder); the database enforces it too.
   validate :only_active_plan_in_space, if: :active?
 
+  # How long Today waits for a new plan's weeks of care (CareTaskPlanJob takes ~20 s; the AI gives up at 20 s
+  # and the rules fill in). After that something went wrong or there was nothing to plan: stop waiting.
+  CARE_PLANNING_TIME = 3.minutes
+
+  # A brand-new plan whose weeks of care are still being planned in the background: only the first day's
+  # tasks so far. Weather alerts don't count, they aren't care.
+  def care_pending?(today: Date.today, now: Time.current)
+    return false unless active? && created_at > now - CARE_PLANNING_TIME
+
+    !tasks.where("due_on > ?", today).where.not(kind: "weather_alert").exists?
+  end
+
   # The crops still in the ground: done and died ones are history
   def growing_plantings
     plantings.includes(:crop).reject { |planting| planting.done? || planting.died? }
