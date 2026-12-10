@@ -1,7 +1,8 @@
-<%# The top of a space's card on My Space (its crops follow below it): the space's name, how many crops, and
-    with a plan the "Active plan" (or "harvest-ready") pill and "Change my plan". Nothing folds: everything is
-    in sight. The space's facts and editing it live in the live garden card under the card (spaces/_live_garden:
-    its "Edit space" dialog). Deleting the plan lives next to Approve / Save in the plan's chat or form.
+<%# The top of a space's folding card on My Space (spaces/show: <details class="sm-card sm-expand sm-space-card">).
+    The summary is all that stays when the card is folded: the space's name and the line under it, with the
+    arrow on the right (.sm-expand). Opened, with a plan, the "Active plan" (or "harvest-ready") pill and
+    "Change my plan" come first, then the crops, the live garden and the shopping list (spaces/show).
+    Deleting the plan lives next to Approve / Save in the plan's chat or form.
     locals: summary (one of MySpaceOverview's spaces: { space:, plan:, overview:, planning_chat:, shopping_list: }) %>
 <% space = summary[:space] %>
 <% plan = summary[:plan] %>
@@ -9,26 +10,25 @@
 <% crop_count = overview[:crops].size %>
 <% ready = overview[:ready_count] %>
 
-<header class="sm-space-head">
+<summary class="sm-expand__summary sm-space-head">
   <span class="sm-icon-tile"><%= sm_icon :home %></span>
   <span class="sm-space-head__name">
     <h2 class="sm-card__title"><%= space.name %></h2>
     <span class="sm-text-sm sm-muted"><%= plan ? "#{pluralize(crop_count, 'crop')} · tap one for details" : "No plan yet" %></span>
   </span>
+</summary>
 
-  <% if plan %>
-    <%# On phones the pill and the button drop under the name (pages/_my_space.scss) %>
-    <div class="sm-space-head__actions">
-      <% if ready.positive? %>
-        <%= sm_pill "#{ready} harvest-ready", variant: :ripe, size: :md %>
-      <% else %>
-        <%= sm_pill "Active plan", variant: :pop, size: :md %>
-      <% end %>
-      <%# Spelled out (a pencil alone wasn't clear), in soft green like Edit space and the Growing pill. Always a chat:
-          it reopens the chat the plan was approved in, or starts one for a plan made without (a quick plan) %>
-      <%= plan_chat_button(space, plan, summary[:planning_chat], "sm-btn sm-btn--soft sm-btn--sm") do %>
-        <%= sm_icon :sparkles, size: 14 %>Change my plan
-      <% end %>
-    </div>
-  <% end %>
-</header>
+<% if plan %>
+  <div class="sm-space-head__actions">
+    <% if ready.positive? %>
+      <%= sm_pill "#{ready} harvest-ready", variant: :ripe, size: :md %>
+    <% else %>
+      <%= sm_pill "Active plan", variant: :pop, size: :md %>
+    <% end %>
+    <%# Spelled out (a pencil alone wasn't clear), in soft green like Edit space and the Growing pill. Always a chat:
+        it reopens the chat the plan was approved in, or starts one for a plan made without (a quick plan) %>
+    <%= plan_chat_button(space, plan, summary[:planning_chat], "sm-btn sm-btn--soft sm-btn--sm") do %>
+      <%= sm_icon :sparkles, size: 14 %>Change my plan
+    <% end %>
+  </div>
+<% end %>

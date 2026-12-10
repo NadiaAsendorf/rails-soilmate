@@ -30,15 +30,15 @@ RSpec.describe "My Space", type: :request do
     expect(response.body).not_to include("sm-ring")
   end
 
-  # The live garden card under it holds the space's facts; the header only names the space and its plan's actions
-  it "keeps the space's header simple: no facts, no plan row, no edit pencil" do
+  # Folded, a space's card shows only its header: the name and the line under it
+  it "keeps the space's header simple: only its name and crop count" do
     create(:planting, plan: plan, crop: create(:crop, name: "Kale"), area_m2: 1, stage: "growing", stage_chosen: true)
 
     get space_path(space)
 
-    card = response.body[%r{<header class="sm-space-head".*?</header>}m]
-    expect(card).to include(space.name, "Change my plan")
-    expect(card).not_to include("sm-facts", "Size", "Growing in", "sm-garden", "Free", plan.title,
+    head = response.body[%r{<summary class="sm-expand__summary sm-space-head".*?</summary>}m]
+    expect(head).to include(space.name, "1 crop")
+    expect(head).not_to include("Change my plan", "Active plan", "sm-live-garden", "Size", plan.title,
                                 edit_space_path(space))
   end
 
@@ -106,14 +106,15 @@ RSpec.describe "My Space", type: :request do
     expect(response.body).not_to include("sm-calendar", "sm-day", "Water the basil")
   end
 
-  # One card per space: its header at the top, its crops below
-  it "puts each space's crops inside its card, under its header" do
+  # One card per space: its header, then its crops, its live garden and its shopping list, all together
+  it "puts each space's crops and live garden inside its card, under its header" do
     create(:planting, plan: plan, crop: create(:crop, name: "Basil"))
 
     get space_path(space)
 
-    card = response.body[%r{<section class="sm-card sm-space-card".*?</section>}m]
-    expect(card).to match(%r{<header class="sm-space-head".*</header>.*sm-tile-grid.*Basil}m)
+    card = response.body[%r{<details class="sm-card sm-expand sm-space-card" open.*?<!-- /space card -->}m]
+    expect(card).to match(%r{<summary class="sm-expand__summary sm-space-head".*</summary>.*sm-tile-grid.*Basil}m)
+    expect(card).to include('<section class="sm-live-garden', "Edit space")
     expect(response.body).not_to include("sm-split__side")
   end
 
@@ -301,17 +302,17 @@ RSpec.describe "My Space", type: :request do
       expect(body).to match(/#{heading['Berlin Balcony']}.*Basil.*#{heading['Rooftop garden']}.*Radish/m)
     end
 
-    # Nothing to fold open: each space's header shows its name and its plan's actions straight away
-    it "gives each space its own header, with nothing to fold open" do
+    # Each space's card folds away with the arrow top right, down to its header; open at first
+    it "gives each space its own folding card, open at first" do
       rooftop_plan
 
       get space_path(space)
 
-      heads = response.body.scan(%r{<header class="sm-space-head".*?</header>}m)
-      expect(heads.size).to eq(2)
-      expect(heads.first).to include("Berlin Balcony", "Change my plan")
-      expect(heads.last).to include("Rooftop garden", "Change my plan")
-      expect(response.body).not_to include("sm-expand") # no fold, no arrow
+      cards = response.body.scan('<details class="sm-card sm-expand sm-space-card" open')
+      expect(cards.size).to eq(2)
+      heads = response.body.scan(%r{<summary class="sm-expand__summary sm-space-head".*?</summary>}m)
+      expect(heads.first).to include("Berlin Balcony")
+      expect(heads.last).to include("Rooftop garden")
     end
 
     # Edit space: the live garden's Edit space dialog, which links to the full space form
@@ -338,8 +339,8 @@ RSpec.describe "My Space", type: :request do
     it "spells out Change my plan next to the Active plan pill, in soft green" do
       get space_path(space)
 
-      head = response.body[%r{<header class="sm-space-head".*?</header>}m]
-      actions = head[%r{<div class="sm-space-head__actions">.*?</div>}m]
+      head = response.body[%r{<summary class="sm-expand__summary sm-space-head".*?</summary>}m]
+      actions = response.body[%r{<div class="sm-space-head__actions">.*?</div>}m]
       expect(actions).to include("Active plan", 'class="sm-btn sm-btn--soft sm-btn--sm"')
       expect(actions).not_to include("sm-btn--spark")
       expect(actions).to match(%r{</svg>Change my plan}) # icon + words

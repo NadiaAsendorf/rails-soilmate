@@ -231,7 +231,7 @@ RSpec.describe "Planning chats", type: :request do
 
     get space_path(space)
 
-    head = response.body[%r{<header class="sm-space-head".*?</header>}m]
+    head = response.body[%r{<summary class="sm-expand__summary sm-space-head".*?</summary>}m]
     expect(head).not_to include("Shopping list")
     expect(response.body).to include('<details class="sm-fold sm-space-card__shopping">')
   end
