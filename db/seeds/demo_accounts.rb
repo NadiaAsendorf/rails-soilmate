@@ -55,11 +55,11 @@ class DemoAccounts
     crop = ->(name) { Crop.find_by!(name: name) }
 
     puts "Creating users and spaces..."
-    # Two gardeners in two climates, both with a history: Elena on a Berlin balcony (northern hemisphere,
-    # winter now) started 3 months ago; Maria in Barichara, Colombia (tropical highlands: a dry season and
-    # two rainy seasons) a year ago. A third, Tatiana, signs up live in the demo.
+    # Two gardeners in the tropics, both with a history: Elena on a Bangkok balcony (hot all year) started
+    # 3 months ago; Maria in Barichara, Colombia (tropical highlands: a dry season and two rainy seasons) a
+    # year ago. A third, Tatiana, signs up live in the demo for Berlin.
     elena = User.create!(email: "elena@gmail.com", password: PASSWORD, first_name: "Elena",
-                         food_preferences: "tomatoes, basil, salads", weekly_minutes: 25,
+                         food_preferences: "Thai cooking, basil, chillies, cucumbers", weekly_minutes: 25,
                          care_style: "daily_ritual", household_adults: 2, household_kids: 0,
                          created_at: Date.today - 92)
     maria = User.create!(email: "maria@gmail.com", password: PASSWORD, first_name: "Maria",
@@ -68,12 +68,14 @@ class DemoAccounts
                          created_at: Date.today - 365)
 
     # Regions are countries (ISO codes). In the app they come from the city drop list or CityLocator.
-    germany = Region.for_code("DE", name: "Germany")
+    thailand = Region.for_code("TH", name: "Thailand")
     colombia = Region.for_code("CO", name: "Colombia")
 
-    elena_balcony = Space.create!(user: elena, region: germany, name: "Berlin Balcony", kind: "balcony", city: "Berlin",
-                                  latitude: 52.52, longitude: 13.40, area_m2: 6, sun_hours_per_day: 6.5,
-                                  orientation: "south", growing_methods: %w[pots], soil_depth: "medium",
+    # A condo balcony in Bangkok: pots and a grow bag, sun from the morning to early afternoon
+    elena_balcony = Space.create!(user: elena, region: thailand, name: "Bangkok Balcony", kind: "balcony",
+                                  city: "Bangkok", latitude: 13.75, longitude: 100.50, area_m2: 4,
+                                  sun_hours_per_day: 6, orientation: "east", growing_methods: %w[pots grow_bags],
+                                  soil_depth: "medium",
                                   covered: false, wind: "some_wind", water_access: "tap_nearby",
                                   created_at: Date.today - 92)
     # Maria, Barichara (Santander, 1,300 m): a vegetable patch in the ground behind the house and two raised
@@ -100,51 +102,42 @@ class DemoAccounts
       local: { sow_from_month: 9, sow_to_month: 3, days_to_harvest: 60,
                local_tip: "Loves the warm, humid valleys: sow with the rains and give it a fence to climb." }
     )
-    kohlrabi = seed_ai_crop(
-      suggested_by: elena, region: germany, name: "Kohlrabi", category: "veg", sun_hours_min: 5,
-      sow_from_month: 3, sow_to_month: 8, days_to_harvest: 55, min_temp_c: 2, max_temp_c: 28, min_depth_cm: 20,
-      spacing_cm: 25, yield_g_per_m2: 2500, price_cents_per_kg: 300, co2_g_per_kg: 900, plastic_g_per_kg: 20,
-      start_with: "seeds", care_tip: "Water evenly, or the bulbs split.",
-      watch_out: "Cabbage white caterpillars: check under the leaves.", ready_sign: "Bulbs are the size of a tennis ball.",
-      local: { sow_from_month: 3, sow_to_month: 8, days_to_harvest: 55,
-               local_tip: "A German favourite: sow every few weeks from March for a steady supply." }
+    lemongrass = seed_ai_crop(
+      suggested_by: elena, region: thailand, name: "Lemongrass", category: "herb", sun_hours_min: 5,
+      sow_from_month: 5, sow_to_month: 9, days_to_harvest: 100, min_temp_c: 10, max_temp_c: 38, min_depth_cm: 30,
+      spacing_cm: 40, yield_g_per_m2: 2000, price_cents_per_kg: 600, co2_g_per_kg: 900, plastic_g_per_kg: 20,
+      start_with: "young_plants", perennial: true,
+      care_tip: "Keep the soil moist and cut stalks from the outside so the middle keeps growing.",
+      watch_out: "Leaves are sharp: wear gloves when you cut it.",
+      ready_sign: "Stalks are as thick as a finger at the base.",
+      local: { sow_from_month: 5, sow_to_month: 9, days_to_harvest: 90,
+               local_tip: "Root a stalk from the market in a glass of water, then pot it up with the rains." }
     )
+    lemongrass.update!(perennial: true)
 
     # The same plant grows in more than one country, each with its OWN planting months and tip
     # (CropRegion). In the app this happens when the AI suggests the crop again in another country
     # (CropCreator adds the region instead of a second crop).
     india = Region.for_code("IN", name: "India")
-    austria = Region.for_code("AT", name: "Austria")
     malabar.crop_regions.find_or_create_by!(region: india) do |crop_region|
       crop_region.assign_attributes(sow_from_month: 6, sow_to_month: 8, days_to_harvest: 55,
                                     local_tip: "Called poi in India, where it comes from. Sow with the monsoon rains.")
     end
-    kohlrabi.crop_regions.find_or_create_by!(region: austria) do |crop_region|
-      crop_region.assign_attributes(sow_from_month: 4, sow_to_month: 7, days_to_harvest: 60,
-                                    local_tip: "In the Alps sow from April, once the nights stay above freezing.")
-    end
 
     puts "Creating plans..."
-    elena_plan = seed_plan(elena_balcony, title: "Winter windowsill",
-                                          summary: "Quick greens on the windowsill while it's cold, and garlic for next summer.",
+    # Elena's one plan, since she joined: three crops that love Bangkok's heat (all fine up to 35 °C).
+    # Basil and cucumbers have been picked for weeks; the chillies need 90 days, so they're nearly ready.
+    elena_plan = seed_plan(elena_balcony, title: "Thai kitchen balcony", starts_ago: 88,
+                                          summary: "Thai basil, bird's eye chillies and snack cucumbers for the " \
+                                                   "kitchen, all happy in the heat.",
                                           plantings: [
-                                            { crop: crop.("Microgreens"), container: "seed tray", area_m2: 0.5, days_ago: 8, stage: "growing" },
-                                            { crop: crop.("Pea Shoots"), container: "seed tray", area_m2: 0.5, days_ago: 15, stage: "growing" },
-                                            { crop: crop.("Garlic"), container: "railing planter", area_m2: 1, days_ago: 40, stage: "seedling" }
+                                            { crop: crop.("Basil"), variety: "Thai basil", container: "pot", area_m2: 1 },
+                                            { crop: crop.("Chilli Pepper"), variety: "Bird's eye", container: "pot", area_m2: 1 },
+                                            { crop: crop.("Snack Cucumber"), container: "grow bag", area_m2: 1.5 }
                                           ])
-
-    # Elena's first season, 3 months ago: autumn salads in pots, picked through October and November
-    elena_autumn = seed_plan(elena_balcony, title: "Autumn salads", status: "archived", starts_ago: 90,
-                                            summary: "Fast salads and radishes in pots before the frost.",
-                                            plantings: [
-                                              { crop: crop.("Radish"), container: "pot", area_m2: 0.5 },
-                                              { crop: crop.("Rocket"), container: "railing planter", area_m2: 1 },
-                                              { crop: crop.("Lettuce"), variety: "Oak leaf", container: "railing planter", area_m2: 1 },
-                                              { crop: crop.("Baby Spinach"), container: "pot", area_m2: 0.5 }
-                                            ])
-    elena_autumn.plantings.each { |planting| seed_harvests(planting, until_ago: 41) }
-    elena_autumn.plantings.find_by(crop: crop.("Radish")).harvests.order(:harvested_on).first
-                .update!(note: "My first harvest ever!")
+    elena_plan.plantings.each { |planting| seed_harvests(planting) }
+    elena_plan.plantings.find_by(crop: crop.("Basil")).harvests.order(:harvested_on).first
+              .update!(note: "My first harvest ever! Straight into a pad krapow")
 
     puts "Creating Maria's year in Barichara..."
     # A year of seasons: in the tropics anything grows in any month; the rains decide. Dry season last
@@ -219,43 +212,34 @@ class DemoAccounts
       CareTaskPlanner.new(plan, use_ai: false).call
     end
 
-    puts "Creating harvests..."
-    elena_shoots = elena_plan.plantings.find_by(crop: crop.("Pea Shoots"))
-    Harvest.create!(planting: elena_shoots, harvested_on: Date.today - 1, weight_g: 80, note: "On toast")
-
     puts "Creating notification examples..."
 
-    # Elena, Berlin (winter): frost tonight, a forgotten task, microgreens ready to cut
-    seed_weather_alert(elena_plan, title: "Cold night ahead (-2 °C): protect your garlic",
-                                   due_on: Date.today, time_of_day: "evening",
-                                   steps: [["Bring pots inside or against the wall",
-                                            "Small pots can go inside for the night; big ones closer to the house wall."],
-                                           ["Cover what stays out",
-                                            "Drape garden fleece, an old sheet or a cardboard box over the plants."]])
-    elena_microgreens = elena_plan.plantings.find_by(crop: crop.("Microgreens"))
-    seed_missed_task(elena_plan, planting: elena_microgreens, title: "Turn the seed trays",
-                                 description: "Turn the trays so the shoots grow straight, not towards the window.",
+    # Elena, Bangkok (dry, hot season): a hot afternoon, the cucumber she meant to guide up its string
+    seed_weather_alert(elena_plan, title: "Hot afternoon tomorrow (34 °C): water early, shade the pots",
+                                   due_on: Date.tomorrow, time_of_day: "morning",
+                                   steps: [["Water before 8 am",
+                                            "Water slowly at the roots, so it lasts through the heat."],
+                                           ["Give the pots some shade",
+                                            "Move small pots out of the midday sun, or hang a light cloth above them."]])
+    elena_basil = elena_plan.plantings.find_by(crop: crop.("Basil"))
+    elena_chillies = elena_plan.plantings.find_by(crop: crop.("Chilli Pepper"))
+    elena_cucumbers = elena_plan.plantings.find_by(crop: crop.("Snack Cucumber"))
+    seed_missed_task(elena_plan, planting: elena_cucumbers, title: "Guide the cucumber up its string",
+                                 description: "Wind the new shoots around the string, so the fruit hangs clean.",
                                  days_ago: 2)
-    elena_microgreens.update!(stage: "harvesting") # ready to pick
 
-    elena_shoots_planting = elena_plan.plantings.find_by(crop: crop.("Pea Shoots"))
-    elena_garlic = elena_plan.plantings.find_by(crop: crop.("Garlic"))
-    seed_today_task(elena_plan, planting: elena_shoots_planting, title: "Mist the pea shoots", kind: "watering",
-                                time_of_day: "morning", duration_min: 2,
-                                steps: [["Check the soil", "Press a finger in: water only if it feels dry."],
-                                        ["Mist gently", "Spray until the top is damp, not soaked."]])
-    seed_today_task(elena_plan, planting: elena_microgreens, title: "Harvest a handful of microgreens", kind: "care",
-                                time_of_day: "afternoon", duration_min: 5,
-                                steps: [["Use clean scissors", "Cut just above the soil, where the stems are green."],
-                                        ["Rinse and eat", "Rinse in cold water and use them the same day."]])
-    seed_today_task(elena_plan, planting: elena_garlic, title: "Check the garlic for yellow leaves", kind: "care",
+    seed_today_task(elena_plan, planting: elena_basil, title: "Pinch the basil tips", kind: "care",
+                                time_of_day: "morning", duration_min: 3,
+                                steps: [["Find the top pair of leaves", "On each stem, just above a pair of leaves."],
+                                        ["Pinch them off", "It grows bushier, and stops it from flowering."]])
+    seed_today_task(elena_plan, planting: elena_cucumbers, title: "Harvest the snack cucumbers", kind: "care",
+                                time_of_day: "morning", duration_min: 5,
+                                steps: [["Pick them small", "Finger-long and firm is perfect: big ones turn bitter."],
+                                        ["Cut, don't pull", "Use scissors, so the plant isn't torn."]])
+    seed_today_task(elena_plan, planting: elena_chillies, title: "Check the chillies for colour", kind: "care",
                                 time_of_day: "anytime", duration_min: 3,
-                                steps: [["Look at the tips", "A little yellow at the tips is normal in winter."],
-                                        ["Feel the soil", "Soggy soil rots the cloves: let it dry out a bit."]])
-    seed_today_task(elena_plan, planting: elena_garlic, title: "Top up the planter's mulch", kind: "maintenance",
-                                time_of_day: "afternoon", duration_min: 10, priority: "important",
-                                steps: [["Add a thin layer", "Spread 2–3 cm of straw or leaves over the soil."],
-                                        ["Keep it off the shoots", "Leave a little gap around each green shoot."]])
+                                steps: [["Look for red", "Bird's eye chillies turn from green to bright red."],
+                                        ["Leave the green ones", "They get hotter the longer they stay on."]])
 
     # Maria, Barichara (dry season starting): a hot dry spell, and the beans she meant to tie up
     seed_weather_alert(maria_patch_plan, title: "Hot, dry afternoon tomorrow (33 °C): water deeply at dawn",
@@ -305,14 +289,14 @@ class DemoAccounts
   end
 
   # In the app these come from a planning chat: the AI proposes a crop people grow in the
-  # gardener's country, and CropCreator saves it when the plan is approved ("pending" until an
-  # admin approves it, with its local planting months in CropRegion). No AI photo here, so the
-  # seeds stay free: they show the forest photo until one is painted (CropPhotoJob).
+  # gardener's country, and CropCreator saves it when the plan is approved (with its local planting months in
+  # CropRegion). The demo doesn't show the admin's review, so these are already approved. No AI photo here, so
+  # the seeds stay free: they show the forest photo until one is painted (CropPhotoJob).
   # Kept if it's already there (demo:reset on Heroku), with the new demo gardener as its suggester.
   def seed_ai_crop(suggested_by:, region:, local:, **attributes)
     crop = Crop.find_by(name: attributes[:name]) ||
-           Crop.create!(attributes.merge(source: "ai", status: "pending", suggested_by: suggested_by))
-    crop.update!(suggested_by: suggested_by)
+           Crop.create!(attributes.merge(source: "ai", status: "approved", suggested_by: suggested_by))
+    crop.update!(suggested_by: suggested_by, status: "approved")
     crop.crop_regions.find_or_create_by!(region: region) { |crop_region| crop_region.assign_attributes(local) }
     crop
   end
